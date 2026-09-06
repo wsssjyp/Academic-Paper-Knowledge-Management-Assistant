@@ -1,4 +1,4 @@
-﻿# 论文助手 Agent — 完整实施计划
+# 论文助手 Agent — 完整实施计划
 
 ## 概述
 
@@ -385,7 +385,7 @@ outers/query.py：POST /api/query/advise 接收 {question}，返回结构化报�
 
 | 阶段 | 完成日期 | 状态 | 总结摘要 | 详细文档 |
 |---|---|---|---|---|
-| 阶段 1 — 后端骨架 + PDF 解析 | — | 待开始 | — | — |
+| 阶段 1 — 后端骨架 + PDF 解析 | 2026-09-06 | 已完成 | FastAPI 骨架搭建完成：9 个源文件，含 Pydantic Settings 配置、PDF 解析服务（PyMuPDF）、论文上传 API、去重检查。 | [docs/phases/phase-1.md](docs/phases/phase-1.md) |
 | 阶段 2 — 标签提取 | — | 待开始 | — | — |
 | 阶段 3 — 知识图谱 + 向量存储 | — | 待开始 | — | — |
 | 阶段 4 — 实验建议 Agent | — | 待开始 | — | — |
