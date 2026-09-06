@@ -1,7 +1,6 @@
 """FastAPI application entry point."""
 
 import logging
-from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,26 +8,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routers import papers
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
 logger = logging.getLogger(__name__)
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Application lifespan: configure logging and create directories on startup."""
-    logging.basicConfig(
-        level=settings.log_level.upper(),
-        format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    )
-    settings.upload_path  # Ensure upload directory exists
-    logger.info("Upload directory ensured: %s", settings.upload_path)
-    yield
-
-
 app = FastAPI(
-    title="Paper Assistant API",
+    title="论文助手",
     version="0.1.0",
-    description="AI/ML Paper Knowledge Management Assistant Backend",
-    lifespan=lifespan,
+    description="AI/ML paper knowledge management assistant",
 )
 
 app.add_middleware(
@@ -42,7 +31,14 @@ app.add_middleware(
 app.include_router(papers.router)
 
 
+@app.on_event("startup")
+async def startup() -> None:
+    """Ensure required directories exist on startup."""
+    settings.upload_path.mkdir(parents=True, exist_ok=True)
+    logger.info("Upload directory: %s", settings.upload_path)
+
+
 @app.get("/api/health")
-async def health_check():
-    """Health check endpoint."""
+async def health_check() -> dict:
+    """Simple liveness check."""
     return {"status": "ok", "version": "0.1.0"}
