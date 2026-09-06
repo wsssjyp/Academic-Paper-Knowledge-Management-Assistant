@@ -160,17 +160,37 @@ Method -[:IMPROVES_ON]-> Method
 
 ### 如何触发
 
-- 对 Planner 说：**"按团队流程处理 [需求描述]"** 或 **"开始阶段 N"**
-- Planner 会自动调用 Backend / Frontend 子 agent 执行实现
-- 实现完成后自动触发 Reviewer 审查
-- 修复通过后 Planner 自动写入阶段总结
+- 用户触发阶段后，**主 agent 充当 Planner** 产出规划文档 → 写入 `docs/plans/phase-N.md`
+- 主 agent 从 master 创建阶段分支 `phase/{N}-{desc}`
+- 主 agent 通过 `create_thread` 以 **`local` 环境**（非 worktree）下发 Backend / Frontend 子 agent
+- **子 agent 只修改代码文件，禁止执行任何 git 操作**；子 agent 完成后主 agent 执行 `git add` + `git commit`
+- 所有子 agent 完成后，主 agent 下发 Reviewer 子 agent 审查
+- 修复循环：主 agent 交还 Backend/Frontend 子 agent 修复 P0/P1 → 主 agent commit 修复
+- 全部通过后，主 agent merge 到 master → 写入阶段总结 → 更新 AGENTS.md
+
+### 主 Agent 与子 Agent 职责划分
+
+| 职责 | 主 Agent | 子 Agent（Backend / Frontend） |
+|---|---|---|
+| 产出规划文档 | ✅ | — |
+| git 分支创建 / commit / merge | ✅ | ❌ 禁止 |
+| 写入阶段报告 / 更新 AGENTS.md | ✅ | — |
+| 修改业务代码文件 | ❌ 禁止 | ✅ |
+| 安装依赖 / 执行构建验证 | ✅ | — |
+
+**硬性约束**：
+- 子 agent 通过 `create_thread` 下发，**只能使用 `local` 环境**（共享主 agent 的工作目录），禁止使用 `worktree`
+- 子 agent 的 prompt 必须明确写死：**只修改指定目录下的代码文件，不执行任何 git 命令**
+- 主 agent 在子 agent 运行期间不修改工作树文件，仅在子 agent 完成前后执行 git 操作
+
 
 ### 并行与串行规则
 
 - Backend 和 Frontend 可并行执行当且仅当它们的任务无接口依赖（即 API 契约已在规划中确定）
 - 如有接口依赖，先执行 Backend（提供 API），再执行 Frontend（对接 API）
 - Reviewer 必须在 Backend 和 Frontend 都完成后才能启动
-- 修复循环：Backend/Frontend 各自修复自己被 Reviewer 标记的 P0/P1 问题
+- 修复循环：主 agent 交还 Backend/Frontend 子 agent 各自修复自己被 Reviewer 标记的 P0/P1 问题，主 agent 负责 commit
+- **所有 git 操作（分支创建、commit、merge）由主 agent 独占执行，子 agent 不得执行任何 git 命令**
 
 ### 变更追踪规则
 
@@ -210,7 +230,7 @@ phase/1-backend-skeleton
 
 #### 分支生命周期
 
-1. **创建**：Planner 输出规划后，由 Backend 或 Frontend agent 从 `main` 执行 `git checkout -b phase/{N}-{desc}`
+1. **创建**：Planner 输出规划后，由**主 agent** 从 `master` 执行 `git checkout -b phase/{N}-{desc}`
 2. **开发**：agent 在分支上逐个完成子任务，每个子任务完成后立即 commit。commit message 格式：`{type}: {description}`，type 为 `feat` / `fix` / `refactor` / `test` / `docs`，描述使用英文
 3. **审查**：所有子任务完成后，Reviewer 审查 `git diff main...phase/N` 的全部变更。如有 P0/P1 问题，agent 在**同分支**上追加 fix commit
 4. **合并前测试**：所有 P0/P1 修复完毕后，在分支上运行一次**全量测试**（pytest + 前端 build 验证）。全部通过后方可合并
