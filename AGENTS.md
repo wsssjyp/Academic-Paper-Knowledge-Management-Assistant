@@ -180,6 +180,62 @@ Method -[:IMPROVES_ON]-> Method
    - 在 AGENTS.md 末尾的「阶段变更记录」表中追加一行
 3. **实现过程中发现规划不合理**，Backend/Frontend 应立即反馈 Planner，Planner 更新 AGENTS.md 后再继续
 
+### Git 分支与提交规范
+
+项目采用**分支化阶段开发**，每个阶段在独立分支上进行，阶段全部完成并测试通过后才合并入主分支。
+
+#### 分支命名
+
+```
+phase/{N}-{short-description}
+```
+
+示例：`phase/1-backend-skeleton`、`phase/2-tag-extraction`、`phase/5-frontend-ui`
+
+- `{N}` 为阶段编号（1-6）
+- `{short-description}` 为英文简短描述，连字符分隔
+
+#### 阶段内提交粒度
+
+每个阶段内的实现任务拆分为子任务，**每完成一个子任务立即 commit**。
+子任务划分标准：**按功能模块划分**，一个子任务 = 一个完整的功能模块（包含 service + 对应的 router + 对应的 Pydantic model 变更），是一个独立可验证的功能增量。
+
+示例——阶段 1 的 commit 序列：
+```
+phase/1-backend-skeleton
+  ├── commit 1: "feat: add pyproject.toml and config with Pydantic Settings"
+  ├── commit 2: "feat: add PDF parser service, models, and upload API"
+  └── commit 3: "feat: add FastAPI app entry point with CORS and route registration"
+```
+
+#### 分支生命周期
+
+1. **创建**：Planner 输出规划后，由 Backend 或 Frontend agent 从 `main` 执行 `git checkout -b phase/{N}-{desc}`
+2. **开发**：agent 在分支上逐个完成子任务，每个子任务完成后立即 commit。commit message 格式：`{type}: {description}`，type 为 `feat` / `fix` / `refactor` / `test` / `docs`，描述使用英文
+3. **审查**：所有子任务完成后，Reviewer 审查 `git diff main...phase/N` 的全部变更。如有 P0/P1 问题，agent 在**同分支**上追加 fix commit
+4. **合并前测试**：所有 P0/P1 修复完毕后，在分支上运行一次**全量测试**（pytest + 前端 build 验证）。全部通过后方可合并
+5. **合并**：`git rebase main`（将阶段分支变基到最新 main）→ `git checkout main` → `git merge --no-ff phase/{N}-{desc}`。rebase 解决冲突在分支上，merge 保留 `--no-ff` 历史分叉
+6. **推送与清理**：`git push origin main`，然后立即删除本地分支（`git branch -d`）和远程分支（`git push origin --delete`）
+
+#### 跨阶段 Bug 修复（Hotfix）
+
+当阶段 N 开发中发现已合并的阶段 M（M < N）的代码存在缺陷：
+
+1. 暂停阶段 N，从 `main` 创建 `hotfix/{short-description}` 分支
+2. 在 hotfix 分支上修复 + 测试通过
+3. `git rebase main` → `git merge --no-ff hotfix/{desc}` 到 main → 推送 → 删除 hotfix 分支
+4. 回到阶段 N 分支，`git rebase main` 吸纳修复，继续开发
+
+#### 硬性约束
+
+- **禁止**直接在 `main` 分支上开发
+- **禁止**跨阶段的 commit 混在同一个分支
+- **禁止**未通过全部测试的分支合并入 `main`
+- **必须**每个子任务完成后立即 commit（不得攒多个子任务一次 commit）
+- **必须**commit message 遵循 `{type}: {description}` 格式，描述使用英文
+- **必须**合并前 `git rebase main`，合并时使用 `--no-ff`
+- **必须**合并后立即删除本地和远程 feature/hotfix 分支
+- 单阶段内的 review 修复必须在同一分支上追加 commit，不得另开分支
 ---
 
 ## 阶段实施计划
@@ -195,7 +251,8 @@ Method -[:IMPROVES_ON]-> Method
 - config.py：Pydantic Settings 从 .env 读取所有配置
 - main.py：FastAPI 应用创建 + CORS 中间件 + 路由注册桩
 - services/parser.py：PyMuPDF 提取文本块 → 排序 → 拼接 → 清理 artifacts（页眉页脚、参考文献之后）→ chunk_text() 分块函数 → 启发式提取标题/作者/abstract → arXiv ID 正则匹配 → 文件 hash 生成 → compute_dedup_key() 去重键
-- outers/papers.py：POST /api/papers/upload 接收 multipart PDF，调用 parser，返回 ParsedPaper 数据
+- 
+outers/papers.py：POST /api/papers/upload 接收 multipart PDF，调用 parser，返回 ParsedPaper 数据
 - 文件保存到 UPLOAD_DIR
 
 **可验证**：uvicorn app.main:app 启动，curl -F file=@paper.pdf localhost:8000/api/papers/upload 返回标题、作者、全文文本。
@@ -235,7 +292,8 @@ Method -[:IMPROVES_ON]-> Method
   - index_paper(paper) — 将 abstract 向量化（OpenAI embedding）存入
   - semantic_search(query, k) — 语义搜索返回 Top-K 论文 ID
 - 完整 pipeline：POST /api/papers/upload 扩展为解析 → 标签提取 → 图谱写入 → 向量写入 → 返回处理完成的 PaperDetail
-- outers/graph.py：GET /api/graph/subgraph/{paper_id} 返回子图 JSON
+- 
+outers/graph.py：GET /api/graph/subgraph/{paper_id} 返回子图 JSON
 
 **可验证**：上传论文后在 Neo4j Browser 看到节点和关系；语义搜索返回相关论文。
 
@@ -254,7 +312,8 @@ Method -[:IMPROVES_ON]-> Method
   - 阶段二：以 Top-K 论文 ID 为种子，Cypher 多跳查询（共用 Dataset/Method、SOTA 对比、方法演进链）
   - 合成：将两阶段结果序列化为结构化 context 文本，拼入 advisor prompt → LLM 生成报告
 - prompts/advisor.py：system + user prompt，输出方向概览 / 关键论文 / SOTA 对比 / 建议研究方向
-- outers/query.py：POST /api/query/advise 接收 {question}，返回结构化报告 JSON
+- 
+outers/query.py：POST /api/query/advise 接收 {question}，返回结构化报告 JSON
 
 **可验证**：发送实验方向问题，返回包含论文引用和具体建议的结构化报告。
 
