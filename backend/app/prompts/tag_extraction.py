@@ -1,4 +1,4 @@
-"\"\"\"Prompt templates for LLM tag extraction.\"\"\"
+"""Prompt templates for LLM tag extraction."""
 
 TAG_EXTRACTION_SYSTEM = (
     "You are an expert AI/ML paper analyst. Your job is to read a section of an academic paper "
@@ -26,13 +26,13 @@ Extract the following fields:
 Return ONLY valid JSON conforming to this schema:
 ```json
 {{
-  \"directions\": [\"string\"],
-  \"proposed_methods\": [\"string\"],
-  \"compared_methods\": [\"string\"],
-  \"datasets\": [\"string\"],
-  \"innovations\": [\"string\"],
-  \"results\": [{{\"metric_name\": \"string\", \"value\": \"string\", \"dataset\": \"string\"}}],
-  \"method_improvements\": [{{\"improved_method\": \"string\", \"baseline_method\": \"string\", \"description\": \"string\"}}]
+  "directions": ["string"],
+  "proposed_methods": ["string"],
+  "compared_methods": ["string"],
+  "datasets": ["string"],
+  "innovations": ["string"],
+  "results": [{{"metric_name": "string", "value": "string", "dataset": "string"}}],
+  "method_improvements": [{{"improved_method": "string", "baseline_method": "string", "description": "string"}}]
 }}
 ```
 

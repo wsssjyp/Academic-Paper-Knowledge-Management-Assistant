@@ -1,8 +1,7 @@
-"\"\"\"LLM-based tag extraction service.\"\"\"
+"""LLM-based tag extraction service."""
 
 import json
 import logging
-import re
 from collections import defaultdict
 
 from openai import OpenAI
@@ -19,12 +18,12 @@ CHUNK_OVERLAP = 500
 
 
 def _build_openai_client() -> OpenAI:
-    \"\"\"Create an OpenAI client from application settings.\"\"\"
+    """Create an OpenAI client from application settings."""
     return OpenAI(api_key=settings.openai_api_key)
 
 
 def _call_openai(client: OpenAI, text: str) -> dict | None:
-    \"\"\"Send a chunk to GPT-4o with structured output and return parsed JSON.\"\"\"
+    """Send a chunk to GPT-4o with structured output and return parsed JSON."""
     prompt = TAG_EXTRACTION_USER_TEMPLATE.format(text=text)
     try:
         response = client.chat.completions.create(
@@ -53,7 +52,7 @@ def _call_openai(client: OpenAI, text: str) -> dict | None:
 
 
 def _merge_chunk_results(chunk_results: list[dict]) -> TagSet:
-    \"\"\"Merge per-chunk TagSets, deduplicating by canonical name.\"\"\"
+    """Merge per-chunk TagSets, deduplicating by canonical name."""
     merge: dict[str, list] = defaultdict(list)
 
     # Special handling for results: (metric, dataset) dedup key
@@ -66,6 +65,8 @@ def _merge_chunk_results(chunk_results: list[dict]) -> TagSet:
                     merge[field].append(item.strip())
 
         for result in chunk_json.get("results", []):
+            if not isinstance(result, dict):
+                continue
             key = (result.get("metric_name", ""), result.get("dataset", ""))
             if key not in seen_results and key[0] and key[1]:
                 seen_results.add(key)
@@ -108,11 +109,11 @@ def _merge_chunk_results(chunk_results: list[dict]) -> TagSet:
 
 
 def extract_tags(paper: ParsedPaper) -> TagSet:
-    \"\"\"Extract structured tags from a parsed paper using LLM.
+    """Extract structured tags from a parsed paper using LLM.
 
     Splits paper.full_text into chunks, calls OpenAI for each,
     then merges and deduplicates results.
-    \"\"\"
+    """
     if not paper.chunks:
         logger.warning("No chunks available for paper %s, re-chunking", paper.paper_id)
         from app.services.parser import chunk_text

@@ -63,7 +63,8 @@ class VectorStore:
             "arxiv_id": paper.arxiv_id or "",
         }
 
-        self._collection.add(
+        # upsert keeps reprocessing a paper idempotent.
+        self._collection.upsert(
             ids=[paper.paper_id],
             embeddings=[embedding],
             metadatas=[metadata],
