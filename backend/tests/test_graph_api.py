@@ -1,0 +1,96 @@
+import fitz
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+from app.models.paper import TagSet
+from app.routers import papers as papers_router
+from app.services.graph_store import graph_store
+from app.services.vector_store import vector_store
+
+
+@pytest.fixture
+def client(monkeypatch):
+    async def fake_init_schema():
+        return None
+
+    def fake_init_collection():
+        return None
+
+    monkeypatch.setattr("app.services.graph_store.graph_store.init_schema", fake_init_schema)
+    monkeypatch.setattr(
+        "app.services.vector_store.vector_store.init_collection", fake_init_collection
+    )
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def test_upload_pipeline_writes_graph_and_vector(
+    client, monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setattr("app.config.settings.upload_dir", str(tmp_path))
+    monkeypatch.setattr(papers_router, "_dedup_registry", {})
+
+    pdf_path = tmp_path / "phase3.pdf"
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), "Phase 3 Pipeline Paper\nTest Author\nAbstract text")
+    doc.save(pdf_path)
+    doc.close()
+
+    graph_calls = []
+    vector_calls = []
+
+    def fake_extract_tags(paper):
+        return TagSet(
+            directions=["Natural Language Processing"],
+            proposed_methods=["Transformer"],
+            datasets=["WMT14"],
+        )
+
+    async def fake_create_paper(paper, tags):
+        graph_calls.append((paper, tags))
+
+    def fake_index_paper(paper):
+        vector_calls.append(paper)
+
+    monkeypatch.setattr("app.services.tag_extractor.extract_tags", fake_extract_tags)
+    monkeypatch.setattr("app.services.graph_store.graph_store.create_paper", fake_create_paper)
+    monkeypatch.setattr("app.services.vector_store.vector_store.index_paper", fake_index_paper)
+
+    with pdf_path.open("rb") as pdf_file:
+        response = client.post(
+            "/api/papers/upload",
+            files={"file": ("phase3.pdf", pdf_file, "application/pdf")},
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["tags"]["directions"] == ["Natural Language Processing"]
+    assert len(graph_calls) == 1
+    assert len(vector_calls) == 1
+    assert graph_calls[0][0].paper_id == body["paper_id"]
+    assert (tmp_path / f"{body['paper_id']}.pdf").exists()
+
+
+def test_graph_subgraph_endpoint(monkeypatch, client) -> None:
+    async def fake_subgraph(paper_id):
+        return {
+            "paper": {"paper_id": paper_id, "title": "Attention Is All You Need"},
+            "edges": [
+                {"type": "PROPOSES", "target": {"name": "Transformer"}}
+            ],
+        }
+
+    monkeypatch.setattr(
+        "app.services.graph_store.graph_store.get_paper_subgraph", fake_subgraph
+    )
+
+    response = client.get("/api/graph/subgraph/1706.03762")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["paper"]["paper_id"] == "1706.03762"
+    assert body["edges"] == [
+        {"type": "PROPOSES", "target": {"name": "Transformer"}}
+    ]
