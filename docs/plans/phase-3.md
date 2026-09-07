@@ -62,9 +62,10 @@
 
 ## 子 agent 分派
 
-本次仅需 **Backend** 子 agent（无前端变更），通过 `create_thread` 以 `local` 环境下发。
+本次仅需 **Backend** 子 agent（无前端变更），通过 `multi_agent_v1.spawn_agent` 下发，使用 `fork_context=true` 继承主 agent 的阶段上下文。
 
 子 agent 的硬性约束：
 - **只修改 backend/ 目录下的代码文件**
 - **禁止执行任何 git 命令**
 - 完成后主 agent 负责 git add + git commit
+- 主 agent 通过 `multi_agent_v1.wait_agent` 收集结果，必要时通过 `multi_agent_v1.send_input` 追加修复指令
