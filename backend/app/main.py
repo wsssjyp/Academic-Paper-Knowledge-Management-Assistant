@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import papers
+from app.routers import graph, papers
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,13 +29,21 @@ app.add_middleware(
 )
 
 app.include_router(papers.router)
+app.include_router(graph.router)
 
 
 @app.on_event("startup")
 async def startup() -> None:
-    """Ensure required directories exist on startup."""
+    """Ensure required directories and services are initialized on startup."""
     settings.upload_path.mkdir(parents=True, exist_ok=True)
     logger.info("Upload directory: %s", settings.upload_path)
+
+    from app.services.graph_store import graph_store
+    from app.services.vector_store import vector_store
+
+    await graph_store.init_schema()
+    vector_store.init_collection()
+    logger.info("Neo4j schema and ChromaDB collection initialized")
 
 
 @app.get("/api/health")

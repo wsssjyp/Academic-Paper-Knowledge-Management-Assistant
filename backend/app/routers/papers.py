@@ -2,7 +2,6 @@
 
 import logging
 import uuid
-from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
@@ -72,6 +71,34 @@ async def upload_paper(file: UploadFile = File(...)) -> ParsedPaper:
     _dedup_registry[paper.dedup_key] = paper.paper_id
 
     logger.info("Uploaded and parsed paper: %s (%s)", paper.title, paper.paper_id)
+
+    # === 完整 pipeline：标签提取 → 图谱写入 → 向量写入 ===
+    from app.services.tag_extractor import extract_tags
+    from app.services.graph_store import graph_store
+    from app.services.vector_store import vector_store
+
+    # 1. LLM 标签提取
+    tags = None
+    try:
+        tags = extract_tags(paper)
+        paper.tags = tags
+    except Exception as exc:
+        logger.error("Tag extraction failed for paper %s: %s", paper.paper_id, exc)
+        paper.tags = None
+
+    # 2. 写入 Neo4j 图谱（标签提取失败时跳过图谱写入）
+    if tags is not None:
+        try:
+            await graph_store.create_paper(paper, tags)
+        except Exception as exc:
+            logger.error("Neo4j write failed for paper %s: %s", paper.paper_id, exc)
+
+    # 3. 写入 ChromaDB 向量（失败不阻塞）
+    try:
+        vector_store.index_paper(paper)
+    except Exception as exc:
+        logger.error("ChromaDB write failed for paper %s: %s", paper.paper_id, exc)
+
     return paper
 
 
