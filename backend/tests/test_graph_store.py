@@ -130,3 +130,63 @@ async def test_search_by_direction_returns_paper_dicts() -> None:
     papers = await store.search_by_direction("Natural Language Processing")
 
     assert papers == [{"paper_id": "p1"}]
+
+
+@pytest.mark.asyncio
+async def test_get_research_context_serializes_first_and_second_hops() -> None:
+    paper = SimpleNamespace(items=lambda: {"paper_id": "1706.03762"})
+    method = SimpleNamespace(items=lambda: {"name": "Transformer"})
+    result = SimpleNamespace(items=lambda: {"metric_name": "BLEU", "value": "28.4"})
+    dataset = SimpleNamespace(items=lambda: {"name": "WMT14"})
+
+    first_rel = SimpleNamespace(
+        type="PROPOSES",
+        start_node=paper,
+        end_node=method,
+    )
+    second_rel = SimpleNamespace(
+        type="ON_DATASET",
+        start_node=result,
+        end_node=dataset,
+    )
+    record = {
+        "p": paper,
+        "first_edges": [first_rel, None],
+        "first_nodes": [paper, method, None],
+        "second_edges": [second_rel, None],
+        "second_nodes": [result, dataset, method],
+    }
+    store = GraphStore.__new__(GraphStore)
+    store._driver = FakeDriver(record)
+
+    context = await store.get_research_context("1706.03762")
+
+    assert context["paper"] == {"paper_id": "1706.03762"}
+    assert context["edges"] == [
+        {
+            "type": "PROPOSES",
+            "source": {"paper_id": "1706.03762"},
+            "target": {"name": "Transformer"},
+        },
+        {
+            "type": "ON_DATASET",
+            "source": {"metric_name": "BLEU", "value": "28.4"},
+            "target": {"name": "WMT14"},
+        },
+    ]
+    assert context["nodes"] == [
+        {"paper_id": "1706.03762"},
+        {"name": "Transformer"},
+        {"metric_name": "BLEU", "value": "28.4"},
+        {"name": "WMT14"},
+    ]
+
+
+@pytest.mark.asyncio
+async def test_get_research_context_returns_empty_for_unknown_paper() -> None:
+    store = GraphStore.__new__(GraphStore)
+    store._driver = FakeDriver(None)
+
+    context = await store.get_research_context("unknown")
+
+    assert context == {"paper": None, "edges": [], "nodes": []}
