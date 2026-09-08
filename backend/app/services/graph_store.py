@@ -206,6 +206,70 @@ class GraphStore:
             ],
         }
 
+    async def get_research_context(self, paper_id: str) -> dict:
+        """Return direct and second-hop context useful for recommendations."""
+        async with self._driver.session() as session:
+            result = await session.run(
+                f"""
+                MATCH (p:{NodeLabel.PAPER} {{paper_id: $paper_id}})
+                OPTIONAL MATCH (p)-[r1]->(n1)
+                OPTIONAL MATCH (n1)-[r2]->(n2)
+                RETURN p,
+                    collect(DISTINCT r1) AS first_edges,
+                    collect(DISTINCT n1) AS first_nodes,
+                    collect(DISTINCT r2) AS second_edges,
+                    collect(DISTINCT n2) AS second_nodes
+                """,
+                paper_id=paper_id,
+            )
+            record = await result.single()
+        if record is None:
+            return {"paper": None, "edges": [], "nodes": []}
+
+        first_edges = [
+            self._relationship_to_edge(rel)
+            for rel in record["first_edges"]
+            if rel is not None
+        ]
+        second_edges = [
+            self._relationship_to_edge(rel)
+            for rel in record["second_edges"]
+            if rel is not None
+        ]
+        nodes = self._unique_nodes(
+            list(record["first_nodes"]) + list(record["second_nodes"])
+        )
+
+        return {
+            "paper": dict(record["p"].items()),
+            "edges": first_edges + second_edges,
+            "nodes": nodes,
+        }
+
+    @staticmethod
+    def _relationship_to_edge(relationship) -> dict:
+        """Serialize a Neo4j relationship into source/target dictionaries."""
+        edge_type = getattr(relationship, "type", type(relationship).__name__)
+        if callable(edge_type):
+            edge_type = edge_type()
+        return {
+            "type": edge_type,
+            "source": dict(relationship.start_node.items()),
+            "target": dict(relationship.end_node.items()),
+        }
+
+    @staticmethod
+    def _unique_nodes(nodes) -> list[dict]:
+        """Deduplicate node dictionaries while preserving order."""
+        unique: dict[str, dict] = {}
+        for node in nodes:
+            if node is None:
+                continue
+            properties = dict(node.items())
+            key = repr(sorted(properties.items(), key=lambda item: item[0]))
+            unique[key] = properties
+        return list(unique.values())
+
     # -- Direction search ------------------------------------------------------
 
     async def search_by_direction(self, direction: str, limit: int = 20) -> list[dict]:

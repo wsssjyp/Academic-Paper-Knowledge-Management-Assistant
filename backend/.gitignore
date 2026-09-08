@@ -5,3 +5,4 @@ chroma_data/
 paper_assistant.egg-info/
 pytest-report.xml
 uploads/
+*.log

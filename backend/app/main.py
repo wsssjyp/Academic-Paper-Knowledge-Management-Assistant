@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import graph, papers
+from app.routers import graph, papers, recommendations
 
 logging.basicConfig(
     level=logging.INFO,
@@ -30,6 +30,7 @@ app.add_middleware(
 
 app.include_router(papers.router)
 app.include_router(graph.router)
+app.include_router(recommendations.router)
 
 
 @app.on_event("startup")
