@@ -1,0 +1,8 @@
+.env
+.pytest_cache/
+__pycache__/
+chroma_data/
+paper_assistant.egg-info/
+pytest-report.xml
+uploads/
+*.log
