@@ -94,3 +94,33 @@ def test_graph_subgraph_endpoint(monkeypatch, client) -> None:
     assert body["edges"] == [
         {"type": "PROPOSES", "target": {"name": "Transformer"}}
     ]
+
+
+def test_list_papers_endpoint(monkeypatch, client) -> None:
+    papers = [
+        {
+            "paper_id": "1706.03762",
+            "title": "Attention Is All You Need",
+            "authors": ["Ashish Vaswani"],
+            "year": 2017,
+            "abstract": "Sequence transduction with attention.",
+            "arxiv_id": "1706.03762",
+            "filename": "1706.03762.pdf",
+        }
+    ]
+
+    async def fake_list_papers():
+        return papers
+
+    monkeypatch.setattr(
+        "app.services.graph_store.graph_store.list_papers", fake_list_papers
+    )
+
+    response = client.get("/api/papers")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert len(body) == 1
+    assert body[0]["paper_id"] == papers[0]["paper_id"]
+    assert body[0]["title"] == papers[0]["title"]
+    assert body[0]["filename"] == papers[0]["filename"]

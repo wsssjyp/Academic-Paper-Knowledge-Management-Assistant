@@ -8,13 +8,11 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from app.config import settings
 from app.models.paper import ParsedPaper
 from app.services.parser import parse_pdf
+from app.services.graph_store import graph_store
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/papers", tags=["papers"])
-
-# In-memory dedup registry (phase 1 — will be replaced by Neo4j in phase 3)
-_dedup_registry: dict[str, str] = {}  # dedup_key -> paper_id
 
 
 def _validate_pdf(file: UploadFile) -> None:
@@ -55,21 +53,22 @@ async def upload_paper(file: UploadFile = File(...)) -> ParsedPaper:
         temp_path.unlink(missing_ok=True)
         raise HTTPException(status_code=422, detail=str(exc))
 
-    # Dedup check
-    if paper.dedup_key in _dedup_registry:
+    # Dedup check against persisted graph data.
+    existing_paper = await graph_store.find_paper_by_dedup_key(paper.dedup_key)
+    if existing_paper:
         temp_path.unlink(missing_ok=True)
-        existing_id = _dedup_registry[paper.dedup_key]
         raise HTTPException(
             status_code=400,
-            detail=f"Duplicate paper detected. Existing paper_id: {existing_id}",
+            detail=(
+                f"Duplicate paper detected. Existing paper_id: "
+                f"{existing_paper.get('paper_id', paper.paper_id)}"
+            ),
         )
 
     # Rename to proper paper_id filename and register
     final_path = upload_dir / f"{paper.paper_id}.pdf"
     temp_path.rename(final_path)
     paper.filename = final_path.name
-    _dedup_registry[paper.dedup_key] = paper.paper_id
-
     logger.info("Uploaded and parsed paper: %s (%s)", paper.title, paper.paper_id)
 
     # === 完整 pipeline：标签提取 → 图谱写入 → 向量写入 ===
@@ -104,5 +103,5 @@ async def upload_paper(file: UploadFile = File(...)) -> ParsedPaper:
 
 @router.get("", response_model=list[ParsedPaper])
 async def list_papers() -> list[ParsedPaper]:
-    """List all uploaded papers.  Phase 1 stub — returns empty."""
-    return []
+    """List uploaded papers from the graph."""
+    return await graph_store.list_papers()

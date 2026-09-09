@@ -61,7 +61,9 @@ class GraphStore:
                 p.year = $year,
                 p.abstract = $abstract,
                 p.arxiv_id = $arxiv_id,
-                p.filename = $filename
+                p.filename = $filename,
+                p.dedup_key = $dedup_key,
+                p.file_hash = $file_hash
             """,
             paper_id=paper.paper_id,
             title=paper.title,
@@ -70,6 +72,8 @@ class GraphStore:
             abstract=paper.abstract,
             arxiv_id=paper.arxiv_id,
             filename=paper.filename,
+            dedup_key=paper.dedup_key,
+            file_hash=paper.file_hash,
         )
 
         # 2. Merge Direction nodes and BELONGS_TO relationships
@@ -287,6 +291,38 @@ class GraphStore:
             )
             records = await result.data()
         return [dict(record["p"].items()) for record in records]
+
+    async def list_papers(self) -> list[dict]:
+        """List all papers stored in the graph."""
+        async with self._driver.session() as session:
+            result = await session.run(
+                f"""
+                MATCH (p:{NodeLabel.PAPER})
+                RETURN p
+                ORDER BY p.title
+                """
+            )
+            records = await result.data()
+        return [dict(record["p"].items()) for record in records]
+
+    async def find_paper_by_dedup_key(self, dedup_key: str) -> dict | None:
+        """Return an existing paper matching a dedup key or paper id."""
+        if not dedup_key:
+            return None
+        async with self._driver.session() as session:
+            result = await session.run(
+                f"""
+                MATCH (p:{NodeLabel.PAPER})
+                WHERE p.dedup_key = $dedup_key OR p.paper_id = $dedup_key
+                RETURN p
+                LIMIT 1
+                """,
+                dedup_key=dedup_key,
+            )
+            record = await result.single()
+        if record is None:
+            return None
+        return dict(record["p"].items())
 
 
 # Module-level singleton
