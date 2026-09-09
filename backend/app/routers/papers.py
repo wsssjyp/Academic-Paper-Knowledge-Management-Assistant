@@ -65,15 +65,24 @@ async def upload_paper(file: UploadFile = File(...)) -> ParsedPaper:
             ),
         )
 
-    # Rename to proper paper_id filename and register
     final_path = upload_dir / f"{paper.paper_id}.pdf"
+    if final_path.exists():
+        temp_path.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Duplicate paper detected. Existing paper_id: "
+                f"{paper.paper_id}"
+            ),
+        )
+
+    # Rename to proper paper_id filename
     temp_path.rename(final_path)
     paper.filename = final_path.name
     logger.info("Uploaded and parsed paper: %s (%s)", paper.title, paper.paper_id)
 
     # === 完整 pipeline：标签提取 → 图谱写入 → 向量写入 ===
     from app.services.tag_extractor import extract_tags
-    from app.services.graph_store import graph_store
     from app.services.vector_store import vector_store
 
     # 1. LLM 标签提取

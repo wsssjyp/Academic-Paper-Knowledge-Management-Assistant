@@ -4,8 +4,8 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 from app.models.paper import TagSet
-from app.routers import papers as papers_router
 from app.services.graph_store import graph_store
+from app.services.parser import parse_pdf
 from app.services.vector_store import vector_store
 
 
@@ -29,7 +29,14 @@ def test_upload_pipeline_writes_graph_and_vector(
     client, monkeypatch, tmp_path
 ) -> None:
     monkeypatch.setattr("app.config.settings.upload_dir", str(tmp_path))
-    monkeypatch.setattr(papers_router, "_dedup_registry", {})
+
+    async def fake_find_paper(_dedup_key):
+        return None
+
+    monkeypatch.setattr(
+        "app.services.graph_store.graph_store.find_paper_by_dedup_key",
+        fake_find_paper,
+    )
 
     pdf_path = tmp_path / "phase3.pdf"
     doc = fitz.open()
@@ -71,6 +78,69 @@ def test_upload_pipeline_writes_graph_and_vector(
     assert len(vector_calls) == 1
     assert graph_calls[0][0].paper_id == body["paper_id"]
     assert (tmp_path / f"{body['paper_id']}.pdf").exists()
+
+
+def test_upload_duplicate_detected_from_persisted_graph(
+    client, monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setattr("app.config.settings.upload_dir", str(tmp_path))
+
+    async def fake_find_paper(_dedup_key):
+        return {"paper_id": "existing-paper"}
+
+    monkeypatch.setattr(
+        "app.services.graph_store.graph_store.find_paper_by_dedup_key",
+        fake_find_paper,
+    )
+
+    pdf_path = tmp_path / "duplicate.pdf"
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), "Duplicate Paper\nTest Author\nAbstract text")
+    doc.save(pdf_path)
+    doc.close()
+
+    with pdf_path.open("rb") as pdf_file:
+        response = client.post(
+            "/api/papers/upload",
+            files={"file": ("duplicate.pdf", pdf_file, "application/pdf")},
+        )
+
+    assert response.status_code == 400
+    assert "existing-paper" in response.json()["detail"]
+
+
+def test_upload_duplicate_detected_from_existing_file(
+    client, monkeypatch, tmp_path
+) -> None:
+    monkeypatch.setattr("app.config.settings.upload_dir", str(tmp_path))
+
+    async def fake_find_paper(_dedup_key):
+        return None
+
+    monkeypatch.setattr(
+        "app.services.graph_store.graph_store.find_paper_by_dedup_key",
+        fake_find_paper,
+    )
+
+    pdf_path = tmp_path / "existing.pdf"
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), "Existing Duplicate Paper\nTest Author\nAbstract")
+    doc.save(pdf_path)
+    doc.close()
+
+    paper = parse_pdf(pdf_path)
+    (tmp_path / f"{paper.paper_id}.pdf").write_bytes(pdf_path.read_bytes())
+
+    with pdf_path.open("rb") as pdf_file:
+        response = client.post(
+            "/api/papers/upload",
+            files={"file": ("existing.pdf", pdf_file, "application/pdf")},
+        )
+
+    assert response.status_code == 400
+    assert paper.paper_id in response.json()["detail"]
 
 
 def test_graph_subgraph_endpoint(monkeypatch, client) -> None:

@@ -190,3 +190,26 @@ async def test_get_research_context_returns_empty_for_unknown_paper() -> None:
     context = await store.get_research_context("unknown")
 
     assert context == {"paper": None, "edges": [], "nodes": []}
+
+
+@pytest.mark.asyncio
+async def test_find_paper_by_dedup_key_returns_existing_paper() -> None:
+    record = {
+        "p": SimpleNamespace(items=lambda: {"paper_id": "existing-paper"})
+    }
+    store = GraphStore.__new__(GraphStore)
+    store._driver = FakeDriver(record)
+
+    paper = await store.find_paper_by_dedup_key("existing-paper")
+
+    assert paper == {"paper_id": "existing-paper"}
+
+
+@pytest.mark.asyncio
+async def test_find_paper_by_dedup_key_returns_none_when_missing() -> None:
+    store = GraphStore.__new__(GraphStore)
+    store._driver = FakeDriver(None)
+
+    paper = await store.find_paper_by_dedup_key("missing")
+
+    assert paper is None

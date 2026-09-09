@@ -12,7 +12,7 @@ from app.models.paper import ParsedPaper
 logger = logging.getLogger(__name__)
 
 ARXIV_ID_PATTERN = re.compile(r"\b(\d{4}\.\d{4,5})(?:v\d+)?\b")
-YEAR_PATTERN = re.compile(r"\b(19|20)\d{2}\b")
+YEAR_PATTERN = re.compile(r"\b(?:19|20)\d{2}\b")
 AUTHOR_SEP_PATTERN = re.compile(r"(?:,|\band\b|\n)")
 
 
@@ -130,7 +130,7 @@ def extract_authors(blocks: list[dict], title: str) -> list[str]:
 def extract_abstract(full_text: str) -> str:
     """Extract abstract text between 'Abstract' heading and next section heading."""
     pattern = re.compile(
-        r"(?:^|\n)abstract\s*\n+(.+?)(?:\n\s*(?:\d+\.?\s+)?(?:introduction|1\.|i\.)\s)",
+        r"(?:^|\n)abstract\s*\n+(.+?)(?=\n\s*(?:\d+\.?\s+)?(?:introduction|references?)\b)",
         re.IGNORECASE | re.DOTALL,
     )
     match = pattern.search(full_text)
