@@ -197,7 +197,11 @@ def test_embed_texts_uses_configured_model(tmp_path, monkeypatch) -> None:
         return SimpleNamespace(data=[SimpleNamespace(embedding=[0.1, 0.2])])
 
     created = SimpleNamespace(embeddings=SimpleNamespace(create=create))
-    monkeypatch.setattr("app.services.vector_store.OpenAI", lambda **_: created)
+    def build_client(**kwargs):
+        captured["client_kwargs"] = kwargs
+        return created
+
+    monkeypatch.setattr("app.services.vector_store.OpenAI", build_client)
     store = make_store(tmp_path)
 
     vectors = store._embed_texts(["attention"])
@@ -205,3 +209,5 @@ def test_embed_texts_uses_configured_model(tmp_path, monkeypatch) -> None:
     assert vectors == [[0.1, 0.2]]
     assert captured["model"] == settings.embedding_model
     assert captured["input"] == ["attention"]
+    assert captured["client_kwargs"]["base_url"] == settings.resolved_embedding_base_url
+    assert captured["client_kwargs"]["api_key"] == settings.resolved_embedding_api_key
