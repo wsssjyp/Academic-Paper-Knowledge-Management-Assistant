@@ -1,3 +1,5 @@
+name: paper-assistant
+
 services:
   qdrant:
     image: qdrant/qdrant:v1.13.2
