@@ -30,7 +30,7 @@
 ## 检索设计
 
 - 向量库：Qdrant 单节点，collection 名 `papers`。
-- 稠密向量：DeepSeek Embedding，维度运行时探测。
+- 稠密向量：阿里云百炼 `qwen3.7-text-embedding-flash`，维度运行时探测。
 - 稀疏向量：英文 BM25，索引文本 `title + abstract`。
 - 融合：RRF，k=60。
 - 降级：dense 和 BM25 独立执行，一路失败使用另一路，双路失败返回 404。

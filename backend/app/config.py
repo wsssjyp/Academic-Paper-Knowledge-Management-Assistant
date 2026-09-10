@@ -17,10 +17,10 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     openai_base_url: str | None = None
 
-    # Embeddings (OpenAI-compatible providers such as DeepSeek)
+    # Embeddings (OpenAI-compatible providers such as Alibaba Cloud Bailian)
     embedding_api_key: str | None = None
     embedding_base_url: str | None = None
-    embedding_model: str = "deepseek-embedding"
+    embedding_model: str = "qwen3.7-text-embedding-flash"
     embedding_dim: int | None = None
 
     # Chat model (OpenAI-compatible providers such as DeepSeek)
@@ -60,21 +60,13 @@ class Settings(BaseSettings):
 
     @property
     def resolved_embedding_api_key(self) -> str | None:
-        """Use the dedicated embedding key, falling back to chat/OpenAI keys."""
-        return (
-            self.embedding_api_key
-            or self.chat_api_key
-            or self.openai_api_key
-        )
+        """Use the dedicated embedding key, falling back to the OpenAI key."""
+        return self.embedding_api_key or self.openai_api_key
 
     @property
     def resolved_embedding_base_url(self) -> str | None:
-        """Use the embedding endpoint, falling back to chat/OpenAI endpoints."""
-        return (
-            self.embedding_base_url
-            or self.chat_base_url
-            or self.openai_base_url
-        )
+        """Use the embedding endpoint, falling back to the OpenAI endpoint."""
+        return self.embedding_base_url or self.openai_base_url
 
     @property
     def bm25_path(self) -> Path:

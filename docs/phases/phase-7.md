@@ -6,7 +6,7 @@
 
 ## 阶段概述
 
-本阶段将检索后端从 ChromaDB 单一稠密向量升级为 Qdrant 单稠密 + BM25 稀疏混合检索。索引文本统一为 `title + abstract`，查询阶段并行执行 dense 与 BM25 检索，并用 RRF 融合排名。稠密模型切换为 `deepseek-embedding`，向量维度在启动时动态探测，也可通过 `EMBEDDING_DIM` 覆盖。
+本阶段将检索后端从 ChromaDB 单一稠密向量升级为 Qdrant 单稠密 + BM25 稀疏混合检索。索引文本统一为 `title + abstract`，查询阶段并行执行 dense 与 BM25 检索，并用 RRF 融合排名。稠密模型使用阿里云百炼 `qwen3.7-text-embedding-flash`，向量维度在启动时动态探测，也可通过 `EMBEDDING_DIM` 覆盖。
 
 BM25 统计以 JSON 持久化，只保存全局文档频率、token ID 和 `chunk_id → unique_tokens` 映射，不保存完整倒排表。写入时使用临时文件 + `os.replace` 原子落盘；启动时比较 Qdrant 文档 ID 与 BM25 统计，数量或 ID 不一致时自动从 Qdrant payload 重建。并发上传由进程内写锁保护。
 

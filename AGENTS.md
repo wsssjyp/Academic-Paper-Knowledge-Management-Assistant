@@ -18,7 +18,7 @@
 | 前端 | Vite + React 18 + Tailwind CSS + shadcn/ui + ReactFlow |
 | 图谱 | Neo4j Community 5.x，Bolt |
 | 向量库 | Qdrant，dense + BM25 sparse named vectors |
-| Embedding | DeepSeek Embedding（OpenAI 兼容接口） |
+| Embedding | 阿里云百炼 qwen3.7-text-embedding-flash（OpenAI 兼容接口） |
 | LLM | OpenAI 兼容聊天接口，默认 DeepSeek |
 | PDF | PyMuPDF (fitz) |
 | 配置 | `.env` + Pydantic Settings |

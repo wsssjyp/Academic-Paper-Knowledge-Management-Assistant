@@ -16,7 +16,8 @@ AI/ML 论文知识管理助手：上传论文 PDF 后自动解析文本、提取
 - 后端：FastAPI、Python 3.11+、PyMuPDF、Pydantic Settings
 - 图谱：Neo4j Community 5.x（Bolt）
 - 向量库：Qdrant 单节点，dense + sparse named vectors
-- LLM：DeepSeek Embedding + OpenAI 兼容聊天接口
+- Embedding：阿里云百炼 `qwen3.7-text-embedding-flash`
+- LLM：OpenAI 兼容聊天接口，默认 DeepSeek
 - 前端：Vite、React 18、Tailwind CSS、React Flow、lucide-react
 - 测试：pytest、FastAPI TestClient、Playwright
 
@@ -45,7 +46,7 @@ AGENTS.md                项目与 Agent 实施规范
 - Python 3.11+
 - Neo4j Community 5.x
 - Node.js 18+
-- DeepSeek Embedding API Key
+- 阿里云百炼 DashScope API Key
 - Docker（用于运行 Qdrant）
 
 ## 后端启动
@@ -60,9 +61,9 @@ Copy-Item .env.example .env
 2. 配置 `.env`：
 
 ```text
-EMBEDDING_API_KEY=sk-deepseek-...
-EMBEDDING_BASE_URL=https://api.deepseek.com
-EMBEDDING_MODEL=deepseek-embedding
+EMBEDDING_API_KEY=sk-your-dashscope-key
+EMBEDDING_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+EMBEDDING_MODEL=qwen3.7-text-embedding-flash
 # 可选；不设置时启动阶段动态探测向量维度
 # EMBEDDING_DIM=1536
 CHAT_API_KEY=sk-deepseek-...
@@ -140,7 +141,7 @@ npm run dev
 每篇论文以 `title + abstract` 作为检索文本，同时写入 Qdrant 的两个 named vectors：
 
 ```text
-dense  : deepseek-embedding 生成的稠密向量
+dense  : qwen3.7-text-embedding-flash 生成的稠密向量
 sparse : BM25 权重生成的稀疏向量
 ```
 
