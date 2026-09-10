@@ -70,12 +70,16 @@ CHAT_BASE_URL=https://api.deepseek.com
 CHAT_MODEL=deepseek-v4-flash
 QDRANT_URL=http://localhost:6333
 QDRANT_COLLECTION=papers
+# 可选；本地 Docker 无认证时留空
+QDRANT_API_KEY=
 BM25_INDEX_PATH=./data/bm25_index.json
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
 NEO4J_PASSWORD=your-password
 UPLOAD_DIR=./uploads
 ```
+
+`OPENAI_API_KEY` / `OPENAI_BASE_URL` 仍可作为 embedding 和 chat 的兼容回退，但显式的 `EMBEDDING_*` 与 `CHAT_*` 配置优先级更高。
 
 3. 安装依赖：
 
@@ -87,6 +91,7 @@ python -m pip install -e ".[dev]"
 
 ```powershell
 docker compose up -d qdrant
+docker compose ps
 ```
 
 5. 启动 Neo4j，并确认 Bolt 端口 `7687` 可访问。
@@ -116,7 +121,7 @@ npm run dev
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/api/health` | 健康检查 |
-| POST | `/api/papers/upload` | 上传 PDF，解析并执行标签、图谱、向量写入 |
+| POST | `/api/papers/upload` | 上传 PDF，解析并写入 Neo4j、Qdrant dense + BM25 索引 |
 | GET | `/api/papers` | 查询已入库论文 |
 | GET | `/api/graph/subgraph/{paper_id}` | 查询论文 1-hop 子图 |
 | POST | `/api/recommendations` | 根据研究问题生成实验建议 |
