@@ -17,12 +17,15 @@ from app.prompts.recommendation import (
 
 logger = logging.getLogger(__name__)
 
-RECOMMENDATION_MODEL = "gpt-4o"
+RECOMMENDATION_MODEL = settings.chat_model
 
 
 def _build_openai_client() -> OpenAI:
     """Create an OpenAI client from application settings."""
-    return OpenAI(api_key=settings.openai_api_key)
+    return OpenAI(
+        api_key=settings.resolved_chat_api_key,
+        base_url=settings.chat_base_url,
+    )
 
 
 def _build_prompt(query: str, sources: list[RecommendationSource]) -> str:

@@ -43,8 +43,11 @@ async def startup() -> None:
     from app.services.vector_store import vector_store
 
     await graph_store.init_schema()
-    vector_store.init_collection()
-    logger.info("Neo4j schema and ChromaDB collection initialized")
+    try:
+        vector_store.init_collection()
+    except Exception as exc:
+        logger.error("Qdrant initialization failed: %s", exc)
+    logger.info("Neo4j schema and Qdrant collection initialization finished")
 
 
 @app.get("/api/health")

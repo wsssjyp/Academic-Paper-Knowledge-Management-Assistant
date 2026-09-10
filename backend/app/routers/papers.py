@@ -101,11 +101,11 @@ async def upload_paper(file: UploadFile = File(...)) -> ParsedPaper:
         except Exception as exc:
             logger.error("Neo4j write failed for paper %s: %s", paper.paper_id, exc)
 
-    # 3. 写入 ChromaDB 向量（失败不阻塞）
+    # 3. 写入 Qdrant dense + sparse 向量（失败不阻塞）
     try:
         vector_store.index_paper(paper)
     except Exception as exc:
-        logger.error("ChromaDB write failed for paper %s: %s", paper.paper_id, exc)
+        logger.error("Qdrant write failed for paper %s: %s", paper.paper_id, exc)
 
     return paper
 

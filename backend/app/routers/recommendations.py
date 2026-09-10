@@ -21,7 +21,7 @@ router = APIRouter(prefix="/api/recommendations", tags=["recommendations"])
 @router.post("", response_model=RecommendationResponse)
 async def create_recommendations(request: RecommendationRequest) -> RecommendationResponse:
     """Retrieve relevant papers and generate experiment suggestions."""
-    retrieved = vector_store.semantic_search(request.query, k=request.top_k)
+    retrieved = vector_store.hybrid_search(request.query, k=request.top_k)
     if not retrieved:
         raise HTTPException(
             status_code=404,
@@ -37,7 +37,8 @@ async def create_recommendations(request: RecommendationRequest) -> Recommendati
             RecommendationSource(
                 paper_id=result["paper_id"],
                 title=result.get("title", ""),
-                distance=result.get("distance", 0.0),
+                rank=result.get("rank", 0),
+                score=result.get("score", 0.0),
                 context=context,
             )
         )

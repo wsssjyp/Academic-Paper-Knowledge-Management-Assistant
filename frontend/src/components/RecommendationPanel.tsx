@@ -149,7 +149,8 @@ export function RecommendationPanel() {
                       {source.title || '未命名论文'}
                     </p>
                     <p className="mt-1 text-xs text-neutral-500">
-                      {source.paper_id} · 距离 {source.distance.toFixed(3)}
+                      {source.paper_id} · 第 {source.rank} 名 · 综合分{' '}
+                      {source.score.toFixed(4)}
                     </p>
                   </li>
                 ))}

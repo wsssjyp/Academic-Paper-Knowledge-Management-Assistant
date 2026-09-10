@@ -1,153 +1,207 @@
-import os
+import threading
 from types import SimpleNamespace
 
-os.environ.setdefault("OPENAI_API_KEY", "sk-test")
-os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
-
+from app.config import settings
 from app.models.paper import ParsedPaper
-from app.services.vector_store import EMBEDDING_MODEL, VectorStore
+from app.services.bm25_index import Bm25Index
+from app.services.vector_store import VectorStore
 
 
-class FakeCollection:
-    def __init__(self):
-        self.records = {}
-        self.query_results = {
-            "ids": [["p1"]],
-            "metadatas": [[{"title": "Attention Is All You Need"}]],
-            "distances": [[0.12]],
-        }
-
-    def count(self):
-        return len(self.records)
-
-    def upsert(self, ids, embeddings, metadatas):
-        for i, paper_id in enumerate(ids):
-            self.records[paper_id] = {
-                "embedding": embeddings[i],
-                "metadata": metadatas[i],
-            }
-
-    def query(self, query_embeddings, n_results):
-        self.last_query = (query_embeddings, n_results)
-        return self.query_results
+class FakePoint:
+    def __init__(self, point_id: str, payload: dict) -> None:
+        self.id = point_id
+        self.payload = payload
 
 
-class FakeChromaClient:
-    def __init__(self, collection):
-        self.collection = collection
+class FakeQdrantClient:
+    def __init__(self, exists: bool = True) -> None:
+        self.exists = exists
+        self.points = {}
+        self.query_results = {"dense": [], "sparse": []}
+        self.query_calls = []
+        self.vector_updates = []
+        self.created = None
 
-    def get_or_create_collection(self, name, metadata):
-        self.collection_name = name
-        self.collection_metadata = metadata
-        return self.collection
+    def collection_exists(self, _collection_name: str) -> bool:
+        return self.exists
+
+    def create_collection(self, **kwargs):
+        self.created = kwargs
+        self.exists = True
+
+    def count(self, _collection_name: str):
+        return SimpleNamespace(count=len(self.points))
+
+    def upsert(self, collection_name, points, wait):
+        for point in points:
+            self.points[point.id] = point
+
+    def query_points(self, collection_name, query, using, limit, with_payload):
+        self.query_calls.append((using, query, limit))
+        return SimpleNamespace(points=self.query_results.get(using, []))
+
+    def scroll(self, collection_name, limit, offset, with_payload, with_vectors):
+        return list(self.points.values()), None
+
+    def update_vectors(self, collection_name, points, wait):
+        self.vector_updates.append(points)
 
 
-def make_store():
+def make_store(tmp_path, client: FakeQdrantClient | None = None) -> VectorStore:
     store = VectorStore.__new__(VectorStore)
-    store._client = None
-    store._collection = None
+    store._client = client or FakeQdrantClient()
+    store._collection_name = "papers"
+    store._bm25 = Bm25Index(tmp_path / "bm25_index.json")
+    store._write_lock = threading.RLock()
     return store
 
 
-def fake_embedding_response(value):
-    data = SimpleNamespace(embedding=[value])
-    return SimpleNamespace(data=[data])
-
-
-def test_index_paper_upserts_embedding(monkeypatch):
-    store = make_store()
-    collection = FakeCollection()
-    store._client = FakeChromaClient(collection)
-    store.init_collection()
-
-    created = SimpleNamespace(
-        embeddings=SimpleNamespace(
-            create=lambda model, input: fake_embedding_response(0.75)
-        )
-    )
-    monkeypatch.setattr(
-        "app.services.vector_store.OpenAI", lambda api_key: created
-    )
-    paper = ParsedPaper(
-        paper_id="p1",
-        title="Paper",
+def make_paper(
+    paper_id: str = "p1",
+    title: str = "Paper",
+    abstract: str = "attention",
+) -> ParsedPaper:
+    return ParsedPaper(
+        paper_id=paper_id,
+        title=title,
         authors=["Author One", "Author Two"],
         year=2024,
         arxiv_id="2501.00001",
-        filename="p1.pdf",
-        abstract="A paper abstract.",
+        filename=f"{paper_id}.pdf",
+        abstract=abstract,
     )
 
-    store.index_paper(paper)
-    store.index_paper(paper)
 
-    assert list(collection.records) == ["p1"]
-    assert collection.records["p1"]["embedding"] == [0.75]
-    assert collection.records["p1"]["metadata"] == {
-        "title": "Paper",
-        "authors": "Author One, Author Two",
-        "year": 2024,
-        "arxiv_id": "2501.00001",
-    }
-
-
-def test_index_paper_skips_empty_abstract():
-    store = make_store()
-    collection = FakeCollection()
-    store._client = FakeChromaClient(collection)
-    store._collection = collection
-    paper = ParsedPaper(
-        paper_id="p2", title="Paper", filename="p2.pdf", abstract=" "
+def test_index_paper_upserts_dense_and_sparse(tmp_path, monkeypatch) -> None:
+    client = FakeQdrantClient()
+    store = make_store(tmp_path, client)
+    monkeypatch.setattr(
+        store,
+        "_embed_texts",
+        lambda texts: [[0.1, 0.2] for _ in texts],
     )
 
-    store.index_paper(paper)
+    store.index_paper(make_paper())
 
-    assert collection.records == {}
+    assert len(client.points) == 1
+    point = next(iter(client.points.values()))
+    assert set(point.vector) == {"dense", "sparse"}
+    assert point.payload["paper_id"] == "p1"
+    assert point.payload["text"] == "Paper attention"
+    assert store._bm25.doc_count == 1
+    assert len(client.vector_updates) == 1
 
 
-def test_semantic_search_returns_top_k(monkeypatch):
-    store = make_store()
-    collection = FakeCollection()
-    store._client = FakeChromaClient(collection)
-    store._collection = collection
-    created = SimpleNamespace(
-        embeddings=SimpleNamespace(
-            create=lambda model, input: fake_embedding_response(0.25)
-        )
+def test_index_paper_skips_blank_text(tmp_path, monkeypatch) -> None:
+    client = FakeQdrantClient()
+    store = make_store(tmp_path, client)
+    monkeypatch.setattr(
+        store,
+        "_embed_texts",
+        lambda texts: [[0.1] for _ in texts],
     )
-    monkeypatch.setattr("app.services.vector_store.OpenAI", lambda api_key: created)
 
-    results = store.semantic_search("attention", k=3)
+    store.index_paper(make_paper(title=" ", abstract=" "))
 
-    assert collection.last_query == ([[0.25]], 3)
+    assert client.points == {}
+    assert store._bm25.doc_count == 0
+
+
+def test_hybrid_search_fuses_dense_and_sparse_results(tmp_path, monkeypatch) -> None:
+    client = FakeQdrantClient()
+    client.query_results["dense"] = [
+        SimpleNamespace(id="d1", payload={"paper_id": "p1", "title": "Dense One"}),
+        SimpleNamespace(id="d2", payload={"paper_id": "p2", "title": "Dense Two"}),
+    ]
+    client.query_results["sparse"] = [
+        SimpleNamespace(id="s1", payload={"paper_id": "p2", "title": "Sparse Two"}),
+        SimpleNamespace(id="s2", payload={"paper_id": "p3", "title": "Sparse Three"}),
+    ]
+    store = make_store(tmp_path, client)
+    store._bm25.upsert_document("p1", "attention")
+    monkeypatch.setattr(store, "_embed_texts", lambda texts: [[0.1] for _ in texts])
+
+    results = store.hybrid_search("attention", k=3)
+
+    assert [result["paper_id"] for result in results] == ["p2", "p1", "p3"]
+    assert results[0]["rank"] == 1
+    assert results[0]["score"] > results[1]["score"]
+
+
+def test_hybrid_search_falls_back_when_dense_fails(tmp_path, monkeypatch) -> None:
+    client = FakeQdrantClient()
+    client.query_results["sparse"] = [
+        SimpleNamespace(id="s1", payload={"paper_id": "p1", "title": "Sparse One"})
+    ]
+    store = make_store(tmp_path, client)
+    store._bm25.upsert_document("p1", "attention")
+
+    def fail_embedding(_texts):
+        raise RuntimeError("embedding unavailable")
+
+    monkeypatch.setattr(store, "_embed_texts", fail_embedding)
+
+    results = store.hybrid_search("attention", k=3)
+
     assert results == [
         {
             "paper_id": "p1",
-            "title": "Attention Is All You Need",
-            "distance": 0.12,
+            "title": "Sparse One",
+            "rank": 1,
+            "score": 1.0 / 61.0,
         }
     ]
 
 
-def test_index_paper_respects_embedding_model(monkeypatch):
+def test_init_collection_uses_dynamic_embedding_dimension(
+    tmp_path, monkeypatch
+) -> None:
+    client = FakeQdrantClient(exists=False)
+    store = make_store(tmp_path, client)
+    monkeypatch.setattr(
+        store,
+        "_embed_texts",
+        lambda texts: [[1.0, 2.0, 3.0] for _ in texts],
+    )
+
+    store.init_collection()
+
+    assert client.created is not None
+    assert client.created["vectors_config"]["dense"].size == 3
+    assert "sparse" in client.created["sparse_vectors_config"]
+
+
+def test_init_collection_rebuilds_bm25_when_counts_differ(tmp_path) -> None:
+    client = FakeQdrantClient()
+    point = FakePoint(
+        point_id="00000000-0000-0000-0000-000000000001",
+        payload={"paper_id": "p2", "title": "Paper Two", "text": "attention"},
+    )
+    client.points[point.id] = point
+    store = make_store(tmp_path, client)
+    store._bm25.upsert_document("p1", "old text")
+
+    store.init_collection()
+
+    assert store._bm25.doc_count == 1
+    assert store._bm25.validate(["p2"])
+    assert len(client.vector_updates) == 1
+
+
+def test_embed_texts_uses_configured_model(tmp_path, monkeypatch) -> None:
     captured = {}
 
     def create(model, input):
         captured["model"] = model
         captured["input"] = input
-        return fake_embedding_response(0.1)
+        return SimpleNamespace(data=[SimpleNamespace(embedding=[0.1, 0.2])])
 
-    store = make_store()
-    collection = FakeCollection()
-    store._client = FakeChromaClient(collection)
-    store._collection = collection
     created = SimpleNamespace(embeddings=SimpleNamespace(create=create))
-    monkeypatch.setattr("app.services.vector_store.OpenAI", lambda api_key: created)
-    paper = ParsedPaper(
-        paper_id="p3", title="Paper", filename="p3.pdf", abstract=" abstract."
-    )
+    monkeypatch.setattr("app.services.vector_store.OpenAI", lambda **_: created)
+    store = make_store(tmp_path)
 
-    store.index_paper(paper)
+    vectors = store._embed_texts(["attention"])
 
-    assert captured["model"] == EMBEDDING_MODEL
-    assert captured["input"] == " abstract."
+    assert vectors == [[0.1, 0.2]]
+    assert captured["model"] == settings.embedding_model
+    assert captured["input"] == ["attention"]
