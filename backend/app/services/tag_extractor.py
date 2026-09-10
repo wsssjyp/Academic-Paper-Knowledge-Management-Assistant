@@ -19,15 +19,18 @@ CHUNK_OVERLAP = 500
 
 def _build_openai_client() -> OpenAI:
     """Create an OpenAI client from application settings."""
-    return OpenAI(api_key=settings.openai_api_key)
+    return OpenAI(
+        api_key=settings.resolved_chat_api_key,
+        base_url=settings.chat_base_url,
+    )
 
 
 def _call_openai(client: OpenAI, text: str) -> dict | None:
-    """Send a chunk to GPT-4o with structured output and return parsed JSON."""
+    """Send a chunk to the configured chat model and return parsed JSON."""
     prompt = TAG_EXTRACTION_USER_TEMPLATE.format(text=text)
     try:
         response = client.chat.completions.create(
-            model="gpt-4o",
+            model=settings.chat_model,
             messages=[
                 {"role": "system", "content": TAG_EXTRACTION_SYSTEM},
                 {"role": "user", "content": prompt},

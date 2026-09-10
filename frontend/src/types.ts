@@ -70,7 +70,8 @@ export interface RecommendationExperiment {
 export interface RecommendationSource {
   paper_id: string
   title: string
-  distance: number
+  rank: number
+  score: number
 }
 
 export interface RecommendationReport {

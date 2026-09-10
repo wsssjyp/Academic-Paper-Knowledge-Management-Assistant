@@ -4,7 +4,7 @@
 
 构建一个 AI/ML 论文知识管理助手：
 
-> 用户上传论文 PDF → 自动解析 → 提取结构化标签 → 写入 Neo4j 知识图谱 + ChromaDB 向量索引 → 用户查询实验方向 → Agent 通过语义检索 + 图谱多跳查询生成结构化建议报告。
+> 用户上传论文 PDF → 自动解析 → 提取结构化标签 → 写入 Neo4j 知识图谱 + Qdrant 稠密/稀疏混合索引 → 用户查询实验方向 → Agent 通过混合检索 + 图谱多跳查询生成结构化建议报告。
 
 **AGENTS.md 是项目级事实源，但不负责描述模型内部推理过程。**
 
@@ -17,8 +17,9 @@
 | 后端 | FastAPI + Python 3.11+ |
 | 前端 | Vite + React 18 + Tailwind CSS + shadcn/ui + ReactFlow |
 | 图谱 | Neo4j Community 5.x，Bolt |
-| 向量库 | ChromaDB，持久化模式 |
-| LLM | OpenAI API |
+| 向量库 | Qdrant，dense + BM25 sparse named vectors |
+| Embedding | DeepSeek Embedding（OpenAI 兼容接口） |
+| LLM | OpenAI 兼容聊天接口，默认 DeepSeek |
 | PDF | PyMuPDF (fitz) |
 | 配置 | `.env` + Pydantic Settings |
 | 测试 | pytest + FastAPI TestClient + Playwright |
@@ -479,6 +480,10 @@ docs/phases/phase-N.md
 
 状态：已完成（2026-09-09）
 
+## 阶段 7 — Qdrant 混合检索升级
+
+状态：已完成（2026-09-10）
+
 ---
 
 # 15. 阶段任务执行模板
@@ -562,13 +567,14 @@ TagSet
   ↓
 ┌───────────────┐
 │               │
-Neo4j         ChromaDB
+Neo4j         Qdrant
+│            dense + BM25
 │               │
 └───────┬───────┘
         ↓
 用户实验方向问题
         ↓
-语义检索 Top-K
+混合检索 Top-K（RRF 融合）
         ↓
 图谱多跳查询
         ↓

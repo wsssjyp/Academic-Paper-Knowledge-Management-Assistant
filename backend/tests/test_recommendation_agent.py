@@ -13,7 +13,8 @@ def make_source():
     return RecommendationSource(
         paper_id="1706.03762",
         title="Attention Is All You Need",
-        distance=0.12,
+        rank=1,
+        score=0.032,
         context={
             "paper": {"paper_id": "1706.03762"},
             "edges": [

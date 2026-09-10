@@ -25,18 +25,19 @@ def client(monkeypatch):
 
 
 def test_recommendation_pipeline_returns_sources_and_report(client, monkeypatch) -> None:
-    semantic_results = [
+    hybrid_results = [
         {
             "paper_id": "1706.03762",
             "title": "Attention Is All You Need",
-            "distance": 0.12,
+            "rank": 1,
+            "score": 0.032,
         }
     ]
 
-    def fake_semantic_context(query, k):
+    def fake_hybrid_context(query, k):
         assert query == "高效序列建模"
         assert k == 5
-        return semantic_results
+        return hybrid_results
 
     async def fake_research_context(paper_id):
         return {
@@ -72,7 +73,7 @@ def test_recommendation_pipeline_returns_sources_and_report(client, monkeypatch)
             next_steps=["先复现基线。"],
         )
 
-    monkeypatch.setattr(vector_store, "semantic_search", fake_semantic_context)
+    monkeypatch.setattr(vector_store, "hybrid_search", fake_hybrid_context)
     monkeypatch.setattr(graph_store, "get_research_context", fake_research_context)
     monkeypatch.setattr(
         recommendations_router, "generate_recommendations", fake_generate
@@ -92,10 +93,10 @@ def test_recommendation_pipeline_returns_sources_and_report(client, monkeypatch)
 
 
 def test_recommendation_returns_404_when_no_papers(client, monkeypatch) -> None:
-    def fake_semantic_context(query, k):
+    def fake_hybrid_context(query, k):
         return []
 
-    monkeypatch.setattr(vector_store, "semantic_search", fake_semantic_context)
+    monkeypatch.setattr(vector_store, "hybrid_search", fake_hybrid_context)
 
     response = client.post(
         "/api/recommendations",

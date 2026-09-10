@@ -11,11 +11,12 @@ class RecommendationRequest(BaseModel):
 
 
 class RecommendationSource(BaseModel):
-    """A semantically retrieved paper and its graph context."""
+    """A hybrid-retrieved paper, its fused rank, and graph context."""
 
     paper_id: str
     title: str = ""
-    distance: float = 0.0
+    rank: int = 0
+    score: float = 0.0
     context: dict = Field(default_factory=dict)
 
 
