@@ -195,6 +195,13 @@ $env:RUN_QDRANT_INTEGRATION="1"
 python -m pytest tests/test_qdrant_integration.py -q
 ```
 
+真实 embedding API 可用性测试默认跳过，配置好 `EMBEDDING_API_KEY` 后启用：
+
+```powershell
+$env:RUN_EMBEDDING_API_TEST="1"
+python -m pytest tests/test_embedding_api.py -q
+```
+
 前端构建：
 
 ```powershell

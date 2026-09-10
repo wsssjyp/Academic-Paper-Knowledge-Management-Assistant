@@ -27,6 +27,7 @@ BM25 统计以 JSON 持久化，只保存全局文档频率、token ID 和 `chun
 | `backend/tests/test_bm25_index.py` | 新增 BM25 统计与原子写测试 |
 | `backend/tests/test_vector_store.py` | 改写为 Qdrant 混合检索 fake client 测试 |
 | `backend/tests/test_qdrant_integration.py` | 可选真实 Qdrant 集成测试，默认跳过 |
+| `backend/tests/test_embedding_api.py` | 可选真实 embedding API 可用性测试，默认跳过 |
 | `backend/tests/test_recommendation_api.py` | 更新混合检索与来源字段断言 |
 | `backend/tests/test_recommendation_agent.py` | 更新来源字段 fixture |
 | `frontend/src/types.ts` | 同步 `rank + score` |
@@ -59,5 +60,6 @@ BM25 统计以 JSON 持久化，只保存全局文档频率、token ID 和 `chun
 - 后端测试：`44 passed, 1 skipped, 3 warnings`
   - `python -m pytest tests -q -p no:langsmith -p no:cacheprovider --disable-warnings`
   - 跳过的测试为可选真实 Qdrant 集成测试，设置 `RUN_QDRANT_INTEGRATION=1` 后启用
+  - 跳过项同时包含可选 embedding API 可用性测试，设置 `RUN_EMBEDDING_API_TEST=1` 后启用
 - 前端构建：`npm run build` 通过
 - Qdrant 集成验证：待本机 Docker 启动后手动执行
