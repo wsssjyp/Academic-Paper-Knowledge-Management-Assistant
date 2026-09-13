@@ -4,37 +4,39 @@ import { Background, Controls, MiniMap, ReactFlow } from '@xyflow/react'
 import type { Edge, Node } from '@xyflow/react'
 import { useEffect, useMemo, useState } from 'react'
 import { getSubgraph } from '@/services/api'
-import type { SubgraphResponse } from '@/types'
+import type {
+  GraphEdge,
+  GraphRelationType,
+  SubgraphResponse,
+} from '@/types'
 import { EmptyState } from '@/components/EmptyState'
 import { Section } from '@/components/Section'
 import { Spinner } from '@/components/Spinner'
 
-const relationColors: Record<string, string> = {
+const relationColors: Record<GraphRelationType, string> = {
   BELONGS_TO: '#4f46e5',
   PROPOSES: '#7c3aed',
   COMPARES_WITH: '#f97316',
-  EVALUATED_ON: '#059669',
-  HAS_INNOVATION: '#0d9488',
-  ACHIEVES: '#db2777',
-  ON_DATASET: '#dc2626',
   IMPROVES_ON: '#0284c7',
 }
 
-function targetLabel(target: Record<string, unknown>) {
-  if (typeof target.name === 'string') return target.name
-  if (typeof target.summary === 'string') return target.summary
-  if (typeof target.metric_name === 'string') {
-    const value = typeof target.value === 'string' ? `：${target.value}` : ''
-    return `${target.metric_name}${value}`
-  }
-  return '节点'
+const allowedRelations = new Set<GraphRelationType>([
+  'BELONGS_TO',
+  'PROPOSES',
+  'COMPARES_WITH',
+  'IMPROVES_ON',
+])
+
+function isVisibleEdge(edge: GraphEdge) {
+  return allowedRelations.has(edge.type)
 }
 
-function targetBackground(target: Record<string, unknown>) {
-  if ('metric_name' in target) return '#fdf2f8'
-  if ('summary' in target) return '#f0fdfa'
-  if (typeof target.name === 'string') return '#eef2ff'
-  return '#f8fafc'
+function columnPosition(index: number, count: number, x: number) {
+  const gap = 104
+  return {
+    x,
+    y: (index - (count - 1) / 2) * gap,
+  }
 }
 
 export function GraphPanel({ paperId }: { paperId: string | null }) {
@@ -68,61 +70,89 @@ export function GraphPanel({ paperId }: { paperId: string | null }) {
     }
   }, [paperId])
 
-  const nodes = useMemo<Node[]>(() => {
-    if (!subgraph?.paper) return []
+  const graph = useMemo<{ nodes: Node[]; edges: Edge[] }>(() => {
+    if (!subgraph?.paper) return { nodes: [], edges: [] }
 
     const paperNode: Node = {
       id: 'paper',
       type: 'input',
       position: { x: 0, y: 0 },
-      data: { label: subgraph.paper.title },
+      data: {
+        label: (
+          <span className="block max-w-[190px] break-words text-center font-semibold">
+            {subgraph.paper.title}
+          </span>
+        ),
+      },
       style: {
         background: '#e0e7ff',
         border: '1px solid #6366f1',
         color: '#312e81',
         borderRadius: 8,
-        fontWeight: 600,
-        width: 220,
+        width: 230,
       },
     }
 
-    const targetNodes: Node[] = subgraph.edges.map((edge, index) => {
-      const angle = (Math.PI * 2 * index) / Math.max(subgraph.edges.length, 1)
-      const radius = 300
+    const visibleEdges = subgraph.edges.filter(isVisibleEdge)
+    const directionEdges = visibleEdges
+      .filter((edge) => edge.type === 'BELONGS_TO')
+      .slice(0, 5)
+    const methodEdges = visibleEdges
+      .filter((edge) => edge.type !== 'BELONGS_TO')
+      .slice(0, 4)
+    const layoutEdges = [...directionEdges, ...methodEdges]
+
+    const targetNodes: Node[] = layoutEdges.map((edge, index) => {
+      const directionIndex = directionEdges.indexOf(edge)
+      const methodIndex = methodEdges.indexOf(edge)
+      const isDirection = directionIndex >= 0
+      const position = isDirection
+        ? columnPosition(directionIndex, directionEdges.length, -360)
+        : columnPosition(methodIndex, methodEdges.length, 360)
+
       return {
         id: `target-${index}`,
         type: 'default',
-        position: {
-          x: Math.cos(angle) * radius,
-          y: Math.sin(angle) * radius,
+        position,
+        data: {
+          label: (
+            <span className="block max-w-[190px] break-words text-center">
+              <span className="block">{edge.target.name}</span>
+              {!isDirection ? (
+                <span className="mt-1 block text-[11px] font-normal text-neutral-500">
+                  引用 {edge.target.paper_count ?? 0} 篇
+                </span>
+              ) : null}
+            </span>
+          ),
         },
-        data: { label: targetLabel(edge.target) },
         style: {
-          background: targetBackground(edge.target),
-          border: '1px solid #cbd5e1',
+          background: isDirection ? '#eef2ff' : '#f8fafc',
+          border: `1px solid ${relationColors[edge.type]}`,
           color: '#0f172a',
           borderRadius: 8,
-          width: 190,
+          width: 220,
         },
       }
     })
 
-    return [paperNode, ...targetNodes]
-  }, [subgraph])
-
-  const edges = useMemo<Edge[]>(() => {
-    if (!subgraph?.paper) return []
-    return subgraph.edges.map((edge, index) => {
-      const color = relationColors[edge.type] ?? '#64748b'
+    const edges: Edge[] = layoutEdges.map((edge, index) => {
       return {
         id: `edge-${index}`,
         source: 'paper',
         target: `target-${index}`,
         label: edge.type,
-        type: 'smoothstep',
-        style: { stroke: color, strokeWidth: 2 },
+        type: 'straight',
+        style: { stroke: relationColors[edge.type], strokeWidth: 2 },
+        labelStyle: { fill: '#475569', fontSize: 11, fontWeight: 600 },
+        labelBgStyle: { fill: '#ffffff', fillOpacity: 0.9 },
       }
     })
+
+    return {
+      nodes: [paperNode, ...targetNodes],
+      edges,
+    }
   }, [subgraph])
 
   return (
@@ -139,7 +169,16 @@ export function GraphPanel({ paperId }: { paperId: string | null }) {
         <EmptyState icon={Network} label="暂无图谱数据" />
       ) : (
         <div className="h-[560px] w-full">
-          <ReactFlow nodes={nodes} edges={edges} fitView>
+          <ReactFlow
+            nodes={graph.nodes}
+            edges={graph.edges}
+            fitView
+            fitViewOptions={{ padding: 0.2 }}
+            nodesDraggable={false}
+            nodesConnectable={false}
+            minZoom={0.4}
+            maxZoom={1.2}
+          >
             <Background color="#e2e8f0" gap={18} />
             <Controls />
             <MiniMap pannable zoomable />
