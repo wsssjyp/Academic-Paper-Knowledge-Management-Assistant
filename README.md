@@ -1,6 +1,6 @@
 # 论文助手
 
-AI/ML 论文知识管理助手：上传论文 PDF 后自动解析文本、提取结构化标签，写入 Neo4j 知识图谱和 Qdrant 混合索引；用户提出实验方向后，系统通过稠密向量 + BM25 混合检索和图谱上下文生成结构化实验建议。
+AI/ML 论文知识管理助手：上传论文 PDF 后自动解析文本、提取结构化标签，写入 Neo4j 知识图谱和 Qdrant 混合索引；用户提出实验方向后，系统通过三层上下文记忆、Query Rewrite、稠密向量 + BM25 混合检索和图谱上下文生成结构化实验建议。
 
 ## 功能
 
@@ -8,8 +8,10 @@ AI/ML 论文知识管理助手：上传论文 PDF 后自动解析文本、提取
 - LLM 标签提取：研究方向、方法、数据集、创新点、实验结果
 - Neo4j 紧凑知识图谱：论文、方向、方法及关系；数据集、创新点和结果保存在 Paper 属性中
 - Qdrant 稠密向量 + BM25 稀疏向量混合检索，使用 RRF 融合排名
-- 实验建议 Agent：图谱上下文 + LLM 结构化建议报告
-- 前端界面：论文库、论文详情、知识图谱、实验建议
+- 实验建议工作台：thread 会话、追问、失败重试、来源绑定和结构化建议报告
+- 三层上下文记忆：最近消息、rolling summary、全局/thread 局部研究画像
+- 我的研究：手动画像字段、待确认自动建议、应用与忽略
+- 前端界面：论文库、论文详情、知识图谱、实验建议工作台
 
 ## 技术栈
 
@@ -18,6 +20,7 @@ AI/ML 论文知识管理助手：上传论文 PDF 后自动解析文本、提取
 - 向量库：Qdrant 单节点，dense + sparse named vectors
 - Embedding：阿里云百炼 `qwen3.7-text-embedding-flash`
 - LLM：OpenAI 兼容聊天接口，默认 DeepSeek
+- 会话存储：SQLite，`backend/data/recommendations.db`
 - 前端：Vite、React 18、Tailwind CSS、React Flow、lucide-react
 - 测试：pytest、FastAPI TestClient、Playwright
 
@@ -126,6 +129,15 @@ npm run dev
 | GET | `/api/papers` | 查询已入库论文 |
 | GET | `/api/graph/subgraph/{paper_id}` | 查询论文 1-hop 子图 |
 | POST | `/api/recommendations` | 根据研究问题生成实验建议 |
+| GET/POST | `/api/recommendation-threads` | 查询或创建建议 thread |
+| GET/PATCH/DELETE | `/api/recommendation-threads/{thread_id}` | 查询、重命名或删除 thread |
+| POST | `/api/recommendation-threads/{thread_id}/messages` | 发起追问或原地重试失败消息 |
+| PATCH | `/api/recommendation-threads/{thread_id}/profile` | 更新 thread 局部画像 |
+| GET/PATCH | `/api/research-profile` | 查询或手动更新全局研究画像 |
+| POST | `/api/research-profile/reset` | 重置全局研究画像 |
+| GET | `/api/research-profile/suggestions` | 查询待确认画像建议 |
+| POST | `/api/research-profile/suggestions/{id}/apply` | 应用画像建议 |
+| POST | `/api/research-profile/suggestions/{id}/ignore` | 忽略画像建议 |
 
 推荐请求示例：
 
@@ -177,6 +189,12 @@ Method -[:IMPROVES_ON]-> Method
 
 `Dataset`、`Innovation`、`Result` 不再创建节点。相关信息保存在 Paper 的 `raw_keywords`、`directions`、`proposed_methods`、`compared_methods`、`innovations`、`datasets`、`result_summaries` 和 `method_improvements` 属性中。推荐接口在 Neo4j 缺少图谱上下文时会使用 Qdrant 的 title 和 abstract 降级生成建议。
 
+## 会话与记忆
+
+推荐工作台使用 SQLite 持久化 thread、消息、rolling summary、全局研究画像和待确认画像建议。生成追问时加载最近 6 轮消息、thread summary 和研究画像，先执行 Query Rewrite，再复用 Qdrant + Neo4j 检索上下文。每 4 轮尝试更新一次 rolling summary；摘要失败不会阻断主报告。
+
+上一轮来源只影响 Query Rewrite，不会作为本轮实验证据。主报告中的 `related_papers` 会在后端按本轮来源做代码级校验并裁剪。
+
 ## 测试
 
 后端：
@@ -216,7 +234,7 @@ npm run test:e2e
 
 ## 项目状态
 
-阶段 1 至阶段 8 已完成：
+阶段 1 至阶段 9 已完成：
 
 1. 后端骨架 + PDF 解析
 2. 标签提取
@@ -226,5 +244,6 @@ npm run test:e2e
 6. 测试 + 打磨
 7. Qdrant 混合检索升级
 8. 知识图谱 v2
+9. 实验建议工作台与上下文记忆
 
 更详细的阶段记录见 `docs/phases/`。项目实施规范与多 Agent 工作约定见 `AGENTS.md`。

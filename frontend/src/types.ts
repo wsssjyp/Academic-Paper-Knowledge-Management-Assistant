@@ -114,3 +114,100 @@ export interface RecommendationResponse {
   sources: RecommendationSource[]
   report: RecommendationReport
 }
+
+export type WorkspaceKey = 'library' | 'recommendations' | 'research'
+
+export type MessageRole = 'user' | 'assistant'
+export type MessageStatus = 'pending' | 'completed' | 'failed'
+
+export interface MessageRecord {
+  id: string
+  thread_id: string
+  role: MessageRole
+  content: string
+  status: MessageStatus
+  report?: RecommendationReport | null
+  sources: RecommendationSource[]
+  memory: Record<string, unknown> | null
+  rewritten_query?: string | null
+  error?: string | null
+  reply_to_message_id?: string | null
+  created_at: string
+}
+
+export interface ThreadProfile {
+  research_directions?: string[]
+  resources?: string[]
+  data_constraints?: string[]
+  method_preferences?: string[]
+  fixed_papers?: string[]
+  custom_fields?: Record<string, string>
+  field_sources?: Record<string, unknown>
+}
+
+export interface ThreadRecord {
+  id: string
+  title: string
+  summary: string
+  summary_updated_at?: string | null
+  thread_profile: ThreadProfile
+  created_at: string
+  updated_at: string
+}
+
+export interface ThreadDetailResponse {
+  thread: ThreadRecord
+  messages: MessageRecord[]
+}
+
+export interface ThreadMessageRequest {
+  content?: string
+  top_k?: number
+  retry_message_id?: string
+}
+
+export interface RecommendationTurnResponse {
+  thread: ThreadRecord
+  user_message: MessageRecord
+  assistant_message?: MessageRecord | null
+  sources: RecommendationSource[]
+  report?: RecommendationReport | null
+  memory: Record<string, unknown> | null
+  error?: string | null
+}
+
+export interface ResearchProfile {
+  id?: string
+  user_id?: string | null
+  research_directions: string[]
+  resources: string[]
+  data_constraints: string[]
+  method_preferences: string[]
+  fixed_papers: string[]
+  custom_fields: Record<string, string>
+  field_sources: Record<string, unknown>
+  updated_at?: string | null
+}
+
+export type ResearchProfilePatch = Partial<
+  Pick<
+    ResearchProfile,
+    | 'research_directions'
+    | 'resources'
+    | 'data_constraints'
+    | 'method_preferences'
+    | 'fixed_papers'
+    | 'custom_fields'
+  >
+>
+
+export interface ProfileSuggestion {
+  id: string
+  field_key: string
+  value: unknown
+  value_json?: unknown
+  source_thread_id?: string | null
+  source_message_id?: string | null
+  status: 'pending' | 'applied' | 'ignored'
+  created_at: string
+}
