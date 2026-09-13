@@ -50,9 +50,11 @@ def test_upload_pipeline_writes_graph_and_vector(
 
     def fake_extract_tags(paper):
         return TagSet(
+            raw_keywords=["NLP"],
             directions=["Natural Language Processing"],
             proposed_methods=["Transformer"],
             datasets=["WMT14"],
+            result_summaries=["WMT14 | BLEU | 28.4"],
         )
 
     async def fake_create_paper(paper, tags):
@@ -74,6 +76,8 @@ def test_upload_pipeline_writes_graph_and_vector(
     assert response.status_code == 200
     body = response.json()
     assert body["tags"]["directions"] == ["Natural Language Processing"]
+    assert body["tags"]["raw_keywords"] == ["NLP"]
+    assert body["tags"]["result_summaries"] == ["WMT14 | BLEU | 28.4"]
     assert len(graph_calls) == 1
     assert len(vector_calls) == 1
     assert graph_calls[0][0].paper_id == body["paper_id"]
@@ -148,7 +152,10 @@ def test_graph_subgraph_endpoint(monkeypatch, client) -> None:
         return {
             "paper": {"paper_id": paper_id, "title": "Attention Is All You Need"},
             "edges": [
-                {"type": "PROPOSES", "target": {"name": "Transformer"}}
+                {
+                    "type": "PROPOSES",
+                    "target": {"name": "Transformer", "paper_count": 12},
+                }
             ],
         }
 
@@ -162,8 +169,27 @@ def test_graph_subgraph_endpoint(monkeypatch, client) -> None:
     body = response.json()
     assert body["paper"]["paper_id"] == "1706.03762"
     assert body["edges"] == [
-        {"type": "PROPOSES", "target": {"name": "Transformer"}}
+        {
+            "type": "PROPOSES",
+            "target": {"name": "Transformer", "paper_count": 12},
+        }
     ]
+
+
+def test_graph_subgraph_endpoint_returns_404_for_unknown_paper(
+    monkeypatch, client
+) -> None:
+    async def fake_subgraph(_paper_id):
+        return {"paper": None, "edges": []}
+
+    monkeypatch.setattr(
+        "app.services.graph_store.graph_store.get_paper_subgraph", fake_subgraph
+    )
+
+    response = client.get("/api/graph/subgraph/missing")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Paper not found: missing"
 
 
 def test_list_papers_endpoint(monkeypatch, client) -> None:
@@ -176,6 +202,17 @@ def test_list_papers_endpoint(monkeypatch, client) -> None:
             "abstract": "Sequence transduction with attention.",
             "arxiv_id": "1706.03762",
             "filename": "1706.03762.pdf",
+            "tags": {
+                "directions": ["Natural Language Processing"],
+                "proposed_methods": ["Transformer"],
+                "compared_methods": ["LSTM"],
+                "datasets": ["WMT14"],
+                "innovations": ["self-attention"],
+                "result_summaries": ["WMT14 | BLEU | 28.4"],
+                "raw_keywords": ["NLP"],
+                "results": [],
+                "method_improvements": [],
+            },
         }
     ]
 
@@ -194,3 +231,7 @@ def test_list_papers_endpoint(monkeypatch, client) -> None:
     assert body[0]["paper_id"] == papers[0]["paper_id"]
     assert body[0]["title"] == papers[0]["title"]
     assert body[0]["filename"] == papers[0]["filename"]
+    assert body[0]["tags"]["directions"] == ["Natural Language Processing"]
+    assert body[0]["tags"]["compared_methods"] == ["LSTM"]
+    assert body[0]["tags"]["result_summaries"] == ["WMT14 | BLEU | 28.4"]
+    assert body[0]["tags"]["raw_keywords"] == ["NLP"]

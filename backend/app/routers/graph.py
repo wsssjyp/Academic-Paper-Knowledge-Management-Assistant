@@ -12,6 +12,7 @@ async def get_subgraph(paper_id: str) -> dict:
     """返回某论文的 1-hop 邻域子图 JSON。
 
     包含中心 Paper 节点的全部属性，以及所有出边的类型和目标节点信息。
+    Method 目标节点附带跨论文引用次数 paper_count。
     """
     subgraph = await graph_store.get_paper_subgraph(paper_id)
     if subgraph["paper"] is None:

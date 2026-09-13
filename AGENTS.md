@@ -484,6 +484,10 @@ docs/phases/phase-N.md
 
 状态：已完成（2026-09-10）
 
+## 阶段 8 — 知识图谱 v2
+
+状态：已完成（2026-09-13）
+
 ---
 
 # 15. 阶段任务执行模板
@@ -525,9 +529,6 @@ docs/phases/phase-N.md
 Paper
 Direction
 Method
-Dataset
-Innovation
-Result
 ```
 
 ### 关系
@@ -536,11 +537,20 @@ Result
 Paper -[:BELONGS_TO]-> Direction
 Paper -[:PROPOSES]-> Method
 Paper -[:COMPARES_WITH]-> Method
-Paper -[:EVALUATED_ON]-> Dataset
-Paper -[:HAS_INNOVATION]-> Innovation
-Paper -[:ACHIEVES]-> Result
-Result -[:ON_DATASET]-> Dataset
 Method -[:IMPROVES_ON]-> Method
+```
+
+`Dataset`、`Innovation`、`Result` 不再创建图谱节点，相关信息保存在 `Paper` 属性中：
+
+```text
+raw_keywords
+directions
+proposed_methods
+compared_methods
+innovations
+datasets
+result_summaries
+method_improvements
 ```
 
 ---

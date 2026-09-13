@@ -296,10 +296,12 @@ class VectorStore:
         )
         output: list[dict] = []
         for rank, (paper_id, score) in enumerate(ordered[:k], start=1):
+            detail = details[paper_id]
             output.append(
                 {
                     "paper_id": paper_id,
-                    "title": details[paper_id].get("title", ""),
+                    "title": detail.get("title", ""),
+                    "abstract": detail.get("abstract", ""),
                     "rank": rank,
                     "score": score,
                 }
@@ -312,6 +314,7 @@ class VectorStore:
         return {
             "paper_id": str(payload.get("paper_id") or point.id),
             "title": str(payload.get("title", "")),
+            "abstract": str(payload.get("abstract") or payload.get("text", "")),
         }
 
     @staticmethod
@@ -327,6 +330,7 @@ class VectorStore:
         return {
             "paper_id": paper.paper_id,
             "title": paper.title,
+            "abstract": paper.abstract,
             "authors": paper.authors,
             "year": paper.year,
             "arxiv_id": paper.arxiv_id,

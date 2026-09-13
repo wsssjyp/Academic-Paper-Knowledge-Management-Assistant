@@ -9,9 +9,6 @@ class NodeLabel(StrEnum):
     PAPER = "Paper"
     DIRECTION = "Direction"
     METHOD = "Method"
-    DATASET = "Dataset"
-    INNOVATION = "Innovation"
-    RESULT = "Result"
 
 
 class RelationType(StrEnum):
@@ -20,8 +17,4 @@ class RelationType(StrEnum):
     BELONGS_TO = "BELONGS_TO"
     PROPOSES = "PROPOSES"
     COMPARES_WITH = "COMPARES_WITH"
-    EVALUATED_ON = "EVALUATED_ON"
-    HAS_INNOVATION = "HAS_INNOVATION"
-    ACHIEVES = "ACHIEVES"
-    ON_DATASET = "ON_DATASET"
     IMPROVES_ON = "IMPROVES_ON"

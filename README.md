@@ -6,7 +6,7 @@ AI/ML 论文知识管理助手：上传论文 PDF 后自动解析文本、提取
 
 - PDF 上传、文本解析、元数据与去重
 - LLM 标签提取：研究方向、方法、数据集、创新点、实验结果
-- Neo4j 知识图谱：论文、方法、方向、数据集、结果及关系
+- Neo4j 紧凑知识图谱：论文、方向、方法及关系；数据集、创新点和结果保存在 Paper 属性中
 - Qdrant 稠密向量 + BM25 稀疏向量混合检索，使用 RRF 融合排名
 - 实验建议 Agent：图谱上下文 + LLM 结构化建议报告
 - 前端界面：论文库、论文详情、知识图谱、实验建议
@@ -163,7 +163,7 @@ sparse : BM25 权重生成的稀疏向量
 节点：
 
 ```text
-Paper Direction Method Dataset Innovation Result
+Paper Direction Method
 ```
 
 主要关系：
@@ -172,12 +172,10 @@ Paper Direction Method Dataset Innovation Result
 Paper -[:BELONGS_TO]-> Direction
 Paper -[:PROPOSES]-> Method
 Paper -[:COMPARES_WITH]-> Method
-Paper -[:EVALUATED_ON]-> Dataset
-Paper -[:HAS_INNOVATION]-> Innovation
-Paper -[:ACHIEVES]-> Result
-Result -[:ON_DATASET]-> Dataset
 Method -[:IMPROVES_ON]-> Method
 ```
+
+`Dataset`、`Innovation`、`Result` 不再创建节点。相关信息保存在 Paper 的 `raw_keywords`、`directions`、`proposed_methods`、`compared_methods`、`innovations`、`datasets`、`result_summaries` 和 `method_improvements` 属性中。推荐接口在 Neo4j 缺少图谱上下文时会使用 Qdrant 的 title 和 abstract 降级生成建议。
 
 ## 测试
 
@@ -218,7 +216,7 @@ npm run test:e2e
 
 ## 项目状态
 
-阶段 1 至阶段 7 已完成：
+阶段 1 至阶段 8 已完成：
 
 1. 后端骨架 + PDF 解析
 2. 标签提取
@@ -227,5 +225,6 @@ npm run test:e2e
 5. 前端界面
 6. 测试 + 打磨
 7. Qdrant 混合检索升级
+8. 知识图谱 v2
 
 更详细的阶段记录见 `docs/phases/`。项目实施规范与多 Agent 工作约定见 `AGENTS.md`。

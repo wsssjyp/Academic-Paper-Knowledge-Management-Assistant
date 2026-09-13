@@ -1,15 +1,25 @@
+export interface ResultItem {
+  metric_name: string
+  value: string
+  dataset: string
+}
+
+export interface MethodImprovement {
+  improved_method: string
+  baseline_method: string
+  description: string
+}
+
 export interface TagSet {
+  raw_keywords: string[]
   directions: string[]
   proposed_methods: string[]
   compared_methods: string[]
   datasets: string[]
   innovations: string[]
-  results: Array<{ metric_name: string; value: string; dataset: string }>
-  method_improvements: Array<{
-    improved_method: string
-    baseline_method: string
-    description: string
-  }>
+  result_summaries: string[]
+  results: ResultItem[]
+  method_improvements: MethodImprovement[]
 }
 
 export interface UploadedPaper {
@@ -28,11 +38,18 @@ export interface UploadedPaper {
 }
 
 export interface GraphTarget {
-  [key: string]: unknown
+  name: string
+  paper_count?: number
 }
 
+export type GraphRelationType =
+  | 'BELONGS_TO'
+  | 'PROPOSES'
+  | 'COMPARES_WITH'
+  | 'IMPROVES_ON'
+
 export interface GraphEdge {
-  type: string
+  type: GraphRelationType
   target: GraphTarget
 }
 
@@ -44,7 +61,14 @@ export interface GraphPaper {
   abstract: string
   arxiv_id: string | null
   filename: string
-  tags?: TagSet | null
+  raw_keywords: string[]
+  directions: string[]
+  proposed_methods: string[]
+  compared_methods: string[]
+  innovations: string[]
+  datasets: string[]
+  result_summaries: string[]
+  method_improvements: MethodImprovement[]
 }
 
 export interface SubgraphResponse {
@@ -70,8 +94,12 @@ export interface RecommendationExperiment {
 export interface RecommendationSource {
   paper_id: string
   title: string
+  abstract: string
   rank: number
   score: number
+  graph_context_available: boolean
+  retrieval_context: Record<string, unknown>
+  context: Record<string, unknown>
 }
 
 export interface RecommendationReport {

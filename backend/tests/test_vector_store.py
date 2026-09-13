@@ -88,6 +88,7 @@ def test_index_paper_upserts_dense_and_sparse(tmp_path, monkeypatch) -> None:
     assert set(point.vector) == {"dense", "sparse"}
     assert point.payload["paper_id"] == "p1"
     assert point.payload["text"] == "Paper attention"
+    assert point.payload["abstract"] == "attention"
     assert store._bm25.doc_count == 1
     assert len(client.vector_updates) == 1
 
@@ -110,12 +111,40 @@ def test_index_paper_skips_blank_text(tmp_path, monkeypatch) -> None:
 def test_hybrid_search_fuses_dense_and_sparse_results(tmp_path, monkeypatch) -> None:
     client = FakeQdrantClient()
     client.query_results["dense"] = [
-        SimpleNamespace(id="d1", payload={"paper_id": "p1", "title": "Dense One"}),
-        SimpleNamespace(id="d2", payload={"paper_id": "p2", "title": "Dense Two"}),
+        SimpleNamespace(
+            id="d1",
+            payload={
+                "paper_id": "p1",
+                "title": "Dense One",
+                "abstract": "Dense abstract one",
+            },
+        ),
+        SimpleNamespace(
+            id="d2",
+            payload={
+                "paper_id": "p2",
+                "title": "Dense Two",
+                "abstract": "Dense abstract two",
+            },
+        ),
     ]
     client.query_results["sparse"] = [
-        SimpleNamespace(id="s1", payload={"paper_id": "p2", "title": "Sparse Two"}),
-        SimpleNamespace(id="s2", payload={"paper_id": "p3", "title": "Sparse Three"}),
+        SimpleNamespace(
+            id="s1",
+            payload={
+                "paper_id": "p2",
+                "title": "Sparse Two",
+                "abstract": "Sparse abstract two",
+            },
+        ),
+        SimpleNamespace(
+            id="s2",
+            payload={
+                "paper_id": "p3",
+                "title": "Sparse Three",
+                "abstract": "Sparse abstract three",
+            },
+        ),
     ]
     store = make_store(tmp_path, client)
     store._bm25.upsert_document("p1", "attention")
@@ -126,6 +155,7 @@ def test_hybrid_search_fuses_dense_and_sparse_results(tmp_path, monkeypatch) -> 
     assert [result["paper_id"] for result in results] == ["p2", "p1", "p3"]
     assert results[0]["rank"] == 1
     assert results[0]["score"] > results[1]["score"]
+    assert results[0]["abstract"] == "Dense abstract two"
 
 
 def test_hybrid_search_falls_back_when_dense_fails(tmp_path, monkeypatch) -> None:
@@ -147,6 +177,7 @@ def test_hybrid_search_falls_back_when_dense_fails(tmp_path, monkeypatch) -> Non
         {
             "paper_id": "p1",
             "title": "Sparse One",
+            "abstract": "",
             "rank": 1,
             "score": 1.0 / 61.0,
         }

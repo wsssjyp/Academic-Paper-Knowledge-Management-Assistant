@@ -15,8 +15,11 @@ class RecommendationSource(BaseModel):
 
     paper_id: str
     title: str = ""
+    abstract: str = ""
     rank: int = 0
     score: float = 0.0
+    graph_context_available: bool = False
+    retrieval_context: dict = Field(default_factory=dict)
     context: dict = Field(default_factory=dict)
 
 
