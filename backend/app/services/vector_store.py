@@ -21,6 +21,15 @@ EMBEDDING_MODEL = settings.embedding_model
 RRF_RANK_CONSTANT = 60
 SPARSE_VECTOR_NAME = "sparse"
 DENSE_VECTOR_NAME = "dense"
+TAG_LIST_FIELDS = (
+    "directions",
+    "proposed_methods",
+    "compared_methods",
+    "datasets",
+    "result_summaries",
+    "innovations",
+    "raw_keywords",
+)
 
 
 def _build_embedding_client() -> OpenAI:
@@ -29,6 +38,27 @@ def _build_embedding_client() -> OpenAI:
         api_key=settings.resolved_embedding_api_key,
         base_url=settings.resolved_embedding_base_url,
     )
+
+
+def _empty_tags() -> dict[str, list[str]]:
+    return {field: [] for field in TAG_LIST_FIELDS}
+
+
+def _normalize_tags(value: object) -> dict[str, list[str]]:
+    if not isinstance(value, dict):
+        return _empty_tags()
+    output: dict[str, list[str]] = {}
+    for field in TAG_LIST_FIELDS:
+        raw_items = value.get(field)
+        if not isinstance(raw_items, list):
+            output[field] = []
+            continue
+        output[field] = [
+            item.strip()
+            for item in raw_items
+            if isinstance(item, str) and item.strip()
+        ]
+    return output
 
 
 class VectorStore:
@@ -285,7 +315,11 @@ class VectorStore:
         for results in (dense_results, sparse_results):
             for rank, result in enumerate(results, start=1):
                 paper_id = result["paper_id"]
-                details.setdefault(paper_id, result)
+                current = details.setdefault(paper_id, result)
+                current_tags = current.get("tags") or {}
+                result_tags = result.get("tags") or {}
+                if not any(current_tags.values()) and any(result_tags.values()):
+                    current["tags"] = result_tags
                 scores[paper_id] = scores.get(paper_id, 0.0) + (
                     1.0 / (RRF_RANK_CONSTANT + rank)
                 )
@@ -302,6 +336,7 @@ class VectorStore:
                     "paper_id": paper_id,
                     "title": detail.get("title", ""),
                     "abstract": detail.get("abstract", ""),
+                    "tags": detail.get("tags") or _empty_tags(),
                     "rank": rank,
                     "score": score,
                 }
@@ -315,6 +350,7 @@ class VectorStore:
             "paper_id": str(payload.get("paper_id") or point.id),
             "title": str(payload.get("title", "")),
             "abstract": str(payload.get("abstract") or payload.get("text", "")),
+            "tags": _normalize_tags(payload.get("tags")),
         }
 
     @staticmethod
@@ -335,6 +371,11 @@ class VectorStore:
             "year": paper.year,
             "arxiv_id": paper.arxiv_id,
             "text": text,
+            "tags": (
+                _normalize_tags(paper.tags.model_dump())
+                if paper.tags is not None
+                else _empty_tags()
+            ),
         }
 
     @staticmethod

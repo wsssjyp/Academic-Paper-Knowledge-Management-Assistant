@@ -6,7 +6,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import graph, papers, recommendations
+from app.routers import (
+    graph,
+    papers,
+    recommendation_threads,
+    recommendations,
+    research_profile,
+)
+from app.services.conversation_store import conversation_store
 
 logging.basicConfig(
     level=logging.INFO,
@@ -31,6 +38,8 @@ app.add_middleware(
 app.include_router(papers.router)
 app.include_router(graph.router)
 app.include_router(recommendations.router)
+app.include_router(recommendation_threads.router)
+app.include_router(research_profile.router)
 
 
 @app.on_event("startup")
@@ -38,6 +47,12 @@ async def startup() -> None:
     """Ensure required directories and services are initialized on startup."""
     settings.upload_path.mkdir(parents=True, exist_ok=True)
     logger.info("Upload directory: %s", settings.upload_path)
+
+    try:
+        conversation_store.init_schema()
+    except Exception:
+        logger.exception("SQLite recommendation store initialization failed")
+        raise
 
     from app.services.graph_store import graph_store
     from app.services.vector_store import vector_store

@@ -2,7 +2,7 @@ import threading
 from types import SimpleNamespace
 
 from app.config import settings
-from app.models.paper import ParsedPaper
+from app.models.paper import ParsedPaper, TagSet
 from app.services.bm25_index import Bm25Index
 from app.services.vector_store import VectorStore
 
@@ -89,8 +89,42 @@ def test_index_paper_upserts_dense_and_sparse(tmp_path, monkeypatch) -> None:
     assert point.payload["paper_id"] == "p1"
     assert point.payload["text"] == "Paper attention"
     assert point.payload["abstract"] == "attention"
+    assert point.payload["tags"]["directions"] == []
     assert store._bm25.doc_count == 1
     assert len(client.vector_updates) == 1
+
+
+def test_index_paper_persists_structured_tags(tmp_path, monkeypatch) -> None:
+    client = FakeQdrantClient()
+    store = make_store(tmp_path, client)
+    monkeypatch.setattr(
+        store,
+        "_embed_texts",
+        lambda texts: [[0.1, 0.2] for _ in texts],
+    )
+    paper = make_paper()
+    paper.tags = TagSet(
+        directions=["GraphRAG"],
+        proposed_methods=["Hybrid Retrieval"],
+        compared_methods=["Dense Retrieval"],
+        datasets=["HotpotQA"],
+        result_summaries=["HotpotQA | F1 | 70"],
+        innovations=["RRF fusion"],
+        raw_keywords=["retrieval"],
+    )
+
+    store.index_paper(paper)
+
+    point = next(iter(client.points.values()))
+    assert point.payload["tags"] == {
+        "directions": ["GraphRAG"],
+        "proposed_methods": ["Hybrid Retrieval"],
+        "compared_methods": ["Dense Retrieval"],
+        "datasets": ["HotpotQA"],
+        "result_summaries": ["HotpotQA | F1 | 70"],
+        "innovations": ["RRF fusion"],
+        "raw_keywords": ["retrieval"],
+    }
 
 
 def test_index_paper_skips_blank_text(tmp_path, monkeypatch) -> None:
@@ -117,6 +151,7 @@ def test_hybrid_search_fuses_dense_and_sparse_results(tmp_path, monkeypatch) -> 
                 "paper_id": "p1",
                 "title": "Dense One",
                 "abstract": "Dense abstract one",
+                "tags": {"directions": ["Retrieval"]},
             },
         ),
         SimpleNamespace(
@@ -125,6 +160,7 @@ def test_hybrid_search_fuses_dense_and_sparse_results(tmp_path, monkeypatch) -> 
                 "paper_id": "p2",
                 "title": "Dense Two",
                 "abstract": "Dense abstract two",
+                "tags": {"directions": ["Retrieval"]},
             },
         ),
     ]
@@ -156,6 +192,7 @@ def test_hybrid_search_fuses_dense_and_sparse_results(tmp_path, monkeypatch) -> 
     assert results[0]["rank"] == 1
     assert results[0]["score"] > results[1]["score"]
     assert results[0]["abstract"] == "Dense abstract two"
+    assert results[0]["tags"]["directions"] == ["Retrieval"]
 
 
 def test_hybrid_search_falls_back_when_dense_fails(tmp_path, monkeypatch) -> None:
@@ -178,6 +215,15 @@ def test_hybrid_search_falls_back_when_dense_fails(tmp_path, monkeypatch) -> Non
             "paper_id": "p1",
             "title": "Sparse One",
             "abstract": "",
+            "tags": {
+                "directions": [],
+                "proposed_methods": [],
+                "compared_methods": [],
+                "datasets": [],
+                "result_summaries": [],
+                "innovations": [],
+                "raw_keywords": [],
+            },
             "rank": 1,
             "score": 1.0 / 61.0,
         }

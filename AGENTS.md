@@ -18,6 +18,7 @@
 | 前端 | Vite + React 18 + Tailwind CSS + shadcn/ui + ReactFlow |
 | 图谱 | Neo4j Community 5.x，Bolt |
 | 向量库 | Qdrant，dense + BM25 sparse named vectors |
+| 会话存储 | SQLite，推荐 thread、消息、滚动摘要、研究画像和待确认建议 |
 | Embedding | 阿里云百炼 qwen3.7-text-embedding-flash（OpenAI 兼容接口） |
 | LLM | OpenAI 兼容聊天接口，默认 DeepSeek |
 | PDF | PyMuPDF (fitz) |
@@ -488,6 +489,10 @@ docs/phases/phase-N.md
 
 状态：已完成（2026-09-13）
 
+## 阶段 9 — 实验建议工作台与上下文记忆
+
+状态：已完成（2026-09-13）
+
 ---
 
 # 15. 阶段任务执行模板
@@ -584,6 +589,10 @@ Neo4j         Qdrant
         ↓
 用户实验方向问题
         ↓
+加载 thread 最近消息 / rolling summary / 全局画像 / thread 局部画像
+        ↓
+Query Rewrite
+        ↓
 混合检索 Top-K（RRF 融合）
         ↓
 图谱多跳查询
@@ -593,6 +602,10 @@ Neo4j         Qdrant
 LLM
         ↓
 实验建议报告
+        ↓
+SQLite 持久化 thread / message / memory
+        ↓
+提取待确认研究画像建议
 ```
 
 ---
