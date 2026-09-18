@@ -835,6 +835,25 @@ class RunRepository(BaseAgentRepository):
             ).fetchone()
         return self._row_to_record(row)
 
+    def update_mode(self, run_id: str, mode: str) -> RunRecord | None:
+        """Persist the mode selected by the Router."""
+        with self.database.write() as connection:
+            cursor = connection.execute(
+                """
+                UPDATE runs
+                SET mode = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (mode, _timestamp(), run_id),
+            )
+            if cursor.rowcount == 0:
+                return None
+            row = connection.execute(
+                "SELECT * FROM runs WHERE id = ?",
+                (run_id,),
+            ).fetchone()
+        return self._row_to_record(row)
+
     def transition(
         self,
         run_id: str,
@@ -1295,6 +1314,18 @@ class ToolCallRepository(BaseAgentRepository):
                 ORDER BY created_at ASC, id ASC
                 """,
                 (run_id,),
+            ).fetchall()
+        return [self._row_to_record(row) for row in rows]
+
+    def list_by_step(self, step_id: str) -> list[ToolCallRecord]:
+        with self.database.read() as connection:
+            rows = connection.execute(
+                """
+                SELECT * FROM tool_calls
+                WHERE step_id = ?
+                ORDER BY attempt ASC, created_at ASC, id ASC
+                """,
+                (step_id,),
             ).fetchall()
         return [self._row_to_record(row) for row in rows]
 

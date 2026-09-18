@@ -51,6 +51,14 @@ class Settings(BaseSettings):
     agent_db_path: str = "./data/agent.db"
     agent_worker_concurrency: int = 1
     agent_worker_poll_interval: float = 0.05
+    agent_max_steps: int = 8
+    agent_max_iterations: int = 12
+    agent_max_tool_calls: int = 20
+    agent_max_replans: int = 1
+    agent_max_time_ms: int = 120_000
+    agent_max_tokens: int = 20_000
+    agent_max_cost: float = 1.0
+    agent_context_char_budget: int = 16_000
     memory_recent_rounds: int = 6
     memory_summary_interval: int = 4
     recommendation_context_char_budget: int = 16000

@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.agent.orchestrator import agent_orchestrator
 from app.routers import (
     graph,
     papers,
@@ -58,6 +59,7 @@ async def startup() -> None:
 
     try:
         agent_store.init_schema()
+        agent_worker.handler = agent_orchestrator.run
         await agent_worker.start()
     except Exception:
         logger.exception("SQLite agent store or worker initialization failed")
