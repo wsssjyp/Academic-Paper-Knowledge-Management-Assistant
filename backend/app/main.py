@@ -13,6 +13,8 @@ from app.routers import (
     recommendations,
     research_profile,
 )
+from app.repositories.agent import agent_store
+from app.services.agent_worker import agent_worker
 from app.services.conversation_store import conversation_store
 
 logging.basicConfig(
@@ -54,6 +56,13 @@ async def startup() -> None:
         logger.exception("SQLite recommendation store initialization failed")
         raise
 
+    try:
+        agent_store.init_schema()
+        await agent_worker.start()
+    except Exception:
+        logger.exception("SQLite agent store or worker initialization failed")
+        raise
+
     from app.services.graph_store import graph_store
     from app.services.vector_store import vector_store
 
@@ -63,6 +72,12 @@ async def startup() -> None:
     except Exception as exc:
         logger.error("Qdrant initialization failed: %s", exc)
     logger.info("Neo4j schema and Qdrant collection initialization finished")
+
+
+@app.on_event("shutdown")
+async def shutdown() -> None:
+    """Stop in-process Agent workers before the application exits."""
+    await agent_worker.stop()
 
 
 @app.get("/api/health")

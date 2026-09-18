@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # Storage
     upload_dir: str = "./uploads"
     recommendations_db_path: str = "./data/recommendations.db"
+    agent_db_path: str = "./data/agent.db"
+    agent_worker_concurrency: int = 1
+    agent_worker_poll_interval: float = 0.05
     memory_recent_rounds: int = 6
     memory_summary_interval: int = 4
     recommendation_context_char_budget: int = 16000
@@ -84,6 +87,11 @@ class Settings(BaseSettings):
     def recommendation_db_path(self) -> Path:
         """Absolute path to the recommendation SQLite database."""
         return Path(self.recommendations_db_path).resolve()
+
+    @property
+    def resolved_agent_db_path(self) -> Path:
+        """Absolute path to the autonomous Agent SQLite database."""
+        return Path(self.agent_db_path).resolve()
 
 
 settings = Settings()
