@@ -115,7 +115,11 @@ export interface RecommendationResponse {
   report: RecommendationReport
 }
 
-export type WorkspaceKey = 'library' | 'recommendations' | 'research'
+export type WorkspaceKey =
+  | 'library'
+  | 'agent'
+  | 'recommendations'
+  | 'research'
 
 export type MessageRole = 'user' | 'assistant'
 export type MessageStatus = 'pending' | 'completed' | 'failed'
@@ -209,5 +213,224 @@ export interface ProfileSuggestion {
   source_thread_id?: string | null
   source_message_id?: string | null
   status: 'pending' | 'applied' | 'ignored'
+  created_at: string
+}
+
+export type AgentMode =
+  | 'fixed'
+  | 'react'
+  | 'plan_execute'
+  | 'needs_clarification'
+
+export type AgentRunStatus =
+  | 'RUNNING'
+  | 'WAITING_APPROVAL'
+  | 'WAITING_FOR_INPUT'
+  | 'PAUSED'
+  | 'SUCCEEDED'
+  | 'FAILED'
+  | 'CANCELLED'
+
+export type AgentStepStatus =
+  | 'PENDING'
+  | 'READY'
+  | 'RUNNING'
+  | 'WAITING_APPROVAL'
+  | 'SUCCEEDED'
+  | 'FAILED'
+  | 'SKIPPED'
+  | 'CANCELLED'
+
+export type AgentToolCallStatus =
+  | 'PENDING'
+  | 'EXECUTING'
+  | 'AWAITING_APPROVAL'
+  | 'SUCCEEDED'
+  | 'FAILED'
+  | 'UNKNOWN'
+  | 'CANCELLED'
+
+export interface AgentConversation {
+  id: string
+  legacy_thread_id: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface AgentTurn {
+  id: string
+  conversation_id: string
+  parent_turn_id: string | null
+  resumes_run_id: string | null
+  type: 'user' | 'clarification'
+  content: string
+  created_at: string
+}
+
+export interface AgentJob {
+  id: string
+  conversation_id: string
+  root_turn_id: string
+  status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED'
+  created_at: string
+  updated_at: string
+}
+
+export interface AgentRun {
+  id: string
+  job_id: string
+  root_turn_id: string
+  plan_id: string | null
+  plan_version: number | null
+  mode: AgentMode | string
+  status: AgentRunStatus
+  failure_code: string | null
+  control_code: string | null
+  actor_id: string
+  started_at: string | null
+  finished_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface AgentPlan {
+  id: string
+  turn_id: string
+  version: number
+  mode: string
+  status: string
+  summary: string
+  expected_outcome: string
+  estimated_steps: number
+  created_at: string
+  finished_at: string | null
+}
+
+export interface AgentStep {
+  id: string
+  plan_id: string
+  action_id: string
+  tool_name: string
+  args_json: Record<string, unknown>
+  status: AgentStepStatus
+  dependencies_json: string[]
+  max_retries: number
+  expected_output_schema_json: Record<string, unknown> | null
+  evidence_refs_json: string[]
+  supersedes_step_id: string | null
+  started_at: string | null
+  finished_at: string | null
+  created_at: string
+}
+
+export interface AgentToolCall {
+  id: string
+  run_id: string
+  step_id: string
+  action_id: string
+  tool_name: string
+  args_json: Record<string, unknown>
+  arguments_snapshot_json: Record<string, unknown>
+  status: AgentToolCallStatus
+  attempt: number
+  idempotency_key: string
+  result_json: Record<string, unknown> | null
+  error_json: Record<string, unknown> | null
+  evidence_refs_json: string[]
+  approval_id: string | null
+  actor_id: string
+  started_at: string | null
+  finished_at: string | null
+  created_at: string
+}
+
+export interface AgentApproval {
+  id: string
+  run_id: string
+  tool_call_id: string
+  status: 'pending' | 'approved' | 'rejected' | 'expired'
+  requested_at: string
+  decided_at: string | null
+  actor_id: string
+  decision_reason: string | null
+}
+
+export interface AgentEvidence {
+  id: string
+  run_id: string
+  step_id: string | null
+  tool_call_id: string | null
+  source_type: string
+  paper_id: string | null
+  chunk_id: string | null
+  page: number | null
+  excerpt: string
+  score: number | null
+  graph_path: string[] | null
+  content_hash: string
+  seq: number
+  created_at: string
+}
+
+export interface AgentAnswer {
+  run_id: string
+  status: string
+  mode: string
+  answer: string
+  claims: Array<{
+    claim_id: string
+    claim: string
+    evidence_ids: string[]
+    confidence: number
+  }>
+  citations: Array<{ evidence_id: string }>
+  suggested_actions: string[]
+  memory_changes_refs: string[]
+  usage: {
+    tokens: number
+    cost: number
+    elapsed_ms: number
+  }
+}
+
+export interface AgentRunDetail {
+  run: AgentRun
+  conversation: AgentConversation
+  job: AgentJob
+  plan: AgentPlan | null
+  steps: AgentStep[]
+  tool_calls: AgentToolCall[]
+  approvals: AgentApproval[]
+  evidence: AgentEvidence[]
+  answer: AgentAnswer | null
+  latest_event_seq: number
+}
+
+export interface AgentConversationDetail {
+  conversation: AgentConversation
+  runs: AgentRun[]
+}
+
+export interface AgentRunEvent {
+  seq: number
+  event_type:
+    | 'run.created'
+    | 'plan.created'
+    | 'step.started'
+    | 'step.succeeded'
+    | 'tool_call.started'
+    | 'approval_required'
+    | 'tool_call.succeeded'
+    | 'tool_call.failed'
+    | 'tool_call.unknown'
+    | 'plan.replanned'
+    | 'run.waiting_approval'
+    | 'run.waiting_for_input'
+    | 'run.paused'
+    | 'run.succeeded'
+    | 'run.failed'
+    | 'run.cancelled'
+    | string
+  payload_json: Record<string, unknown>
   created_at: string
 }

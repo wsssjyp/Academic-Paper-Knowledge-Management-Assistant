@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { GraphPanel } from '@/components/GraphPanel'
+import { AgentWorkspace } from '@/components/AgentWorkspace'
 import { PaperDetailPanel } from '@/components/PaperDetailPanel'
 import { PaperListPanel } from '@/components/PaperListPanel'
 import { RecommendationWorkspace } from '@/components/RecommendationWorkspace'
@@ -100,6 +101,8 @@ export default function App() {
             <GraphPanel paperId={selectedPaperId} />
           </section>
         </main>
+      ) : activeWorkspace === 'agent' ? (
+        <AgentWorkspace />
       ) : activeWorkspace === 'recommendations' ? (
         <main>
           <RecommendationWorkspace onOpenPaper={handleOpenPaper} />

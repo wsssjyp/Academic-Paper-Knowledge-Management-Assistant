@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.agent.orchestrator import agent_orchestrator
 from app.routers import (
+    agent,
     graph,
     papers,
     recommendation_threads,
@@ -39,6 +40,7 @@ app.add_middleware(
 )
 
 app.include_router(papers.router)
+app.include_router(agent.router)
 app.include_router(graph.router)
 app.include_router(recommendations.router)
 app.include_router(recommendation_threads.router)
