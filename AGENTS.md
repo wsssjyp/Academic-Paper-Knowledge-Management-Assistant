@@ -493,6 +493,24 @@ docs/phases/phase-N.md
 
 状态：已完成（2026-09-13）
 
+## 阶段 10 — 自主 Agent 状态与持久化底座
+
+状态：已完成（2026-09-18）
+
+完成总结：`docs/phases/phase-10.md`
+
+## 阶段 11 — Tool Registry、Policy 与 Gateway
+
+状态：规划中（2026-09-17）
+
+## 阶段 12 — Orchestrator、LLM Roles 与 Memory
+
+状态：规划中（2026-09-17）
+
+## 阶段 13 — Agent API、SSE 与前端工作台
+
+状态：规划中（2026-09-17）
+
 ---
 
 # 15. 阶段任务执行模板
