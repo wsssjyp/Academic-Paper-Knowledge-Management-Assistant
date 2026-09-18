@@ -57,6 +57,7 @@ _RUN_TRANSITIONS: dict[RunStatus, set[RunStatus]] = {
     },
     RunStatus.WAITING_APPROVAL: {
         RunStatus.RUNNING,
+        RunStatus.WAITING_FOR_INPUT,
         RunStatus.FAILED,
         RunStatus.CANCELLED,
     },
@@ -1302,6 +1303,7 @@ class ToolCallRepository(BaseAgentRepository):
         tool_call_id: str,
         *,
         status: ToolCallStatus | str | None = None,
+        attempt: int | None = None,
         result_json: Mapping[str, Any] | None = None,
         error_json: Mapping[str, Any] | None = None,
         evidence_refs_json: list[str] | None = None,
@@ -1312,6 +1314,10 @@ class ToolCallRepository(BaseAgentRepository):
         updates: dict[str, Any] = {}
         if status is not None:
             updates["status"] = _enum_value(status, ToolCallStatus)
+        if attempt is not None:
+            if attempt < 1:
+                raise ValueError("attempt must be positive")
+            updates["attempt"] = attempt
         if result_json is not None:
             updates["result_json"] = _json_dump(dict(result_json))
         if error_json is not None:
@@ -1339,6 +1345,23 @@ class ToolCallRepository(BaseAgentRepository):
                 (tool_call_id,),
             ).fetchone()
         return self._row_to_record(row)
+
+    def find_by_idempotency_key(
+        self,
+        idempotency_key: str,
+    ) -> ToolCallRecord | None:
+        """Return the latest attempt for an idempotency key."""
+        with self.database.read() as connection:
+            row = connection.execute(
+                """
+                SELECT * FROM tool_calls
+                WHERE idempotency_key = ?
+                ORDER BY attempt DESC, created_at DESC, id DESC
+                LIMIT 1
+                """,
+                (idempotency_key,),
+            ).fetchone()
+        return self._row_to_record(row) if row is not None else None
 
     @staticmethod
     def _row_to_record(row: sqlite3.Row) -> ToolCallRecord:
@@ -1628,6 +1651,42 @@ class EventRepository(BaseAgentRepository):
 
 
 class EvidenceRepository(BaseAgentRepository):
+    @staticmethod
+    def _content_digest(excerpt: str, content_hash: str | None = None) -> str:
+        return content_hash or hashlib.sha256(
+            excerpt.encode("utf-8")
+        ).hexdigest()
+
+    def find_by_identity(
+        self,
+        source_type: str,
+        content_hash: str,
+        *,
+        paper_id: str | None = None,
+        chunk_id: str | None = None,
+        page: int | None = None,
+    ) -> EvidenceRecord | None:
+        with self.database.read() as connection:
+            row = connection.execute(
+                """
+                SELECT * FROM evidence
+                WHERE source_type = ?
+                  AND COALESCE(paper_id, '') = COALESCE(?, '')
+                  AND COALESCE(chunk_id, '') = COALESCE(?, '')
+                  AND COALESCE(page, -1) = COALESCE(?, -1)
+                  AND content_hash = ?
+                LIMIT 1
+                """,
+                (
+                    source_type,
+                    paper_id,
+                    chunk_id,
+                    page,
+                    content_hash,
+                ),
+            ).fetchone()
+        return self._row_to_record(row) if row is not None else None
+
     def append(
         self,
         run_id: str,
@@ -1645,7 +1704,7 @@ class EvidenceRepository(BaseAgentRepository):
         evidence_id: str | None = None,
         created_at: datetime | None = None,
     ) -> EvidenceRecord:
-        digest = content_hash or hashlib.sha256(excerpt.encode("utf-8")).hexdigest()
+        digest = self._content_digest(excerpt, content_hash)
         identifier = _identifier("evidence", evidence_id)
         timestamp = _timestamp(created_at)
         with self.database.write() as connection:
@@ -1688,6 +1747,61 @@ class EvidenceRepository(BaseAgentRepository):
         if record is None:
             raise RuntimeError("failed to append evidence")
         return record
+
+    def append_or_get(
+        self,
+        run_id: str,
+        source_type: str,
+        excerpt: str,
+        *,
+        step_id: str | None = None,
+        tool_call_id: str | None = None,
+        paper_id: str | None = None,
+        chunk_id: str | None = None,
+        page: int | None = None,
+        score: float | None = None,
+        graph_path: list[str] | None = None,
+        content_hash: str | None = None,
+        created_at: datetime | None = None,
+    ) -> tuple[EvidenceRecord, bool]:
+        """Append evidence unless an identical immutable row already exists."""
+        digest = self._content_digest(excerpt, content_hash)
+        existing = self.find_by_identity(
+            source_type,
+            digest,
+            paper_id=paper_id,
+            chunk_id=chunk_id,
+            page=page,
+        )
+        if existing is not None:
+            return existing, False
+        try:
+            record = self.append(
+                run_id,
+                source_type,
+                excerpt,
+                step_id=step_id,
+                tool_call_id=tool_call_id,
+                paper_id=paper_id,
+                chunk_id=chunk_id,
+                page=page,
+                score=score,
+                graph_path=graph_path,
+                content_hash=digest,
+                created_at=created_at,
+            )
+        except sqlite3.IntegrityError:
+            existing = self.find_by_identity(
+                source_type,
+                digest,
+                paper_id=paper_id,
+                chunk_id=chunk_id,
+                page=page,
+            )
+            if existing is None:
+                raise
+            return existing, False
+        return record, True
 
     def get(self, evidence_id: str) -> EvidenceRecord | None:
         with self.database.read() as connection:

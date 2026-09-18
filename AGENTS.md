@@ -501,7 +501,9 @@ docs/phases/phase-N.md
 
 ## 阶段 11 — Tool Registry、Policy 与 Gateway
 
-状态：规划中（2026-09-17）
+状态：已完成（2026-09-18）
+
+完成总结：`docs/phases/phase-11.md`
 
 ## 阶段 12 — Orchestrator、LLM Roles 与 Memory
 

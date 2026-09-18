@@ -35,6 +35,32 @@ _ALLOWED_RELATION_TYPES = {
     RelationType.COMPARES_WITH.value,
     RelationType.IMPROVES_ON.value,
 }
+_RELATION_RULES = {
+    RelationType.BELONGS_TO.value: (
+        NodeLabel.PAPER.value,
+        "paper_id",
+        NodeLabel.DIRECTION.value,
+        "name",
+    ),
+    RelationType.PROPOSES.value: (
+        NodeLabel.PAPER.value,
+        "paper_id",
+        NodeLabel.METHOD.value,
+        "name",
+    ),
+    RelationType.COMPARES_WITH.value: (
+        NodeLabel.PAPER.value,
+        "paper_id",
+        NodeLabel.METHOD.value,
+        "name",
+    ),
+    RelationType.IMPROVES_ON.value: (
+        NodeLabel.METHOD.value,
+        "name",
+        NodeLabel.METHOD.value,
+        "name",
+    ),
+}
 
 
 class GraphStore:
@@ -590,6 +616,52 @@ class GraphStore:
         if record is None:
             return None
         return dict(record["p"].items())
+
+    async def create_relationship(
+        self,
+        relation_type: str,
+        source_type: str,
+        source_id: str,
+        target_type: str,
+        target_name: str,
+    ) -> dict:
+        """Create one whitelisted graph relationship.
+
+        Source nodes must already exist. Direction and Method targets are
+        merged by name so the approved tool can attach new research concepts.
+        """
+        rule = _RELATION_RULES.get(relation_type)
+        if rule is None:
+            raise ValueError(f"unsupported relation type: {relation_type}")
+        expected_source, source_key, expected_target, target_key = rule
+        if source_type != expected_source or target_type != expected_target:
+            raise ValueError(
+                f"{relation_type} requires "
+                f"{expected_source} -> {expected_target}"
+            )
+        if not source_id.strip() or not target_name.strip():
+            raise ValueError("source_id and target_name must not be empty")
+
+        query = f"""
+            MATCH (source:{source_type} {{{source_key}: $source_id}})
+            MERGE (target:{target_type} {{{target_key}: $target_name}})
+            MERGE (source)-[r:{relation_type}]->(target)
+            RETURN source, target, type(r) AS relation_type
+        """
+        async with self._driver.session() as session:
+            result = await session.run(
+                query,
+                source_id=source_id.strip(),
+                target_name=target_name.strip(),
+            )
+            record = await result.single()
+        if record is None:
+            raise ValueError("source node was not found")
+        return {
+            "relation_type": record["relation_type"],
+            "source": self._node_properties(record["source"]),
+            "target": self._node_properties(record["target"]),
+        }
 
 
 # Module-level singleton
