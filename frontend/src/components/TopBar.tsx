@@ -5,6 +5,7 @@ import type { WorkspaceKey } from '@/types'
 
 const workspaceTitles: Record<WorkspaceKey, string> = {
   library: '论文库',
+  agent: 'Agent',
   recommendations: '实验建议',
   research: '我的研究',
 }

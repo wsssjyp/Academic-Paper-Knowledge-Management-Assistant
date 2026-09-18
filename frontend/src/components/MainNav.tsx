@@ -1,4 +1,4 @@
-import { FlaskConical, Library, UserRound } from 'lucide-react'
+import { Bot, FlaskConical, Library, UserRound } from 'lucide-react'
 import { clsx } from 'clsx'
 import type { WorkspaceKey } from '@/types'
 
@@ -8,6 +8,7 @@ const items: Array<{
   icon: typeof Library
 }> = [
   { key: 'library', label: '论文库', icon: Library },
+  { key: 'agent', label: 'Agent', icon: Bot },
   { key: 'recommendations', label: '实验建议', icon: FlaskConical },
   { key: 'research', label: '我的研究', icon: UserRound },
 ]

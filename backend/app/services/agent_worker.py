@@ -111,6 +111,12 @@ class AgentRunWorker:
             raise RuntimeError("worker must be started before jobs are queued")
         self._queue.put_nowait(f"{job_id}\0{mode}")
 
+    def enqueue_run(self, run_id: str) -> None:
+        """Queue an existing Run for Orchestrator resume."""
+        if self._queue is None:
+            raise RuntimeError("worker must be started before runs are queued")
+        self._queue.put_nowait(f"run:{run_id}")
+
     async def wait_for_idle(self) -> None:
         """Wait until all currently queued jobs have been processed."""
         if self._queue is None:
@@ -132,6 +138,9 @@ class AgentRunWorker:
             try:
                 if item is None:
                     return
+                if item.startswith("run:"):
+                    await self._resume_run(item[4:])
+                    continue
                 job_id, _, mode = item.partition("\0")
                 await self._process_job(job_id, mode or "fixed")
             finally:
@@ -183,6 +192,39 @@ class AgentRunWorker:
             raise
         except Exception as exc:
             logger.exception("Agent run %s failed in worker", run.id)
+            current = self.store.runs.get(run.id)
+            if current is not None and current.status not in {
+                RunStatus.SUCCEEDED,
+                RunStatus.FAILED,
+                RunStatus.CANCELLED,
+            }:
+                self.store.runs.transition(
+                    run.id,
+                    RunStatus.FAILED,
+                    failure_code=FailureCode.INTERNAL_ERROR,
+                    event_type="run.failed",
+                    event_payload={
+                        "error": str(exc),
+                        "error_type": type(exc).__name__,
+                    },
+                )
+
+    async def _resume_run(self, run_id: str) -> None:
+        run = self.store.runs.get(run_id)
+        if run is None or run.status in {
+            RunStatus.SUCCEEDED,
+            RunStatus.FAILED,
+            RunStatus.CANCELLED,
+        }:
+            return
+        try:
+            result = self.handler(run)
+            if inspect.isawaitable(result):
+                await result
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.exception("Agent run %s resume failed", run.id)
             current = self.store.runs.get(run.id)
             if current is not None and current.status not in {
                 RunStatus.SUCCEEDED,
