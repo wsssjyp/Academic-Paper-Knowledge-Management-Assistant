@@ -13,7 +13,7 @@ from app.agent.answer import (
     LLMAnswerGenerator,
 )
 from app.agent.context import AgentContextBuilder
-from app.agent.gateway import ToolGateway, ToolPolicy
+from app.agent.gateway import ToolGateway, ToolGatewayOutcome, ToolPolicy
 from app.agent.llm import LLMUsage, OpenAIJsonLLM
 from app.agent.memory import (
     AgentMemoryService,
@@ -22,6 +22,10 @@ from app.agent.memory import (
     MemorySnapshot,
 )
 from app.agent.planner import AgentPlanner, PlanDraft, PlannerOutcome
+from app.agent.references import (
+    StepReferenceError,
+    resolve_arguments,
+)
 from app.agent.router import (
     AgentMode,
     AgentRouter,
@@ -240,13 +244,11 @@ class AgentOrchestrator:
                     memory,
                     usage,
                 )
-                outcome = await self.gateway.execute(
-                    run_record.id,
-                    step.id,
-                    step.tool_name,
-                    step.args_json,
-                    mode=route.mode.value,
-                    router_allowed_tools=allowed_tools,
+                outcome = await self._execute_step(
+                    run_record,
+                    step,
+                    route,
+                    allowed_tools,
                 )
                 usage.tool_calls += 1
 
@@ -422,13 +424,11 @@ class AgentOrchestrator:
                 "step.started",
                 {"step_id": step.id, "tool_name": step.tool_name},
             )
-            outcome = await self.gateway.execute(
-                run.id,
-                step.id,
-                step.tool_name,
-                step.args_json,
-                mode=route.mode.value,
-                router_allowed_tools=allowed_tools,
+            outcome = await self._execute_step(
+                run,
+                step,
+                route,
+                allowed_tools,
             )
             usage.tool_calls += 1
             if outcome.status == ToolCallStatus.AWAITING_APPROVAL:
@@ -986,6 +986,90 @@ class AgentOrchestrator:
         if resolved is None:
             return list(route.allowed_tools)
         return sorted(resolved)
+
+    async def _execute_step(
+        self,
+        run: RunRecord,
+        step: StepRecord,
+        route: RouterDecision,
+        allowed_tools: list[str],
+    ) -> ToolGatewayOutcome:
+        try:
+            resolved_args = self._resolve_step_args(run.id, step)
+        except StepReferenceError as exc:
+            return self._reference_failure_outcome(run.id, step, exc)
+        return await self.gateway.execute(
+            run.id,
+            step.id,
+            step.tool_name,
+            resolved_args,
+            mode=route.mode.value,
+            router_allowed_tools=allowed_tools,
+        )
+
+    def _resolve_step_args(
+        self,
+        run_id: str,
+        step: StepRecord,
+    ) -> dict[str, Any]:
+        results: dict[str, Any] = {}
+        for call in self.store.tool_calls.list_by_run(run_id):
+            if call.status != ToolCallStatus.SUCCEEDED or call.result_json is None:
+                continue
+            data = call.result_json.get("data")
+            if data is not None:
+                results[call.action_id] = data
+        resolved = resolve_arguments(step.args_json, results)
+        if not isinstance(resolved, dict):
+            raise StepReferenceError("resolved step args must be an object")
+        return resolved
+
+    def _reference_failure_outcome(
+        self,
+        run_id: str,
+        step: StepRecord,
+        error: StepReferenceError,
+    ) -> ToolGatewayOutcome:
+        idempotency_key = self.store.tool_calls.build_idempotency_key(
+            step.tool_name,
+            step.action_id,
+            step.args_json,
+        )
+        existing = self.store.tool_calls.find_by_idempotency_key(
+            idempotency_key
+        )
+        if existing is not None:
+            return ToolGatewayOutcome(
+                status=existing.status,
+                tool_call=existing,
+                data=(
+                    existing.result_json.get("data")
+                    if existing.result_json
+                    else None
+                ),
+            )
+        call = self.store.tool_calls.create(
+            run_id,
+            step.id,
+            step.action_id,
+            step.tool_name,
+            args_json=step.args_json,
+            arguments_snapshot_json=step.args_json,
+            idempotency_key=idempotency_key,
+        )
+        call = self.store.tool_calls.update(
+            call.id,
+            status=ToolCallStatus.FAILED,
+            error_json={
+                "code": "INPUT_INVALID",
+                "message": str(error),
+            },
+            finished_at=utc_now(),
+        )
+        return ToolGatewayOutcome(
+            status=ToolCallStatus.FAILED,
+            tool_call=call,
+        )
 
     def _restore_route(
         self,

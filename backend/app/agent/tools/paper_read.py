@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import re
 from pathlib import Path
 
 import fitz
@@ -22,6 +23,8 @@ from app.agent.tools.evidence import paper_read_evidence
 from app.config import settings
 from app.services.parser import parse_pdf
 
+PAPER_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,255}$")
+
 
 class PaperReadArgs(BaseModel):
     paper_id: str
@@ -32,8 +35,10 @@ class PaperReadArgs(BaseModel):
     @field_validator("paper_id")
     @classmethod
     def validate_paper_id(cls, value: str) -> str:
-        if not value.strip() or Path(value).name != value:
-            raise ValueError("paper_id must be a safe filename stem")
+        if not PAPER_ID_PATTERN.fullmatch(value.strip()):
+            raise ValueError(
+                "paper_id must be a concrete safe filename stem",
+            )
         return value.strip()
 
 

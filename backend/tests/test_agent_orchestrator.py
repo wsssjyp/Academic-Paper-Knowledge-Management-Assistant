@@ -183,6 +183,57 @@ class ApprovalGateway(FakeGateway):
         return call
 
 
+class ReferenceGateway(FakeGateway):
+    def __init__(self, store):
+        super().__init__(store)
+        self.resolved_args = []
+
+    async def execute(
+        self,
+        run_id,
+        step_id,
+        tool_name,
+        args,
+        **kwargs,
+    ):
+        self.calls += 1
+        self.resolved_args.append(args)
+        step = self.store.steps.get(step_id)
+        call = self.store.tool_calls.create(
+            run_id,
+            step_id,
+            step.action_id,
+            tool_name,
+            args_json=args,
+        )
+        if tool_name == "qdrant_hybrid_search":
+            result_data = {
+                "results": [{"paper_id": "1706.03762"}],
+            }
+        else:
+            evidence = self.store.evidence.append(
+                run_id,
+                "paper",
+                "Resolved paper evidence",
+                paper_id=str(args["paper_id"]),
+            )
+            result_data = {"evidence": evidence.id}
+        call = self.store.tool_calls.update(
+            call.id,
+            status=ToolCallStatus.SUCCEEDED,
+            result_json={"data": result_data},
+            evidence_refs_json=[
+                result_data.get("evidence")
+            ] if result_data.get("evidence") else [],
+            finished_at=utc_now(),
+        )
+        return ToolGatewayOutcome(
+            status=call.status,
+            tool_call=call,
+            data=result_data,
+        )
+
+
 class EvidenceAnswerGenerator:
     def __init__(self, store):
         self.store = store
@@ -362,3 +413,51 @@ async def test_orchestrator_resumes_after_approval(
 
     assert resumed is not None
     assert agent_store.runs.get(run.id).status == RunStatus.SUCCEEDED
+
+
+@pytest.mark.asyncio
+async def test_orchestrator_resolves_paper_read_from_retrieval_result(
+    agent_store,
+    agent_run_context,
+):
+    _, _, _, run = agent_run_context()
+    draft = PlanDraft(
+        mode="plan_execute",
+        summary="Retrieve then read",
+        steps=[
+            PlannedStep(
+                step_id="step-1",
+                tool_name="qdrant_hybrid_search",
+                args={"query": "retrieval", "k": 1},
+            ),
+            PlannedStep(
+                step_id="step-2",
+                tool_name="paper_read",
+                args={
+                    "paper_id": "$steps.step-1.results[0].paper_id"
+                },
+                dependencies=["step-1"],
+            ),
+        ],
+        expected_outcome="paper evidence",
+        estimated_steps=2,
+    )
+    router = FakeRouter(
+        RouterDecision(
+            mode=AgentMode.PLAN_EXECUTE,
+            allowed_tools=["qdrant_hybrid_search", "paper_read"],
+            max_steps=2,
+        )
+    )
+    gateway = ReferenceGateway(agent_store)
+    orchestrator = build_orchestrator(
+        agent_store,
+        SequentialPlanner([draft]),
+        gateway,
+        router=router,
+    )
+
+    answer = await orchestrator.run(run.id)
+
+    assert answer is not None
+    assert gateway.resolved_args[1]["paper_id"] == "1706.03762"

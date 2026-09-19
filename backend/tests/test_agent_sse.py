@@ -31,15 +31,15 @@ def test_agent_sse_replays_events_and_supports_last_event_id(
         event_payload={"ok": True},
     )
 
-    with TestClient(app) as client:
-        response = client.get(f"/api/agent/runs/{run.id}/events")
-        assert response.status_code == 200
-        assert "event: run.created" in response.text
-        assert "event: run.succeeded" in response.text
+    client = TestClient(app)
+    response = client.get(f"/api/agent/runs/{run.id}/events")
+    assert response.status_code == 200
+    assert "event: run.created" in response.text
+    assert "event: run.succeeded" in response.text
 
-        replay = client.get(
-            f"/api/agent/runs/{run.id}/events",
-            headers={"Last-Event-ID": "1"},
-        )
-        assert "event: run.created" not in replay.text
-        assert "event: step.started" in replay.text
+    replay = client.get(
+        f"/api/agent/runs/{run.id}/events",
+        headers={"Last-Event-ID": "1"},
+    )
+    assert "event: run.created" not in replay.text
+    assert "event: step.started" in replay.text
