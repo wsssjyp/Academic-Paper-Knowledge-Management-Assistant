@@ -35,30 +35,30 @@ def create_run_records(store: AgentStore, status: RunStatus = RunStatus.RUNNING)
 
 def test_agent_run_api_create_get_cancel_and_retry(api_store):
     store, queued = api_store
-    with TestClient(app) as client:
-        created = client.post(
-            "/api/agent/runs",
-            json={"goal": "Find a retrieval experiment", "mode": "fixed"},
-        )
-        assert created.status_code == 200
-        detail = created.json()
-        run_id = detail["run"]["id"]
-        assert detail["run"]["status"] == "RUNNING"
-        assert queued == [run_id]
+    client = TestClient(app)
+    created = client.post(
+        "/api/agent/runs",
+        json={"goal": "Find a retrieval experiment", "mode": "fixed"},
+    )
+    assert created.status_code == 200
+    detail = created.json()
+    run_id = detail["run"]["id"]
+    assert detail["run"]["status"] == "RUNNING"
+    assert queued == [run_id]
 
-        loaded = client.get(f"/api/agent/runs/{run_id}")
-        assert loaded.status_code == 200
-        assert loaded.json()["run"]["id"] == run_id
+    loaded = client.get(f"/api/agent/runs/{run_id}")
+    assert loaded.status_code == 200
+    assert loaded.json()["run"]["id"] == run_id
 
-        cancelled = client.post(f"/api/agent/runs/{run_id}/cancel")
-        assert cancelled.status_code == 200
-        assert cancelled.json()["run"]["status"] == "CANCELLED"
+    cancelled = client.post(f"/api/agent/runs/{run_id}/cancel")
+    assert cancelled.status_code == 200
+    assert cancelled.json()["run"]["status"] == "CANCELLED"
 
-        retry_source = store.runs.get(run_id)
-        retried = client.post(f"/api/agent/runs/{run_id}/retry")
-        assert retried.status_code == 200
-        assert retried.json()["run"]["id"] != run_id
-        assert retried.json()["run"]["root_turn_id"] == retry_source.root_turn_id
+    retry_source = store.runs.get(run_id)
+    retried = client.post(f"/api/agent/runs/{run_id}/retry")
+    assert retried.status_code == 200
+    assert retried.json()["run"]["id"] != run_id
+    assert retried.json()["run"]["root_turn_id"] == retry_source.root_turn_id
 
 
 def test_agent_run_api_resume_and_approval(api_store, monkeypatch):
@@ -86,14 +86,14 @@ def test_agent_run_api_resume_and_approval(api_store, monkeypatch):
 
     monkeypatch.setattr(agent_router.agent_orchestrator, "gateway", FakeGateway())
 
-    with TestClient(app) as client:
-        resumed = client.post(f"/api/agent/runs/{waiting.id}/resume")
-        assert resumed.status_code == 200
-        assert waiting.id in queued
+    client = TestClient(app)
+    resumed = client.post(f"/api/agent/runs/{waiting.id}/resume")
+    assert resumed.status_code == 200
+    assert waiting.id in queued
 
-        decided = client.post(
-            f"/api/agent/runs/{approval_run.id}/approvals/{approval.id}",
-            json={"approved": True, "reason": "reviewed"},
-        )
-        assert decided.status_code == 200
-        assert approval_run.id in queued
+    decided = client.post(
+        f"/api/agent/runs/{approval_run.id}/approvals/{approval.id}",
+        json={"approved": True, "reason": "reviewed"},
+    )
+    assert decided.status_code == 200
+    assert approval_run.id in queued

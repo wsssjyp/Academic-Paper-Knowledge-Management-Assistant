@@ -79,6 +79,11 @@ Rules:
 2. Every args object must satisfy that tool's JSON schema.
 3. Keep the plan within the selected mode and max steps.
 4. Do not add write tools unless explicitly allowed.
+5. Never put the user goal or explanatory text into `paper_id`.
+6. `paper_read` must run after `qdrant_hybrid_search` or `list_papers`, list
+   that retrieval step in `dependencies`, and reference its output:
+   `"$steps.<retrieval_step_id>.results[0].paper_id"` for Qdrant or
+   `"$steps.<retrieval_step_id>.papers[0].paper_id"` for list_papers.
 """
 
 JUDGE_SYSTEM = (

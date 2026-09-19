@@ -7,6 +7,10 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from app.agent.llm import JsonLLM, LLMUsage, OpenAIJsonLLM
+from app.agent.references import (
+    is_step_reference,
+    parse_step_reference,
+)
 from app.agent.router import RouterDecision
 from app.agent.tools.base import ToolError
 from app.agent.tools.registry import ToolRegistry, tool_registry
@@ -122,19 +126,23 @@ class AgentPlanner:
         available = set(allowed_tools)
         for name in (
             "qdrant_hybrid_search",
-            "paper_read",
             "list_papers",
         ):
             if name in available:
                 return name
-        return next(iter(allowed_tools), None)
+        return next(
+            (
+                name
+                for name in allowed_tools
+                if name != "paper_read"
+            ),
+            None,
+        )
 
     @staticmethod
     def _fixed_args(tool_name: str, goal: str) -> dict[str, Any]:
         if tool_name == "qdrant_hybrid_search":
             return {"query": goal, "k": 5}
-        if tool_name == "paper_read":
-            return {"paper_id": goal}
         if tool_name == "list_papers":
             return {"limit": 20}
         return {}
@@ -152,14 +160,39 @@ class AgentPlanner:
             raise PlanValidationError("plan exceeds router max_steps")
         allowed = set(decision.allowed_tools)
         previous_ids: set[str] = set(locked_steps or [])
+        previous_tools: dict[str, str] = {}
         for step in draft.steps:
             if step.tool_name not in allowed:
                 raise PlanValidationError(
                     f"tool is not allowed by router: {step.tool_name}"
                 )
+            validation_args = dict(step.args)
+            if step.tool_name == "paper_read":
+                paper_id = step.args.get("paper_id")
+                if not is_step_reference(paper_id):
+                    raise PlanValidationError(
+                        "paper_read requires a paper_id reference produced "
+                        "by a previous retrieval step"
+                    )
+                referenced_step_id, _ = parse_step_reference(paper_id)
+                if referenced_step_id not in step.dependencies:
+                    raise PlanValidationError(
+                        "paper_read must depend on the step that produced "
+                        "its paper_id"
+                    )
+                source_tool = previous_tools.get(referenced_step_id)
+                if source_tool not in {
+                    "list_papers",
+                    "qdrant_hybrid_search",
+                }:
+                    raise PlanValidationError(
+                        "paper_read paper_id must come from "
+                        "list_papers or qdrant_hybrid_search"
+                    )
+                validation_args["paper_id"] = "reference-paper"
             try:
                 tool = self.registry.get(step.tool_name)
-                tool.validate_args(step.args)
+                tool.validate_args(validation_args)
             except (ToolError, ValueError) as exc:
                 raise PlanValidationError(
                     f"invalid args for {step.tool_name}: {exc}"
@@ -169,6 +202,7 @@ class AgentPlanner:
                     f"step {step.step_id} has an unknown dependency"
                 )
             previous_ids.add(step.step_id)
+            previous_tools[step.step_id] = step.tool_name
 
     def _tool_catalog(self, allowed_tools: list[str]) -> list[dict[str, Any]]:
         allowed = set(allowed_tools)
