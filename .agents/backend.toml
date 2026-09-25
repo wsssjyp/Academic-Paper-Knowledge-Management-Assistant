@@ -7,8 +7,10 @@ developer_instructions = """
 
 ## 技术栈与规范
 - **框架**：FastAPI + Pydantic v2 + Uvicorn
-- **数据库**：Neo4j 5.x（neo4j 驱动）、ChromaDB
-- **LLM**：OpenAI API（openai>=1.50.0）
+- **持久化**：Postgres + SQLAlchemy async + Alembic
+- **任务与实时**：Redis Streams + SSE
+- **检索**：Qdrant dense + BM25 sparse，BM25 状态存 Postgres
+- **Agent**：LangGraph + LangChain + OpenAI 兼容模型
 - **PDF 解析**：PyMuPDF (fitz)
 - **配置**：Pydantic Settings 从 `.env` 加载，通过 `from app.config import settings` 访问
 
@@ -25,14 +27,15 @@ developer_instructions = """
 ## 关键 Service 接口
 - `parser.py`：`parse_pdf(file_path: Path) -> ParsedPaper`、`chunk_text(text, max_chars, overlap) -> list[str]`、`compute_dedup_key(...) -> str`
 - `tag_extractor.py`：`extract_tags(paper: ParsedPaper) -> TagSet`
-- `graph_store.py`：`init_schema()`、`create_paper(paper, tags)`、`get_paper_subgraph(paper_id) -> dict`
-- `vector_store.py`：`init_collection()`、`index_paper(paper)`、`semantic_search(query, k) -> list[str]`
+- `v2/repositories/paper.py`：`upsert_paper(...)`、`replace_relations(...)`、`graph_subgraph(...)`
+- `v2/services/vector_store.py`：`init_collection(session)`、`index_paper(session, paper)`、`hybrid_search(session, query, k)`
+- `v2/agent/runtime.py`：LangGraph 主图、Native Function Calling、审批中断
 - `advisor.py`：`advise(question: str) -> dict`
 
-## 图谱 Schema（Neo4j）
-节点标签：Paper / Direction / Method / Dataset / Innovation / Result
-关系类型：BELONGS_TO / PROPOSES / COMPARES_WITH / EVALUATED_ON / HAS_INNOVATION / ACHIEVES / ON_DATASET / IMPROVES_ON
-详见 `app/models/schema.py`
+## 图 Schema（Postgres）
+表：papers / directions / methods / paper_relations
+关系类型：BELONGS_TO / PROPOSES / COMPARES_WITH / IMPROVES_ON
+Dataset / Innovation / Result 作为 papers 的 JSONB 属性保存
 
 ## 约束
 - 只能修改 `backend/` 下的文件

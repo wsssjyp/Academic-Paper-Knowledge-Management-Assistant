@@ -4,7 +4,7 @@
 
 构建一个 AI/ML 论文知识管理助手：
 
-> 用户上传论文 PDF → 自动解析 → 提取结构化标签 → 写入 Neo4j 知识图谱 + Qdrant 稠密/稀疏混合索引 → 用户查询实验方向 → Agent 通过混合检索 + 图谱多跳查询生成结构化建议报告。
+> 用户上传论文 PDF → 自动解析 → 提取结构化标签 → 写入 Postgres 关系图谱 + Qdrant 稠密/稀疏混合索引 → 用户查询实验方向 → Agent 通过混合检索 + 关系查询生成结构化建议报告。
 
 **AGENTS.md 是项目级事实源，但不负责描述模型内部推理过程。**
 
@@ -15,10 +15,10 @@
 | 层 | 选型 |
 |---|---|
 | 后端 | FastAPI + Python 3.11+ |
-| 前端 | Vite + React 18 + Tailwind CSS + shadcn/ui + ReactFlow |
-| 图谱 | Neo4j Community 5.x，Bolt |
+| 前端 | Next.js + React 19 + Tailwind CSS + lucide-react |
+| 图谱 | Postgres 关系表（papers / directions / methods / paper_relations） |
 | 向量库 | Qdrant，dense + BM25 sparse named vectors |
-| 会话存储 | SQLite，推荐 thread、消息、滚动摘要、研究画像和待确认建议 |
+| 会话存储 | Postgres，thread、消息、Run、事件和 LangGraph checkpoint/store |
 | Embedding | 阿里云百炼 qwen3.7-text-embedding-flash（OpenAI 兼容接口） |
 | LLM | OpenAI 兼容聊天接口，默认 DeepSeek |
 | PDF | PyMuPDF (fitz) |
@@ -517,6 +517,21 @@ docs/phases/phase-N.md
 
 完成总结：`docs/phases/phase-13.md`
 
+## 阶段 14 — Native Function Calling
+
+状态：已完成（2026-09-19）
+
+完成总结：`docs/phases/phase-14.md`
+
+## 阶段 15 — v2 架构升级
+
+状态：已完成（2026-09-25）
+
+v1 SQLite/Neo4j/旧 Vite 前端与旧 Agent Runtime 已删除。当前运行入口为
+Next.js + FastAPI v2 + Postgres + Redis + Qdrant + LangGraph。
+
+完成总结：`docs/phases/phase-15.md`
+
 ---
 
 # 15. 阶段任务执行模板
@@ -552,7 +567,7 @@ docs/phases/phase-N.md
 
 # 16. 项目知识图谱 Schema
 
-### 节点
+### 概念节点
 
 ```text
 Paper
@@ -560,7 +575,7 @@ Direction
 Method
 ```
 
-### 关系
+### 概念关系
 
 ```text
 Paper -[:BELONGS_TO]-> Direction
@@ -569,7 +584,7 @@ Paper -[:COMPARES_WITH]-> Method
 Method -[:IMPROVES_ON]-> Method
 ```
 
-`Dataset`、`Innovation`、`Result` 不再创建图谱节点，相关信息保存在 `Paper` 属性中：
+`Dataset`、`Innovation`、`Result` 不单独建表，相关信息保存在 `Paper` 的 JSONB 属性中：
 
 ```text
 raw_keywords
@@ -604,12 +619,9 @@ TagSet
   ├── Innovation
   └── Result
   ↓
-┌───────────────┐
-│               │
-Neo4j         Qdrant
-│            dense + BM25
-│               │
-└───────┬───────┘
+Postgres       Qdrant
+关系表         dense + BM25
+        ↓
         ↓
 用户实验方向问题
         ↓
@@ -627,7 +639,7 @@ LLM
         ↓
 实验建议报告
         ↓
-SQLite 持久化 thread / message / memory
+Postgres / Redis 持久化 thread / message / run / event / memory
         ↓
 提取待确认研究画像建议
 ```

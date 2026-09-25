@@ -1,0 +1,85 @@
+"""ToolSpec and registry abstractions shared by tools and skills."""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from langchain_core.tools import BaseTool, StructuredTool
+from pydantic import BaseModel, ConfigDict
+
+
+class ToolContext(BaseModel):
+    """Runtime context supplied to every tool invocation."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+
+    run_id: str = ""
+    user_id: str = "default_user"
+    thread_id: str = ""
+
+
+ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]
+
+
+@dataclass(slots=True)
+class ToolSpec:
+    """Declarative governance metadata for one callable capability."""
+
+    name: str
+    description: str
+    args_schema: type[BaseModel]
+    handler: ToolHandler
+    read_only: bool = True
+    requires_approval: bool = False
+    idempotent: bool = False
+    timeout_seconds: float = 30.0
+    tags: tuple[str, ...] = field(default_factory=tuple)
+
+    def as_langchain_tool(self) -> BaseTool:
+        async def invoke_tool(**kwargs: Any) -> dict[str, Any]:
+            args = self.args_schema.model_validate(kwargs)
+            return await self.handler(args, ToolContext())
+
+        return StructuredTool.from_function(
+            coroutine=invoke_tool,
+            name=self.name,
+            description=self.description,
+            args_schema=self.args_schema,
+        )
+
+
+class ToolRegistry:
+    """Single registration surface for internal tools, MCP tools, and subagents."""
+
+    def __init__(self) -> None:
+        self._tools: dict[str, ToolSpec] = {}
+
+    def register(self, spec: ToolSpec, *, replace: bool = False) -> None:
+        if spec.name in self._tools and not replace:
+            raise ValueError(f"tool already registered: {spec.name}")
+        self._tools[spec.name] = spec
+
+    def get(self, name: str) -> ToolSpec | None:
+        return self._tools.get(name)
+
+    def list(
+        self,
+        *,
+        allowed: set[str] | None = None,
+        read_only: bool | None = None,
+    ) -> list[ToolSpec]:
+        specs = list(self._tools.values())
+        if allowed is not None:
+            specs = [spec for spec in specs if spec.name in allowed]
+        if read_only is not None:
+            specs = [spec for spec in specs if spec.read_only is read_only]
+        return specs
+
+    def openai_tools(self, allowed: set[str] | None = None) -> list[BaseTool]:
+        return [spec.as_langchain_tool() for spec in self.list(allowed=allowed)]
+
+
+tool_registry = ToolRegistry()
+
