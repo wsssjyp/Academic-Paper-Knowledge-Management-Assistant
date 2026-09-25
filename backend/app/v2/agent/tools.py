@@ -1,0 +1,195 @@
+"""Internal capabilities exposed to the v2 agent runtime."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+from app.v2.agent.capabilities import ToolContext, ToolRegistry, ToolSpec
+from app.v2.db import session_scope
+from app.v2.repositories.paper import paper_repository, paper_to_dict
+from app.v2.services.vector_store import vector_store_v2
+
+
+class SearchArgs(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    k: int = Field(default=8, ge=1, le=30)
+
+
+class PaperIdArgs(BaseModel):
+    paper_id: str = Field(min_length=1, max_length=300)
+
+
+class EmptyArgs(BaseModel):
+    pass
+
+
+class GraphQueryArgs(BaseModel):
+    paper_id: str = Field(min_length=1, max_length=300)
+    depth: int = Field(default=2, ge=1, le=3)
+
+
+class RelationCreateArgs(BaseModel):
+    relation_type: str = Field(pattern="^(BELONGS_TO|PROPOSES|COMPARES_WITH|IMPROVES_ON)$")
+    source_type: str = Field(pattern="^(Paper|Method)$")
+    source_id: str = Field(min_length=1, max_length=300)
+    target_type: str = Field(pattern="^(Direction|Method)$")
+    target_id: str = Field(min_length=1, max_length=300)
+    reason: str = Field(default="", max_length=2000)
+
+
+def _paper_evidence(paper: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": f"paper:{paper['paper_id']}",
+        "type": "paper",
+        "paper_id": paper["paper_id"],
+        "title": paper["title"],
+        "snippet": paper.get("abstract", "")[:2000],
+        "metadata": {
+            "authors": paper.get("authors", []),
+            "year": paper.get("year"),
+            "tags": paper.get("tags", {}),
+        },
+    }
+
+
+async def _paper_search(
+    args: SearchArgs,
+    context: ToolContext,
+) -> dict[str, Any]:
+    async with session_scope() as session:
+        results = await vector_store_v2.hybrid_search(session, args.query, args.k)
+        papers = []
+        evidence = []
+        for result in results:
+            paper = await paper_repository.get(session, result["paper_id"])
+            item = paper_to_dict(paper) if paper else result
+            papers.append(item)
+            evidence.append(_paper_evidence(item))
+    return {"results": papers, "evidence": evidence}
+
+
+async def _paper_read(args: PaperIdArgs, context: ToolContext) -> dict[str, Any]:
+    async with session_scope() as session:
+        paper = await paper_repository.get(session, args.paper_id)
+        if paper is None:
+            raise ValueError(f"paper not found: {args.paper_id}")
+        item = paper_to_dict(paper)
+    return {"paper": item, "evidence": [_paper_evidence(item)]}
+
+
+async def _list_papers(args: EmptyArgs, context: ToolContext) -> dict[str, Any]:
+    async with session_scope() as session:
+        papers = [
+            paper_to_dict(paper)
+            for paper in await paper_repository.list(session)
+        ]
+    return {"papers": papers}
+
+
+async def _graph_query(
+    args: GraphQueryArgs,
+    context: ToolContext,
+) -> dict[str, Any]:
+    async with session_scope() as session:
+        graph = await paper_repository.graph_subgraph(
+            session,
+            args.paper_id,
+            depth=args.depth,
+        )
+    evidence = []
+    if graph.get("paper"):
+        evidence.append(_paper_evidence(graph["paper"]))
+    return {"graph": graph, "evidence": evidence}
+
+
+async def _relation_create(
+    args: RelationCreateArgs,
+    context: ToolContext,
+) -> dict[str, Any]:
+    async with session_scope() as session:
+        relation = await paper_repository.create_relation(
+            session,
+            relation_type=args.relation_type,
+            source_type=args.source_type,
+            source_id=args.source_id,
+            target_type=args.target_type,
+            target_id=args.target_id,
+            metadata={"reason": args.reason, "created_by": context.user_id},
+        )
+    return {
+        "relation": {
+            "id": relation.id,
+            "type": relation.relation_type,
+            "source_type": relation.source_type,
+            "source_id": relation.source_id,
+            "target_type": relation.target_type,
+            "target_id": relation.target_id,
+        },
+        "evidence": [],
+    }
+
+
+def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
+    """Register v2 native tools on a registry."""
+    registry.register(
+        ToolSpec(
+            name="paper_search",
+            description=(
+                "Search indexed papers using Qdrant dense + BM25 hybrid retrieval."
+            ),
+            args_schema=SearchArgs,
+            handler=_paper_search,
+            read_only=True,
+            idempotent=True,
+            timeout_seconds=30,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="paper_read",
+            description="Read one indexed paper and return a citable evidence item.",
+            args_schema=PaperIdArgs,
+            handler=_paper_read,
+            read_only=True,
+            idempotent=True,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="list_papers",
+            description="List indexed papers.",
+            args_schema=EmptyArgs,
+            handler=_list_papers,
+            read_only=True,
+            idempotent=True,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="postgres_graph_query",
+            description=(
+                "Query the Postgres paper graph for direct and multi-hop context."
+            ),
+            args_schema=GraphQueryArgs,
+            handler=_graph_query,
+            read_only=True,
+            idempotent=True,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="paper_relation_create",
+            description=(
+                "Create a governed paper graph relation. This write requires approval."
+            ),
+            args_schema=RelationCreateArgs,
+            handler=_relation_create,
+            read_only=False,
+            requires_approval=True,
+            idempotent=True,
+        )
+    )
+    return registry
+

@@ -1,0 +1,65 @@
+"""LangGraph Postgres checkpointer and store lifecycle."""
+
+from __future__ import annotations
+
+import logging
+from contextlib import AsyncExitStack
+from typing import Any
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.store.memory import InMemoryStore
+
+from app.config import settings
+from app.v2.db import LANGGRAPH_DSN
+
+logger = logging.getLogger(__name__)
+
+
+class AgentResources:
+    """Own the checkpointer and long-term store used by the compiled graph."""
+
+    def __init__(self) -> None:
+        self.checkpointer: Any = None
+        self.store: Any = None
+        self.backend = "memory"
+        self._stack = AsyncExitStack()
+
+    async def initialize(self) -> None:
+        try:
+            from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+            from langgraph.store.postgres.aio import AsyncPostgresStore
+
+            checkpointer = await self._stack.enter_async_context(
+                AsyncPostgresSaver.from_conn_string(LANGGRAPH_DSN)
+            )
+            await checkpointer.setup()
+            store = await self._stack.enter_async_context(
+                AsyncPostgresStore.from_conn_string(
+                    LANGGRAPH_DSN,
+                    pool_config={
+                        "min_size": settings.langgraph_pool_min_size,
+                        "max_size": settings.langgraph_pool_max_size,
+                    },
+                )
+            )
+            await store.setup()
+            self.checkpointer = checkpointer
+            self.store = store
+            self.backend = "postgres"
+            logger.info("LangGraph Postgres checkpointer/store initialized")
+        except Exception:
+            logger.exception(
+                "LangGraph Postgres initialization failed; using in-memory fallback"
+            )
+            await self._stack.aclose()
+            self._stack = AsyncExitStack()
+            self.checkpointer = InMemorySaver()
+            self.store = InMemoryStore()
+            self.backend = "memory"
+
+    async def close(self) -> None:
+        await self._stack.aclose()
+
+
+agent_resources = AgentResources()
+

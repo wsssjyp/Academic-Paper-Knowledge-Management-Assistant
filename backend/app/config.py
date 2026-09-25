@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
+        extra="ignore",
     )
 
     # OpenAI
@@ -35,22 +36,8 @@ class Settings(BaseSettings):
     qdrant_api_key: str | None = None
     qdrant_collection: str = "papers"
 
-    # BM25 statistics
-    bm25_index_path: str = "./data/bm25_index.json"
-    bm25_k1: float = 1.5
-    bm25_b: float = 0.75
-
-    # Neo4j
-    neo4j_uri: str = "bolt://localhost:7687"
-    neo4j_user: str = "neo4j"
-    neo4j_password: str = "password"
-
     # Storage
     upload_dir: str = "./uploads"
-    recommendations_db_path: str = "./data/recommendations.db"
-    agent_db_path: str = "./data/agent.db"
-    agent_worker_concurrency: int = 1
-    agent_worker_poll_interval: float = 0.05
     agent_max_steps: int = 8
     agent_max_iterations: int = 12
     agent_max_tool_calls: int = 20
@@ -61,10 +48,27 @@ class Settings(BaseSettings):
     agent_context_char_budget: int = 16_000
     memory_recent_rounds: int = 6
     memory_summary_interval: int = 4
-    recommendation_context_char_budget: int = 16000
-    recommendation_workspace_top_k: int = 10
-    # Legacy ChromaDB setting kept so existing .env files still load.
-    chroma_persist_dir: str = "./chroma_data"
+
+    # V2 infrastructure
+    postgres_url: str = (
+        "postgresql+asyncpg://paper:paper@localhost:5432/paper_assistant"
+    )
+    postgres_schema: str = "app"
+    langgraph_schema: str = "langgraph"
+    v2_auto_create_tables: bool = False
+    v2_enable_workers: bool = True
+    redis_url: str = "redis://localhost:6379/0"
+    langgraph_pool_min_size: int = 1
+    langgraph_pool_max_size: int = 10
+    mcp_servers: str = ""
+    mcp_tool_allowlist: str = ""
+    mcp_timeout_seconds: float = 10.0
+    otel_service_name: str = "paper-assistant-v2"
+    otel_exporter_otlp_endpoint: str | None = None
+    paper_ingestion_stream: str = "paper_ingestion"
+    agent_run_stream: str = "agent_run"
+    agent_run_consumer_group: str = "agent-workers"
+    max_upload_bytes: int = 50 * 1024 * 1024
 
     @property
     def upload_path(self) -> Path:
@@ -85,21 +89,6 @@ class Settings(BaseSettings):
     def resolved_embedding_base_url(self) -> str:
         """Return the dedicated embedding endpoint."""
         return self.embedding_base_url
-
-    @property
-    def bm25_path(self) -> Path:
-        """Absolute path to the BM25 statistics file."""
-        return Path(self.bm25_index_path).resolve()
-
-    @property
-    def recommendation_db_path(self) -> Path:
-        """Absolute path to the recommendation SQLite database."""
-        return Path(self.recommendations_db_path).resolve()
-
-    @property
-    def resolved_agent_db_path(self) -> Path:
-        """Absolute path to the autonomous Agent SQLite database."""
-        return Path(self.agent_db_path).resolve()
 
 
 settings = Settings()
