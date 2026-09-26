@@ -6,6 +6,7 @@ import {
   FlaskConical,
   GitBranch,
   Home,
+  Settings,
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
@@ -18,6 +19,7 @@ const navigation = [
   { href: "/recommendations", label: "实验建议", icon: FlaskConical },
   { href: "/agent", label: "Agent", icon: Bot },
   { href: "/profile", label: "研究画像", icon: UserRound },
+  { href: "/settings", label: "设置", icon: Settings },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

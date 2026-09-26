@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     chat_api_key: str | None = None
     chat_base_url: str | None = None
     chat_model: str = "gpt-4o"
+    search_model: str | None = None
+    read_model: str | None = None
+    analyse_model: str | None = None
+    writing_model: str | None = None
 
     # Qdrant
     qdrant_url: str = "http://localhost:6333"
@@ -58,6 +62,9 @@ class Settings(BaseSettings):
     v2_auto_create_tables: bool = False
     v2_enable_workers: bool = True
     redis_url: str = "redis://localhost:6379/0"
+    chunk_max_chars: int = 8000
+    chunk_overlap: int = 500
+    embedding_batch_size: int = 32
     langgraph_pool_min_size: int = 1
     langgraph_pool_max_size: int = 10
     mcp_servers: str = ""
@@ -69,6 +76,10 @@ class Settings(BaseSettings):
     agent_run_stream: str = "agent_run"
     agent_run_consumer_group: str = "agent-workers"
     max_upload_bytes: int = 50 * 1024 * 1024
+    external_search_timeout_seconds: float = 20.0
+    external_search_concurrency: int = 4
+    openalex_api_key: str | None = None
+    semantic_scholar_api_key: str | None = None
 
     @property
     def upload_path(self) -> Path:
@@ -89,6 +100,16 @@ class Settings(BaseSettings):
     def resolved_embedding_base_url(self) -> str:
         """Return the dedicated embedding endpoint."""
         return self.embedding_base_url
+
+    def model_for_role(self, role: str) -> str:
+        """Return the configured model for a named Agent role."""
+        configured = {
+            "search": self.search_model,
+            "read": self.read_model,
+            "analyse": self.analyse_model,
+            "writing": self.writing_model,
+        }.get(role)
+        return configured or self.chat_model
 
 
 settings = Settings()

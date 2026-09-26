@@ -536,7 +536,7 @@ Next.js + FastAPI v2 + Postgres + Redis + Qdrant + LangGraph。
 
 状态：实施中（2026-09-26）
 
-当前进度：Phase 16-A/B 已完成代码实现与定向测试，Phase 16-C 待实施。
+当前进度：Phase 16-A/B/C 已完成代码实现与定向测试；真实 Docker/Playwright 验收待环境可用。
 
 规划文档：`docs/plans/phase-16.md`
 

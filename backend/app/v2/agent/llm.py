@@ -39,7 +39,7 @@ class UnavailableChatModel(BaseChatModel):
         )
 
 
-def build_chat_model() -> BaseChatModel:
+def build_chat_model(model_name: str | None = None) -> BaseChatModel:
     """Create the OpenAI-compatible LangChain chat model."""
     if not settings.resolved_chat_api_key:
         return UnavailableChatModel()
@@ -47,7 +47,7 @@ def build_chat_model() -> BaseChatModel:
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI(
-            model=settings.chat_model,
+            model=model_name or settings.chat_model,
             api_key=settings.resolved_chat_api_key,
             base_url=settings.chat_base_url,
             timeout=60,

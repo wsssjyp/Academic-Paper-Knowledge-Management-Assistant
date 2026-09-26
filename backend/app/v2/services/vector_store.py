@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 DENSE_VECTOR_NAME = "dense"
 SPARSE_VECTOR_NAME = "sparse"
 RRF_RANK_CONSTANT = 60
-EMBEDDING_BATCH_SIZE = 32
+EMBEDDING_BATCH_SIZE = settings.embedding_batch_size
 TAG_LIST_FIELDS = (
     "directions",
     "proposed_methods",
