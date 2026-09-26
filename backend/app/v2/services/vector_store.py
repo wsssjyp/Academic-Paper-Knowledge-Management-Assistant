@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 DENSE_VECTOR_NAME = "dense"
 SPARSE_VECTOR_NAME = "sparse"
 RRF_RANK_CONSTANT = 60
+EMBEDDING_BATCH_SIZE = 32
 TAG_LIST_FIELDS = (
     "directions",
     "proposed_methods",
@@ -77,30 +78,33 @@ class V2VectorStore:
         await self._sync_bm25(session)
 
     async def index_paper(self, session: AsyncSession, paper: ParsedPaper) -> None:
-        text = self._paper_text(paper)
-        if not text:
+        chunks = self._chunk_records(paper)
+        if not chunks:
             return
-        dense = (await self._embed_texts([text]))[0]
+        dense_vectors = await self._embed_texts(
+            [chunk["text"] for chunk in chunks]
+        )
+        await self.delete_paper(session, paper.paper_id)
         if not self._client.collection_exists(self._collection):
-            self._create_collection(len(dense))
+            self._create_collection(len(dense_vectors[0]))
 
-        await postgres_bm25_repository.upsert_document(session, paper.paper_id, text)
+        await postgres_bm25_repository.upsert_documents(
+            session,
+            {chunk["chunk_id"]: chunk["text"] for chunk in chunks},
+        )
         bm25 = await postgres_bm25_repository.load(session)
-        sparse_indices, sparse_values = bm25.document_sparse_vector(text)
-        vector_payload: dict = {DENSE_VECTOR_NAME: dense}
-        if sparse_indices:
-            vector_payload[SPARSE_VECTOR_NAME] = qdrant_models.SparseVector(
-                indices=sparse_indices,
-                values=sparse_values,
-            )
         self._client.upsert(
             collection_name=self._collection,
             points=[
                 qdrant_models.PointStruct(
-                    id=self._point_id(paper.paper_id),
-                    vector=vector_payload,
-                    payload=self._paper_payload(paper, text),
+                    id=self._point_id(chunk["chunk_id"]),
+                    vector=self._point_vectors(
+                        dense_vector=vector,
+                        sparse_vector=bm25.document_sparse_vector(chunk["text"]),
+                    ),
+                    payload=self._chunk_payload(paper, chunk),
                 )
+                for chunk, vector in zip(chunks, dense_vectors, strict=True)
             ],
             wait=True,
         )
@@ -108,36 +112,84 @@ class V2VectorStore:
 
     async def delete_paper(self, session: AsyncSession, paper_id: str) -> None:
         if self._client.collection_exists(self._collection):
+            points = self._scroll_points(
+                qdrant_models.Filter(
+                    must=[
+                        qdrant_models.FieldCondition(
+                            key="paper_id",
+                            match=qdrant_models.MatchValue(value=paper_id),
+                        )
+                    ]
+                )
+            )
             self._client.delete(
                 collection_name=self._collection,
-                points_selector=qdrant_models.PointIdsList(
-                    points=[self._point_id(paper_id)]
+                points_selector=qdrant_models.FilterSelector(
+                    filter=qdrant_models.Filter(
+                        must=[
+                            qdrant_models.FieldCondition(
+                                key="paper_id",
+                                match=qdrant_models.MatchValue(value=paper_id),
+                            )
+                        ]
+                    )
                 ),
                 wait=True,
             )
-        await postgres_bm25_repository.remove_document(session, paper_id)
+            await postgres_bm25_repository.remove_documents(
+                session,
+                [self._point_document_id(point) for point in points],
+            )
 
     async def hybrid_search(
         self,
         session: AsyncSession,
         query: str,
         k: int = 10,
+        *,
+        paper_id: str | None = None,
     ) -> list[dict]:
         if not query.strip() or not self._client.collection_exists(self._collection):
             return []
         candidate_limit = max(k * 4, 20)
-        dense = await self._dense_search(query, candidate_limit)
-        sparse = await self._sparse_search(session, query, candidate_limit)
+        query_filter = (
+            qdrant_models.Filter(
+                must=[
+                    qdrant_models.FieldCondition(
+                        key="paper_id",
+                        match=qdrant_models.MatchValue(value=paper_id),
+                    )
+                ]
+            )
+            if paper_id
+            else None
+        )
+        dense = await self._dense_search(query, candidate_limit, query_filter)
+        sparse = await self._sparse_search(
+            session,
+            query,
+            candidate_limit,
+            query_filter,
+        )
         return self._reciprocal_rank_fusion(dense, sparse, k)
 
     async def _embed_texts(self, texts: list[str]) -> list[list[float]]:
-        response = await self._embedding_client.embeddings.create(
-            model=settings.embedding_model,
-            input=texts,
-        )
-        return [list(item.embedding) for item in response.data]
+        vectors: list[list[float]] = []
+        for start in range(0, len(texts), EMBEDDING_BATCH_SIZE):
+            batch = texts[start : start + EMBEDDING_BATCH_SIZE]
+            response = await self._embedding_client.embeddings.create(
+                model=settings.embedding_model,
+                input=batch,
+            )
+            vectors.extend(list(item.embedding) for item in response.data)
+        return vectors
 
-    async def _dense_search(self, query: str, limit: int) -> list[dict]:
+    async def _dense_search(
+        self,
+        query: str,
+        limit: int,
+        query_filter: qdrant_models.Filter | None,
+    ) -> list[dict]:
         try:
             vector = (await self._embed_texts([query]))[0]
             result = self._client.query_points(
@@ -146,6 +198,7 @@ class V2VectorStore:
                 using=DENSE_VECTOR_NAME,
                 limit=limit,
                 with_payload=True,
+                query_filter=query_filter,
             )
         except Exception as exc:
             logger.warning("dense retrieval failed: %s", exc)
@@ -157,6 +210,7 @@ class V2VectorStore:
         session: AsyncSession,
         query: str,
         limit: int,
+        query_filter: qdrant_models.Filter | None,
     ) -> list[dict]:
         bm25 = await postgres_bm25_repository.load(session)
         indices, values = bm25.query_sparse_vector(query)
@@ -172,6 +226,7 @@ class V2VectorStore:
                 using=SPARSE_VECTOR_NAME,
                 limit=limit,
                 with_payload=True,
+                query_filter=query_filter,
             )
         except Exception as exc:
             logger.warning("sparse retrieval failed: %s", exc)
@@ -180,14 +235,14 @@ class V2VectorStore:
 
     async def _sync_bm25(self, session: AsyncSession) -> None:
         points = self._scroll_points()
-        paper_ids = [self._point_id_to_paper_id(point) for point in points]
+        document_ids = [self._point_document_id(point) for point in points]
         bm25 = await postgres_bm25_repository.load(session)
-        if bm25.validate(paper_ids):
+        if bm25.validate(document_ids):
             return
         await postgres_bm25_repository.rebuild(
             session,
             {
-                self._point_id_to_paper_id(point): self._point_text(point)
+                self._point_document_id(point): self._point_text(point)
                 for point in points
             },
         )
@@ -221,7 +276,7 @@ class V2VectorStore:
                 wait=True,
             )
 
-    def _scroll_points(self) -> list:
+    def _scroll_points(self, query_filter: qdrant_models.Filter | None = None) -> list:
         points = []
         offset = None
         while True:
@@ -229,6 +284,7 @@ class V2VectorStore:
                 collection_name=self._collection,
                 limit=256,
                 offset=offset,
+                scroll_filter=query_filter,
                 with_payload=True,
                 with_vectors=False,
             )
@@ -253,6 +309,21 @@ class V2VectorStore:
         )
 
     @staticmethod
+    def _point_vectors(
+        *,
+        dense_vector: list[float],
+        sparse_vector: tuple[list[int], list[float]],
+    ) -> dict:
+        vectors: dict = {DENSE_VECTOR_NAME: dense_vector}
+        indices, values = sparse_vector
+        if indices:
+            vectors[SPARSE_VECTOR_NAME] = qdrant_models.SparseVector(
+                indices=indices,
+                values=values,
+            )
+        return vectors
+
+    @staticmethod
     def _reciprocal_rank_fusion(
         dense_results: Iterable[dict],
         sparse_results: Iterable[dict],
@@ -263,21 +334,27 @@ class V2VectorStore:
         for results in (dense_results, sparse_results):
             for rank, result in enumerate(results, start=1):
                 paper_id = result["paper_id"]
-                details.setdefault(paper_id, result)
-                scores[paper_id] = scores.get(paper_id, 0.0) + (
+                document_id = result.get("chunk_id") or paper_id
+                details.setdefault(document_id, result)
+                scores[document_id] = scores.get(document_id, 0.0) + (
                     1.0 / (RRF_RANK_CONSTANT + rank)
                 )
         ordered = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
         return [
             {
-                "paper_id": paper_id,
-                "title": details[paper_id].get("title", ""),
-                "abstract": details[paper_id].get("abstract", ""),
-                "tags": details[paper_id].get("tags") or _empty_tags(),
+                "paper_id": details[document_id].get("paper_id", ""),
+                "chunk_id": details[document_id].get("chunk_id", ""),
+                "title": details[document_id].get("title", ""),
+                "abstract": details[document_id].get("abstract", ""),
+                "content": details[document_id].get("content", ""),
+                "page_start": details[document_id].get("page_start"),
+                "page_end": details[document_id].get("page_end"),
+                "section": details[document_id].get("section", ""),
+                "tags": details[document_id].get("tags") or _empty_tags(),
                 "rank": rank,
                 "score": score,
             }
-            for rank, (paper_id, score) in enumerate(ordered[:k], start=1)
+            for rank, (document_id, score) in enumerate(ordered[:k], start=1)
         ]
 
     @staticmethod
@@ -285,29 +362,32 @@ class V2VectorStore:
         payload = point.payload or {}
         return {
             "paper_id": str(payload.get("paper_id") or point.id),
+            "chunk_id": str(payload.get("chunk_id") or ""),
             "title": str(payload.get("title", "")),
             "abstract": str(payload.get("abstract", "")),
+            "content": str(payload.get("content") or payload.get("text") or ""),
+            "page_start": payload.get("page_start"),
+            "page_end": payload.get("page_end"),
+            "section": str(payload.get("section") or ""),
             "tags": _normalize_tags(payload.get("tags")),
         }
 
     @staticmethod
-    def _paper_text(paper: ParsedPaper) -> str:
-        return " ".join(
-            part.strip()
-            for part in (paper.title, paper.abstract)
-            if part and part.strip()
-        )
-
-    @staticmethod
-    def _paper_payload(paper: ParsedPaper, text: str) -> dict:
+    def _chunk_payload(paper: ParsedPaper, chunk: dict) -> dict:
         return {
             "paper_id": paper.paper_id,
+            "chunk_id": chunk["chunk_id"],
+            "chunk_index": chunk["chunk_index"],
             "title": paper.title,
             "abstract": paper.abstract,
             "authors": paper.authors,
             "year": paper.year,
             "arxiv_id": paper.arxiv_id,
-            "text": text,
+            "content": chunk["text"],
+            "text": chunk["text"],
+            "page_start": chunk.get("page_start"),
+            "page_end": chunk.get("page_end"),
+            "section": chunk.get("section") or "",
             "tags": (
                 _normalize_tags(paper.tags.model_dump())
                 if paper.tags is not None
@@ -316,13 +396,44 @@ class V2VectorStore:
         }
 
     @staticmethod
-    def _point_id(paper_id: str) -> str:
-        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"paper-assistant:{paper_id}"))
+    def _chunk_records(paper: ParsedPaper) -> list[dict]:
+        chunks = list(paper.chunks)
+        if not chunks:
+            text = " ".join(
+                part.strip()
+                for part in (paper.title, paper.abstract)
+                if part and part.strip()
+            )
+            if not text:
+                return []
+            chunks = [text]
+        records: list[dict] = []
+        for index, content in enumerate(chunks):
+            metadata = (
+                paper.chunk_metadata[index]
+                if index < len(paper.chunk_metadata)
+                else {}
+            )
+            records.append(
+                {
+                    "chunk_id": f"{paper.paper_id}:c{index:04d}",
+                    "chunk_index": index,
+                    "text": content,
+                    "page_start": metadata.get("page_start"),
+                    "page_end": metadata.get("page_end"),
+                    "section": metadata.get("section") or "",
+                }
+            )
+        return records
 
     @staticmethod
-    def _point_id_to_paper_id(point) -> str:
+    def _point_id(chunk_id: str) -> str:
+        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"paper-assistant:{chunk_id}"))
+
+    @staticmethod
+    def _point_document_id(point) -> str:
         payload = point.payload or {}
-        return str(payload.get("paper_id") or point.id)
+        return str(payload.get("chunk_id") or payload.get("paper_id") or point.id)
 
     @staticmethod
     def _point_text(point) -> str:

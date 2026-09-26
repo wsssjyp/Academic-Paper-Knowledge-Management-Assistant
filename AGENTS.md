@@ -532,6 +532,14 @@ Next.js + FastAPI v2 + Postgres + Redis + Qdrant + LangGraph。
 
 完成总结：`docs/phases/phase-15.md`
 
+## 阶段 16 — v2 质量与检索优化
+
+状态：实施中（2026-09-26）
+
+当前进度：Phase 16-A 已完成代码实现与定向测试，Phase 16-B/C 待实施。
+
+规划文档：`docs/plans/phase-16.md`
+
 ---
 
 # 15. 阶段任务执行模板

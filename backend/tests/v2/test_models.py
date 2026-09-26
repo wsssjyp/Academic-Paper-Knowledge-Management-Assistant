@@ -10,6 +10,7 @@ def test_v2_metadata_contains_required_tables_and_schemas() -> None:
         "app.runs",
         "app.events",
         "app.papers",
+        "app.chunks",
         "app.directions",
         "app.methods",
         "app.paper_relations",

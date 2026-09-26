@@ -100,6 +100,7 @@ class IngestionService:
                     status="indexing",
                 )
                 await self._papers.replace_relations(session, paper, tags)
+                await self._papers.replace_chunks(session, parsed)
                 await self._vectors.index_paper(session, parsed)
                 paper.status = "ready"
                 await self._papers.update_upload(

@@ -166,6 +166,62 @@ def chunk_text(text: str, max_chars: int = 8000, overlap: int = 500) -> list[str
     return chunks
 
 
+def chunk_text_with_pages(
+    blocks: list[dict],
+    max_chars: int = 8000,
+    overlap: int = 500,
+) -> tuple[list[str], list[dict]]:
+    """Split ordered PDF blocks while preserving approximate page ranges."""
+    chunks: list[str] = []
+    metadata: list[dict] = []
+    current = ""
+    current_pages: list[int] = []
+
+    def flush() -> None:
+        nonlocal current, current_pages
+        text = current.strip()
+        if not text:
+            current = ""
+            current_pages = []
+            return
+        pages = [page for page in current_pages if isinstance(page, int)]
+        chunks.append(text)
+        metadata.append(
+            {
+                "chunk_index": len(chunks) - 1,
+                "page_start": min(pages) if pages else None,
+                "page_end": max(pages) if pages else None,
+                "section": "",
+            }
+        )
+        current = text[-overlap:] if overlap > 0 else ""
+        current_pages = [pages[-1]] if pages else []
+
+    for block in blocks:
+        text = str(block.get("text") or "").strip()
+        if not text:
+            continue
+        page = block.get("page")
+        if len(text) > max_chars:
+            for part in chunk_text(text, max_chars=max_chars, overlap=overlap):
+                if current and len(current) + 1 + len(part) > max_chars:
+                    flush()
+                current = f"{current}\n{part}".strip() if current else part
+                if isinstance(page, int):
+                    current_pages.append(page)
+            continue
+        candidate = f"{current}\n{text}".strip() if current else text
+        if current and len(candidate) > max_chars:
+            flush()
+            candidate = f"{current}\n{text}".strip() if current else text
+        current = candidate
+        if isinstance(page, int):
+            current_pages.append(page)
+
+    flush()
+    return chunks, metadata
+
+
 def parse_pdf(file_path: Path) -> ParsedPaper:
     """Full pipeline: parse a PDF file and return a ParsedPaper."""
     filename = file_path.name
@@ -187,15 +243,15 @@ def parse_pdf(file_path: Path) -> ParsedPaper:
         # Sort blocks by page then y-position
         blocks.sort(key=lambda b: (b["page"], b["y0"]))
 
+        title = extract_title(blocks)
+        authors = extract_authors(blocks, title)
         full_text = "\n".join(b["text"] for b in blocks)
         full_text = clean_text(full_text)
 
         arxiv_id = extract_arxiv_id(full_text)
-        title = extract_title(blocks)
-        authors = extract_authors(blocks, title)
         abstract = extract_abstract(full_text)
         year = extract_year(full_text)
-        chunks = chunk_text(full_text)
+        chunks, chunk_metadata = chunk_text_with_pages(blocks)
 
         first_author = authors[0] if authors else None
         dedup_key = compute_dedup_key(arxiv_id, title, first_author, year)
@@ -212,6 +268,7 @@ def parse_pdf(file_path: Path) -> ParsedPaper:
             filename=filename,
             full_text=full_text,
             chunks=chunks,
+            chunk_metadata=chunk_metadata,
             dedup_key=dedup_key,
             file_hash=file_hash,
         )

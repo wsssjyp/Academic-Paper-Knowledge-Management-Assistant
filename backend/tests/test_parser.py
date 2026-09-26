@@ -4,6 +4,7 @@ import fitz
 
 from app.services.parser import (
     chunk_text,
+    chunk_text_with_pages,
     clean_text,
     compute_dedup_key,
     extract_arxiv_id,
@@ -24,6 +25,25 @@ def test_chunk_text_has_overlap_and_full_coverage() -> None:
     assert chunks[0][-100:] == chunks[1][:100]
     assert chunks[0] == text[:1000]
     assert chunks[-1].endswith(text[-800:])
+
+
+def test_chunk_text_with_pages_preserves_page_metadata() -> None:
+    blocks = [
+        {"page": 1, "y0": 0.0, "text": "a" * 700},
+        {"page": 2, "y0": 0.0, "text": "b" * 700},
+        {"page": 2, "y0": 20.0, "text": "c" * 700},
+    ]
+
+    chunks, metadata = chunk_text_with_pages(
+        blocks,
+        max_chars=1000,
+        overlap=100,
+    )
+
+    assert len(chunks) == len(metadata)
+    assert metadata[0]["page_start"] == 1
+    assert metadata[-1]["page_end"] == 2
+    assert any(item["page_start"] == 2 for item in metadata)
 
 
 def test_clean_text_stops_at_references() -> None:
