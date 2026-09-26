@@ -19,6 +19,10 @@ class EventRepository:
         run_id: str,
         event_type: str,
         payload: dict[str, Any] | None = None,
+        *,
+        event_key: str | None = None,
+        parent_id: str | None = None,
+        status: str | None = None,
     ) -> Event:
         run = await session.get(Run, run_id, with_for_update=True)
         if run is None:
@@ -30,6 +34,9 @@ class EventRepository:
             run_id=run_id,
             seq=int(current or 0) + 1,
             type=event_type,
+            event_key=event_key,
+            parent_id=parent_id,
+            status=status,
             payload=payload or {},
         )
         session.add(event)

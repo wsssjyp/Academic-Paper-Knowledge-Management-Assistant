@@ -22,6 +22,17 @@ class WorkerSupervisor:
     async def start(self) -> None:
         if not settings.v2_enable_workers or self.tasks:
             return
+        try:
+            await agent_service.initialize()
+            if agent_service.run_manager is not None:
+                summary = await agent_service.run_manager.reconcile_stale_runs()
+                if summary["reconciled"] or summary["requeued"]:
+                    logger.warning(
+                        "reconciled stale runs: %s",
+                        summary,
+                    )
+        except Exception:
+            logger.exception("failed to reconcile stale runs during startup")
         self.stop_event = asyncio.Event()
         self.tasks = [
             asyncio.create_task(

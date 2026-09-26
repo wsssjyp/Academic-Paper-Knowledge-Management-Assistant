@@ -84,6 +84,9 @@ class EventResponse(BaseModel):
     run_id: str
     seq: int
     type: str
+    event_key: str | None = None
+    parent_id: str | None = None
+    status: str | None = None
     payload: dict[str, Any]
     created_at: datetime
 

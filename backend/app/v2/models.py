@@ -170,6 +170,9 @@ class Event(Base):
     )
     seq: Mapped[int] = mapped_column(Integer)
     type: Mapped[str] = mapped_column(String(80))
+    event_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    parent_id: Mapped[str | None] = mapped_column(String(220), nullable=True)
+    status: Mapped[str | None] = mapped_column(String(40), nullable=True)
     payload: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

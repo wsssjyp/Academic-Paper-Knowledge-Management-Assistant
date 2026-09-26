@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from datetime import datetime, timedelta, timezone
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -157,6 +159,25 @@ class ConversationRepository:
             select(Run)
             .where(Run.thread_id == thread_id)
             .order_by(Run.created_at.desc())
+        )
+        return list(result.scalars().all())
+
+    async def list_stale_runs(
+        self,
+        session: AsyncSession,
+        *,
+        statuses: tuple[str, ...] = ("queued", "running"),
+        older_than_seconds: int = 3600,
+        limit: int = 100,
+    ) -> list[Run]:
+        cutoff = datetime.now(timezone.utc) - timedelta(
+            seconds=max(0, older_than_seconds)
+        )
+        result = await session.execute(
+            select(Run)
+            .where(Run.status.in_(statuses), Run.updated_at < cutoff)
+            .order_by(Run.updated_at.asc())
+            .limit(limit)
         )
         return list(result.scalars().all())
 

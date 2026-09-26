@@ -67,6 +67,9 @@ export type Run = {
     citations?: Array<Record<string, unknown>>;
   } | null;
   state: {
+    retry_count?: number;
+    checkpoint_thread_id?: string;
+    reconcile_reason?: string;
     interrupt?: {
       type?: string;
       tool_name?: string;
@@ -84,6 +87,9 @@ export type RunEvent = {
   run_id: string;
   seq: number;
   type: string;
+  event_key: string | null;
+  parent_id: string | null;
+  status: string | null;
   payload: Record<string, unknown>;
   created_at: string;
 };
@@ -119,5 +125,16 @@ export type ProfileResponse = {
   global_profile: Record<string, unknown>;
   thread_profile: Record<string, unknown>;
   summary: Record<string, unknown>;
+  suggestions: ProfileSuggestion[];
+};
+
+export type ProfileSuggestion = {
+  id: string;
+  status: string;
+  scope: string;
+  field: string;
+  value: unknown;
+  reason?: string;
+  created_at: string;
 };
 
