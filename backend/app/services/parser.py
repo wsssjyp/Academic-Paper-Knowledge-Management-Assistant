@@ -222,7 +222,12 @@ def chunk_text_with_pages(
     return chunks, metadata
 
 
-def parse_pdf(file_path: Path) -> ParsedPaper:
+def parse_pdf(
+    file_path: Path,
+    *,
+    max_chars: int = 8000,
+    overlap: int = 500,
+) -> ParsedPaper:
     """Full pipeline: parse a PDF file and return a ParsedPaper."""
     filename = file_path.name
     logger.info("Parsing PDF: %s", filename)
@@ -251,7 +256,11 @@ def parse_pdf(file_path: Path) -> ParsedPaper:
         arxiv_id = extract_arxiv_id(full_text)
         abstract = extract_abstract(full_text)
         year = extract_year(full_text)
-        chunks, chunk_metadata = chunk_text_with_pages(blocks)
+        chunks, chunk_metadata = chunk_text_with_pages(
+            blocks,
+            max_chars=max_chars,
+            overlap=overlap,
+        )
 
         first_author = authors[0] if authors else None
         dedup_key = compute_dedup_key(arxiv_id, title, first_author, year)

@@ -11,3 +11,17 @@ def test_v2_liveness_endpoint(monkeypatch) -> None:
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
 
+
+def test_model_profiles_endpoint(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "v2_enable_workers", False)
+    with TestClient(app) as client:
+        response = client.get("/api/v2/settings/models")
+    assert response.status_code == 200
+    assert set(response.json()["profiles"]) == {
+        "search",
+        "read",
+        "analyse",
+        "writing",
+        "default",
+    }
+

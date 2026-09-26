@@ -144,5 +144,18 @@ export const api = {
         body: JSON.stringify({ thread_id: threadId ?? "", user_id: userId }),
       },
     ),
+  getModelProfiles: () =>
+    request<import("@/lib/types").ModelProfilesResponse>("/settings/models"),
+  testModelProfile: (role: string) =>
+    request<{
+      ok: boolean;
+      role: string;
+      model: string;
+      response?: string;
+      error?: string;
+    }>("/settings/models/test", {
+      method: "POST",
+      body: JSON.stringify({ role }),
+    }),
 };
 

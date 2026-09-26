@@ -11,7 +11,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.v2.agent.service import agent_service
 from app.v2.db import close_db, create_app_tables, create_schemas
-from app.v2.routers import health, papers, profile, recommendations, runs, threads
+from app.v2.routers import (
+    health,
+    papers,
+    profile,
+    recommendations,
+    runs,
+    settings as settings_router,
+    threads,
+)
 from app.v2.services.workers import worker_supervisor
 
 logging.basicConfig(
@@ -67,3 +75,4 @@ app.include_router(threads.router)
 app.include_router(runs.router)
 app.include_router(recommendations.router)
 app.include_router(profile.router)
+app.include_router(settings_router.router)

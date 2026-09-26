@@ -46,7 +46,10 @@ async def readiness() -> dict:
         check_compatibility=False,
     )
     try:
-        qdrant_client.get_collections()
+        collections = qdrant_client.get_collections().collections
+        collection_names = {item.name for item in collections}
+        if settings.qdrant_collection not in collection_names:
+            qdrant_status = "missing_collection"
     except Exception as exc:
         qdrant_status = f"error: {type(exc).__name__}"
     finally:
@@ -59,6 +62,11 @@ async def readiness() -> dict:
         if database == "ok" and redis_status == "ok" and qdrant_status == "ok"
         else "degraded"
     )
+    model_status = (
+        "ok"
+        if settings.resolved_chat_api_key and settings.resolved_embedding_api_key
+        else "missing_credentials"
+    )
     payload = {
         "status": status,
         "service": "paper-assistant-v2",
@@ -66,6 +74,7 @@ async def readiness() -> dict:
             "postgres": database,
             "redis": redis_status,
             "qdrant": qdrant_status,
+            "models": model_status,
         },
     }
     if status != "ok":

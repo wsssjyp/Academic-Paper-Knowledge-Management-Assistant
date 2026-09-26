@@ -138,3 +138,14 @@ export type ProfileSuggestion = {
   created_at: string;
 };
 
+export type ModelProfilesResponse = {
+  base_url: string | null;
+  profiles: Record<
+    string,
+    {
+      model: string;
+      configured: boolean;
+    }
+  >;
+};
+

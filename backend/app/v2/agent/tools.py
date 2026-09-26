@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from app.v2.agent.capabilities import ToolContext, ToolRegistry, ToolSpec
 from app.v2.db import session_scope
 from app.v2.repositories.paper import paper_repository, paper_to_dict
+from app.v2.services.paper_search import external_search_service
 from app.v2.services.vector_store import vector_store_v2
 
 
@@ -43,6 +44,15 @@ class ChunkIdArgs(BaseModel):
 class ChunkContextArgs(BaseModel):
     chunk_id: str = Field(min_length=1, max_length=400)
     radius: int = Field(default=1, ge=1, le=3)
+
+
+class ExternalSearchArgs(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    sources: list[str] = Field(
+        default_factory=lambda: ["arxiv", "openalex", "semantic_scholar"],
+        max_length=3,
+    )
+    limit: int = Field(default=10, ge=1, le=30)
 
 
 class RelationCreateArgs(BaseModel):
@@ -84,6 +94,40 @@ def _chunk_evidence(chunk: dict[str, Any]) -> dict[str, Any]:
             "rank": chunk.get("rank"),
             "score": chunk.get("score"),
         },
+    }
+
+
+def _external_evidence(paper: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": f"external:{paper['source']}:{paper['source_id']}",
+        "type": "external_paper",
+        "paper_id": paper["source_id"],
+        "title": paper.get("title", ""),
+        "snippet": str(paper.get("abstract") or "")[:4000],
+        "metadata": {
+            "source": paper.get("source"),
+            "doi": paper.get("doi"),
+            "year": paper.get("year"),
+            "url": paper.get("url"),
+        },
+    }
+
+
+async def _external_search(
+    args: ExternalSearchArgs,
+    context: ToolContext,
+) -> dict[str, Any]:
+    response = await external_search_service.search(
+        args.query,
+        sources=args.sources,
+        limit=args.limit,
+    )
+    papers = [paper.model_dump() for paper in response.papers]
+    return {
+        "papers": papers,
+        "sources_used": response.sources_used,
+        "errors": response.errors,
+        "evidence": [_external_evidence(paper) for paper in papers],
     }
 
 
@@ -272,6 +316,19 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             read_only=True,
             idempotent=True,
             timeout_seconds=30,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="external_paper_search",
+            description=(
+                "Search arXiv, OpenAlex, and Semantic Scholar for external papers."
+            ),
+            args_schema=ExternalSearchArgs,
+            handler=_external_search,
+            read_only=True,
+            idempotent=True,
+            timeout_seconds=45,
         )
     )
     registry.register(

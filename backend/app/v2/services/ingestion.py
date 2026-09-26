@@ -54,7 +54,12 @@ class IngestionService:
         temp_path = settings.upload_path / f"{upload_id}.pdf"
         await asyncio.to_thread(temp_path.write_bytes, content)
         try:
-            paper = await asyncio.to_thread(parse_pdf, temp_path)
+            paper = await asyncio.to_thread(
+                parse_pdf,
+                temp_path,
+                max_chars=settings.chunk_max_chars,
+                overlap=settings.chunk_overlap,
+            )
         except Exception:
             temp_path.unlink(missing_ok=True)
             raise
@@ -90,7 +95,12 @@ class IngestionService:
                     upload_id,
                     status="processing",
                 )
-                parsed = await asyncio.to_thread(parse_pdf, path)
+                parsed = await asyncio.to_thread(
+                    parse_pdf,
+                    path,
+                    max_chars=settings.chunk_max_chars,
+                    overlap=settings.chunk_overlap,
+                )
                 tags = await asyncio.to_thread(extract_tags, parsed)
                 parsed.tags = tags
                 paper = await self._papers.save_tags(
