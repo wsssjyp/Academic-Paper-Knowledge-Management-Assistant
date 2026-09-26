@@ -43,6 +43,9 @@ def _event_dict(event) -> dict:
         "run_id": event.run_id,
         "seq": event.seq,
         "type": event.type,
+        "event_key": event.event_key,
+        "parent_id": event.parent_id,
+        "status": event.status,
         "payload": event.payload,
         "created_at": event.created_at,
     }
@@ -155,6 +158,25 @@ async def cancel_run(
     if loaded is None:
         raise HTTPException(status_code=404, detail="Run not found")
     return _run_dict(loaded)
+
+
+@router.post("/runs/{run_id}/retry", response_model=RunResponse)
+async def retry_run(
+    run_id: str,
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    run = await conversation_repository.get_run(session, run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    await agent_service.initialize()
+    if agent_service.run_manager is None:
+        raise HTTPException(status_code=503, detail="Agent runtime unavailable")
+    try:
+        return await agent_service.run_manager.retry(run_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @router.get("/runs/{run_id}/events", response_model=list[EventResponse])

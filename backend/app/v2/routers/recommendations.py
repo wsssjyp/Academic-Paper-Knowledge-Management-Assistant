@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
 
+from app.v2.agent.memory import MemoryService
+from app.v2.agent.service import agent_service
 from app.models.recommendation import (
     RecommendationRequest,
     RecommendationResponse,
@@ -27,7 +29,18 @@ async def create_recommendations(
                 status_code=404,
                 detail="No relevant papers found.",
             )
-        report = await recommendation_service.generate(request.query, sources)
+        memory = {}
+        if request.thread_id:
+            await agent_service.initialize()
+            if agent_service.resources.store is not None:
+                memory = await MemoryService(
+                    agent_service.resources.store
+                ).load(request.user_id, request.thread_id)
+        report = await recommendation_service.generate(
+            request.query,
+            sources,
+            memory=memory,
+        )
     except HTTPException:
         raise
     except Exception as exc:

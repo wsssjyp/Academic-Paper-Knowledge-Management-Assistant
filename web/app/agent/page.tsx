@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Check, Plus, Send, X } from "lucide-react";
+import { Bot, Check, Plus, RotateCcw, Send, X } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
@@ -108,6 +108,19 @@ export default function AgentPage() {
     }
   }
 
+  async function retry() {
+    if (!run) return;
+    setBusy(true);
+    try {
+      setRun(await api.retryRun(run.id));
+      setError(null);
+    } catch (retryError) {
+      setError(retryError instanceof Error ? retryError.message : "重试失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <main className="mx-auto grid max-w-7xl gap-5 px-5 py-7 lg:grid-cols-[280px_1fr]">
       <aside className="rounded-lg border border-slate-200 bg-white">
@@ -156,15 +169,28 @@ export default function AgentPage() {
                 {run ? `${run.status} · ${run.id}` : "等待任务"}
               </p>
             </div>
-            {run && !["completed", "failed", "cancelled"].includes(run.status) ? (
-              <button
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-50"
-                onClick={() => void cancel()}
-                type="button"
-              >
-                取消
-              </button>
-            ) : null}
+            <div className="flex gap-2">
+              {run && !["completed", "failed", "cancelled", "interrupted"].includes(run.status) ? (
+                <button
+                  className="rounded-md border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-50"
+                  onClick={() => void cancel()}
+                  type="button"
+                >
+                  取消
+                </button>
+              ) : null}
+              {run && ["failed", "cancelled", "interrupted"].includes(run.status) ? (
+                <button
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-50"
+                  disabled={busy}
+                  onClick={() => void retry()}
+                  type="button"
+                >
+                  <RotateCcw size={14} />
+                  重试
+                </button>
+              ) : null}
+            </div>
           </div>
         </div>
 
@@ -257,12 +283,21 @@ export default function AgentPage() {
             <div className="mb-3 text-xs font-medium text-slate-500">事件</div>
             <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto">
               {events.slice(-20).map((event) => (
-                <span
-                  className="rounded bg-slate-100 px-2 py-1 text-xs text-slate-600"
+                <div
+                  className={`rounded border px-2 py-1 text-xs ${
+                    event.status === "failed"
+                      ? "border-rose-200 bg-rose-50 text-rose-800"
+                      : "border-slate-200 bg-slate-50 text-slate-600"
+                  }`}
                   key={event.id}
                 >
-                  #{event.seq} {event.type}
-                </span>
+                  <span className="font-medium">
+                    #{event.seq} {event.type}
+                  </span>
+                  {event.event_key ? (
+                    <span className="ml-2 text-slate-400">{event.event_key}</span>
+                  ) : null}
+                </div>
               ))}
             </div>
           </div>

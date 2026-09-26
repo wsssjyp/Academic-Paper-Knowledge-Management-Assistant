@@ -1,9 +1,10 @@
 "use client";
 
 import { Save, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
+import type { ProfileSuggestion } from "@/lib/types";
 
 type ProfileDraft = {
   directions: string;
@@ -35,6 +36,12 @@ export default function ProfilePage() {
   const [scope, setScope] = useState<"global" | "thread">("global");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<ProfileSuggestion[]>([]);
+
+  const loadSuggestions = useCallback(async () => {
+    const result = await api.listProfileSuggestions();
+    setSuggestions(result.suggestions);
+  }, []);
 
   useEffect(() => {
     api
@@ -43,7 +50,8 @@ export default function ProfilePage() {
       .catch((loadError: unknown) =>
         setError(loadError instanceof Error ? loadError.message : "加载失败"),
       );
-  }, []);
+    void loadSuggestions().catch(() => setSuggestions([]));
+  }, [loadSuggestions]);
 
   async function save() {
     try {
@@ -61,6 +69,15 @@ export default function ProfilePage() {
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "保存失败");
     }
+  }
+
+  async function decideSuggestion(suggestionId: string, action: "apply" | "ignore") {
+    if (action === "apply") {
+      await api.applyProfileSuggestion(suggestionId);
+    } else {
+      await api.ignoreProfileSuggestion(suggestionId);
+    }
+    await loadSuggestions();
   }
 
   return (
@@ -131,6 +148,47 @@ export default function ProfilePage() {
           保存画像
         </button>
       </div>
+      {suggestions.length ? (
+        <section className="mt-5 rounded-lg border border-slate-200 bg-white p-6">
+          <h2 className="text-sm font-semibold">待确认画像建议</h2>
+          <div className="mt-4 space-y-3">
+            {suggestions.map((suggestion) => (
+              <div
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2"
+                key={suggestion.id}
+              >
+                <div className="min-w-0 text-sm">
+                  <span className="font-medium">{suggestion.field}</span>
+                  <span className="ml-2 text-slate-600">
+                    {JSON.stringify(suggestion.value)}
+                  </span>
+                  {suggestion.reason ? (
+                    <div className="mt-1 text-xs text-slate-500">
+                      {suggestion.reason}
+                    </div>
+                  ) : null}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    className="rounded bg-teal-700 px-3 py-1.5 text-xs text-white"
+                    onClick={() => void decideSuggestion(suggestion.id, "apply")}
+                    type="button"
+                  >
+                    应用
+                  </button>
+                  <button
+                    className="rounded border border-slate-300 px-3 py-1.5 text-xs"
+                    onClick={() => void decideSuggestion(suggestion.id, "ignore")}
+                    type="button"
+                  >
+                    忽略
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </main>
   );
 }

@@ -8,6 +8,7 @@ from app.v2.agent.memory import MemoryService
 from app.v2.agent.middleware import (
     ClarificationMiddleware,
     MemoryMiddleware,
+    ProfileSuggestionMiddleware,
     SummarizationMiddleware,
     ThreadDataMiddleware,
     TodoMiddleware,
@@ -43,6 +44,7 @@ class AgentService:
                 ClarificationMiddleware(),
                 TodoMiddleware(),
                 SummarizationMiddleware(memory_service),
+                ProfileSuggestionMiddleware(memory_service),
             ],
         )
         register_subagent_tool(registry, SubagentExecutor(self.runtime))

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+from typing import Any
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -56,6 +57,7 @@ class RecommendationService:
         self,
         query: str,
         sources: list[RecommendationSource],
+        memory: dict[str, Any] | None = None,
     ) -> RecommendationReport:
         if not sources:
             raise ValueError("recommendation generation requires sources")
@@ -71,6 +73,7 @@ class RecommendationService:
                         content=json.dumps(
                             {
                                 "query": query,
+                                "memory": memory or {},
                                 "sources": [
                                     source.model_dump()
                                     for source in sources

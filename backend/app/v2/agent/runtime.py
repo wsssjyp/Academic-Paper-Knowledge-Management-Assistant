@@ -247,6 +247,8 @@ class AgentRuntime:
             await self.events.emit(
                 "model.message",
                 {
+                    "event_key": f"{run_id}:model:{iteration}",
+                    "status": "running",
                     "iteration": iteration,
                     "tool_calls": response.tool_calls,
                     "content": _message_text(response),
@@ -421,7 +423,16 @@ class AgentRuntime:
             "invalid_citations": invalid,
             "evidence_count": len(evidence_ids),
         }
-        await self.events.emit("answer.validated", validation)
+        await self.events.emit(
+            "answer.validated",
+            {
+                **validation,
+                "event_key": (
+                    f"{state.get('control', {}).get('run_id', 'run')}:validation"
+                ),
+                "status": "completed" if validation["valid"] else "failed",
+            },
+        )
         return {"final_answer": final_answer, "validation": validation}
 
     async def _finalize_node(self, state: AgentState) -> dict[str, Any]:
@@ -430,6 +441,8 @@ class AgentRuntime:
         await self.events.emit(
             "run.completed",
             {
+                "event_key": f"{control.get('run_id')}:completed",
+                "status": "completed",
                 "run_id": control.get("run_id"),
                 "final_answer": state.get("final_answer"),
             },

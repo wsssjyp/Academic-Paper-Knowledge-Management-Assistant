@@ -88,6 +88,10 @@ export const api = {
     request<Run>(`/runs/${encodeURIComponent(runId)}/cancel`, {
       method: "POST",
     }),
+  retryRun: (runId: string) =>
+    request<Run>(`/runs/${encodeURIComponent(runId)}/retry`, {
+      method: "POST",
+    }),
   recommend: (query: string, topK: number) =>
     request<RecommendationResponse>("/recommendations", {
       method: "POST",
@@ -110,5 +114,35 @@ export const api = {
         thread_id: threadId ?? null,
       }),
     }),
+  listProfileSuggestions: (threadId?: string, userId = "default_user") =>
+    request<{ suggestions: import("@/lib/types").ProfileSuggestion[] }>(
+      `/profile/suggestions?user_id=${encodeURIComponent(userId)}${
+        threadId ? `&thread_id=${encodeURIComponent(threadId)}` : ""
+      }`,
+    ),
+  applyProfileSuggestion: (
+    suggestionId: string,
+    threadId?: string,
+    userId = "default_user",
+  ) =>
+    request<{ status: string }>(
+      `/profile/suggestions/${encodeURIComponent(suggestionId)}/apply`,
+      {
+        method: "POST",
+        body: JSON.stringify({ thread_id: threadId ?? "", user_id: userId }),
+      },
+    ),
+  ignoreProfileSuggestion: (
+    suggestionId: string,
+    threadId?: string,
+    userId = "default_user",
+  ) =>
+    request<{ status: string }>(
+      `/profile/suggestions/${encodeURIComponent(suggestionId)}/ignore`,
+      {
+        method: "POST",
+        body: JSON.stringify({ thread_id: threadId ?? "", user_id: userId }),
+      },
+    ),
 };
 

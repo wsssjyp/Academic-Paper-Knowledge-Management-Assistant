@@ -7,11 +7,13 @@ from typing import Any
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 
+from app.config import settings
 from app.v2.agent.events import CompositeEventSink, EventSink
 from app.v2.agent.runtime import AgentRuntime
 from app.v2.db import session_scope
 from app.v2.repositories.conversation import conversation_repository
 from app.v2.repositories.events import event_repository
+from app.v2.services.redis_streams import publish
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +33,21 @@ class DatabaseEventSink:
                     self.run_id,
                     event_type,
                     payload,
+                    event_key=(
+                        str(payload.get("event_key"))
+                        if payload.get("event_key")
+                        else None
+                    ),
+                    parent_id=(
+                        str(payload.get("parent_id"))
+                        if payload.get("parent_id")
+                        else None
+                    ),
+                    status=(
+                        str(payload.get("status"))
+                        if payload.get("status")
+                        else None
+                    ),
                 )
         except Exception:
             logger.exception("failed to persist run event")
@@ -73,6 +90,7 @@ class RunManager:
                     session,
                     run_id,
                     status="running",
+                    state={**run.state_json, "checkpoint_thread_id": run_id},
                 )
 
             sink = DatabaseEventSink(run_id)
@@ -93,7 +111,10 @@ class RunManager:
                         session,
                         run_id,
                         status="waiting_for_approval",
-                        state={"interrupt": interrupt_payload},
+                        state={
+                            **dict(run.state_json or {}),
+                            "interrupt": interrupt_payload,
+                        },
                     )
                 await sink.emit("run.interrupted", interrupt_payload)
                 return result
@@ -111,6 +132,88 @@ class RunManager:
                 )
             raise
 
+    async def retry(self, run_id: str) -> dict[str, Any]:
+        """Reset a failed/interrupted run and enqueue it against its checkpoint thread."""
+        async with session_scope() as session:
+            run = await conversation_repository.get_run(session, run_id)
+            if run is None:
+                raise ValueError(f"run not found: {run_id}")
+            if run.status not in {"failed", "interrupted", "cancelled"}:
+                raise ValueError(f"run status is not retryable: {run.status}")
+            retry_count = int((run.state_json or {}).get("retry_count", 0)) + 1
+            updated = await conversation_repository.update_run(
+                session,
+                run_id,
+                status="queued",
+                error=None,
+                state={
+                    **dict(run.state_json or {}),
+                    "retry_count": retry_count,
+                    "checkpoint_thread_id": run_id,
+                },
+            )
+            if updated is None:
+                raise RuntimeError("failed to reset run for retry")
+            await event_repository.append(
+                session,
+                run_id,
+                "run.retry_requested",
+                {
+                    "event_key": f"{run_id}:retry",
+                    "status": "queued",
+                    "retry_count": retry_count,
+                },
+                event_key=f"{run_id}:retry",
+                status="queued",
+            )
+            result = self._run_dict(updated)
+        await publish(settings.agent_run_stream, {"run_id": run_id})
+        return result
+
+    async def reconcile_stale_runs(
+        self,
+        *,
+        older_than_seconds: int = 3600,
+    ) -> dict[str, int]:
+        """Recover runs left behind by a process restart."""
+        reconciled = 0
+        requeued = 0
+        async with session_scope() as session:
+            stale_runs = await conversation_repository.list_stale_runs(
+                session,
+                older_than_seconds=older_than_seconds,
+            )
+        for run in stale_runs:
+            if run.status == "queued":
+                try:
+                    await publish(settings.agent_run_stream, {"run_id": run.id})
+                    requeued += 1
+                except Exception:
+                    logger.exception("failed to requeue stale run %s", run.id)
+                continue
+            async with session_scope() as session:
+                await conversation_repository.update_run(
+                    session,
+                    run.id,
+                    status="interrupted",
+                    state={
+                        **dict(run.state_json or {}),
+                        "reconciled_at": run.updated_at.isoformat(),
+                        "reconcile_reason": "process_restarted",
+                    },
+                )
+            sink = DatabaseEventSink(run.id)
+            await sink.emit(
+                "run.interrupted",
+                {
+                    "event_key": f"{run.id}:reconciled",
+                    "status": "interrupted",
+                    "reason": "process_restarted",
+                },
+            )
+            reconciled += 1
+        return {"reconciled": reconciled, "requeued": requeued}
+
     async def resume(self, run_id: str, resume: Any) -> dict[str, Any]:
         try:
             result = await self.runtime.resume(run_id=run_id, resume=resume)
@@ -124,7 +227,10 @@ class RunManager:
                         session,
                         run_id,
                         status="waiting_for_approval",
-                        state={"interrupt": interrupt_payload},
+                        state={
+                            **dict(run.state_json or {}),
+                            "interrupt": interrupt_payload,
+                        },
                     )
                 else:
                     await conversation_repository.update_run(
@@ -167,15 +273,18 @@ class RunManager:
         final_answer = result.get("final_answer") or {"summary": "任务已完成。"}
         validation = result.get("validation") or {}
         async with session_scope() as session:
+            current = await conversation_repository.get_run(session, run_id)
             await conversation_repository.update_run(
                 session,
                 run_id,
                 status="completed",
                 output=final_answer,
                 state={
+                    **dict(current.state_json if current is not None else {}),
                     "validation": validation,
                     "receipt_count": len(result.get("receipts", [])),
                     "evidence_count": len(result.get("evidence", [])),
+                    "checkpoint_thread_id": run_id,
                 },
             )
             await conversation_repository.add_message(
@@ -190,6 +299,22 @@ class RunManager:
                     "validation": validation,
                 },
             )
+
+    @staticmethod
+    def _run_dict(run: Any) -> dict[str, Any]:
+        return {
+            "id": run.id,
+            "thread_id": run.thread_id,
+            "user_id": run.user_id,
+            "status": run.status,
+            "mode": run.mode,
+            "input": run.input_json,
+            "output": run.output_json,
+            "state": run.state_json,
+            "error": run.error,
+            "created_at": run.created_at,
+            "updated_at": run.updated_at,
+        }
 
     @staticmethod
     def _interrupt_payload(result: dict[str, Any]) -> dict[str, Any] | None:
