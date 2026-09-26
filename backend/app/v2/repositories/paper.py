@@ -9,7 +9,14 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.paper import ParsedPaper, TagSet
-from app.v2.models import Direction, Method, Paper, PaperRelation, Upload
+from app.v2.models import (
+    Direction,
+    Method,
+    Paper,
+    PaperChunk,
+    PaperRelation,
+    Upload,
+)
 
 
 def paper_to_dict(paper: Paper) -> dict[str, Any]:
@@ -46,6 +53,23 @@ def paper_to_dict(paper: Paper) -> dict[str, Any]:
         },
         "created_at": paper.created_at,
         "updated_at": paper.updated_at,
+    }
+
+
+def chunk_to_dict(chunk: PaperChunk) -> dict[str, Any]:
+    """Serialize a chunk into the v2 evidence representation."""
+    return {
+        "chunk_id": chunk.chunk_id,
+        "paper_id": chunk.paper_id,
+        "chunk_index": chunk.chunk_index,
+        "content": chunk.content,
+        "page_start": chunk.page_start,
+        "page_end": chunk.page_end,
+        "section": chunk.section,
+        "previous_chunk_id": chunk.previous_chunk_id,
+        "next_chunk_id": chunk.next_chunk_id,
+        "metadata": chunk.metadata_json or {},
+        "created_at": chunk.created_at,
     }
 
 
@@ -201,6 +225,7 @@ class PaperRepository:
         paper = await session.get(Paper, paper_id)
         if paper is None:
             return False
+        await session.execute(delete(PaperChunk).where(PaperChunk.paper_id == paper_id))
         await session.execute(
             delete(PaperRelation).where(
                 or_(
@@ -213,6 +238,92 @@ class PaperRepository:
         )
         await session.execute(delete(Paper).where(Paper.paper_id == paper_id))
         return True
+
+    async def replace_chunks(
+        self,
+        session: AsyncSession,
+        paper: ParsedPaper,
+    ) -> list[PaperChunk]:
+        """Replace stored chunks for a paper using stable chunk identifiers."""
+        await session.execute(
+            delete(PaperChunk).where(PaperChunk.paper_id == paper.paper_id)
+        )
+        chunks: list[PaperChunk] = []
+        for index, content in enumerate(paper.chunks):
+            metadata = (
+                paper.chunk_metadata[index]
+                if index < len(paper.chunk_metadata)
+                else {}
+            )
+            chunk = PaperChunk(
+                chunk_id=f"{paper.paper_id}:c{index:04d}",
+                paper_id=paper.paper_id,
+                chunk_index=index,
+                content=content,
+                page_start=metadata.get("page_start"),
+                page_end=metadata.get("page_end"),
+                section=str(metadata.get("section") or "")[:300],
+                metadata_json={
+                    key: value
+                    for key, value in metadata.items()
+                    if key
+                    not in {
+                        "chunk_index",
+                        "page_start",
+                        "page_end",
+                        "section",
+                    }
+                },
+            )
+            chunks.append(chunk)
+            session.add(chunk)
+        for index, chunk in enumerate(chunks):
+            chunk.previous_chunk_id = chunks[index - 1].chunk_id if index else None
+            chunk.next_chunk_id = (
+                chunks[index + 1].chunk_id if index + 1 < len(chunks) else None
+            )
+        await session.flush()
+        return chunks
+
+    async def list_chunks(
+        self,
+        session: AsyncSession,
+        paper_id: str,
+    ) -> list[PaperChunk]:
+        result = await session.execute(
+            select(PaperChunk)
+            .where(PaperChunk.paper_id == paper_id)
+            .order_by(PaperChunk.chunk_index.asc())
+        )
+        return list(result.scalars().all())
+
+    async def get_chunk(
+        self,
+        session: AsyncSession,
+        chunk_id: str,
+    ) -> PaperChunk | None:
+        return await session.get(PaperChunk, chunk_id)
+
+    async def get_chunk_context(
+        self,
+        session: AsyncSession,
+        chunk_id: str,
+        *,
+        radius: int = 1,
+    ) -> list[PaperChunk]:
+        chunk = await session.get(PaperChunk, chunk_id)
+        if chunk is None:
+            return []
+        result = await session.execute(
+            select(PaperChunk)
+            .where(
+                PaperChunk.paper_id == chunk.paper_id,
+                PaperChunk.chunk_index >= max(0, chunk.chunk_index - radius),
+                PaperChunk.chunk_index <= chunk.chunk_index + radius,
+            )
+            .order_by(PaperChunk.chunk_index.asc())
+        )
+        return list(result.scalars().all())
 
     async def replace_relations(
         self,

@@ -220,6 +220,46 @@ class Paper(Base):
     )
 
 
+class PaperChunk(Base):
+    __tablename__ = "chunks"
+    __table_args__ = (
+        UniqueConstraint("paper_id", "chunk_index", name="uq_chunks_paper_index"),
+        Index("ix_chunks_paper_created", "paper_id", "created_at"),
+        {"schema": APP_SCHEMA},
+    )
+
+    chunk_id: Mapped[str] = mapped_column(String(220), primary_key=True)
+    paper_id: Mapped[str] = mapped_column(
+        String(160),
+        ForeignKey(f"{APP_SCHEMA}.papers.paper_id", ondelete="CASCADE"),
+        index=True,
+    )
+    chunk_index: Mapped[int] = mapped_column(Integer)
+    content: Mapped[str] = mapped_column(Text)
+    page_start: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    page_end: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    section: Mapped[str] = mapped_column(String(300), default="")
+    previous_chunk_id: Mapped[str | None] = mapped_column(
+        String(220),
+        nullable=True,
+    )
+    next_chunk_id: Mapped[str | None] = mapped_column(
+        String(220),
+        nullable=True,
+    )
+    metadata_json: Mapped[dict[str, Any]] = mapped_column(
+        "metadata",
+        JSONB,
+        default=dict,
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=utcnow,
+        nullable=False,
+    )
+
+
 class Direction(Base):
     __tablename__ = "directions"
     __table_args__ = {"schema": APP_SCHEMA}

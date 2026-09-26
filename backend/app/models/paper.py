@@ -64,6 +64,7 @@ class ParsedPaper(BaseModel):
     filename: str
     full_text: str = ""
     chunks: list[str] = Field(default_factory=list)
+    chunk_metadata: list[dict] = Field(default_factory=list)
     dedup_key: str = ""
     file_hash: str = ""
     tags: Optional[TagSet] = None

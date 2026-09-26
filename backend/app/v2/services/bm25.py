@@ -245,6 +245,18 @@ class PostgresBm25Repository:
         index.upsert_document(chunk_id, text)
         await self.save(session, index)
 
+    async def upsert_documents(
+        self,
+        session: AsyncSession,
+        documents: Mapping[str, str],
+    ) -> None:
+        if not documents:
+            return
+        index = await self.load(session, for_update=True)
+        for chunk_id, text in documents.items():
+            index.upsert_document(chunk_id, text)
+        await self.save(session, index)
+
     async def remove_document(
         self,
         session: AsyncSession,
@@ -252,6 +264,19 @@ class PostgresBm25Repository:
     ) -> None:
         index = await self.load(session, for_update=True)
         index.remove_document(chunk_id)
+        await self.save(session, index)
+
+    async def remove_documents(
+        self,
+        session: AsyncSession,
+        chunk_ids: Iterable[str],
+    ) -> None:
+        ids = [chunk_id for chunk_id in chunk_ids if chunk_id]
+        if not ids:
+            return
+        index = await self.load(session, for_update=True)
+        for chunk_id in ids:
+            index.remove_document(chunk_id)
         await self.save(session, index)
 
     async def rebuild(

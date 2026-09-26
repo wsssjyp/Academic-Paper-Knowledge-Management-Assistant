@@ -30,6 +30,21 @@ class GraphQueryArgs(BaseModel):
     depth: int = Field(default=2, ge=1, le=3)
 
 
+class ChunkSearchArgs(BaseModel):
+    query: str = Field(min_length=1, max_length=2000)
+    paper_id: str | None = Field(default=None, max_length=300)
+    k: int = Field(default=8, ge=1, le=30)
+
+
+class ChunkIdArgs(BaseModel):
+    chunk_id: str = Field(min_length=1, max_length=400)
+
+
+class ChunkContextArgs(BaseModel):
+    chunk_id: str = Field(min_length=1, max_length=400)
+    radius: int = Field(default=1, ge=1, le=3)
+
+
 class RelationCreateArgs(BaseModel):
     relation_type: str = Field(pattern="^(BELONGS_TO|PROPOSES|COMPARES_WITH|IMPROVES_ON)$")
     source_type: str = Field(pattern="^(Paper|Method)$")
@@ -51,6 +66,86 @@ def _paper_evidence(paper: dict[str, Any]) -> dict[str, Any]:
             "year": paper.get("year"),
             "tags": paper.get("tags", {}),
         },
+    }
+
+
+def _chunk_evidence(chunk: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": chunk["chunk_id"],
+        "type": "chunk",
+        "paper_id": chunk["paper_id"],
+        "chunk_id": chunk["chunk_id"],
+        "title": chunk.get("title", ""),
+        "snippet": chunk.get("content", "")[:4000],
+        "metadata": {
+            "page_start": chunk.get("page_start"),
+            "page_end": chunk.get("page_end"),
+            "section": chunk.get("section", ""),
+            "rank": chunk.get("rank"),
+            "score": chunk.get("score"),
+        },
+    }
+
+
+async def _search_chunks(
+    args: ChunkSearchArgs,
+    context: ToolContext,
+) -> dict[str, Any]:
+    async with session_scope() as session:
+        results = await vector_store_v2.hybrid_search(
+            session,
+            args.query,
+            args.k,
+            paper_id=args.paper_id,
+        )
+    return {
+        "chunks": results,
+        "evidence": [_chunk_evidence(result) for result in results],
+    }
+
+
+async def _read_chunk(args: ChunkIdArgs, context: ToolContext) -> dict[str, Any]:
+    async with session_scope() as session:
+        chunk = await paper_repository.get_chunk(session, args.chunk_id)
+        if chunk is None:
+            raise ValueError(f"chunk not found: {args.chunk_id}")
+        item = {
+            "chunk_id": chunk.chunk_id,
+            "paper_id": chunk.paper_id,
+            "chunk_index": chunk.chunk_index,
+            "content": chunk.content,
+            "page_start": chunk.page_start,
+            "page_end": chunk.page_end,
+            "section": chunk.section,
+        }
+    return {"chunk": item, "evidence": [_chunk_evidence(item)]}
+
+
+async def _get_chunk_context(
+    args: ChunkContextArgs,
+    context: ToolContext,
+) -> dict[str, Any]:
+    async with session_scope() as session:
+        chunks = await paper_repository.get_chunk_context(
+            session,
+            args.chunk_id,
+            radius=args.radius,
+        )
+    items = [
+        {
+            "chunk_id": chunk.chunk_id,
+            "paper_id": chunk.paper_id,
+            "chunk_index": chunk.chunk_index,
+            "content": chunk.content,
+            "page_start": chunk.page_start,
+            "page_end": chunk.page_end,
+            "section": chunk.section,
+        }
+        for chunk in chunks
+    ]
+    return {
+        "chunks": items,
+        "evidence": [_chunk_evidence(item) for item in items],
     }
 
 
@@ -76,7 +171,26 @@ async def _paper_read(args: PaperIdArgs, context: ToolContext) -> dict[str, Any]
         if paper is None:
             raise ValueError(f"paper not found: {args.paper_id}")
         item = paper_to_dict(paper)
-    return {"paper": item, "evidence": [_paper_evidence(item)]}
+        chunk_items = [
+            {
+                "chunk_id": chunk.chunk_id,
+                "paper_id": chunk.paper_id,
+                "title": item["title"],
+                "content": chunk.content,
+                "page_start": chunk.page_start,
+                "page_end": chunk.page_end,
+                "section": chunk.section,
+            }
+            for chunk in (
+                await paper_repository.list_chunks(session, args.paper_id)
+            )[:20]
+        ]
+    return {
+        "paper": item,
+        "chunks": chunk_items,
+        "evidence": [_paper_evidence(item)]
+        + [_chunk_evidence(chunk) for chunk in chunk_items],
+    }
 
 
 async def _list_papers(args: EmptyArgs, context: ToolContext) -> dict[str, Any]:
@@ -144,6 +258,42 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             read_only=True,
             idempotent=True,
             timeout_seconds=30,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="search_chunks",
+            description=(
+                "Search chunk-level evidence using dense + BM25 retrieval. "
+                "Returns chunk_id and citable source excerpts."
+            ),
+            args_schema=ChunkSearchArgs,
+            handler=_search_chunks,
+            read_only=True,
+            idempotent=True,
+            timeout_seconds=30,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="read_chunk",
+            description="Read one exact paper chunk by chunk_id.",
+            args_schema=ChunkIdArgs,
+            handler=_read_chunk,
+            read_only=True,
+            idempotent=True,
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="get_chunk_context",
+            description=(
+                "Read a chunk and its neighboring chunks to preserve local context."
+            ),
+            args_schema=ChunkContextArgs,
+            handler=_get_chunk_context,
+            read_only=True,
+            idempotent=True,
         )
     )
     registry.register(
