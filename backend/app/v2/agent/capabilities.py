@@ -36,6 +36,10 @@ class ToolSpec:
     idempotent: bool = False
     timeout_seconds: float = 30.0
     tags: tuple[str, ...] = field(default_factory=tuple)
+    visibility: str = "always"
+    modes: tuple[str, ...] = field(default_factory=tuple)
+    intents: tuple[str, ...] = field(default_factory=tuple)
+    roles: tuple[str, ...] = field(default_factory=tuple)
 
     def as_langchain_tool(self) -> BaseTool:
         async def invoke_tool(**kwargs: Any) -> dict[str, Any]:
@@ -79,6 +83,33 @@ class ToolRegistry:
 
     def openai_tools(self, allowed: set[str] | None = None) -> list[BaseTool]:
         return [spec.as_langchain_tool() for spec in self.list(allowed=allowed)]
+
+    def resolve_for_run(
+        self,
+        *,
+        mode: str = "normal",
+        intent: str = "",
+        role: str = "",
+        allowed_tools: set[str] | None = None,
+    ) -> set[str]:
+        """Resolve the visible tool set for one run without rebuilding the registry."""
+        candidates = allowed_tools if allowed_tools is not None else set(self._tools)
+        resolved: set[str] = set()
+        for name in candidates:
+            spec = self._tools.get(name)
+            if spec is None:
+                continue
+            if spec.visibility == "always":
+                resolved.add(name)
+            elif spec.visibility == "mode" and (
+                not spec.modes or mode in spec.modes
+            ):
+                resolved.add(name)
+            elif spec.visibility == "intent" and intent in spec.intents:
+                resolved.add(name)
+            elif spec.visibility == "role" and role in spec.roles:
+                resolved.add(name)
+        return resolved
 
 
 tool_registry = ToolRegistry()

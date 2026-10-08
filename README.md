@@ -14,6 +14,9 @@ AI/ML 论文知识管理助手：上传 PDF、解析文本、提取结构化标�
 - LangGraph Agent：Function Calling、Tool Governance、Approval、Resume、Cancel
 - SSE 事件流、append-only Run 事件和启动补拉
 - 研究画像：全局画像和 thread 画像，写入 LangGraph Store
+- 异步 Run、artifact 下载、幂等结果投递和交付状态
+- Cookie 会话认证、多用户资源归属校验
+- 多工具审批、信息补充中断和动态工具披露
 - Next.js 工作台：论文库、详情、图谱、建议、Agent、画像
 
 ## 技术栈
@@ -124,6 +127,15 @@ REDIS_URL
 QDRANT_URL
 ```
 
+本地单用户开发可显式启用匿名默认用户：
+
+```text
+ALLOW_ANONYMOUS_DEFAULT_USER=true
+```
+
+多人使用时应关闭匿名模式，通过 `/api/v2/auth/register` 或
+`/api/v2/auth/login` 建立 HttpOnly Cookie 会话。
+
 ## 测试
 
 ```bash
@@ -133,4 +145,4 @@ pytest -q
 
 ## 项目阶段
 
-阶段 1 至阶段 15 已完成。详细阶段记录见 `docs/phases/`。
+阶段 1 至阶段 17 已完成。详细阶段记录见 `docs/phases/`。

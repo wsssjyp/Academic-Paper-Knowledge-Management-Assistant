@@ -14,6 +14,7 @@ def test_v2_liveness_endpoint(monkeypatch) -> None:
 
 def test_model_profiles_endpoint(monkeypatch) -> None:
     monkeypatch.setattr(settings, "v2_enable_workers", False)
+    monkeypatch.setattr(settings, "allow_anonymous_default_user", True)
     with TestClient(app) as client:
         response = client.get("/api/v2/settings/models")
     assert response.status_code == 200
@@ -24,4 +25,12 @@ def test_model_profiles_endpoint(monkeypatch) -> None:
         "writing",
         "default",
     }
+
+
+def test_protected_endpoint_requires_auth(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "v2_enable_workers", False)
+    monkeypatch.setattr(settings, "allow_anonymous_default_user", False)
+    with TestClient(app) as client:
+        response = client.get("/api/v2/threads")
+    assert response.status_code == 401
 

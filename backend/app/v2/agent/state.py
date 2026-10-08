@@ -50,4 +50,9 @@ class AgentState(TypedDict, total=False):
     evidence: list[dict[str, Any]]
     validation: dict[str, Any]
     pending_tool_call: dict[str, Any] | None
+    pending_tool_calls: list[dict[str, Any]]
     approval_decision: dict[str, Any] | None
+    approval_actions: dict[str, str]
+    interrupt_id: str | None
+    interrupt_type: str | None
+    clarification: str | None

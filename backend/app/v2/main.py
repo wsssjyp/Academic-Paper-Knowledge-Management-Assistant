@@ -12,6 +12,8 @@ from app.config import settings
 from app.v2.agent.service import agent_service
 from app.v2.db import close_db, create_app_tables, create_schemas
 from app.v2.routers import (
+    artifacts,
+    auth,
     health,
     papers,
     profile,
@@ -63,13 +65,20 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+    ],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 app.include_router(health.router)
+app.include_router(auth.router)
+app.include_router(artifacts.router)
 app.include_router(papers.router)
 app.include_router(threads.router)
 app.include_router(runs.router)

@@ -60,6 +60,7 @@ services:
       QDRANT_API_KEY: ""
       V2_AUTO_CREATE_TABLES: "false"
       UPLOAD_DIR: /data/uploads
+      ARTIFACT_DIR: /data/artifacts
     env_file:
       - path: ./backend/.env
         required: false
@@ -74,6 +75,7 @@ services:
       - "8000:8000"
     volumes:
       - uploads_storage:/data/uploads
+      - artifacts_storage:/data/artifacts
     healthcheck:
       test:
         [
@@ -118,3 +120,4 @@ volumes:
   redis_storage:
   qdrant_storage:
   uploads_storage:
+  artifacts_storage:

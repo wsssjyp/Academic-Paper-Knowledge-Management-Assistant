@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
 from app.v2.agent.memory import MemoryService
 from app.v2.agent.service import agent_service
+from app.v2.auth import get_current_user
+from app.v2.models import User
 from app.models.recommendation import (
     RecommendationRequest,
     RecommendationResponse,
@@ -18,6 +20,7 @@ router = APIRouter(prefix="/api/v2/recommendations", tags=["recommendations"])
 @router.post("", response_model=RecommendationResponse)
 async def create_recommendations(
     request: RecommendationRequest,
+    current_user: User = Depends(get_current_user),
 ) -> RecommendationResponse:
     try:
         sources = await recommendation_service.retrieve(
@@ -35,7 +38,7 @@ async def create_recommendations(
             if agent_service.resources.store is not None:
                 memory = await MemoryService(
                     agent_service.resources.store
-                ).load(request.user_id, request.thread_id)
+                ).load(current_user.id, request.thread_id)
         report = await recommendation_service.generate(
             request.query,
             sources,

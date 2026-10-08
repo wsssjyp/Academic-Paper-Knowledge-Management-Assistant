@@ -5,9 +5,11 @@ def test_v2_metadata_contains_required_tables_and_schemas() -> None:
     table_names = set(Base.metadata.tables)
     assert {
         "app.users",
+        "app.auth_sessions",
         "app.threads",
         "app.messages",
         "app.runs",
+        "app.artifacts",
         "app.events",
         "app.papers",
         "app.chunks",

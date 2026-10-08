@@ -4,6 +4,12 @@ export type HealthResponse = {
   dependencies: Record<string, string>;
 };
 
+export type AuthUser = {
+  id: string;
+  username: string;
+  display_name: string;
+};
+
 export type Paper = {
   paper_id: string;
   title: string;
@@ -54,12 +60,51 @@ export type Message = {
   created_at: string;
 };
 
+export type RunKind = "sync" | "async";
+
+export type ApprovalDecision = {
+  tool_call_id: string;
+  action: "approve" | "reject";
+};
+
+export type ResumeRunPayload =
+  | {
+      type: "approval";
+      decisions: ApprovalDecision[];
+    }
+  | {
+      type: "information_request";
+      information: string;
+    };
+
+export type InterruptToolCall = {
+  tool_call_id: string;
+  tool_name: string;
+  arguments: Record<string, unknown>;
+};
+
+export type RunInterrupt = {
+  type?: string;
+  interrupt_id?: string;
+  tool_name?: string;
+  arguments?: Record<string, unknown>;
+  tool_call_id?: string;
+  tool_calls?: InterruptToolCall[];
+  clarification?: string;
+};
+
 export type Run = {
   id: string;
   thread_id: string;
   user_id: string;
   status: string;
   mode: string;
+  kind: RunKind | string;
+  done: boolean;
+  delivered: boolean;
+  delivery_status: string;
+  artifact_id: string | null;
+  parent_run_id: string | null;
   input: { goal?: string };
   output: {
     summary?: string;
@@ -70,16 +115,13 @@ export type Run = {
     retry_count?: number;
     checkpoint_thread_id?: string;
     reconcile_reason?: string;
-    interrupt?: {
-      type?: string;
-      tool_name?: string;
-      arguments?: Record<string, unknown>;
-      tool_call_id?: string;
-    };
+    interrupt?: RunInterrupt;
   };
   error: string | null;
   created_at: string;
   updated_at: string;
+  done_at: string | null;
+  delivered_at: string | null;
 };
 
 export type RunEvent = {

@@ -3,7 +3,7 @@
 import { Save, UserRound } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
-import { api } from "@/lib/api";
+import { api, isUnauthorizedError } from "@/lib/api";
 import type { ProfileSuggestion } from "@/lib/types";
 
 type ProfileDraft = {
@@ -38,20 +38,33 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<ProfileSuggestion[]>([]);
 
-  const loadSuggestions = useCallback(async () => {
-    const result = await api.listProfileSuggestions();
-    setSuggestions(result.suggestions);
+  const handleError = useCallback((loadError: unknown, fallback: string) => {
+    if (isUnauthorizedError(loadError)) {
+      setDraft(emptyDraft);
+      setSuggestions([]);
+      setStatus(null);
+      setError("请先登录后再继续。");
+      return;
+    }
+    setError(loadError instanceof Error ? loadError.message : fallback);
   }, []);
+
+  const loadSuggestions = useCallback(async () => {
+    try {
+      const result = await api.listProfileSuggestions();
+      setSuggestions(result.suggestions);
+    } catch (loadError) {
+      handleError(loadError, "加载画像建议失败");
+    }
+  }, [handleError]);
 
   useEffect(() => {
     api
       .getProfile()
       .then((profile) => setDraft(toDraft(profile.global_profile)))
-      .catch((loadError: unknown) =>
-        setError(loadError instanceof Error ? loadError.message : "加载失败"),
-      );
-    void loadSuggestions().catch(() => setSuggestions([]));
-  }, [loadSuggestions]);
+      .catch((loadError: unknown) => handleError(loadError, "加载失败"));
+    void loadSuggestions();
+  }, [handleError, loadSuggestions]);
 
   async function save() {
     try {
@@ -67,17 +80,22 @@ export default function ProfilePage() {
       setStatus("已保存");
       setError(null);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "保存失败");
+      handleError(saveError, "保存失败");
     }
   }
 
   async function decideSuggestion(suggestionId: string, action: "apply" | "ignore") {
-    if (action === "apply") {
-      await api.applyProfileSuggestion(suggestionId);
-    } else {
-      await api.ignoreProfileSuggestion(suggestionId);
+    try {
+      if (action === "apply") {
+        await api.applyProfileSuggestion(suggestionId);
+      } else {
+        await api.ignoreProfileSuggestion(suggestionId);
+      }
+      await loadSuggestions();
+      setError(null);
+    } catch (decisionError) {
+      handleError(decisionError, "处理画像建议失败");
     }
-    await loadSuggestions();
   }
 
   return (

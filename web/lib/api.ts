@@ -1,4 +1,6 @@
 import type {
+  ApprovalDecision,
+  AuthUser,
   GraphResponse,
   HealthResponse,
   Message,
@@ -7,17 +9,35 @@ import type {
   RecommendationResponse,
   Run,
   RunEvent,
+  RunKind,
+  ResumeRunPayload,
   Thread,
 } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v2";
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+export function isUnauthorizedError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
 
 async function request<T>(
   path: string,
   init?: RequestInit,
 ): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
+    cache: "no-store",
     ...init,
+    credentials: "include",
     headers: {
       ...(init?.body instanceof FormData
         ? {}
@@ -33,7 +53,10 @@ async function request<T>(
     } catch {
       // Keep the status text when the server did not return JSON.
     }
-    throw new Error(detail);
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event("paper-assistant:auth-required"));
+    }
+    throw new ApiError(detail, response.status);
   }
   if (response.status === 204) {
     return undefined as T;
@@ -41,8 +64,35 @@ async function request<T>(
   return (await response.json()) as T;
 }
 
+async function requestAuthUser(
+  path: string,
+  init?: RequestInit,
+): Promise<AuthUser> {
+  const response = await request<AuthUser | { user: AuthUser }>(path, init);
+  return "user" in response ? response.user : response;
+}
+
 export const api = {
   health: () => request<HealthResponse>("/health"),
+  register: (username: string, password: string, displayName: string) =>
+    requestAuthUser("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({
+        username,
+        password,
+        display_name: displayName,
+      }),
+    }),
+  login: (username: string, password: string) =>
+    requestAuthUser("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ username, password }),
+    }),
+  logout: () =>
+    request<void>("/auth/logout", {
+      method: "POST",
+    }),
+  getCurrentUser: () => requestAuthUser("/auth/me"),
   listPapers: () => request<Paper[]>("/papers"),
   getPaper: (paperId: string) =>
     request<Paper>(`/papers/${encodeURIComponent(paperId)}`),
@@ -70,20 +120,35 @@ export const api = {
     }),
   listMessages: (threadId: string) =>
     request<Message[]>(`/threads/${encodeURIComponent(threadId)}/messages`),
-  createRun: (threadId: string, goal: string, mode: string, sync = false) =>
-    request<Run>(`/threads/${encodeURIComponent(threadId)}/runs`, {
+  createRun: (
+    threadId: string,
+    goal: string,
+    mode: string,
+    kind: RunKind | boolean = "async",
+  ) => {
+    const resolvedKind: RunKind =
+      typeof kind === "boolean" ? (kind ? "sync" : "async") : kind;
+    return request<Run>(`/threads/${encodeURIComponent(threadId)}/runs`, {
       method: "POST",
-      body: JSON.stringify({ goal, mode, sync }),
-    }),
+      body: JSON.stringify({
+        goal,
+        mode,
+        kind: resolvedKind,
+        sync: typeof kind === "boolean" ? kind : undefined,
+      }),
+    });
+  },
   getRun: (runId: string) =>
     request<Run>(`/runs/${encodeURIComponent(runId)}`),
   listRunEvents: (runId: string) =>
     request<RunEvent[]>(`/runs/${encodeURIComponent(runId)}/events`),
-  resumeRun: (runId: string, approved: boolean, reason = "") =>
+  resumeRun: (runId: string, payload: ResumeRunPayload) =>
     request<Run>(`/runs/${encodeURIComponent(runId)}/resume`, {
       method: "POST",
-      body: JSON.stringify({ approved, reason }),
+      body: JSON.stringify(payload),
     }),
+  artifactDownloadUrl: (artifactId: string) =>
+    `${API_BASE}/artifacts/${encodeURIComponent(artifactId)}?download=1`,
   cancelRun: (runId: string) =>
     request<Run>(`/runs/${encodeURIComponent(runId)}/cancel`, {
       method: "POST",
@@ -114,34 +179,32 @@ export const api = {
         thread_id: threadId ?? null,
       }),
     }),
-  listProfileSuggestions: (threadId?: string, userId = "default_user") =>
+  listProfileSuggestions: (threadId?: string) =>
     request<{ suggestions: import("@/lib/types").ProfileSuggestion[] }>(
-      `/profile/suggestions?user_id=${encodeURIComponent(userId)}${
-        threadId ? `&thread_id=${encodeURIComponent(threadId)}` : ""
+      `/profile/suggestions${
+        threadId ? `?thread_id=${encodeURIComponent(threadId)}` : ""
       }`,
     ),
   applyProfileSuggestion: (
     suggestionId: string,
     threadId?: string,
-    userId = "default_user",
   ) =>
     request<{ status: string }>(
       `/profile/suggestions/${encodeURIComponent(suggestionId)}/apply`,
       {
         method: "POST",
-        body: JSON.stringify({ thread_id: threadId ?? "", user_id: userId }),
+        body: JSON.stringify({ thread_id: threadId ?? "" }),
       },
     ),
   ignoreProfileSuggestion: (
     suggestionId: string,
     threadId?: string,
-    userId = "default_user",
   ) =>
     request<{ status: string }>(
       `/profile/suggestions/${encodeURIComponent(suggestionId)}/ignore`,
       {
         method: "POST",
-        body: JSON.stringify({ thread_id: threadId ?? "", user_id: userId }),
+        body: JSON.stringify({ thread_id: threadId ?? "" }),
       },
     ),
   getModelProfiles: () =>

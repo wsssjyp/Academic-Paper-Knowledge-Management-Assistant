@@ -254,11 +254,20 @@ class ClarificationMiddleware:
             return {}
         last = messages[-1]
         text = getattr(last, "content", "")
-        if isinstance(last, HumanMessage) and isinstance(text, str) and len(text.strip()) < 8:
+        minimum = max(0, settings.agent_clarification_min_chars)
+        if (
+            minimum > 0
+            and isinstance(last, HumanMessage)
+            and isinstance(text, str)
+            and len(text.strip()) < minimum
+        ):
             return {
                 "control": {
                     **state.get("control", {}),
                     "needs_clarification": True,
+                    "clarification": (
+                        "请补充更具体的研究目标、约束条件或希望比较的方法。"
+                    ),
                 }
             }
         return {}

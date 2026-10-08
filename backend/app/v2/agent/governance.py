@@ -12,6 +12,7 @@ from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
+from langgraph.errors import GraphInterrupt
 
 from app.config import settings
 from app.v2.agent.capabilities import ToolContext, ToolSpec
@@ -144,6 +145,8 @@ class Governance:
                 error = None
                 break
             except Exception as exc:
+                if isinstance(exc, GraphInterrupt):
+                    raise
                 error = exc
                 if attempt < self.max_retries:
                     await self.events.emit(
