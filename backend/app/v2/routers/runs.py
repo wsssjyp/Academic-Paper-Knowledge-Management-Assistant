@@ -12,10 +12,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.v2.agent.service import agent_service
+from app.v2.auth import get_current_user
 from app.v2.db import get_session, session_scope
+from app.v2.models import User
 from app.v2.repositories.conversation import conversation_repository
 from app.v2.repositories.events import event_repository
-from app.v2.schemas import EventResponse, RunCreate, RunResponse
+from app.v2.schemas import (
+    EventResponse,
+    ResumeRunRequest,
+    RunCreate,
+    RunResponse,
+)
 from app.v2.services.redis_streams import publish
 
 router = APIRouter(prefix="/api/v2", tags=["runs"])
@@ -28,12 +35,20 @@ def _run_dict(run) -> dict:
         "user_id": run.user_id,
         "status": run.status,
         "mode": run.mode,
+        "kind": run.kind,
+        "delivery_status": run.delivery_status,
+        "artifact_id": run.artifact_id,
+        "parent_run_id": run.parent_run_id,
+        "done": run.done_at is not None,
+        "delivered": run.delivered_at is not None,
         "input": run.input_json,
         "output": run.output_json,
         "state": run.state_json,
         "error": run.error,
         "created_at": run.created_at,
         "updated_at": run.updated_at,
+        "done_at": run.done_at,
+        "delivered_at": run.delivered_at,
     }
 
 
@@ -60,10 +75,16 @@ async def create_run(
     thread_id: str,
     payload: RunCreate,
     session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
 ) -> dict:
-    thread = await conversation_repository.get_thread(session, thread_id)
+    thread = await conversation_repository.get_thread(
+        session,
+        thread_id,
+        user_id=current_user.id,
+    )
     if thread is None:
         raise HTTPException(status_code=404, detail="Thread not found")
+    kind = payload.effective_kind()
     await conversation_repository.add_message(
         session,
         thread_id=thread_id,
@@ -73,13 +94,14 @@ async def create_run(
     run = await conversation_repository.create_run(
         session,
         thread_id=thread_id,
-        user_id=thread.user_id,
+        user_id=current_user.id,
         goal=payload.goal,
         mode=payload.mode,
+        kind=kind,
     )
     await session.commit()
 
-    if payload.sync:
+    if kind == "sync":
         await agent_service.initialize()
         if agent_service.run_manager is None:
             raise HTTPException(status_code=503, detail="Agent runtime unavailable")
@@ -94,7 +116,7 @@ async def create_run(
         return _run_dict(loaded)
 
     try:
-        await publish(settings.agent_run_stream, {"run_id": run.id})
+        await publish(settings.agent_run_stream, {"run_id": run.id, "kind": kind})
     except Exception as exc:
         await conversation_repository.update_run(
             session,
@@ -111,27 +133,54 @@ async def create_run(
 async def get_run(
     run_id: str,
     session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
 ) -> dict:
-    run = await conversation_repository.get_run(session, run_id)
+    run = await conversation_repository.get_run_for_user(
+        session,
+        run_id,
+        current_user.id,
+    )
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
+    if run.status == "completed" and run.delivery_status != "delivered":
+        await agent_service.initialize()
+        if agent_service.run_manager is not None:
+            await agent_service.run_manager.deliver_pending(limit=20)
+            refreshed = await conversation_repository.get_run_for_user(
+                session,
+                run_id,
+                current_user.id,
+            )
+            if refreshed is not None:
+                run = refreshed
     return _run_dict(run)
 
 
 @router.post("/runs/{run_id}/resume", response_model=RunResponse)
 async def resume_run(
     run_id: str,
-    payload: dict,
+    payload: ResumeRunRequest,
     session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
 ) -> dict:
-    run = await conversation_repository.get_run(session, run_id)
+    run = await conversation_repository.get_run_for_user(
+        session,
+        run_id,
+        current_user.id,
+    )
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
     await agent_service.initialize()
     if agent_service.run_manager is None:
         raise HTTPException(status_code=503, detail="Agent runtime unavailable")
+    resume_payload = payload.model_dump(exclude_none=True)
+    if payload.approved is not None and not payload.decisions:
+        resume_payload = {
+            "approved": payload.approved,
+            "reason": payload.reason,
+        }
     try:
-        await agent_service.run_manager.resume(run_id, payload)
+        await agent_service.run_manager.resume(run_id, resume_payload)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     async with session_scope() as refreshed:
@@ -145,8 +194,13 @@ async def resume_run(
 async def cancel_run(
     run_id: str,
     session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
 ) -> dict:
-    run = await conversation_repository.get_run(session, run_id)
+    run = await conversation_repository.get_run_for_user(
+        session,
+        run_id,
+        current_user.id,
+    )
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
     await agent_service.initialize()
@@ -164,8 +218,13 @@ async def cancel_run(
 async def retry_run(
     run_id: str,
     session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
 ) -> dict:
-    run = await conversation_repository.get_run(session, run_id)
+    run = await conversation_repository.get_run_for_user(
+        session,
+        run_id,
+        current_user.id,
+    )
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
     await agent_service.initialize()
@@ -184,8 +243,13 @@ async def list_events(
     run_id: str,
     after_seq: int = 0,
     session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
 ) -> list[dict]:
-    run = await conversation_repository.get_run(session, run_id)
+    run = await conversation_repository.get_run_for_user(
+        session,
+        run_id,
+        current_user.id,
+    )
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
     events = await event_repository.list_after(
@@ -202,11 +266,16 @@ async def stream_events(
     run_id: str,
     after_seq: int = 0,
     last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
+    current_user: User = Depends(get_current_user),
 ) -> StreamingResponse:
     if last_event_id and last_event_id.isdigit():
         after_seq = max(after_seq, int(last_event_id))
     async with session_scope() as session:
-        run = await conversation_repository.get_run(session, run_id)
+        run = await conversation_repository.get_run_for_user(
+            session,
+            run_id,
+            current_user.id,
+        )
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
 

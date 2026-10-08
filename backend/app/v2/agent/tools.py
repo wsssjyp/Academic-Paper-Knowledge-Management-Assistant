@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from pydantic import BaseModel, Field
+from langgraph.types import interrupt
 
 from app.v2.agent.capabilities import ToolContext, ToolRegistry, ToolSpec
 from app.v2.db import session_scope
@@ -62,6 +63,11 @@ class RelationCreateArgs(BaseModel):
     target_type: str = Field(pattern="^(Direction|Method)$")
     target_id: str = Field(min_length=1, max_length=300)
     reason: str = Field(default="", max_length=2000)
+
+
+class InformationRequestArgs(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+    reason: str = Field(default="", max_length=1000)
 
 
 def _paper_evidence(paper: dict[str, Any]) -> dict[str, Any]:
@@ -289,6 +295,22 @@ async def _relation_create(
     }
 
 
+async def _request_additional_info(
+    args: InformationRequestArgs,
+    context: ToolContext,
+) -> dict[str, Any]:
+    """Pause the graph until the caller supplies missing research context."""
+    information = interrupt(
+        {
+            "type": "information_request",
+            "question": args.question,
+            "reason": args.reason,
+            "run_id": context.run_id,
+        }
+    )
+    return {"information": information}
+
+
 def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
     """Register v2 native tools on a registry."""
     registry.register(
@@ -302,6 +324,7 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             read_only=True,
             idempotent=True,
             timeout_seconds=30,
+            visibility="always",
         )
     )
     registry.register(
@@ -316,6 +339,7 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             read_only=True,
             idempotent=True,
             timeout_seconds=30,
+            visibility="always",
         )
     )
     registry.register(
@@ -329,6 +353,8 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             read_only=True,
             idempotent=True,
             timeout_seconds=45,
+            visibility="intent",
+            intents=("search",),
         )
     )
     registry.register(
@@ -339,6 +365,8 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             handler=_read_chunk,
             read_only=True,
             idempotent=True,
+            visibility="intent",
+            intents=("read", "search", "analyse"),
         )
     )
     registry.register(
@@ -351,6 +379,8 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             handler=_get_chunk_context,
             read_only=True,
             idempotent=True,
+            visibility="intent",
+            intents=("read", "search", "analyse"),
         )
     )
     registry.register(
@@ -361,6 +391,8 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             handler=_paper_read,
             read_only=True,
             idempotent=True,
+            visibility="intent",
+            intents=("read", "analyse", "search"),
         )
     )
     registry.register(
@@ -371,6 +403,7 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             handler=_list_papers,
             read_only=True,
             idempotent=True,
+            visibility="always",
         )
     )
     registry.register(
@@ -383,6 +416,7 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             handler=_graph_query,
             read_only=True,
             idempotent=True,
+            visibility="always",
         )
     )
     registry.register(
@@ -396,6 +430,22 @@ def register_internal_tools(registry: ToolRegistry) -> ToolRegistry:
             read_only=False,
             requires_approval=True,
             idempotent=True,
+            visibility="mode",
+            modes=("complex",),
+        )
+    )
+    registry.register(
+        ToolSpec(
+            name="request_additional_info",
+            description=(
+                "Pause the run and ask the user for missing information before "
+                "continuing. Use only when the task cannot proceed safely."
+            ),
+            args_schema=InformationRequestArgs,
+            handler=_request_additional_info,
+            read_only=True,
+            idempotent=False,
+            visibility="always",
         )
     )
     return registry

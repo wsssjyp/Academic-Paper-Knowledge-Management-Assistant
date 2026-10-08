@@ -49,8 +49,15 @@ class ConversationRepository:
         self,
         session: AsyncSession,
         thread_id: str,
+        *,
+        user_id: str | None = None,
     ) -> Thread | None:
-        return await session.get(Thread, thread_id)
+        thread = await session.get(Thread, thread_id)
+        if thread is None:
+            return None
+        if user_id is not None and thread.user_id != user_id:
+            return None
+        return thread
 
     async def list_threads(
         self,
@@ -73,19 +80,26 @@ class ConversationRepository:
         role: str,
         content: str,
         metadata: dict[str, Any] | None = None,
+        message_id: str | None = None,
     ) -> Message:
-        message = Message(
-            thread_id=thread_id,
-            role=role,
-            content=content,
-            metadata_json=metadata or {},
-        )
+        message = Message(id=message_id) if message_id else Message()
+        message.thread_id = thread_id
+        message.role = role
+        message.content = content
+        message.metadata_json = metadata or {}
         session.add(message)
         thread = await session.get(Thread, thread_id)
         if thread is not None:
             thread.updated_at = message.created_at
         await session.flush()
         return message
+
+    async def get_message(
+        self,
+        session: AsyncSession,
+        message_id: str,
+    ) -> Message | None:
+        return await session.get(Message, message_id)
 
     async def list_messages(
         self,
@@ -110,12 +124,17 @@ class ConversationRepository:
         user_id: str = "default_user",
         goal: str,
         mode: str = "normal",
+        kind: str = "async",
+        parent_run_id: str | None = None,
     ) -> Run:
         run = Run(
             thread_id=thread_id,
             user_id=user_id,
             status="queued",
             mode=mode,
+            kind=kind,
+            delivery_status="pending",
+            parent_run_id=parent_run_id,
             input_json={"goal": goal},
             state_json={},
         )
@@ -126,6 +145,27 @@ class ConversationRepository:
     async def get_run(self, session: AsyncSession, run_id: str) -> Run | None:
         return await session.get(Run, run_id)
 
+    async def get_run_for_update(
+        self,
+        session: AsyncSession,
+        run_id: str,
+    ) -> Run | None:
+        result = await session.execute(
+            select(Run).where(Run.id == run_id).with_for_update()
+        )
+        return result.scalar_one_or_none()
+
+    async def get_run_for_user(
+        self,
+        session: AsyncSession,
+        run_id: str,
+        user_id: str,
+    ) -> Run | None:
+        result = await session.execute(
+            select(Run).where(Run.id == run_id, Run.user_id == user_id)
+        )
+        return result.scalar_one_or_none()
+
     async def update_run(
         self,
         session: AsyncSession,
@@ -135,6 +175,10 @@ class ConversationRepository:
         output: dict[str, Any] | None = None,
         state: dict[str, Any] | None = None,
         error: str | None = None,
+        delivery_status: str | None = None,
+        artifact_id: str | None = None,
+        done_at: datetime | None = None,
+        delivered_at: datetime | None = None,
     ) -> Run | None:
         run = await session.get(Run, run_id)
         if run is None:
@@ -147,8 +191,33 @@ class ConversationRepository:
             run.state_json = state
         if error is not None:
             run.error = error[:4000]
+        if delivery_status is not None:
+            run.delivery_status = delivery_status
+        if artifact_id is not None:
+            run.artifact_id = artifact_id
+        if done_at is not None:
+            run.done_at = done_at
+        if delivered_at is not None:
+            run.delivered_at = delivered_at
         await session.flush()
         return run
+
+    async def list_undelivered_runs(
+        self,
+        session: AsyncSession,
+        *,
+        limit: int = 100,
+    ) -> list[Run]:
+        result = await session.execute(
+            select(Run)
+            .where(
+                Run.status == "completed",
+                Run.delivery_status != "delivered",
+            )
+            .order_by(Run.done_at.asc())
+            .limit(limit)
+        )
+        return list(result.scalars().all())
 
     async def list_runs(
         self,

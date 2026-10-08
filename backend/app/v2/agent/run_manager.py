@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
 import logging
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any
 
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
@@ -10,7 +14,9 @@ from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 from app.config import settings
 from app.v2.agent.events import CompositeEventSink, EventSink
 from app.v2.agent.runtime import AgentRuntime
+from app.v2.models import Artifact
 from app.v2.db import session_scope
+from app.v2.repositories.artifacts import artifact_repository
 from app.v2.repositories.conversation import conversation_repository
 from app.v2.repositories.events import event_repository
 from app.v2.services.redis_streams import publish
@@ -106,14 +112,16 @@ class RunManager:
             )
             interrupt_payload = self._interrupt_payload(result)
             if interrupt_payload is not None:
+                interrupt_status = self._interrupt_status(interrupt_payload)
                 async with session_scope() as session:
                     await conversation_repository.update_run(
                         session,
                         run_id,
-                        status="waiting_for_approval",
+                        status=interrupt_status,
                         state={
                             **dict(run.state_json or {}),
                             "interrupt": interrupt_payload,
+                            "interrupt_type": interrupt_payload.get("type"),
                         },
                     )
                 await sink.emit("run.interrupted", interrupt_payload)
@@ -223,13 +231,15 @@ class RunManager:
                 if run is None:
                     raise ValueError(f"run not found: {run_id}")
                 if interrupt_payload is not None:
+                    interrupt_status = self._interrupt_status(interrupt_payload)
                     await conversation_repository.update_run(
                         session,
                         run_id,
-                        status="waiting_for_approval",
+                        status=interrupt_status,
                         state={
                             **dict(run.state_json or {}),
                             "interrupt": interrupt_payload,
+                            "interrupt_type": interrupt_payload.get("type"),
                         },
                     )
                 else:
@@ -272,33 +282,242 @@ class RunManager:
     ) -> None:
         final_answer = result.get("final_answer") or {"summary": "任务已完成。"}
         validation = result.get("validation") or {}
+        artifact_id: str | None = None
+        output: dict[str, Any] = dict(final_answer)
+        serialized = json.dumps(
+            final_answer,
+            ensure_ascii=False,
+            default=str,
+            sort_keys=True,
+        )
         async with session_scope() as session:
             current = await conversation_repository.get_run(session, run_id)
+            if current is None:
+                return
+            artifact_id = current.artifact_id
+            if (
+                artifact_id is None
+                and settings.artifact_inline_max_chars > 0
+                and len(serialized) > settings.artifact_inline_max_chars
+            ):
+                artifact = await self._write_artifact(
+                    session,
+                    run_id=run_id,
+                    thread_id=thread_id,
+                    user_id=current.user_id,
+                    content=serialized,
+                )
+                artifact_id = artifact.id
+                output = {
+                    "summary": str(final_answer.get("summary", "")),
+                    "artifact_id": artifact_id,
+                }
+            now = datetime.now(timezone.utc)
             await conversation_repository.update_run(
                 session,
                 run_id,
                 status="completed",
-                output=final_answer,
+                output=output,
                 state={
                     **dict(current.state_json if current is not None else {}),
                     "validation": validation,
                     "receipt_count": len(result.get("receipts", [])),
                     "evidence_count": len(result.get("evidence", [])),
                     "checkpoint_thread_id": run_id,
+                    "done": True,
+                    "delivered": False,
                 },
+                delivery_status="pending",
+                artifact_id=artifact_id,
+                done_at=now,
             )
-            await conversation_repository.add_message(
+        await self._emit_run_event(
+            run_id,
+            "run.done",
+            {
+                "event_key": f"{run_id}:done",
+                "status": "completed",
+                "run_id": run_id,
+                "artifact_id": artifact_id,
+                "delivered": False,
+            },
+        )
+        await self._deliver(run_id)
+
+    async def _write_artifact(
+        self,
+        session,
+        *,
+        run_id: str,
+        thread_id: str,
+        user_id: str,
+        content: str,
+    ) -> Artifact:
+        settings.artifact_path.mkdir(parents=True, exist_ok=True)
+        path = settings.artifact_path / f"{run_id}.json"
+        await asyncio.to_thread(path.write_text, content, "utf-8")
+        expires_at = datetime.now(timezone.utc) + timedelta(
+            seconds=max(0, settings.artifact_ttl_seconds)
+        )
+        return await artifact_repository.create(
+            session,
+            thread_id=thread_id,
+            run_id=run_id,
+            user_id=user_id,
+            path=str(path),
+            kind="report",
+            mime_type="application/json",
+            size_bytes=path.stat().st_size,
+            expires_at=expires_at,
+        )
+
+    async def mark_done(
+        self,
+        run_id: str,
+        *,
+        output: dict[str, Any] | None = None,
+        artifact_id: str | None = None,
+    ) -> None:
+        """Mark remote execution finished without yet publishing to the thread."""
+        async with session_scope() as session:
+            current = await conversation_repository.get_run(session, run_id)
+            if current is None:
+                return
+            await conversation_repository.update_run(
                 session,
-                thread_id=thread_id,
-                role="assistant",
-                content=str(final_answer.get("summary", "")),
-                metadata={
-                    "run_id": run_id,
-                    "claims": final_answer.get("claims", []),
-                    "citations": final_answer.get("citations", []),
-                    "validation": validation,
+                run_id,
+                status="completed",
+                output=output if output is not None else current.output_json,
+                artifact_id=artifact_id or current.artifact_id,
+                delivery_status="pending",
+                done_at=datetime.now(timezone.utc),
+                state={
+                    **dict(current.state_json or {}),
+                    "done": True,
+                    "delivered": False,
                 },
             )
+
+    async def mark_delivered(self, run_id: str) -> bool:
+        """Mark the final thread projection delivered exactly once."""
+        async with session_scope() as session:
+            run = await conversation_repository.get_run_for_update(session, run_id)
+            if run is None:
+                return False
+            if run.delivered_at is not None or run.delivery_status == "delivered":
+                return False
+            if await conversation_repository.get_message(session, run_id) is None:
+                await conversation_repository.add_message(
+                    session,
+                    thread_id=run.thread_id,
+                    role="assistant",
+                    content=str((run.output_json or {}).get("summary", "")),
+                    metadata={
+                        "run_id": run_id,
+                        "artifact_id": run.artifact_id,
+                        "canonical_source": "langgraph",
+                        "projection": True,
+                    },
+                    message_id=run_id,
+                )
+            await conversation_repository.update_run(
+                session,
+                run_id,
+                status="completed",
+                delivery_status="delivered",
+                delivered_at=datetime.now(timezone.utc),
+                state={
+                    **dict(run.state_json or {}),
+                    "done": True,
+                    "delivered": True,
+                },
+            )
+            return True
+
+    async def deliver_pending(self, *, limit: int = 100) -> int:
+        """Deliver completed async runs whose parent thread is no longer busy."""
+        delivered = 0
+        async with session_scope() as session:
+            candidates = await conversation_repository.list_undelivered_runs(
+                session,
+                limit=limit,
+            )
+        for run in candidates:
+            if await self._deliver(run.id):
+                delivered += 1
+        return delivered
+
+    async def cleanup_expired_artifacts(self) -> int:
+        """Delete expired artifact metadata and files."""
+        async with session_scope() as session:
+            expired = await artifact_repository.delete_expired(session)
+        for artifact in expired:
+            path = Path(artifact.path)
+            await asyncio.to_thread(path.unlink, missing_ok=True)
+        return len(expired)
+
+    async def _deliver(self, run_id: str) -> bool:
+        async with session_scope() as session:
+            run = await conversation_repository.get_run(session, run_id)
+            if run is None or run.status != "completed":
+                return False
+            active_runs = await conversation_repository.list_runs(
+                session,
+                run.thread_id,
+            )
+            busy = any(
+                item.id != run_id
+                and item.status
+                in {
+                    "queued",
+                    "running",
+                    "waiting_for_approval",
+                    "waiting_for_input",
+                }
+                for item in active_runs
+            )
+            if busy:
+                if run.delivery_status != "waiting":
+                    await conversation_repository.update_run(
+                        session,
+                        run_id,
+                        delivery_status="waiting",
+                    )
+                    await event_repository.append(
+                        session,
+                        run_id,
+                        "run.delivery_waiting",
+                        {
+                            "event_key": f"{run_id}:delivery-waiting",
+                            "status": "waiting",
+                            "run_id": run_id,
+                        },
+                        event_key=f"{run_id}:delivery-waiting",
+                        status="waiting",
+                    )
+                return False
+        delivered = await self.mark_delivered(run_id)
+        if not delivered:
+            return False
+        await self._emit_run_event(
+            run_id,
+            "run.delivered",
+            {
+                "event_key": f"{run_id}:delivered",
+                "status": "delivered",
+                "run_id": run_id,
+            },
+        )
+        return True
+
+    async def _emit_run_event(
+        self,
+        run_id: str,
+        event_type: str,
+        payload: dict[str, Any],
+    ) -> None:
+        sink = DatabaseEventSink(run_id)
+        await sink.emit(event_type, payload)
 
     @staticmethod
     def _run_dict(run: Any) -> dict[str, Any]:
@@ -308,12 +527,20 @@ class RunManager:
             "user_id": run.user_id,
             "status": run.status,
             "mode": run.mode,
+            "kind": run.kind,
+            "delivery_status": run.delivery_status,
+            "artifact_id": run.artifact_id,
+            "parent_run_id": run.parent_run_id,
+            "done": run.done_at is not None,
+            "delivered": run.delivered_at is not None,
             "input": run.input_json,
             "output": run.output_json,
             "state": run.state_json,
             "error": run.error,
             "created_at": run.created_at,
             "updated_at": run.updated_at,
+            "done_at": run.done_at,
+            "delivered_at": run.delivered_at,
         }
 
     @staticmethod
@@ -324,4 +551,12 @@ class RunManager:
         first = interrupts[0]
         value = getattr(first, "value", first)
         return value if isinstance(value, dict) else {"value": value}
+
+    @staticmethod
+    def _interrupt_status(payload: dict[str, Any]) -> str:
+        return (
+            "waiting_for_input"
+            if payload.get("type") == "information_request"
+            else "waiting_for_approval"
+        )
 

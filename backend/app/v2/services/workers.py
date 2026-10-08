@@ -55,6 +55,10 @@ class WorkerSupervisor:
                 ),
                 name="v2-agent-worker",
             ),
+            asyncio.create_task(
+                self._delivery_loop(),
+                name="v2-agent-delivery-worker",
+            ),
         ]
         logger.info("v2 background workers started")
 
@@ -63,6 +67,17 @@ class WorkerSupervisor:
         if agent_service.run_manager is None:
             raise RuntimeError("agent service is not initialized")
         await agent_service.run_manager.execute(str(payload["run_id"]))
+
+    async def _delivery_loop(self) -> None:
+        """Retry completed runs whose parent thread was temporarily busy."""
+        while not self.stop_event.is_set():
+            try:
+                if agent_service.run_manager is not None:
+                    await agent_service.run_manager.deliver_pending()
+                    await agent_service.run_manager.cleanup_expired_artifacts()
+            except Exception:
+                logger.exception("agent delivery loop failed")
+            await asyncio.sleep(max(0.5, settings.agent_delivery_poll_seconds))
 
     async def stop(self) -> None:
         self.stop_event.set()

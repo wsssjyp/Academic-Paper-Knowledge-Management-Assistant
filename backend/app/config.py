@@ -42,6 +42,10 @@ class Settings(BaseSettings):
 
     # Storage
     upload_dir: str = "./uploads"
+    artifact_dir: str = "./artifacts"
+    artifact_ttl_seconds: int = 7 * 24 * 60 * 60
+    artifact_inline_max_chars: int = 12_000
+    agent_delivery_poll_seconds: float = 2.0
     agent_max_steps: int = 8
     agent_max_iterations: int = 12
     agent_max_tool_calls: int = 20
@@ -52,6 +56,7 @@ class Settings(BaseSettings):
     agent_context_char_budget: int = 16_000
     memory_recent_rounds: int = 6
     memory_summary_interval: int = 4
+    agent_clarification_min_chars: int = 0
 
     # V2 infrastructure
     postgres_url: str = (
@@ -75,6 +80,10 @@ class Settings(BaseSettings):
     paper_ingestion_stream: str = "paper_ingestion"
     agent_run_stream: str = "agent_run"
     agent_run_consumer_group: str = "agent-workers"
+    allow_anonymous_default_user: bool = False
+    auth_cookie_name: str = "paper_assistant_session"
+    auth_session_ttl_seconds: int = 7 * 24 * 60 * 60
+    auth_cookie_secure: bool = False
     max_upload_bytes: int = 50 * 1024 * 1024
     external_search_timeout_seconds: float = 20.0
     external_search_concurrency: int = 4
@@ -85,6 +94,11 @@ class Settings(BaseSettings):
     def upload_path(self) -> Path:
         """Absolute path to the upload directory."""
         return Path(self.upload_dir).resolve()
+
+    @property
+    def artifact_path(self) -> Path:
+        """Absolute path to the artifact directory."""
+        return Path(self.artifact_dir).resolve()
 
     @property
     def resolved_chat_api_key(self) -> str | None:

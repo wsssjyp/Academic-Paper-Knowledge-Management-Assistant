@@ -1,10 +1,94 @@
 "use client";
 
-import { Bot, Check, Plus, RotateCcw, Send, X } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  Bot,
+  Check,
+  Download,
+  Plus,
+  RotateCcw,
+  Send,
+  X,
+} from "lucide-react";
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
-import { api } from "@/lib/api";
-import type { Message, Run, RunEvent, Thread } from "@/lib/types";
+import { api, isUnauthorizedError } from "@/lib/api";
+import type {
+  ApprovalDecision,
+  InterruptToolCall,
+  Message,
+  Run,
+  RunEvent,
+  RunInterrupt,
+  RunKind,
+  Thread,
+} from "@/lib/types";
+
+type DecisionMap = Record<string, "approve" | "reject">;
+type InterruptKind = "approval" | "information_request";
+
+function isRunTerminal(run: Run | null): boolean {
+  if (!run) return false;
+  return (
+    ["failed", "cancelled"].includes(run.status) ||
+    (run.done && run.delivered)
+  );
+}
+
+function getInterruptKind(
+  interrupt: RunInterrupt | undefined,
+): InterruptKind | null {
+  if (!interrupt) return null;
+  if (
+    interrupt.type === "information_request" ||
+    interrupt.tool_name === "request_additional_info"
+  ) {
+    return "information_request";
+  }
+  if (interrupt.type === "approval") return "approval";
+  if (interrupt.tool_calls?.length || interrupt.tool_call_id) {
+    return "approval";
+  }
+  return null;
+}
+
+function getInterruptToolCalls(
+  interrupt: RunInterrupt | undefined,
+): InterruptToolCall[] {
+  if (!interrupt) return [];
+  if (interrupt.tool_calls?.length) {
+    return interrupt.tool_calls.filter(
+      (toolCall) => toolCall.tool_call_id && toolCall.tool_name,
+    );
+  }
+  if (interrupt.tool_call_id && interrupt.tool_name) {
+    return [
+      {
+        tool_call_id: interrupt.tool_call_id,
+        tool_name: interrupt.tool_name,
+        arguments: interrupt.arguments ?? {},
+      },
+    ];
+  }
+  return [];
+}
+
+function interruptSignature(interrupt: RunInterrupt | undefined): string {
+  if (!interrupt) return "";
+  return JSON.stringify({
+    type: interrupt.type,
+    interrupt_id: interrupt.interrupt_id,
+    tool_name: interrupt.tool_name,
+    tool_call_id: interrupt.tool_call_id,
+    tool_calls: getInterruptToolCalls(interrupt),
+  });
+}
 
 export default function AgentPage() {
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -12,62 +96,174 @@ export default function AgentPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [goal, setGoal] = useState("");
   const [mode, setMode] = useState("normal");
+  const [runKind, setRunKind] = useState<RunKind>("async");
   const [run, setRun] = useState<Run | null>(null);
   const [events, setEvents] = useState<RunEvent[]>([]);
+  const [decisions, setDecisions] = useState<DecisionMap>({});
+  const [information, setInformation] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const threadIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    threadIdRef.current = threadId;
+  }, [threadId]);
+
+  const handleError = useCallback((loadError: unknown, fallback: string) => {
+    if (isUnauthorizedError(loadError)) {
+      setThreads([]);
+      setThreadId(null);
+      setMessages([]);
+      setRun(null);
+      setEvents([]);
+      setDecisions({});
+      setInformation("");
+      setError("请先登录后再继续。");
+      return;
+    }
+    setError(loadError instanceof Error ? loadError.message : fallback);
+  }, []);
 
   const loadThreads = useCallback(async () => {
     try {
       const loaded = await api.listThreads();
       setThreads(loaded);
-      if (!threadId && loaded[0]) setThreadId(loaded[0].id);
+      setThreadId((current) => {
+        if (current && loaded.some((thread) => thread.id === current)) {
+          return current;
+        }
+        return loaded[0]?.id ?? null;
+      });
+      setError(null);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "加载失败");
+      handleError(loadError, "加载失败");
     }
-  }, [threadId]);
+  }, [handleError]);
 
-  const loadMessages = useCallback(async (id: string) => {
-    setMessages(await api.listMessages(id));
-  }, []);
+  const loadMessages = useCallback(
+    async (id: string) => {
+      try {
+        const loaded = await api.listMessages(id);
+        if (threadIdRef.current === id) {
+          setMessages(loaded);
+        }
+      } catch (loadError) {
+        if (threadIdRef.current === id) {
+          handleError(loadError, "加载消息失败");
+        }
+      }
+    },
+    [handleError],
+  );
 
   useEffect(() => {
     void loadThreads();
   }, [loadThreads]);
 
   useEffect(() => {
-    if (threadId) void loadMessages(threadId);
+    if (!threadId) {
+      setMessages([]);
+      return;
+    }
+    setMessages([]);
+    void loadMessages(threadId);
   }, [threadId, loadMessages]);
 
   useEffect(() => {
-    if (!run || ["completed", "failed", "cancelled"].includes(run.status)) return;
-    const timer = window.setInterval(() => {
-      void Promise.all([api.getRun(run.id), api.listRunEvents(run.id)])
-        .then(([nextRun, nextEvents]) => {
-          setRun(nextRun);
-          setEvents(nextEvents);
-          if (["completed", "failed", "cancelled"].includes(nextRun.status)) {
-            if (threadId) void loadMessages(threadId);
+    if (!run || isRunTerminal(run)) return;
+
+    const runId = run.id;
+    const activeThreadId = run.thread_id;
+    let cancelled = false;
+    let timer: number | undefined;
+    let delay = 800;
+
+    const poll = async () => {
+      try {
+        const [nextRun, nextEvents] = await Promise.all([
+          api.getRun(runId),
+          api.listRunEvents(runId),
+        ]);
+        if (cancelled || threadIdRef.current !== activeThreadId) return;
+
+        setRun((current) => (current?.id === runId ? nextRun : current));
+        setEvents(nextEvents);
+
+        if (isRunTerminal(nextRun)) {
+          if (nextRun.done) {
+            void loadMessages(activeThreadId);
           }
-        })
-        .catch((pollError: unknown) =>
-          setError(pollError instanceof Error ? pollError.message : "轮询失败"),
-        );
-    }, 1200);
-    return () => window.clearInterval(timer);
-  }, [run, threadId, loadMessages]);
+          return;
+        }
+
+        delay = Math.min(Math.round(delay * 1.6), 10_000);
+        timer = window.setTimeout(() => void poll(), delay);
+      } catch (pollError) {
+        if (cancelled || threadIdRef.current !== activeThreadId) return;
+        handleError(pollError, "轮询失败");
+        if (!isUnauthorizedError(pollError)) {
+          delay = Math.min(Math.round(delay * 1.6), 10_000);
+          timer = window.setTimeout(() => void poll(), delay);
+        }
+      }
+    };
+
+    timer = window.setTimeout(() => void poll(), delay);
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [
+    run?.id,
+    run?.status,
+    run?.done,
+    run?.delivered,
+    loadMessages,
+    handleError,
+  ]);
+
+  const interrupt = run?.state.interrupt;
+  const interruptKind = getInterruptKind(interrupt);
+  const pendingToolCalls = useMemo(
+    () => getInterruptToolCalls(interrupt),
+    [interrupt],
+  );
+  const currentInterruptKey = run
+    ? `${run.id}:${interruptSignature(interrupt)}`
+    : null;
+
+  useEffect(() => {
+    setDecisions({});
+    setInformation("");
+  }, [currentInterruptKey]);
 
   async function createThread() {
     try {
       const thread = await api.createThread("研究任务");
       setThreads((current) => [thread, ...current]);
+      threadIdRef.current = thread.id;
       setThreadId(thread.id);
       setMessages([]);
       setRun(null);
       setEvents([]);
+      setError(null);
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : "创建失败");
+      handleError(createError, "创建失败");
     }
+  }
+
+  function selectThread(id: string) {
+    if (id === threadId) return;
+    threadIdRef.current = id;
+    setThreadId(id);
+    setMessages([]);
+    setRun(null);
+    setEvents([]);
+    setDecisions({});
+    setInformation("");
+    setError(null);
   }
 
   async function submit(event: FormEvent) {
@@ -75,25 +271,76 @@ export default function AgentPage() {
     if (!threadId || !goal.trim()) return;
     setBusy(true);
     try {
-      const created = await api.createRun(threadId, goal.trim(), mode);
+      const created = await api.createRun(
+        threadId,
+        goal.trim(),
+        mode,
+        runKind,
+      );
       setRun(created);
+      setEvents([]);
       setGoal("");
       await loadMessages(threadId);
       setError(null);
     } catch (runError) {
-      setError(runError instanceof Error ? runError.message : "运行失败");
+      handleError(runError, "运行失败");
     } finally {
       setBusy(false);
     }
   }
 
-  async function decide(approved: boolean) {
-    if (!run) return;
+  function setDecision(
+    toolCallId: string,
+    action: "approve" | "reject",
+  ) {
+    setDecisions((current) => ({ ...current, [toolCallId]: action }));
+  }
+
+  async function submitApproval() {
+    if (!run || pendingToolCalls.length === 0) return;
+    const payloadDecisions: ApprovalDecision[] = [];
+    for (const toolCall of pendingToolCalls) {
+      const action = decisions[toolCall.tool_call_id];
+      if (!action) {
+        setError("请为每个待审批动作选择批准或拒绝。");
+        return;
+      }
+      payloadDecisions.push({
+        tool_call_id: toolCall.tool_call_id,
+        action,
+      });
+    }
+
     setBusy(true);
     try {
-      setRun(await api.resumeRun(run.id, approved));
+      setRun(
+        await api.resumeRun(run.id, {
+          type: "approval",
+          decisions: payloadDecisions,
+        }),
+      );
+      setError(null);
     } catch (decisionError) {
-      setError(decisionError instanceof Error ? decisionError.message : "审批失败");
+      handleError(decisionError, "审批提交失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitInformation() {
+    if (!run || !information.trim()) return;
+    setBusy(true);
+    try {
+      setRun(
+        await api.resumeRun(run.id, {
+          type: "information_request",
+          information: information.trim(),
+        }),
+      );
+      setInformation("");
+      setError(null);
+    } catch (informationError) {
+      handleError(informationError, "补充信息提交失败");
     } finally {
       setBusy(false);
     }
@@ -103,8 +350,9 @@ export default function AgentPage() {
     if (!run) return;
     try {
       setRun(await api.cancelRun(run.id));
+      setError(null);
     } catch (cancelError) {
-      setError(cancelError instanceof Error ? cancelError.message : "取消失败");
+      handleError(cancelError, "取消失败");
     }
   }
 
@@ -113,9 +361,10 @@ export default function AgentPage() {
     setBusy(true);
     try {
       setRun(await api.retryRun(run.id));
+      setEvents([]);
       setError(null);
     } catch (retryError) {
-      setError(retryError instanceof Error ? retryError.message : "重试失败");
+      handleError(retryError, "重试失败");
     } finally {
       setBusy(false);
     }
@@ -148,7 +397,7 @@ export default function AgentPage() {
                   : "hover:bg-slate-50"
               }`}
               key={thread.id}
-              onClick={() => setThreadId(thread.id)}
+              onClick={() => selectThread(thread.id)}
               type="button"
             >
               <div className="truncate font-medium">{thread.title}</div>
@@ -163,14 +412,25 @@ export default function AgentPage() {
       <section className="min-w-0 rounded-lg border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <h1 className="font-semibold">Agent 运行</h1>
-              <p className="mt-1 text-xs text-slate-500">
-                {run ? `${run.status} · ${run.id}` : "等待任务"}
+              <p className="mt-1 truncate text-xs text-slate-500">
+                {run
+                  ? `${run.status} · ${run.kind} · ${run.id}`
+                  : "等待任务"}
               </p>
             </div>
-            <div className="flex gap-2">
-              {run && !["completed", "failed", "cancelled", "interrupted"].includes(run.status) ? (
+            <div className="flex flex-wrap gap-2">
+              {run?.artifact_id ? (
+                <a
+                  className="inline-flex items-center gap-1.5 rounded-md border border-teal-300 px-3 py-1.5 text-xs font-medium text-teal-800 hover:bg-teal-50"
+                  href={api.artifactDownloadUrl(run.artifact_id)}
+                >
+                  <Download size={14} />
+                  下载产物
+                </a>
+              ) : null}
+              {run && !isRunTerminal(run) ? (
                 <button
                   className="rounded-md border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-50"
                   onClick={() => void cancel()}
@@ -192,6 +452,25 @@ export default function AgentPage() {
               ) : null}
             </div>
           </div>
+          {run ? (
+            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+              <span className="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-slate-600">
+                done: {run.done ? "true" : "false"}
+              </span>
+              <span className="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-slate-600">
+                delivered: {run.delivered ? "true" : "false"}
+              </span>
+              <span
+                className={`rounded border px-2 py-1 ${
+                  run.delivery_status === "delivered"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-amber-200 bg-amber-50 text-amber-800"
+                }`}
+              >
+                delivery: {run.delivery_status}
+              </span>
+            </div>
+          ) : null}
         </div>
 
         <div className="max-h-[52vh] space-y-3 overflow-y-auto p-5">
@@ -204,7 +483,9 @@ export default function AgentPage() {
               }`}
               key={message.id}
             >
-              <div className="whitespace-pre-wrap leading-6">{message.content}</div>
+              <div className="whitespace-pre-wrap leading-6">
+                {message.content}
+              </div>
             </div>
           ))}
           {messages.length === 0 ? (
@@ -214,39 +495,109 @@ export default function AgentPage() {
           ) : null}
         </div>
 
-        {run?.state.interrupt ? (
+        {interruptKind === "approval" ? (
           <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
-            <div className="text-sm font-semibold text-amber-950">
-              需要审批：{run.state.interrupt.tool_name}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm font-semibold text-amber-950">
+                需要审批
+              </div>
+              <div className="text-xs text-amber-800">
+                {pendingToolCalls.length} 个待处理动作
+              </div>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded bg-white/70 p-3 text-xs text-amber-950">
-              {JSON.stringify(run.state.interrupt.arguments ?? {}, null, 2)}
-            </pre>
-            <div className="mt-3 flex gap-2">
-              <button
-                className="inline-flex items-center gap-2 rounded-md bg-emerald-700 px-3 py-2 text-xs font-medium text-white"
-                disabled={busy}
-                onClick={() => void decide(true)}
-                type="button"
-              >
-                <Check size={15} />
-                批准
-              </button>
-              <button
-                className="inline-flex items-center gap-2 rounded-md border border-rose-300 bg-white px-3 py-2 text-xs font-medium text-rose-700"
-                disabled={busy}
-                onClick={() => void decide(false)}
-                type="button"
-              >
-                <X size={15} />
-                拒绝
-              </button>
+            <div className="mt-3 space-y-3">
+              {pendingToolCalls.map((toolCall) => {
+                const action = decisions[toolCall.tool_call_id];
+                return (
+                  <div
+                    className="rounded-md border border-amber-200 bg-white/70 p-3"
+                    key={toolCall.tool_call_id}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-sm font-medium text-amber-950">
+                        {toolCall.tool_name}
+                      </div>
+                      <code className="text-xs text-amber-700">
+                        {toolCall.tool_call_id}
+                      </code>
+                    </div>
+                    <pre className="mt-3 overflow-x-auto rounded bg-slate-950 p-3 text-xs text-slate-100">
+                      {JSON.stringify(toolCall.arguments ?? {}, null, 2)}
+                    </pre>
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium ${
+                          action === "approve"
+                            ? "border-emerald-700 bg-emerald-700 text-white"
+                            : "border-emerald-300 bg-white text-emerald-800"
+                        }`}
+                        disabled={busy}
+                        onClick={() =>
+                          setDecision(toolCall.tool_call_id, "approve")
+                        }
+                        type="button"
+                      >
+                        <Check size={14} />
+                        批准
+                      </button>
+                      <button
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium ${
+                          action === "reject"
+                            ? "border-rose-700 bg-rose-700 text-white"
+                            : "border-rose-300 bg-white text-rose-700"
+                        }`}
+                        disabled={busy}
+                        onClick={() =>
+                          setDecision(toolCall.tool_call_id, "reject")
+                        }
+                        type="button"
+                      >
+                        <X size={14} />
+                        拒绝
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+            <button
+              className="mt-4 inline-flex items-center gap-2 rounded-md bg-amber-900 px-3 py-2 text-xs font-medium text-white disabled:opacity-60"
+              disabled={busy || pendingToolCalls.length === 0}
+              onClick={() => void submitApproval()}
+              type="button"
+            >
+              <Check size={15} />
+              提交审批
+            </button>
+          </div>
+        ) : interruptKind === "information_request" ? (
+          <div className="mx-5 mb-4 rounded-lg border border-sky-200 bg-sky-50 p-4">
+            <div className="text-sm font-semibold text-sky-950">需要补充信息</div>
+            {interrupt?.clarification ? (
+              <p className="mt-2 text-sm text-sky-900">
+                {interrupt.clarification}
+              </p>
+            ) : null}
+            <textarea
+              className="mt-3 min-h-24 w-full resize-y rounded-md border border-sky-300 bg-white px-3 py-2 text-sm outline-none focus:border-sky-600"
+              onChange={(event) => setInformation(event.target.value)}
+              placeholder="补充信息"
+              value={information}
+            />
+            <button
+              className="mt-3 inline-flex items-center gap-2 rounded-md bg-sky-800 px-3 py-2 text-xs font-medium text-white disabled:opacity-60"
+              disabled={busy || !information.trim()}
+              onClick={() => void submitInformation()}
+              type="button"
+            >
+              <Send size={15} />
+              提交补充
+            </button>
           </div>
         ) : null}
 
         <form
-          className="grid gap-3 border-t border-slate-100 p-5 md:grid-cols-[1fr_140px_auto]"
+          className="grid gap-3 border-t border-slate-100 p-5 md:grid-cols-[1fr_140px_150px_auto]"
           onSubmit={submit}
         >
           <textarea
@@ -256,6 +607,7 @@ export default function AgentPage() {
             value={goal}
           />
           <select
+            aria-label="运行模式"
             className="rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
             onChange={(event) => setMode(event.target.value)}
             value={mode}
@@ -263,6 +615,15 @@ export default function AgentPage() {
             <option value="simple">simple</option>
             <option value="normal">normal</option>
             <option value="complex">complex</option>
+          </select>
+          <select
+            aria-label="运行类型"
+            className="rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
+            onChange={(event) => setRunKind(event.target.value as RunKind)}
+            value={runKind}
+          >
+            <option value="async">async</option>
+            <option value="sync">sync</option>
           </select>
           <button
             className="inline-flex items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
@@ -295,7 +656,9 @@ export default function AgentPage() {
                     #{event.seq} {event.type}
                   </span>
                   {event.event_key ? (
-                    <span className="ml-2 text-slate-400">{event.event_key}</span>
+                    <span className="ml-2 text-slate-400">
+                      {event.event_key}
+                    </span>
                   ) : null}
                 </div>
               ))}
@@ -306,4 +669,3 @@ export default function AgentPage() {
     </main>
   );
 }
-
