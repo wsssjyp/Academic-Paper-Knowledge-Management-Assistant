@@ -12,7 +12,7 @@
 
 ## 修改范围
 
-- 后端：`backend/app/v2/models.py`、`agent/`、`repositories/`、`services/`、`routers/`
+- 后端：`backend/app/models/orm.py`、`agent/`、`repositories/`、`services/`、`routers/`
 - 迁移：`backend/alembic/versions/0002_chunks.py`、`0003_event_tree.py`
 - 前端：`web/app/`、`web/lib/`
 - 规划：`docs/plans/phase-16.md`

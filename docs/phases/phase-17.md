@@ -34,12 +34,15 @@
 
 ## 主要文件
 
-- 后端：`backend/app/v2/auth.py`、`routers/auth.py`、`routers/artifacts.py`
-- 运行时：`backend/app/v2/agent/runtime.py`、`run_manager.py`、`capabilities.py`
-- 持久化：`backend/app/v2/models.py`、`repositories/`、`services/workers.py`
+- 后端：`backend/app/auth.py`、`backend/app/api/auth.py`、
+  `backend/app/api/artifacts.py`
+- 运行时：`backend/app/agent/runtime/core.py`、
+  `backend/app/agent/runtime/run_manager.py`、
+  `backend/app/agent/tools/capabilities.py`
+- 持久化：`backend/app/models/orm.py`、`repositories/`、`services/workers.py`
 - 迁移：`backend/alembic/versions/0004_phase17_runtime.py`
 - 前端：`web/app/agent/page.tsx`、`web/app/login/page.tsx`、`web/lib/api.ts`
-- 测试：`backend/tests/v2/test_phase17_runtime.py`
+- 测试：`backend/tests/test_phase17_runtime.py`
 
 ## 验证结果
 

@@ -1,4 +1,4 @@
-# 论文助手 v2
+# 论文助手
 
 AI/ML 论文知识管理助手：上传 PDF、解析文本、提取结构化标签，写入 Postgres
 关系图谱和 Qdrant 混合索引，再通过 LangGraph Agent 完成实验建议、证据引用和
@@ -33,9 +33,20 @@ AI/ML 论文知识管理助手：上传 PDF、解析文本、提取结构化标�
 ```text
 backend/
   app/
-    v2/                  FastAPI v2 应用、LangGraph Runtime、Repository、Router
-    services/            共享 PDF、标签提取和实体规范化能力
-    models/              共享 Paper 与 Recommendation 模型
+    api/                 FastAPI 路由
+    agent/
+      mcp/               MCP 客户端集成
+      memory/            长期记忆与画像中间件
+      middleware/        通用 Agent 中间件
+      runtime/           LangGraph Runtime 与 Run 生命周期
+      skills/            技能模块占位
+      subagents/         子 Agent 委派与执行
+      tools/             工具注册与内部工具
+    models/              ORM 与领域模型
+    repositories/        Postgres 仓储
+    services/            PDF、摄取、检索、推荐和 Worker
+    prompts/             提示词
+    main.py              应用入口
   alembic/               Postgres migration
   tests/
 web/                      Next.js 工作台
@@ -56,8 +67,10 @@ docker compose up -d --build
 入口：
 
 - 工作台：`http://localhost:8080`
-- v2 API：`http://localhost:8080/api/v2`
+- API：`http://localhost:8080/api/v2`
 - FastAPI 直连：`http://localhost:8000/api/v2/health`
+
+`/api/v2` 前缀作为既有 HTTP 契约保留，不再对应后端内部的 `v2` 包。
 
 本地拆分运行：
 

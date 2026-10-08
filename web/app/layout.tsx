@@ -5,7 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "论文助手 v2",
+  title: "论文助手",
   description: "AI/ML paper research workspace",
 };
 

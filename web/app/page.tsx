@@ -52,7 +52,7 @@ export default function HomePage() {
               <BookOpen size={19} />
             </div>
             <div>
-              <h1 className="text-lg font-semibold">论文助手 v2</h1>
+              <h1 className="text-lg font-semibold">论文助手</h1>
               <p className="text-xs text-slate-500">Postgres + LangGraph 工作台</p>
             </div>
           </div>
@@ -100,7 +100,7 @@ export default function HomePage() {
         <aside className="rounded-lg border border-slate-200 bg-white p-6">
           <div className="mb-4 flex items-center gap-2 text-sm font-semibold">
             <ShieldCheck size={17} />
-            v2 基础层
+            运行基础层
           </div>
           <ul className="space-y-3 text-sm text-slate-600">
             <li className="flex items-start gap-3">

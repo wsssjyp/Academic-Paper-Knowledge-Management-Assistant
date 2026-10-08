@@ -528,7 +528,7 @@ docs/phases/phase-N.md
 状态：已完成（2026-09-25）
 
 v1 SQLite/Neo4j/旧 Vite 前端与旧 Agent Runtime 已删除。当前运行入口为
-Next.js + FastAPI v2 + Postgres + Redis + Qdrant + LangGraph。
+Next.js + FastAPI + Postgres + Redis + Qdrant + LangGraph。
 
 完成总结：`docs/phases/phase-15.md`
 
@@ -543,6 +543,10 @@ Next.js + FastAPI v2 + Postgres + Redis + Qdrant + LangGraph。
 ## 阶段 17 — Agent 运行边界与工程可靠性优化
 
 状态：已完成（2026-10-08）
+
+目录结构已统一为 `backend/app/{api,agent,models,repositories,services}`，
+其中 `agent` 按 `mcp/memory/middleware/runtime/skills/subagents/tools` 分模块组织，
+不再保留 `app.v2` 命名空间。
 
 完成总结：`docs/phases/phase-17.md`
 

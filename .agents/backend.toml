@@ -15,8 +15,8 @@ developer_instructions = """
 - **配置**：Pydantic Settings 从 `.env` 加载，通过 `from app.config import settings` 访问
 
 ## 代码规范
-1. **所有数据模型**使用 Pydantic BaseModel，放在 `app/models/` 下
-2. **路由处理器**放在 `app/routers/` 下，使用 FastAPI APIRouter，通过依赖注入获取 service
+1. **Pydantic 模型**放在 `app/models/` 下，SQLAlchemy ORM 模型放在 `app/models/orm.py`
+2. **路由处理器**放在 `app/api/` 下，使用 FastAPI APIRouter，通过依赖注入获取 service
 3. **业务逻辑**放在 `app/services/` 下，每个 service 是独立的类或模块
 4. **LLM Prompt**放在 `app/prompts/` 下，作为模块级常量或函数
 5. **类型注解**：所有函数签名必须有完整类型注解
@@ -27,9 +27,9 @@ developer_instructions = """
 ## 关键 Service 接口
 - `parser.py`：`parse_pdf(file_path: Path) -> ParsedPaper`、`chunk_text(text, max_chars, overlap) -> list[str]`、`compute_dedup_key(...) -> str`
 - `tag_extractor.py`：`extract_tags(paper: ParsedPaper) -> TagSet`
-- `v2/repositories/paper.py`：`upsert_paper(...)`、`replace_relations(...)`、`graph_subgraph(...)`
-- `v2/services/vector_store.py`：`init_collection(session)`、`index_paper(session, paper)`、`hybrid_search(session, query, k)`
-- `v2/agent/runtime.py`：LangGraph 主图、Native Function Calling、审批中断
+- `repositories/paper.py`：`upsert_paper(...)`、`replace_relations(...)`、`graph_subgraph(...)`
+- `services/vector_store.py`：`init_collection(session)`、`index_paper(session, paper)`、`hybrid_search(session, query, k)`
+- `agent/runtime/core.py`：LangGraph 主图、Native Function Calling、审批中断
 - `advisor.py`：`advise(question: str) -> dict`
 
 ## 图 Schema（Postgres）
@@ -39,7 +39,7 @@ Dataset / Innovation / Result 作为 papers 的 JSONB 属性保存
 
 ## 约束
 - 只能修改 `backend/` 下的文件
-- 不能修改 `frontend/` 下的任何文件
+- 不能修改 `web/` 下的任何文件
 - 新增依赖需同时更新 `pyproject.toml`
 - 修改 API 接口时同步更新对应的 Pydantic model
 """

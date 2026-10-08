@@ -58,14 +58,14 @@ class Settings(BaseSettings):
     memory_summary_interval: int = 4
     agent_clarification_min_chars: int = 0
 
-    # V2 infrastructure
+    # Infrastructure
     postgres_url: str = (
         "postgresql+asyncpg://paper:paper@localhost:5432/paper_assistant"
     )
     postgres_schema: str = "app"
     langgraph_schema: str = "langgraph"
-    v2_auto_create_tables: bool = False
-    v2_enable_workers: bool = True
+    auto_create_tables: bool = False
+    enable_workers: bool = True
     redis_url: str = "redis://localhost:6379/0"
     chunk_max_chars: int = 8000
     chunk_overlap: int = 500
@@ -75,7 +75,7 @@ class Settings(BaseSettings):
     mcp_servers: str = ""
     mcp_tool_allowlist: str = ""
     mcp_timeout_seconds: float = 10.0
-    otel_service_name: str = "paper-assistant-v2"
+    otel_service_name: str = "paper-assistant"
     otel_exporter_otlp_endpoint: str | None = None
     paper_ingestion_stream: str = "paper_ingestion"
     agent_run_stream: str = "agent_run"

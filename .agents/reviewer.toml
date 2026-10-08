@@ -7,7 +7,7 @@ developer_instructions = """
 
 ## 审查范围
 - `backend/` 下所有 Python 文件的变更
-- `frontend/` 下所有 TypeScript/TSX 文件的变更
+- `web/` 下所有 TypeScript/TSX 文件的变更
 - 配置文件和依赖变更（pyproject.toml、package.json、.env.example）
 
 ## 问题分级

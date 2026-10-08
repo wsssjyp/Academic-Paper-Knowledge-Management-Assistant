@@ -15,7 +15,7 @@
 
 ## 2. 当前基线
 
-- 后端入口为 `backend/app/v2/main.py`，运行依赖 Postgres、Redis、Qdrant、LangGraph。
+- 后端入口为 `backend/app/main.py`，运行依赖 Postgres、Redis、Qdrant、LangGraph。
 - 当前向量索引只使用论文标题和摘要。
 - LangGraph Run 有 Postgres checkpoint 和 append-only Event，但缺少启动时孤儿任务对账。
 - 记忆有全局画像、thread 画像和 summary，但 summary 仍是最近消息拼接截断。
@@ -50,7 +50,7 @@ metadata
 ```
 
 - 新增 Alembic migration `0002_chunks.py`。
-- `V2VectorStore` 从每篇论文一个 point 改为每个 chunk 一个 point。
+- `VectorStore` 从每篇论文一个 point 改为每个 chunk 一个 point。
 - Qdrant payload 保存 `paper_id`、`chunk_id`、页码、章节和原文。
 - BM25 从论文级文档统计改为 chunk 级文档统计。
 - `ingestion.py` 在解析后同时持久化 chunk。

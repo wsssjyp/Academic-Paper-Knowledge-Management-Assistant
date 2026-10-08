@@ -1,0 +1,152 @@
+"""Pydantic request and response models for the API."""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class PaperResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    paper_id: str
+    title: str
+    authors: list[str] = Field(default_factory=list)
+    year: int | None = None
+    abstract: str = ""
+    arxiv_id: str | None = None
+    filename: str
+    status: str
+    error: str | None = None
+    tags: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+    updated_at: datetime
+
+
+class UploadAccepted(BaseModel):
+    upload_id: str
+    paper_id: str
+    status: Literal["queued"]
+    message: str = "Ingestion queued"
+
+
+class AuthRegister(BaseModel):
+    username: str = Field(min_length=3, max_length=64, pattern=r"^[A-Za-z0-9_.-]+$")
+    password: str = Field(min_length=8, max_length=200)
+    display_name: str = Field(default="", max_length=200)
+
+
+class AuthLogin(BaseModel):
+    username: str = Field(min_length=3, max_length=64)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class AuthUserResponse(BaseModel):
+    id: str
+    username: str | None = None
+    display_name: str
+
+
+class ThreadCreate(BaseModel):
+    title: str = Field(default="Untitled thread", max_length=300)
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class ThreadResponse(BaseModel):
+    id: str
+    user_id: str
+    title: str
+    metadata: dict[str, Any]
+    created_at: datetime
+    updated_at: datetime
+
+
+class MessageCreate(BaseModel):
+    content: str = Field(min_length=1, max_length=100_000)
+
+
+class MessageResponse(BaseModel):
+    id: str
+    thread_id: str
+    role: str
+    content: str
+    metadata: dict[str, Any]
+    created_at: datetime
+
+
+class RunCreate(BaseModel):
+    goal: str = Field(min_length=1, max_length=100_000)
+    mode: str = Field(default="normal", pattern="^(simple|normal|complex)$")
+    kind: Literal["sync", "async"] = "async"
+    sync: bool | None = None
+
+    def effective_kind(self) -> Literal["sync", "async"]:
+        if self.sync is None:
+            return self.kind
+        return "sync" if self.sync else "async"
+
+
+class RunResponse(BaseModel):
+    id: str
+    thread_id: str
+    user_id: str
+    status: str
+    mode: str
+    kind: str
+    delivery_status: str
+    artifact_id: str | None = None
+    parent_run_id: str | None = None
+    done: bool = False
+    delivered: bool = False
+    input: dict[str, Any]
+    output: dict[str, Any] | None
+    state: dict[str, Any]
+    error: str | None
+    created_at: datetime
+    updated_at: datetime
+    done_at: datetime | None = None
+    delivered_at: datetime | None = None
+
+
+class ArtifactResponse(BaseModel):
+    id: str
+    thread_id: str
+    run_id: str
+    kind: str
+    mime_type: str
+    size_bytes: int
+    expires_at: datetime | None = None
+    created_at: datetime
+
+
+class ApprovalDecision(BaseModel):
+    tool_call_id: str = Field(min_length=1, max_length=200)
+    action: Literal["approve", "reject"]
+
+
+class ResumeRunRequest(BaseModel):
+    type: Literal["approval", "information_request"] = "approval"
+    decisions: list[ApprovalDecision] = Field(default_factory=list, max_length=20)
+    information: str | None = Field(default=None, max_length=100_000)
+    approved: bool | None = None
+    reason: str = Field(default="", max_length=2000)
+
+
+class EventResponse(BaseModel):
+    id: int
+    run_id: str
+    seq: int
+    type: str
+    event_key: str | None = None
+    parent_id: str | None = None
+    status: str | None = None
+    payload: dict[str, Any]
+    created_at: datetime
+
+
+class FinalAnswer(BaseModel):
+    summary: str
+    claims: list[dict[str, Any]] = Field(default_factory=list)
+    citations: list[dict[str, Any]] = Field(default_factory=list)

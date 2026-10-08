@@ -1,7 +1,7 @@
 # 阶段 17 规划 — Agent 运行边界与工程可靠性优化
 
 **日期**：2026-10-08
-**状态**：规划中
+**状态**：已完成
 
 ## 1. 目标
 
@@ -19,16 +19,16 @@
 
 ## 2. 当前基线
 
-- 主 Agent 位于 `backend/app/v2/agent/runtime.py`，已有 LangGraph checkpoint、
+- 主 Agent 位于 `backend/app/agent/runtime/core.py`，已有 LangGraph checkpoint、
   store、审批、证据校验和 Run 生命周期。
-- 工具注册位于 `backend/app/v2/agent/capabilities.py`，已有 `ToolRegistry` 和
+- 工具注册位于 `backend/app/agent/tools/capabilities.py`，已有 `ToolRegistry` 和
   `allowed_tools` 过滤能力，但目前仍偏向静态绑定。
-- 子 Agent 位于 `backend/app/v2/agent/subagents.py`，目前是同步一次性子图，
+- 子 Agent 位于 `backend/app/agent/subagents/executor.py`，目前是同步一次性子图，
   使用 `InMemorySaver`，父 Agent 会等待子 Agent 完成。
-- Run 管理位于 `backend/app/v2/agent/run_manager.py`，完成结果直接写入
+- Run 管理位于 `backend/app/agent/runtime/run_manager.py`，完成结果直接写入
   `messages` 表，同时 LangGraph 也保存消息状态。
-- 代码执行边界位于 `backend/app/v2/execution.py`，当前只保留接口并显式禁用。
-- 线程接口位于 `backend/app/v2/routers/threads.py`，当前未做服务端认证和严格
+- 代码执行边界位于 `backend/app/execution.py`，当前只保留接口并显式禁用。
+- 线程接口位于 `backend/app/api/threads.py`，当前未做服务端认证和严格
   user ownership 校验。
 - 前端 Agent 页面位于 `web/app/agent/page.tsx`，主要使用轮询获取 Run 和 Event。
 
@@ -90,15 +90,15 @@ created_at
 
 **后端任务清单**
 
-- 在 `backend/app/v2/models.py` 和 `backend/app/v2/repositories/conversation.py`
+- 在 `backend/app/models/orm.py` 和 `backend/app/repositories/conversation.py`
   增加 Run 新字段与 artifact repository。
-- 在 `backend/app/v2/services/workers.py` 区分同步和异步执行路径。
-- 在 `backend/app/v2/agent/run_manager.py` 增加：
+- 在 `backend/app/services/workers.py` 区分同步和异步执行路径。
+- 在 `backend/app/agent/runtime/run_manager.py` 增加：
   - `mark_done` 和 `mark_delivered`。
   - 固定 ID 的结果幂等写回。
   - 父会话忙碌、中断或删除时不覆盖状态。
-- 新增 `backend/app/v2/routers/artifacts.py`，提供归属校验、TTL 清理和下载。
-- 在 `backend/app/v2/agent/runtime.py` 将生成报告和大段输出的工具结果转换为
+- 新增 `backend/app/api/artifacts.py`，提供归属校验、TTL 清理和下载。
+- 在 `backend/app/agent/runtime/core.py` 将生成报告和大段输出的工具结果转换为
   artifact 记录，不在 ToolMessage 中返回完整正文。
 
 **前端任务清单**
@@ -161,14 +161,14 @@ approval_actions
 
 **后端任务清单**
 
-- 在 `backend/app/v2/agent/state.py` 中增加多工具待审批和澄清状态。
-- 在 `backend/app/v2/agent/runtime.py` 中：
+- 在 `backend/app/agent/state.py` 中增加多工具待审批和澄清状态。
+- 在 `backend/app/agent/runtime/core.py` 中：
   - 收集同一轮模型返回的所有需要审批的工具，而不是只保留第一个。
   - 审批拒绝时生成 rejected receipt，不执行真实写操作。
   - 增加 `request_additional_info` 本地工具，调用 `interrupt()` 暂停并等待补充。
-- 在 `backend/app/v2/agent/middleware.py` 中保留 `ClarificationMiddleware`，
+- 在 `backend/app/agent/middleware/core.py` 中保留 `ClarificationMiddleware`，
   但将短文本判断改为可配置的补充信息触发，不替代模型主动调用。
-- 在 `backend/app/v2/agent/capabilities.py` 中增加工具可见性策略：
+- 在 `backend/app/agent/tools/capabilities.py` 中增加工具可见性策略：
 
 ```text
 visibility: always | mode | intent | role
@@ -258,13 +258,13 @@ revoked_at
 
 **后端任务清单**
 
-- 新增 `backend/app/v2/auth.py` 和 `backend/app/v2/repositories/auth.py`。
-- 新增 `backend/app/v2/routers/auth.py`。
+- 新增 `backend/app/auth.py` 和 `backend/app/repositories/auth.py`。
+- 新增 `backend/app/api/auth.py`。
 - 增加 FastAPI 认证依赖，保护 v2 业务接口。
-- 在 `backend/app/v2/routers/threads.py`、`runs.py`、`profile.py` 和新增
+- 在 `backend/app/api/threads.py`、`runs.py`、`profile.py` 和新增
   `artifacts.py` 中加入归属校验。
-- 调整 `backend/app/v2/agent/run_manager.py` 和
-  `backend/app/v2/repositories/conversation.py`，避免消息双写漂移。
+- 调整 `backend/app/agent/runtime/run_manager.py` 和
+  `backend/app/repositories/conversation.py`，避免消息双写漂移。
 - 保留单用户开发模式，但要求通过环境变量显式启用匿名默认用户。
 
 **前端任务清单**
@@ -312,7 +312,7 @@ revoked_at
 ## 6. 假设
 
 - Phase 16 的 chunk 证据、SSE、事件补拉、记忆和 Run 恢复机制保持稳定。
-- 当前 Postgres、Redis、Qdrant 和 LangGraph 依赖继续作为 v2 基础设施。
+- 当前 Postgres、Redis、Qdrant 和 LangGraph 依赖继续作为共享基础设施。
 - 多用户认证优先使用 Postgres，不额外引入 MySQL。
 - 异步任务复用现有 Redis Stream 和 worker，不引入独立 Agent Protocol 服务。
 - artifact 文件保存在本地共享目录，单实例部署可满足当前阶段需求。
