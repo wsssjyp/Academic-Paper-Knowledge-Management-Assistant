@@ -12,7 +12,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 
 from app.config import settings
-from app.agent.events import CompositeEventSink, EventSink
+from app.agent.events import EventSink
 from app.agent.runtime.core import AgentRuntime
 from app.models.orm import Artifact
 from app.db import session_scope
@@ -66,13 +66,25 @@ class RunManager:
 
     def __init__(self, runtime: AgentRuntime) -> None:
         self.runtime = runtime
+        self._runtimes: dict[str, AgentRuntime] = {}
+
+    def _runtime_for(self, run_id: str) -> AgentRuntime:
+        """Each run owns its sink and governance; credentials never use global state."""
+        if run_id not in self._runtimes:
+            self._runtimes[run_id] = AgentRuntime(model=self.runtime.model,
+                tools=self.runtime.tools, events=DatabaseEventSink(run_id),
+                checkpointer=self.runtime.checkpointer, store=self.runtime.store,
+                middleware=self.runtime.middleware, allowed_tools=self.runtime.allowed_tools)
+        return self._runtimes[run_id]
 
     async def execute(self, run_id: str) -> dict[str, Any]:
         try:
             async with session_scope() as session:
-                run = await conversation_repository.get_run(session, run_id)
+                run = await conversation_repository.get_run_for_update(session, run_id)
                 if run is None:
                     raise ValueError(f"run not found: {run_id}")
+                if run.status != "queued" or (run.state_json or {}).get("mcp_cutover_requires_restart"):
+                    return {"control": {"status": run.status}, "final_answer": run.output_json}
                 thread = await conversation_repository.get_thread(
                     session,
                     run.thread_id,
@@ -100,9 +112,8 @@ class RunManager:
                 )
 
             sink = DatabaseEventSink(run_id)
-            runtime_events = CompositeEventSink(sink)
-            self.runtime.events = runtime_events
-            result = await self.runtime.invoke(
+            runtime = self._runtime_for(run_id)
+            result = await runtime.invoke(
                 run_id=run_id,
                 thread_id=run.thread_id,
                 user_id=run.user_id,
@@ -140,6 +151,9 @@ class RunManager:
                 )
             raise
 
+        finally:
+            self._runtimes.pop(run_id, None)
+
     async def retry(self, run_id: str) -> dict[str, Any]:
         """Reset a failed/interrupted run and enqueue it against its checkpoint thread."""
         async with session_scope() as session:
@@ -148,6 +162,10 @@ class RunManager:
                 raise ValueError(f"run not found: {run_id}")
             if run.status not in {"failed", "interrupted", "cancelled"}:
                 raise ValueError(f"run status is not retryable: {run.status}")
+            if (run.state_json or {}).get("mcp_cutover_requires_restart"):
+                raise ValueError("Start a new run after MCP migration")
+            if "reconciliation" in (run.error or ""):
+                raise ValueError("Resolve the unknown tool outcome before retrying this run")
             retry_count = int((run.state_json or {}).get("retry_count", 0)) + 1
             updated = await conversation_repository.update_run(
                 session,
@@ -222,9 +240,34 @@ class RunManager:
             reconciled += 1
         return {"reconciled": reconciled, "requeued": requeued}
 
-    async def resume(self, run_id: str, resume: Any) -> dict[str, Any]:
+    async def resume(self, run_id: str, resume: Any, *, user_id: str | None = None) -> dict[str, Any]:
+        async with session_scope() as session:
+            run = await conversation_repository.get_run(session, run_id)
+            if run is None or (run.state_json or {}).get("mcp_cutover_requires_restart"):
+                raise ValueError("Start a new run after MCP migration")
+            if user_id is None or run.user_id != user_id:
+                raise ValueError("Run ownership is invalid")
+            if run.status not in {"waiting_for_approval", "waiting_for_input"}:
+                raise ValueError("Run is not waiting for input")
+            interrupt_value = (run.state_json or {}).get("interrupt", {})
+        if run.status == "waiting_for_approval":
+            pending = interrupt_value.get("tool_calls", [])
+            expected = {str(item["tool_call_id"]) for item in pending}
+            decisions = {str(item["tool_call_id"]): str(item["action"])
+                         for item in resume.get("decisions", [])}
+            if "approved" in resume:
+                decisions = {identifier: "approve" if resume["approved"] else "reject" for identifier in expected}
+            if set(decisions) != expected or not expected or any(v not in {"approve", "reject"} for v in decisions.values()):
+                raise ValueError("Decisions must match every pending approval")
+            from app.repositories.tool_operations import decide_approvals
+            await decide_approvals(run_id, decisions, user_id)
+        else:
+            if resume.get("type") != "information_request" or not resume.get("information"):
+                raise ValueError("Information is required for this interruption")
+            async with session_scope() as session:
+                await conversation_repository.update_run(session, run_id, status="running")
         try:
-            result = await self.runtime.resume(run_id=run_id, resume=resume)
+            result = await self._runtime_for(run_id).resume(run_id=run_id, resume=resume)
             interrupt_payload = self._interrupt_payload(result)
             async with session_scope() as session:
                 run = await conversation_repository.get_run(session, run_id)
@@ -265,8 +308,11 @@ class RunManager:
                 )
             raise
 
+        finally:
+            self._runtimes.pop(run_id, None)
+
     async def cancel(self, run_id: str) -> None:
-        await self.runtime.request_cancel(run_id)
+        await self._runtime_for(run_id).request_cancel(run_id)
         async with session_scope() as session:
             await conversation_repository.update_run(
                 session,

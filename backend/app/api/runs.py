@@ -77,6 +77,8 @@ async def create_run(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    if not settings.accept_new_runs:
+        raise HTTPException(status_code=503, detail="Run admission is paused for maintenance")
     thread = await conversation_repository.get_thread(
         session,
         thread_id,
@@ -163,6 +165,8 @@ async def resume_run(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    if not settings.accept_new_runs:
+        raise HTTPException(status_code=503, detail="Run execution is paused for maintenance")
     run = await conversation_repository.get_run_for_user(
         session,
         run_id,
@@ -180,7 +184,9 @@ async def resume_run(
             "reason": payload.reason,
         }
     try:
-        await agent_service.run_manager.resume(run_id, resume_payload)
+        await agent_service.run_manager.resume(run_id, resume_payload, user_id=current_user.id)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     async with session_scope() as refreshed:
@@ -220,6 +226,8 @@ async def retry_run(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    if not settings.accept_new_runs:
+        raise HTTPException(status_code=503, detail="Run execution is paused for maintenance")
     run = await conversation_repository.get_run_for_user(
         session,
         run_id,

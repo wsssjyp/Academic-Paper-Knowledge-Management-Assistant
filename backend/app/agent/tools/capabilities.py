@@ -18,6 +18,10 @@ class ToolContext(BaseModel):
     run_id: str = ""
     user_id: str = "default_user"
     thread_id: str = ""
+    root_run_id: str = ""
+    tool_call_id: str = ""
+    allowed_tools: list[str] = []
+    read_only_scope: bool = False
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]
@@ -40,6 +44,7 @@ class ToolSpec:
     modes: tuple[str, ...] = field(default_factory=tuple)
     intents: tuple[str, ...] = field(default_factory=tuple)
     roles: tuple[str, ...] = field(default_factory=tuple)
+    remote: bool = False
 
     def as_langchain_tool(self) -> BaseTool:
         async def invoke_tool(**kwargs: Any) -> dict[str, Any]:

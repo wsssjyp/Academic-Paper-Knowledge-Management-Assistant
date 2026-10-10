@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid5
 
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import BaseModel, Field
@@ -23,20 +23,24 @@ class SubagentExecutor:
         self.parent = parent
 
     async def run(self, args: SubagentArgs, context: ToolContext) -> dict:
-        allowed = set(args.allowed_tools) if args.allowed_tools else None
+        inherited = {name for name in context.allowed_tools
+                     if (spec := self.parent.tools.get(name)) is not None and spec.remote and spec.read_only}
+        allowed = inherited & set(args.allowed_tools) if args.allowed_tools else inherited
         child = AgentRuntime(
             model=self.parent.model,
             tools=self.parent.tools,
             checkpointer=InMemorySaver(),
             allowed_tools=allowed,
         )
-        child_run_id = f"subagent-{uuid4()}"
+        child_run_id = str(uuid5(NAMESPACE_URL, f"{context.run_id}:{context.tool_call_id}:child"))
         result = await child.invoke(
             run_id=child_run_id,
             thread_id=child_run_id,
             user_id=context.user_id,
             goal=args.goal,
             mode="complex",
+            root_run_id=context.root_run_id or context.run_id,
+            read_only_scope=True,
         )
         return {
             "final_answer": result.get("final_answer"),

@@ -32,8 +32,9 @@ class AgentService:
     async def initialize(self) -> None:
         if self.runtime is not None:
             return
-        await self.resources.initialize()
         registry = register_internal_tools(ToolRegistry())
+        await MCPClientManager().load(registry)
+        await self.resources.initialize()
         memory_service = MemoryService(self.resources.store)
         self.runtime = AgentRuntime(
             tools=registry,
@@ -50,7 +51,6 @@ class AgentService:
             ],
         )
         register_subagent_tool(registry, SubagentExecutor(self.runtime))
-        await MCPClientManager().load(registry)
         self.run_manager = RunManager(self.runtime)
 
     async def close(self) -> None:

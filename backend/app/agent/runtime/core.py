@@ -305,6 +305,13 @@ class AgentRuntime:
                 tool_name = str(tool_call.get("name", ""))
                 spec = self.tools.get(tool_name)
                 if spec is not None and spec.requires_approval:
+                    if tool_name not in allowed_tools:
+                        raise PermissionError("Tool is outside the allowed execution scope")
+                    if spec.remote:
+                        from app.repositories.tool_operations import prepare_approval
+                        args = spec.args_schema.model_validate(tool_call.get("args") or {}).model_dump()
+                        await prepare_approval(str(control.get("root_run_id") or run_id), run_id,
+                            str(tool_call.get("id") or ""), tool_name, args)
                     approval_calls.append(tool_call)
                     continue
                 receipts, evidence, messages = await self._execute_tool_call(
@@ -342,6 +349,11 @@ class AgentRuntime:
         tool_name = str(tool_call.get("name", ""))
         arguments = tool_call.get("args") or {}
         spec = self.tools.get(tool_name)
+        control = state.get("control", {})
+        allowed = self.tools.resolve_for_run(mode=str(control.get("mode", "normal")),
+            intent=str(control.get("intent", "analyse")), allowed_tools=self.allowed_tools)
+        if tool_name not in allowed:
+            raise PermissionError("Tool is outside the allowed execution scope")
         if spec is None:
             now = datetime.now(timezone.utc)
             receipt = Receipt(
@@ -383,6 +395,10 @@ class AgentRuntime:
                             "default_user",
                         ),
                         thread_id=state.get("thread_data", {}).get("thread_id", ""),
+                        root_run_id=str(control.get("root_run_id") or control.get("run_id", "")),
+                        tool_call_id=str(tool_call.get("id") or ""),
+                        allowed_tools=sorted(allowed),
+                        read_only_scope=bool(control.get("read_only_scope", False)),
                     ),
                     approved=True,
                 )
@@ -541,6 +557,8 @@ class AgentRuntime:
         mode: str = "normal",
         memory: dict[str, Any] | None = None,
         history: list[AnyMessage] | None = None,
+        root_run_id: str | None = None,
+        read_only_scope: bool = False,
     ) -> dict[str, Any]:
         config = {"configurable": {"thread_id": run_id}}
         messages = list(history or []) + [HumanMessage(content=goal)]
@@ -556,6 +574,8 @@ class AgentRuntime:
             "evidence": [],
             "control": {
                 "run_id": run_id,
+                "root_run_id": root_run_id or run_id,
+                "read_only_scope": read_only_scope,
                 "status": "running",
                 "mode": mode,
                 "intent": _infer_intent(goal),

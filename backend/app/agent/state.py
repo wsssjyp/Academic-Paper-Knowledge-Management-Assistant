@@ -24,6 +24,8 @@ class MemoryState(TypedDict, total=False):
 
 class ControlState(TypedDict, total=False):
     run_id: str
+    root_run_id: str
+    read_only_scope: bool
     status: str
     mode: str
     max_steps: int

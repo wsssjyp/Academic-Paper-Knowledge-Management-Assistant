@@ -17,6 +17,7 @@ from langgraph.errors import GraphInterrupt
 from app.config import settings
 from app.agent.tools.capabilities import ToolContext, ToolSpec
 from app.agent.events import EventSink, InMemoryEventSink
+from app.mcp_tools.contracts import MCPUnavailable
 
 
 class Receipt(BaseModel):
@@ -136,7 +137,8 @@ class Governance:
         )
         error: Exception | None = None
         output: dict[str, Any] = {}
-        for attempt in range(self.max_retries + 1):
+        retries = 0 if spec.remote else self.max_retries
+        for attempt in range(retries + 1):
             try:
                 output = await asyncio.wait_for(
                     spec.handler(args_model, context),
@@ -145,10 +147,12 @@ class Governance:
                 error = None
                 break
             except Exception as exc:
+                if isinstance(exc, MCPUnavailable):
+                    raise
                 if isinstance(exc, GraphInterrupt):
                     raise
                 error = exc
-                if attempt < self.max_retries:
+                if attempt < retries:
                     await self.events.emit(
                         "tool.retry",
                         {
