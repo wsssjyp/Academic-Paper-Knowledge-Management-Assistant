@@ -17,6 +17,7 @@ AI/ML 论文知识管理助手：上传 PDF、解析文本、提取结构化标�
 - 异步 Run、artifact 下载、幂等结果投递和交付状态
 - Cookie 会话认证、多用户资源归属校验
 - 多工具审批、信息补充中断和动态工具披露
+- 内部 MCP Server：9 个业务工具统一发现与调用，持久化操作和绑定审批
 - Next.js 工作台：论文库、详情、图谱、建议、Agent、画像
 
 ## 技术栈
@@ -43,6 +44,7 @@ backend/
       subagents/         子 Agent 委派与执行
       tools/             工具注册与内部工具
     models/              ORM 与领域模型
+    mcp_tools/           独立内部 MCP Server、业务契约、执行与维护切换
     repositories/        Postgres 仓储
     services/            PDF、摄取、检索、推荐和 Worker
     prompts/             提示词
@@ -59,6 +61,11 @@ AGENTS.md                项目实施规范
 ```
 
 ## 快速启动
+
+先复制 `backend/.env.example` 为 `backend/.env` 并配置模型与 embedding。
+生成至少 32 字符的随机 `MCP_INTERNAL_SECRET`，同时配置给 MCP 和 backend。
+Compose 从 shell 环境或根目录 `.env` 读取该变量，不能只放在 `backend/.env`。
+可用 `python -c "import secrets; print(secrets.token_urlsafe(48))"` 生成密钥；不要提交密钥。
 
 ```bash
 docker compose up -d --build
@@ -77,12 +84,19 @@ docker compose up -d --build
 ```bash
 cd backend
 alembic upgrade head
+uvicorn app.mcp_tools.server:app --port 8001
+# 另一个终端；backend/.env 中 MCP_INTERNAL_URL=http://127.0.0.1:8001/mcp
 uvicorn app.main:app --reload --port 8000
 
 cd ../web
 npm install
 npm run dev
 ```
+
+MCP 必须先启动。客户端握手和 9 项契约校验失败时，Agent 不启用本地业务工具回退。
+移除旧 `MCP_SERVERS` 和 `MCP_TOOL_ALLOWLIST` 配置；第一版只支持自己的内部 Server。
+共享论文库保持原语义。关系写入要求运行中的自有 Run 和绑定参数摘要的用户审批，
+子 Agent 只读。部署切换、回滚和真实验收步骤见 [阶段 18 实施记录](docs/phases/phase-18.md)。
 
 ## 主要 API
 

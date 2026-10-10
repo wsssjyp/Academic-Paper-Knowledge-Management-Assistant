@@ -67,6 +67,13 @@ async def readiness() -> dict:
         if settings.resolved_chat_api_key and settings.resolved_embedding_api_key
         else "missing_credentials"
     )
+    from app.agent.mcp.client import MCPClientManager
+    try:
+        await MCPClientManager().discover()
+        mcp_status = "ok"
+    except Exception:
+        mcp_status = "unavailable"
+        status = "degraded"
     payload = {
         "status": status,
         "service": "paper-assistant",
@@ -75,6 +82,7 @@ async def readiness() -> dict:
             "redis": redis_status,
             "qdrant": qdrant_status,
             "models": model_status,
+            "mcp": mcp_status,
         },
     }
     if status != "ok":

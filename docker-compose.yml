@@ -48,6 +48,45 @@ services:
       timeout: 5s
       retries: 5
 
+  migration:
+    build:
+      context: ./backend
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    environment:
+      POSTGRES_URL: postgresql+asyncpg://paper:paper@postgres:5432/paper_assistant
+    env_file:
+      - path: ./backend/.env
+        required: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  mcp-tools:
+    build:
+      context: ./backend
+    command: ["python", "-m", "uvicorn", "app.mcp_tools.server:app", "--host", "0.0.0.0", "--port", "8001"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_URL: postgresql+asyncpg://paper:paper@postgres:5432/paper_assistant
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ""
+      MCP_INTERNAL_SECRET: ${MCP_INTERNAL_SECRET:?Set MCP_INTERNAL_SECRET in the Compose environment}
+    env_file:
+      - path: ./backend/.env
+        required: false
+    expose:
+      - "8001"
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health/ready', timeout=5)"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+
   backend:
     build:
       context: ./backend
@@ -61,6 +100,8 @@ services:
       AUTO_CREATE_TABLES: "false"
       UPLOAD_DIR: /data/uploads
       ARTIFACT_DIR: /data/artifacts
+      MCP_INTERNAL_URL: http://mcp-tools:8001/mcp
+      MCP_INTERNAL_SECRET: ${MCP_INTERNAL_SECRET:?Set MCP_INTERNAL_SECRET in the Compose environment}
     env_file:
       - path: ./backend/.env
         required: false
@@ -70,6 +111,8 @@ services:
       redis:
         condition: service_healthy
       qdrant:
+        condition: service_healthy
+      mcp-tools:
         condition: service_healthy
     ports:
       - "8000:8000"

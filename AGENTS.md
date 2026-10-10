@@ -558,6 +558,8 @@ Next.js + FastAPI + Postgres + Redis + Qdrant + LangGraph。
 
 状态：进行中（2026-10-10）
 
+实施记录：`docs/phases/phase-18.md`（代码与本地回归已落地，真实环境验收待完成）。
+
 规划文档：`docs/plans/phase-18.md`
 
 实施边界：9 个业务工具统一迁入独立内部 MCP Server；信息补充与子 Agent 委派
