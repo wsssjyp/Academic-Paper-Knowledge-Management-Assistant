@@ -75,6 +75,10 @@ class Settings(BaseSettings):
     mcp_servers: str = ""
     mcp_tool_allowlist: str = ""
     mcp_timeout_seconds: float = 10.0
+    mcp_internal_url: str = "http://127.0.0.1:8001/mcp"
+    mcp_internal_secret: str | None = None
+    mcp_result_max_bytes: int = 1024 * 1024
+    accept_new_runs: bool = True
     otel_service_name: str = "paper-assistant"
     otel_exporter_otlp_endpoint: str | None = None
     paper_ingestion_stream: str = "paper_ingestion"

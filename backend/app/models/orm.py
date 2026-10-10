@@ -217,6 +217,39 @@ class Run(Base):
     )
 
 
+class ToolOperation(Base):
+    __tablename__ = "tool_operations"
+    __table_args__ = {"schema": APP_SCHEMA}
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey(f"{APP_SCHEMA}.runs.id", ondelete="CASCADE"), index=True)
+    execution_id: Mapped[str] = mapped_column(String(200))
+    call_id: Mapped[str] = mapped_column(String(200))
+    user_id: Mapped[str] = mapped_column(String(64))
+    tool_name: Mapped[str] = mapped_column(String(128))
+    contract_version: Mapped[str] = mapped_column(String(32), default="1")
+    arguments: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    arguments_hash: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(32), default="pending")
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    business_result_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ToolApproval(Base):
+    __tablename__ = "tool_approvals"
+    __table_args__ = {"schema": APP_SCHEMA}
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    operation_id: Mapped[str] = mapped_column(ForeignKey(f"{APP_SCHEMA}.tool_operations.id", ondelete="CASCADE"), unique=True)
+    arguments_hash: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(32), default="pending")
+    approver_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class Artifact(Base):
     __tablename__ = "artifacts"
     __table_args__ = (

@@ -25,7 +25,7 @@ dependencies = [
     "langgraph-store-postgres>=0.2.0",
     "langchain>=1.0.0",
     "langchain-openai>=1.0.0",
-    "langchain-mcp-adapters>=0.2.0",
+    "mcp==1.27.0",
 ]
 
 [project.optional-dependencies]

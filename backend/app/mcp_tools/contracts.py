@@ -1,0 +1,64 @@
+"""Versioned, handler-free tool contracts shared by the MCP peers."""
+from dataclasses import dataclass
+from typing import Any
+from pydantic import BaseModel, ConfigDict, Field, create_model
+from app.mcp_tools.arguments import (
+    SearchArgs, ChunkSearchArgs, ExternalSearchArgs, ChunkIdArgs,
+    ChunkContextArgs, PaperIdArgs, EmptyArgs, GraphQueryArgs, RelationCreateArgs,
+)
+
+CONTRACT_VERSION = "1"
+
+class ResultBase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    evidence: list[dict[str, Any]] = Field(default_factory=list)
+    operation_id: str | None = None
+
+@dataclass(frozen=True)
+class Contract:
+    name: str
+    description: str
+    args: type[BaseModel]
+    result: type[BaseModel]
+    read_only: bool = True
+    timeout: float = 30
+    visibility: str = "always"
+    intents: tuple[str, ...] = ()
+    modes: tuple[str, ...] = ()
+
+    def visible(self, mode: str, intent: str) -> bool:
+        return (self.visibility == "always"
+                or self.visibility == "intent" and intent in self.intents
+                or self.visibility == "mode" and mode in self.modes)
+
+    def policy(self) -> dict[str, Any]:
+        return {"version": CONTRACT_VERSION, "timeout": self.timeout,
+                "read_only": self.read_only, "requires_approval": not self.read_only,
+                "visibility": self.visibility, "intents": list(self.intents),
+                "modes": list(self.modes)}
+
+def result_model(name: str, **fields: Any) -> type[BaseModel]:
+    return create_model(name, __base__=ResultBase, **fields)
+
+ITEMS = (list[dict[str, Any]], ...)
+OBJECT = (dict[str, Any], ...)
+CONTRACTS = {c.name: c for c in [
+    Contract("paper_search", "Search indexed papers with dense + BM25 retrieval.", SearchArgs, result_model("PaperSearchResult", results=ITEMS)),
+    Contract("search_chunks", "Search citable paper chunks.", ChunkSearchArgs, result_model("ChunkSearchResult", chunks=ITEMS)),
+    Contract("external_paper_search", "Search arXiv, OpenAlex and Semantic Scholar.", ExternalSearchArgs, result_model("ExternalSearchResult", papers=ITEMS, sources_used=(list[str], ...), errors=(dict[str, str], ...)), timeout=45, visibility="intent", intents=("search",)),
+    Contract("read_chunk", "Read an exact chunk.", ChunkIdArgs, result_model("ReadChunkResult", chunk=OBJECT), visibility="intent", intents=("read", "search", "analyse")),
+    Contract("get_chunk_context", "Read neighboring chunks.", ChunkContextArgs, result_model("ChunkContextResult", chunks=ITEMS), visibility="intent", intents=("read", "search", "analyse")),
+    Contract("paper_read", "Read a paper and its source chunks.", PaperIdArgs, result_model("PaperReadResult", paper=OBJECT, chunks=ITEMS), visibility="intent", intents=("read", "search", "analyse")),
+    Contract("list_papers", "List the shared paper library.", EmptyArgs, result_model("ListPapersResult", papers=ITEMS)),
+    Contract("postgres_graph_query", "Query bounded paper graph context.", GraphQueryArgs, result_model("GraphResult", graph=OBJECT)),
+    Contract("paper_relation_create", "Create a paper relation after approval.", RelationCreateArgs, result_model("RelationResult", relation=OBJECT), read_only=False, visibility="mode", modes=("complex",)),
+]}
+
+class ToolFailure(RuntimeError):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+class MCPUnavailable(ToolFailure):
+    """Fatal infrastructure/contract failure; never turn it into model success."""
+
