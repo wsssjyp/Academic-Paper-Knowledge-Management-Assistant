@@ -560,6 +560,9 @@ Next.js + FastAPI + Postgres + Redis + Qdrant + LangGraph。
 
 实施记录：`docs/phases/phase-18.md`（代码与本地回归已落地，真实环境验收待完成）。
 
+2026-10-11：真实 MCP/数据库/向量检索/模型/SSE 部分验收已通过，并修复空库初始迁移。
+本轮使用 Postgres 15.19；目标 16、完整容器部署及剩余故障演练未完成，禁止提前登记完成。
+
 规划文档：`docs/plans/phase-18.md`
 
 实施边界：9 个业务工具统一迁入独立内部 MCP Server；信息补充与子 Agent 委派

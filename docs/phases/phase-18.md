@@ -1,6 +1,7 @@
 # 阶段 18 — 内部 MCP Server 实施记录
 
-日期：2026-10-10。状态：实现与本地回归已落地，真实环境验收待完成。
+日期：2026-10-10。最新验收：2026-10-11。
+状态：实现、回归与部分真实验收已落地，目标版本及容器部署验收待完成。
 规划：[phase-18](../plans/phase-18.md)。不满足阶段完成标准，AGENTS.md 保持进行中。
 
 ## 实际完成
@@ -75,16 +76,67 @@ Compose 的 shell 或根目录 `.env` 和服务端必须使用同一密钥。移
 
 ## 尚未完成的真实验收
 
-当前 Docker Linux engine 未启动，Postgres/Redis/Qdrant 本地端口不可达，因此没有
-运行 Compose 部署、真实迁移、真实业务集成和真实模型冒烟；未修改用户的实际 `.env`。
+2026-10-11 已启动 Docker，并在独立测试环境完成以下真实验收：
 
-环境就绪后必须补齐：
+最终全量回归：**83 passed，0 skipped，49.22 秒**（开启两个集成开关）。
+包含 3 项真实 Postgres 事务测试和 5 项真实依赖/模型验收。
+论文库数据是合成论文与 chunks，外部检索调用真实 arXiv；没有读取用户论文进行模型请求。
 
-- 专用 Postgres 执行 `python -m pytest -q tests/test_mcp_postgres.py`，并验证 Alembic 升级。
-- 上传测试论文后，经真实 HTTP 分别调用 9 个业务工具，检查结果与 evidence。
-- 用户审批/拒绝/过期、两个用户、取消 Run、子 Agent 和并发 Run 端到端验证。
-- 提交后丢失响应与 MCP 重启故障注入：确认只有一条关系且结果可查询；持续断服 Run 失败。
-- 实际运行维护切换及回滚演练；验证 SSE/事件归属；真实模型工具调用冒烟。
+- Qdrant 1.13.2、Redis 7.4、Postgres 15.19；没有使用或修改用户已有 Redis、Qdrant 数据。
+- 空库 Alembic 0001→0005 升级、真实数据库并发幂等、拒绝/过期审批和事务回滚。
+- 9 项业务工具经过真实 HTTP MCP 调用，包括实际 embedding、混合检索、原文证据、
+  图谱、关系写入，以及 arXiv 外部论文接口（不使用业务/storage 替身）。
+- 数据库与 HTTP 边界：用户归属、隐藏工具、取消 Run、子执行写入拒绝。
+- 写入提交后注入响应丢失，查询真实持久化结果；重建 MCP Server 后重放同操作，
+  关系仅一条。此项重建的是 HTTP Server 实例与连接池，并非 OS 进程崩溃演练。
+- 真正调用配置的 DeepSeek 模型完成 Run；确认 checkpoint/store 后端为 Postgres，
+  MCP 工具收据、证据、最终结果和 Run 事件持久化。Windows 用 Selector 事件循环；
+  Proactor 与 psycopg 不兼容，测试显式检查 backend，防止内存 fallback 掩盖失败。
+- Redis Streams 真实发布/消费，SSE 按 after_seq 补拉、跨用户拒绝及并发 Run 事件隔离。
+  SSE 使用 FastAPI ASGI 传输测试，MCP 使用真实 TCP HTTP 传输测试。
+- 直连模型接口正常；默认 Windows 系统代理导致连接超时。本轮仅在测试进程设置
+  NO_PROXY=*，没有修改全局代理或用户实际 `.env`。
+
+发现并修复的产品缺陷：0001 默认用户 INSERT 缺少非空时间字段，且使用硬编码 app
+schema；改用 ORM 表对应 schema 的 INSERT 并显式写入时间。0001 从当前 ORM 创建
+表时排除 0005 所属表，避免新库升级重复建表。修改已由真实空库升级验证。
+测试夹具补齐关系源论文，并确保并发任务在失败时结束及 cutover 使用隔离 schema。
+
+新增 `backend/tests/test_mcp_live.py`，只在 TEST_MCP_HTTP_INTEGRATION=1 时运行，
+强制使用 `/mcp_acceptance` 数据库和 mcp_acceptance 向量集合。专用依赖端口：
+15432（Postgres）、16333（Qdrant）、16379（Redis）。这些测试包含少量真实模型请求。
+`deploy/compose.mcp-acceptance.yml` 提供隔离 MCP/backend 容器编排，依赖上述专用服务；
+Worker 和新 Run 接收关闭，端口只绑定 127.0.0.1。此编排尚未成功启动，不能视为通过。
+
+复现测试（先准备专用依赖并在其数据库执行 Alembic upgrade head）：
+
+```powershell
+cd backend
+$env:POSTGRES_URL = 'postgresql+asyncpg://paper:paper@127.0.0.1:15432/mcp_acceptance'
+$env:POSTGRES_SCHEMA = 'app'
+$env:TEST_MCP_POSTGRES_URL = $env:POSTGRES_URL
+$env:QDRANT_URL = 'http://127.0.0.1:16333'
+$env:QDRANT_COLLECTION = 'mcp_acceptance'
+$env:REDIS_URL = 'redis://127.0.0.1:16379/0'
+$env:TEST_MCP_HTTP_INTEGRATION = '1'
+# 本机原系统代理不可达；仅在需要直连的测试终端使用。
+$env:NO_PROXY = '*'
+python -m pytest -q -p no:cacheprovider
+```
+
+本轮创建的临时依赖容器在验收后清理；用户已有容器、卷及实际配置保留。
+
+阻塞：Docker Hub 大层下载持续无进展，backend 的 Python 基础镜像解析失败。
+停止无进展的拉取后，使用已有 Debian 测试容器从签名 Debian 仓库安装 Postgres 15.19
+完成事务验收；没有将其冒充目标 Postgres 16。原项目 Compose 仍缺少必需的
+MCP_INTERNAL_SECRET，用户对 Qdrant 健康检查的修改已验证可执行并保持原样。
+
+剩余必须补齐：
+
+- 目标 Postgres 16、原 Dockerfile 镜像构建和 Compose 完整启动、readiness。
+- 完整用户审批界面与子 Agent 委派端到端验证；当前真实 Server 边界和父 Run 已验证。
+- 操作提交期间 OS 进程崩溃/重启演练，以及持续断服时完整 Run 的失败状态验证。
+- 实际部署版本的维护窗口切换及回滚演练；当前数据库切换标记已验证。
 
 沙箱、第三方 MCP、全队列恢复、总 Token/费用预算不属于本阶段。
 子 Agent 使用有界内存 checkpoint，进程重启后可重做只读子任务，未承诺子图持久恢复。
