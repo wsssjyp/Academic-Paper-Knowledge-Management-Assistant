@@ -6,9 +6,11 @@ Create Date: 2026-09-21
 """
 
 from alembic import op
+from sqlalchemy import func
+from sqlalchemy.dialects.postgresql import insert
 
 from app.config import settings
-from app.models.orm import Base
+from app.models.orm import Base, User
 
 
 revision = "0001_v2_initial"
@@ -22,14 +24,11 @@ def upgrade() -> None:
     op.execute(f'CREATE SCHEMA IF NOT EXISTS "{settings.postgres_schema}"')
     op.execute(f'CREATE SCHEMA IF NOT EXISTS "{settings.langgraph_schema}"')
     bind = op.get_bind()
-    Base.metadata.create_all(bind=bind)
-    op.execute(
-        """
-        INSERT INTO app.users (id, display_name)
-        VALUES ('default_user', 'Default User')
-        ON CONFLICT (id) DO NOTHING
-        """
-    )
+    # Later migrations own these tables; current ORM metadata also includes them.
+    Base.metadata.create_all(bind=bind, tables=[table for table in Base.metadata.sorted_tables
+        if table.name not in {"tool_operations", "tool_approvals"}])
+    op.execute(insert(User.__table__).values(id="default_user", display_name="Default User",
+        created_at=func.now(), updated_at=func.now()).on_conflict_do_nothing(index_elements=["id"]))
 
 
 def downgrade() -> None:
