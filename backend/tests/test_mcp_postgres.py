@@ -11,7 +11,7 @@ import pytest_asyncio
 from sqlalchemy import text, select, func
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 from app import db
-from app.models.orm import Base, APP_SCHEMA, User, Thread, Run, ToolOperation, ToolApproval, PaperRelation
+from app.models.orm import Base, APP_SCHEMA, User, Thread, Run, ToolOperation, ToolApproval, PaperRelation, Paper, Direction
 from app.mcp_tools import server
 from app.mcp_tools.contracts import ToolFailure
 from app.mcp_tools.security import operation_id
@@ -33,6 +33,8 @@ async def database(monkeypatch):
                 yield session
     monkeypatch.setattr(db, "session_scope", scope)
     monkeypatch.setattr(server, "session_scope", scope)
+    from app.mcp_tools import cutover as cutover_module
+    monkeypatch.setattr(cutover_module, "session_scope", scope)
     async with engine.begin() as connection:
         await connection.execute(text(f'CREATE SCHEMA "{schema}"'))
         await connection.run_sync(Base.metadata.create_all)
@@ -44,6 +46,9 @@ async def database(monkeypatch):
             await session.flush()
             session.add(Run(id="r", user_id="u", thread_id="t", status="running",
                             mode="complex", input_json={"goal": "create relation"}))
+            session.add(Paper(paper_id="p", title="Acceptance fixture", filename="test.pdf",
+                              dedup_key="test-p", file_hash="test-p"))
+            session.add(Direction(name="d"))
         yield scope
     finally:
         async with engine.begin() as connection:
@@ -65,8 +70,10 @@ async def approve(scope, call="c"):
 
 async def test_concurrent_write_replay_and_parameter_binding(database):
     await approve(database)
-    outputs = await asyncio.gather(*[
-        server.execute_tool("paper_relation_create", ARGS, CLAIMS, meta()) for _ in range(4)])
+    async with asyncio.TaskGroup() as group:
+        tasks = [group.create_task(server.execute_tool("paper_relation_create", ARGS, CLAIMS, meta()))
+                 for _ in range(4)]
+    outputs = [task.result() for task in tasks]
     assert len({output["relation"]["id"] for output in outputs}) == 1
     async with database() as session:
         assert await session.scalar(select(func.count()).select_from(PaperRelation)) == 1
