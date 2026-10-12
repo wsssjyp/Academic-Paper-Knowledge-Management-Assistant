@@ -94,6 +94,24 @@ class Settings(BaseSettings):
     openalex_api_key: str | None = None
     semantic_scholar_api_key: str | None = None
 
+    # Phase 19 is opt-in until isolated real-environment acceptance is complete.
+    sandbox_enabled: bool = False
+    sandbox_api_url: str = "http://127.0.0.1:8090"
+    sandbox_api_key: str | None = None
+    sandbox_image: str = "paper-assistant-sandbox:19"
+    sandbox_isolation_profile: str = "paper-offline-v1"
+    sandbox_storage_root: str = "./workspace_storage"
+    workspace_storage_dir: str = "./workspace_storage/projects"
+    sandbox_max_instances: int = 2
+    sandbox_idle_seconds: int = 900
+    sandbox_command_timeout_seconds: int = 60
+    sandbox_run_timeout_seconds: int = 600
+    workspace_max_material_bytes: int = 50 * 1024 * 1024
+    workspace_max_text_chars: int = 1_000_000
+    workspace_skill_max_zip_bytes: int = 10 * 1024 * 1024
+    workspace_skill_max_unpacked_bytes: int = 50 * 1024 * 1024
+    workspace_skill_max_files: int = 200
+
     @property
     def upload_path(self) -> Path:
         """Absolute path to the upload directory."""

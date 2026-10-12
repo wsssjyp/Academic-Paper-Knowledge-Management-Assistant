@@ -19,6 +19,7 @@ import {
 } from "react";
 
 import { api, isUnauthorizedError } from "@/lib/api";
+import WorkspacePanel from "@/components/WorkspacePanel";
 import type {
   ApprovalDecision,
   InterruptToolCall,
@@ -28,10 +29,17 @@ import type {
   RunInterrupt,
   RunKind,
   Thread,
+  WorkspaceRunOptions,
 } from "@/lib/types";
 
 type DecisionMap = Record<string, "approve" | "reject">;
-type InterruptKind = "approval" | "information_request";
+type InterruptKind = "approval" | "information_request" | "workspace_authorization";
+const workspaceOperationLabels: Record<string, string> = {
+  read_project_inputs: "读取项目材料",
+  execute_offline_commands: "执行离线分析命令",
+  write_task_candidates: "生成本次任务候选修改",
+  compile_and_export: "编译与导出产物",
+};
 
 function isRunTerminal(run: Run | null): boolean {
   if (!run) return false;
@@ -45,6 +53,7 @@ function getInterruptKind(
   interrupt: RunInterrupt | undefined,
 ): InterruptKind | null {
   if (!interrupt) return null;
+  if (interrupt.type === "workspace_authorization") return "workspace_authorization";
   if (
     interrupt.type === "information_request" ||
     interrupt.tool_name === "request_additional_info"
@@ -102,6 +111,7 @@ export default function AgentPage() {
   const [decisions, setDecisions] = useState<DecisionMap>({});
   const [information, setInformation] = useState("");
   const [busy, setBusy] = useState(false);
+  const [workspaceOptions, setWorkspaceOptions] = useState<WorkspaceRunOptions>({});
   const [error, setError] = useState<string | null>(null);
   const threadIdRef = useRef<string | null>(null);
 
@@ -269,6 +279,15 @@ export default function AgentPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!threadId || !goal.trim()) return;
+    if (workspaceOptions.project_id && !workspaceOptions.target_path?.trim()) {
+      setError("请填写本次任务的目标文件。");
+      return;
+    }
+    const range = workspaceOptions.target_range;
+    if (range && (!Number.isInteger(range.start_line) || !Number.isInteger(range.end_line) || range.start_line < 1 || range.end_line < range.start_line)) {
+      setError("请填写有效的起始行和结束行，结束行不得小于起始行。");
+      return;
+    }
     setBusy(true);
     try {
       const created = await api.createRun(
@@ -276,6 +295,7 @@ export default function AgentPage() {
         goal.trim(),
         mode,
         runKind,
+        workspaceOptions,
       );
       setRun(created);
       setEvents([]);
@@ -346,6 +366,17 @@ export default function AgentPage() {
     }
   }
 
+  async function authorizeWorkspace(approved: boolean) {
+    if (!run) return;
+    setBusy(true);
+    try {
+      setRun(await api.resumeRun(run.id, { type: "workspace_authorization", approved }));
+      setError(null);
+    } catch (authorizationError) {
+      handleError(authorizationError, "任务授权提交失败");
+    } finally { setBusy(false); }
+  }
+
   async function cancel() {
     if (!run) return;
     try {
@@ -410,6 +441,7 @@ export default function AgentPage() {
       </aside>
 
       <section className="min-w-0 rounded-lg border border-slate-200 bg-white">
+        <div className="p-5 pb-0"><WorkspacePanel onOptionsChange={setWorkspaceOptions} run={run} /></div>
         <div className="border-b border-slate-100 px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -495,7 +527,20 @@ export default function AgentPage() {
           ) : null}
         </div>
 
-        {interruptKind === "approval" ? (
+        {interruptKind === "workspace_authorization" ? (
+          <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <h2 className="text-sm font-semibold text-amber-950">确认本次工作区任务</h2>
+            <p className="mt-2 text-sm">项目：{interrupt?.project_id ?? String(interrupt?.arguments?.project_id ?? "未指定")}</p>
+            <p className="mt-1 text-sm">目标文件：{interrupt?.target_path ?? String(interrupt?.arguments?.target_path ?? "未指定")}</p>
+            <p className="mt-1 text-sm">操作范围：{interrupt?.task_type ?? String(interrupt?.arguments?.task_type ?? "工作区分析与候选文件生成")}</p>
+            <p className="mt-1 text-sm">文本范围：{interrupt?.target_range ? `第 ${interrupt.target_range.start_line} 至 ${interrupt.target_range.end_line} 行` : "整个目标文件"}</p>
+            <p className="mt-1 text-sm">引用附件：{interrupt?.attachment_ids?.length ?? 0} 份 · 基础版本：{interrupt?.base_version_id ?? "未提供"}</p>
+            <p className="mt-1 text-sm">执行权限：{(interrupt?.operations ?? []).map((operation) => workspaceOperationLabels[operation] ?? operation).join("、") || "未提供"}</p>
+            <p className="mt-1 text-sm">固定技能版本：{interrupt?.skills?.map((skill) => `${skill.namespace}/${skill.name}（${skill.skill_id}）`).join("、") || "无"}</p>
+            <p className="mt-2 text-xs text-amber-900">授权后可执行本次任务。生成的正文修改仍需在候选面板中独立接受。</p>
+            <div className="mt-3 flex gap-2"><button type="button" className="rounded border border-amber-700 px-3 py-2 text-sm" disabled={busy} onClick={() => void authorizeWorkspace(true)}>授权本次任务</button><button type="button" className="rounded border border-slate-300 px-3 py-2 text-sm" disabled={busy} onClick={() => void authorizeWorkspace(false)}>拒绝执行</button></div>
+          </div>
+        ) : interruptKind === "approval" ? (
           <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-sm font-semibold text-amber-950">

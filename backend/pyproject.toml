@@ -26,6 +26,9 @@ dependencies = [
     "langchain>=1.0.0",
     "langchain-openai>=1.0.0",
     "mcp==1.27.0",
+    "deepagents==0.7.23",
+    "opensandbox==1.1.1",
+    "PyYAML>=6.0.2",
 ]
 
 [project.optional-dependencies]
@@ -37,6 +40,9 @@ dev = [
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+"app.agent.skills" = ["builtin/*/SKILL.md"]
 
 [tool.pytest.ini_options]
 markers = [

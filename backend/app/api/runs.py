@@ -87,6 +87,15 @@ async def create_run(
     if thread is None:
         raise HTTPException(status_code=404, detail="Thread not found")
     kind = payload.effective_kind()
+    if payload.project_id:
+        if not settings.sandbox_enabled:
+            raise HTTPException(503, "Workspace execution is disabled; project files and versions remain available")
+        if payload.task_type is None:
+            raise HTTPException(422, "Workspace tasks require task_type")
+        from app.workspaces.service import workspace_service
+        await workspace_service.validate_run(current_user.id, payload.project_id)
+    elif payload.task_type or payload.target_path or payload.target_range or payload.attachment_ids:
+        raise HTTPException(422, "Workspace task scope requires project_id")
     await conversation_repository.add_message(
         session,
         thread_id=thread_id,
@@ -101,6 +110,8 @@ async def create_run(
         mode=payload.mode,
         kind=kind,
     )
+    if payload.project_id:
+        run.input_json = {**run.input_json, **payload.model_dump(include={"project_id", "task_type", "target_path", "target_range", "attachment_ids"})}
     await session.commit()
 
     if kind == "sync":
@@ -178,7 +189,7 @@ async def resume_run(
     if agent_service.run_manager is None:
         raise HTTPException(status_code=503, detail="Agent runtime unavailable")
     resume_payload = payload.model_dump(exclude_none=True)
-    if payload.approved is not None and not payload.decisions:
+    if payload.type == "approval" and payload.approved is not None and not payload.decisions:
         resume_payload = {
             "approved": payload.approved,
             "reason": payload.reason,

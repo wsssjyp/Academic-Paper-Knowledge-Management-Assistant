@@ -26,7 +26,10 @@ def upgrade() -> None:
     bind = op.get_bind()
     # Later migrations own these tables; current ORM metadata also includes them.
     Base.metadata.create_all(bind=bind, tables=[table for table in Base.metadata.sorted_tables
-        if table.name not in {"tool_operations", "tool_approvals"}])
+        if table.name not in {"tool_operations", "tool_approvals",
+            "workspace_projects", "workspace_versions", "workspace_materials", "workspace_sources",
+            "workspace_candidates", "workspace_task_authorizations", "workspace_operations",
+            "workspace_skills", "project_skill_bindings", "skill_sync_operations"}])
     op.execute(insert(User.__table__).values(id="default_user", display_name="Default User",
         created_at=func.now(), updated_at=func.now()).on_conflict_do_nothing(index_elements=["id"]))
 

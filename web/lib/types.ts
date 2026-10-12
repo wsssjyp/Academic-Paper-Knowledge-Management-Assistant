@@ -68,6 +68,7 @@ export type ApprovalDecision = {
 };
 
 export type ResumeRunPayload =
+  | { type: "workspace_authorization"; approved: boolean }
   | {
       type: "approval";
       decisions: ApprovalDecision[];
@@ -84,6 +85,16 @@ export type InterruptToolCall = {
 };
 
 export type RunInterrupt = {
+  project_id?: string;
+  target_path?: string;
+  task_type?: string;
+  run_id?: string;
+  target_range?: { start_line: number; end_line: number } | null;
+  attachment_ids?: string[];
+  base_version_id?: string;
+  operations?: string[];
+  skills?: Array<{ namespace: string; name: string; skill_id: string }>;
+  scope?: Record<string, unknown>;
   type?: string;
   interrupt_id?: string;
   tool_name?: string;
@@ -107,6 +118,9 @@ export type Run = {
   parent_run_id: string | null;
   input: { goal?: string };
   output: {
+    artifacts?: Array<{ id?: string; artifact_id?: string; name?: string; media_type?: string; missing_facts?: string[]; size_bytes?: number; version_id?: string }>;
+    candidate_versions?: Array<Record<string, unknown>>;
+    candidate_id?: string;
     summary?: string;
     claims?: Array<Record<string, unknown>>;
     citations?: Array<Record<string, unknown>>;
@@ -123,6 +137,21 @@ export type Run = {
   done_at: string | null;
   delivered_at: string | null;
 };
+
+export type WorkspaceRunOptions = {
+  project_id?: string;
+  task_type?: "analysis" | "writing" | "compile";
+  target_path?: string;
+  target_range?: { start_line: number; end_line: number };
+  attachment_ids?: string[];
+};
+export type WorkspaceProject = { id: string; name: string; template_version: string; current_version_id: string | null; created_at: string };
+export type WorkspaceFile = { path: string; content: string; version_id: string | null };
+export type WorkspaceMaterial = { id: string; filename: string; media_type?: string; sha256?: string; size_bytes: number; created_at: string };
+export type WorkspaceCandidate = { id: string; path: string; content: string; base_version_id: string | null; status: string; missing_facts: string[]; source_ids: string[] };
+export type WorkspaceVersion = { id: string; created_at: string; reason?: string; missing_facts: string[]; source_ids: string[] };
+export type WorkspaceSkill = { id: string; name: string; version: string; status: string; manifest: Record<string, unknown> };
+export type WorkspaceProjectSkill = { name: string; skill_id: string; history: string[]; pending_operation_id: string | null };
 
 export type RunEvent = {
   id: number;

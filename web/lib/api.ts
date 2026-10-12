@@ -12,6 +12,14 @@ import type {
   RunKind,
   ResumeRunPayload,
   Thread,
+  WorkspaceRunOptions,
+  WorkspaceProject,
+  WorkspaceFile,
+  WorkspaceMaterial,
+  WorkspaceCandidate,
+  WorkspaceVersion,
+  WorkspaceSkill,
+  WorkspaceProjectSkill,
 } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v2";
@@ -125,6 +133,7 @@ export const api = {
     goal: string,
     mode: string,
     kind: RunKind | boolean = "async",
+    options: WorkspaceRunOptions = {},
   ) => {
     const resolvedKind: RunKind =
       typeof kind === "boolean" ? (kind ? "sync" : "async") : kind;
@@ -135,6 +144,7 @@ export const api = {
         mode,
         kind: resolvedKind,
         sync: typeof kind === "boolean" ? kind : undefined,
+        ...options,
       }),
     });
   },
@@ -149,6 +159,38 @@ export const api = {
     }),
   artifactDownloadUrl: (artifactId: string) =>
     `${API_BASE}/artifacts/${encodeURIComponent(artifactId)}?download=1`,
+  artifactPreviewUrl: (artifactId: string) => `${API_BASE}/artifacts/${encodeURIComponent(artifactId)}`,
+  listWorkspaces: () => request<WorkspaceProject[]>("/workspaces"),
+  createWorkspace: (name: string) => request<WorkspaceProject>("/workspaces", { method: "POST", body: JSON.stringify({ name }) }),
+  prepareWorkspace: (id: string) => request<Record<string, unknown>>(`/workspaces/${encodeURIComponent(id)}/prepare`, { method: "POST" }),
+  reconcileWorkspace: (id: string) => request<Record<string, unknown>>(`/workspaces/${encodeURIComponent(id)}/reconcile`, { method: "POST" }),
+  listWorkspaceFiles: (id: string) => request<WorkspaceFile[]>(`/workspaces/${encodeURIComponent(id)}/files`),
+  saveWorkspaceFile: (id: string, file: WorkspaceFile) => {
+    if (!file.version_id) throw new Error("请先加载项目基础版本后保存。");
+    return request<WorkspaceVersion>(`/workspaces/${encodeURIComponent(id)}/files`, { method: "PUT", body: JSON.stringify({ path: file.path, content: file.content, base_version_id: file.version_id }) });
+  },
+  listWorkspaceMaterials: (id: string) => request<WorkspaceMaterial[]>(`/workspaces/${encodeURIComponent(id)}/materials`),
+  uploadWorkspaceMaterial: (id: string, file: File) => {
+    const body = new FormData(); body.append("file", file);
+    return request<WorkspaceMaterial>(`/workspaces/${encodeURIComponent(id)}/materials`, { method: "POST", body });
+  },
+  addWorkspaceSource: (id: string, paperId: string) => request<Record<string, unknown>>(`/workspaces/${encodeURIComponent(id)}/sources`, { method: "POST", body: JSON.stringify({ paper_id: paperId }) }),
+  listWorkspaceCandidates: (id: string) => request<WorkspaceCandidate[]>(`/workspaces/${encodeURIComponent(id)}/candidates`),
+  decideWorkspaceCandidate: (id: string, candidateId: string, action: "accept" | "reject") => request<Record<string, unknown>>(`/workspaces/${encodeURIComponent(id)}/candidates/${encodeURIComponent(candidateId)}/${action}`, { method: "POST" }),
+  listWorkspaceVersions: (id: string) => request<WorkspaceVersion[]>(`/workspaces/${encodeURIComponent(id)}/versions`),
+  getWorkspaceVersionFiles: (id: string, versionId: string) => request<WorkspaceFile[]>(`/workspaces/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/files`),
+  restoreWorkspaceVersion: (id: string, versionId: string, baseVersionId: string | null) => {
+    if (!baseVersionId) throw new Error("请先加载项目当前版本后恢复。");
+    return request<WorkspaceVersion>(`/workspaces/${encodeURIComponent(id)}/versions/${encodeURIComponent(versionId)}/restore`, { method: "POST", body: JSON.stringify({ base_version_id: baseVersionId }) });
+  },
+  listWorkspaceSkills: () => request<WorkspaceSkill[]>("/workspace-skills"),
+  uploadWorkspaceSkill: (file: File) => {
+    const body = new FormData(); body.append("file", file);
+    return request<WorkspaceSkill>("/workspace-skills/upload", { method: "POST", body });
+  },
+  activateWorkspaceSkill: (id: string) => request<WorkspaceSkill>(`/workspace-skills/${encodeURIComponent(id)}/activate`, { method: "POST", body: JSON.stringify({ confirmed: true }) }),
+  listProjectSkills: (id: string) => request<WorkspaceProjectSkill[]>(`/workspace-skills/projects/${encodeURIComponent(id)}`),
+  changeProjectSkill: (id: string, skillId: string, action: "enable" | "rollback") => request<Record<string, unknown>>(`/workspace-skills/projects/${encodeURIComponent(id)}/${action}`, { method: "POST", body: JSON.stringify({ skill_id: skillId, confirmed: true }) }),
   cancelRun: (runId: string) =>
     request<Run>(`/runs/${encodeURIComponent(runId)}/cancel`, {
       method: "POST",

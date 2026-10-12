@@ -503,3 +503,6 @@ class Bm25State(Base):
         nullable=False,
     )
 
+# Register phase-19 models after the common declarative base is defined.
+from app.models import workspace, workspace_skills  # noqa: E402,F401
+

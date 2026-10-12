@@ -67,6 +67,7 @@ class RunManager:
     def __init__(self, runtime: AgentRuntime) -> None:
         self.runtime = runtime
         self._runtimes: dict[str, AgentRuntime] = {}
+        self._active_tasks: dict[str, asyncio.Task] = {}
 
     def _runtime_for(self, run_id: str) -> AgentRuntime:
         """Each run owns its sink and governance; credentials never use global state."""
@@ -113,18 +114,24 @@ class RunManager:
 
             sink = DatabaseEventSink(run_id)
             runtime = self._runtime_for(run_id)
-            result = await runtime.invoke(
+            result = await self._invoke_task(run_id, runtime.invoke(
                 run_id=run_id,
                 thread_id=run.thread_id,
                 user_id=run.user_id,
                 goal=goal,
                 mode=run.mode,
                 history=history,
-            )
+                **({key: run.input_json.get(key) for key in ("project_id", "task_type", "target_path", "target_range", "attachment_ids")} if run.input_json.get("project_id") else {}),
+            ))
+            if result.get("_workspace_cancelled"):
+                return result
             interrupt_payload = self._interrupt_payload(result)
             if interrupt_payload is not None:
                 interrupt_status = self._interrupt_status(interrupt_payload)
                 async with session_scope() as session:
+                    current = await conversation_repository.get_run_for_update(session, run_id)
+                    if current is None or current.status == "cancelled":
+                        return {"_workspace_cancelled": True, "control": {"status": "cancelled"}}
                     await conversation_repository.update_run(
                         session,
                         run_id,
@@ -143,16 +150,33 @@ class RunManager:
         except Exception as exc:
             logger.exception("run execution failed run_id=%s", run_id)
             async with session_scope() as session:
-                await conversation_repository.update_run(
-                    session,
-                    run_id,
-                    status="failed",
-                    error=str(exc),
-                )
+                current = await conversation_repository.get_run_for_update(session, run_id)
+                if current is not None and current.status != "cancelled":
+                    await conversation_repository.update_run(session, run_id, status="failed", error=str(exc))
             raise
 
         finally:
             self._runtimes.pop(run_id, None)
+            self._active_tasks.pop(run_id, None)
+
+    async def _invoke_task(self, run_id: str, coroutine) -> dict[str, Any]:
+        # Cancel the individual Run, never the Redis consumer or API server task.
+        task = asyncio.create_task(coroutine, name=f"agent-run-{run_id}")
+        self._active_tasks[run_id] = task
+        try:
+            return await task
+        except asyncio.CancelledError:
+            async with session_scope() as session:
+                current = await conversation_repository.get_run_for_update(session, run_id)
+                if current is not None and current.status == "cancelled":
+                    return {"_workspace_cancelled": True, "control": {"status": "cancelled"}}
+                if current is not None and current.status not in {"completed", "failed"}:
+                    await conversation_repository.update_run(session, run_id, status="interrupted", error="Execution stopped; workspace commands will not be replayed")
+                if current is not None and current.input_json.get("project_id") and not asyncio.current_task().cancelling():
+                    return {"_workspace_cancelled": True, "control": {"status": "interrupted"}}
+            raise
+        finally:
+            self._active_tasks.pop(run_id, None)
 
     async def retry(self, run_id: str) -> dict[str, Any]:
         """Reset a failed/interrupted run and enqueue it against its checkpoint thread."""
@@ -162,6 +186,8 @@ class RunManager:
                 raise ValueError(f"run not found: {run_id}")
             if run.status not in {"failed", "interrupted", "cancelled"}:
                 raise ValueError(f"run status is not retryable: {run.status}")
+            if run.input_json.get("project_id"):
+                raise ValueError("Start a new workspace task; commands are never automatically replayed")
             if (run.state_json or {}).get("mcp_cutover_requires_restart"):
                 raise ValueError("Start a new run after MCP migration")
             if "reconciliation" in (run.error or ""):
@@ -250,7 +276,17 @@ class RunManager:
             if run.status not in {"waiting_for_approval", "waiting_for_input"}:
                 raise ValueError("Run is not waiting for input")
             interrupt_value = (run.state_json or {}).get("interrupt", {})
-        if run.status == "waiting_for_approval":
+        if interrupt_value.get("type") == "workspace_authorization":
+            if resume.get("type") != "workspace_authorization" or not isinstance(resume.get("approved"), bool):
+                raise ValueError("A workspace task authorization decision is required")
+            from app.workspaces.service import workspace_service
+            async with session_scope() as session:
+                locked = await conversation_repository.get_run_for_update(session, run_id)
+                if locked is None or locked.user_id != user_id or locked.status != "waiting_for_approval":
+                    raise ValueError("Run is no longer waiting for workspace authorization")
+                await workspace_service.approve_task(user_id, run_id, resume["approved"], session=session)
+                await conversation_repository.update_run(session, run_id, status="running")
+        elif run.status == "waiting_for_approval":
             pending = interrupt_value.get("tool_calls", [])
             expected = {str(item["tool_call_id"]) for item in pending}
             decisions = {str(item["tool_call_id"]): str(item["action"])
@@ -265,14 +301,21 @@ class RunManager:
             if resume.get("type") != "information_request" or not resume.get("information"):
                 raise ValueError("Information is required for this interruption")
             async with session_scope() as session:
+                locked = await conversation_repository.get_run_for_update(session, run_id)
+                if locked is None or locked.status != "waiting_for_input":
+                    raise ValueError("Run is no longer waiting for input")
                 await conversation_repository.update_run(session, run_id, status="running")
         try:
-            result = await self._runtime_for(run_id).resume(run_id=run_id, resume=resume)
+            result = await self._invoke_task(run_id, self._runtime_for(run_id).resume(run_id=run_id, resume=resume))
+            if result.get("_workspace_cancelled"):
+                return result
             interrupt_payload = self._interrupt_payload(result)
             async with session_scope() as session:
-                run = await conversation_repository.get_run(session, run_id)
+                run = await conversation_repository.get_run_for_update(session, run_id)
                 if run is None:
                     raise ValueError(f"run not found: {run_id}")
+                if run.status == "cancelled":
+                    return {"_workspace_cancelled": True, "control": {"status": "cancelled"}}
                 if interrupt_payload is not None:
                     interrupt_status = self._interrupt_status(interrupt_payload)
                     await conversation_repository.update_run(
@@ -300,25 +343,31 @@ class RunManager:
         except Exception as exc:
             logger.exception("run resume failed run_id=%s", run_id)
             async with session_scope() as session:
-                await conversation_repository.update_run(
-                    session,
-                    run_id,
-                    status="failed",
-                    error=str(exc),
-                )
+                current = await conversation_repository.get_run_for_update(session, run_id)
+                if current is not None and current.status != "cancelled":
+                    await conversation_repository.update_run(session, run_id, status="failed", error=str(exc))
             raise
 
         finally:
             self._runtimes.pop(run_id, None)
+            self._active_tasks.pop(run_id, None)
 
     async def cancel(self, run_id: str) -> None:
-        await self._runtime_for(run_id).request_cancel(run_id)
         async with session_scope() as session:
-            await conversation_repository.update_run(
-                session,
-                run_id,
-                status="cancelled",
-            )
+            run = await conversation_repository.get_run_for_update(session, run_id)
+            if run is None or run.status in {"completed", "failed", "cancelled"}:
+                return
+            workspace_task = bool(run.input_json.get("project_id"))
+            await conversation_repository.update_run(session, run_id, status="cancelled")
+        task = self._active_tasks.get(run_id)
+        if workspace_task and task is not None and task is not asyncio.current_task():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+        elif not workspace_task:
+            await self._runtime_for(run_id).request_cancel(run_id)
 
     async def _complete(
         self,
@@ -330,6 +379,20 @@ class RunManager:
         validation = result.get("validation") or {}
         artifact_id: str | None = None
         output: dict[str, Any] = dict(final_answer)
+        # Preserve generated products even when the model omits them from JSON.
+        artifacts = list(output.get("artifacts", []))
+        candidates = list(output.get("candidate_versions", []))
+        missing_facts = list(output.get("missing_facts", []))
+        for receipt in result.get("receipts", []):
+            body = receipt.get("output", {})
+            artifacts.extend(body.get("artifacts", []))
+            missing_facts.extend(body.get("missing_facts", []))
+            if body.get("candidate_version"):
+                candidates.append(body["candidate_version"])
+                missing_facts.extend(body["candidate_version"].get("missing_facts", []))
+        output["artifacts"] = list({item.get("artifact_id", item.get("id")): item for item in artifacts}.values())
+        output["candidate_versions"] = list({item.get("id"): item for item in candidates}.values())
+        output["missing_facts"] = list(dict.fromkeys(missing_facts))
         serialized = json.dumps(
             final_answer,
             ensure_ascii=False,
@@ -337,8 +400,10 @@ class RunManager:
             sort_keys=True,
         )
         async with session_scope() as session:
-            current = await conversation_repository.get_run(session, run_id)
+            current = await conversation_repository.get_run_for_update(session, run_id)
             if current is None:
+                return
+            if current.status == "cancelled":
                 return
             artifact_id = current.artifact_id
             if (
@@ -357,6 +422,9 @@ class RunManager:
                 output = {
                     "summary": str(final_answer.get("summary", "")),
                     "artifact_id": artifact_id,
+                    "artifacts": output.get("artifacts", []),
+                    "candidate_versions": output.get("candidate_versions", []),
+                    "missing_facts": output.get("missing_facts", []),
                 }
             now = datetime.now(timezone.utc)
             await conversation_repository.update_run(

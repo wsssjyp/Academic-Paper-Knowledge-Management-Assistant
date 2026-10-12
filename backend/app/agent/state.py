@@ -33,6 +33,13 @@ class ControlState(TypedDict, total=False):
     max_tool_calls: int
     approval_granted: bool
     cancellation_requested: bool
+    project_id: str | None
+    task_type: str | None
+    target_path: str | None
+    target_range: dict[str, int] | None
+    attachment_ids: list[str]
+    task_authorized: bool
+    max_time_ms: int
 
 
 class TodoItem(TypedDict, total=False):
@@ -58,3 +65,4 @@ class AgentState(TypedDict, total=False):
     interrupt_id: str | None
     interrupt_type: str | None
     clarification: str | None
+    workspace: dict[str, Any]

@@ -137,7 +137,7 @@ class Governance:
         )
         error: Exception | None = None
         output: dict[str, Any] = {}
-        retries = 0 if spec.remote else self.max_retries
+        retries = 0 if spec.remote or not spec.retryable else self.max_retries
         for attempt in range(retries + 1):
             try:
                 output = await asyncio.wait_for(

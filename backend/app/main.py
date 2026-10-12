@@ -21,6 +21,9 @@ from app.api import (
     runs,
     settings as settings_router,
     threads,
+    workspaces,
+    workspace_skills,
+    workspace_execution,
 )
 from app.services.workers import worker_supervisor
 
@@ -85,3 +88,6 @@ app.include_router(runs.router)
 app.include_router(recommendations.router)
 app.include_router(profile.router)
 app.include_router(settings_router.router)
+app.include_router(workspaces.router)
+app.include_router(workspace_skills.router)
+app.include_router(workspace_execution.router)

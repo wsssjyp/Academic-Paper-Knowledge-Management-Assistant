@@ -22,6 +22,10 @@ class ToolContext(BaseModel):
     tool_call_id: str = ""
     allowed_tools: list[str] = []
     read_only_scope: bool = False
+    project_id: str | None = None
+    task_type: str | None = None
+    target_path: str | None = None
+    task_authorized: bool = False
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]
@@ -45,6 +49,8 @@ class ToolSpec:
     intents: tuple[str, ...] = field(default_factory=tuple)
     roles: tuple[str, ...] = field(default_factory=tuple)
     remote: bool = False
+    # Arbitrary commands must never be replayed after an ambiguous timeout.
+    retryable: bool = True
 
     def as_langchain_tool(self) -> BaseTool:
         async def invoke_tool(**kwargs: Any) -> dict[str, Any]:

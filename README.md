@@ -173,3 +173,23 @@ pytest -q
 ## 项目阶段
 
 阶段 1 至阶段 17 已完成。详细阶段记录见 `docs/phases/`。
+
+阶段 18 真实验收仍未完整完成。阶段 19 已开始实施，新增持久化论文写作工作区、
+不可变候选/正式版本、用户技能版本管理和可选的 OpenSandbox 离线执行能力。
+在 Agent 页选择项目，添加材料，指定章节与范围；任务执行授权和正文接受分别确认。
+
+沙箱默认 `SANDBOX_ENABLED=false`。启用前需按
+[独立部署说明](deploy/sandbox/README.md)准备 Linux、专用镜像和共享持久路径。
+OpenSandbox Server 固定 1.1.1，控制面默认 `http://127.0.0.1:8090`，与业务后端分开安装。
+后端 `SANDBOX_STORAGE_ROOT` 与 Server 的存储白名单必须指向同一真实绝对路径；
+`WORKSPACE_STORAGE_DIR` 位于该目录下的 `projects`。不要把工作区目录设置为临时 artifact 目录。
+新数据库迁移包含 `0006_workspaces` 和 `0007_workspace_skills`，本轮尚未执行迁移或验证。
+
+用户技能 ZIP 根目录须有包含 `name`、`description` YAML frontmatter 的 `SKILL.md`；
+可选 `manifest.json` 指定 `version`、`entry` 和 `requires`（预装依赖名称列表）。
+上传后查看完整文件/hash 清单，确认激活，再显式为项目启用；历史版本可人工回滚。
+缺少依赖时拒绝激活，不允许运行时联网或装包。
+
+Starter 模板为 `ecust-public-2016-draft-v1`，依据学校2016年公开要求建立替代字体排版草案；
+实际学校模板及格式验收仍待完成。测试按用户要求留到实现后，真实环境测试本轮不执行。
+实施范围和已知限制见 [阶段 19 实施记录](docs/phases/phase-19.md)。

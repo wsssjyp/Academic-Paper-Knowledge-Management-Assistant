@@ -81,6 +81,11 @@ class RunCreate(BaseModel):
     mode: str = Field(default="normal", pattern="^(simple|normal|complex)$")
     kind: Literal["sync", "async"] = "async"
     sync: bool | None = None
+    project_id: str | None = Field(default=None, min_length=1, max_length=36)
+    task_type: Literal["analysis", "writing", "compile"] | None = None
+    target_path: str | None = Field(default=None, max_length=300)
+    target_range: dict[str, int] | None = None
+    attachment_ids: list[str] = Field(default_factory=list, max_length=100)
 
     def effective_kind(self) -> Literal["sync", "async"]:
         if self.sync is None:
@@ -127,7 +132,7 @@ class ApprovalDecision(BaseModel):
 
 
 class ResumeRunRequest(BaseModel):
-    type: Literal["approval", "information_request"] = "approval"
+    type: Literal["approval", "information_request", "workspace_authorization"] = "approval"
     decisions: list[ApprovalDecision] = Field(default_factory=list, max_length=20)
     information: str | None = Field(default=None, max_length=100_000)
     approved: bool | None = None
@@ -150,3 +155,6 @@ class FinalAnswer(BaseModel):
     summary: str
     claims: list[dict[str, Any]] = Field(default_factory=list)
     citations: list[dict[str, Any]] = Field(default_factory=list)
+    artifacts: list[dict[str, Any]] = Field(default_factory=list)
+    candidate_versions: list[dict[str, Any]] = Field(default_factory=list)
+    missing_facts: list[str] = Field(default_factory=list)
