@@ -3,7 +3,8 @@ import type {
   AuthUser,
   GraphResponse,
   HealthResponse,
-  Message,
+  MessagePage,
+  ThreadState,
   Paper,
   ProfileResponse,
   RecommendationResponse,
@@ -20,6 +21,8 @@ import type {
   WorkspaceVersion,
   WorkspaceSkill,
   WorkspaceProjectSkill,
+  WorkNote,
+  WorkNoteRevision,
 } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v2";
@@ -56,8 +59,8 @@ async function request<T>(
   if (!response.ok) {
     let detail = `HTTP ${response.status}`;
     try {
-      const payload = (await response.json()) as { detail?: string };
-      detail = payload.detail ?? detail;
+      const payload = (await response.json()) as { detail?: string | Record<string, unknown> };
+      detail = typeof payload.detail === "string" ? payload.detail : String(payload.detail?.message ?? detail);
     } catch {
       // Keep the status text when the server did not return JSON.
     }
@@ -121,13 +124,15 @@ export const api = {
       `/papers/${encodeURIComponent(paperId)}/graph?depth=2`,
     ),
   listThreads: () => request<Thread[]>("/threads"),
-  createThread: (title: string) =>
+  createThread: (title: string, projectId?: string) =>
     request<Thread>("/threads", {
       method: "POST",
-      body: JSON.stringify({ title, metadata: {} }),
+      body: JSON.stringify({ title, metadata: {}, project_id: projectId ?? null }),
     }),
-  listMessages: (threadId: string) =>
-    request<Message[]>(`/threads/${encodeURIComponent(threadId)}/messages`),
+  listMessages: (threadId: string, cursor?: string) =>
+    request<MessagePage>(`/threads/${encodeURIComponent(threadId)}/messages${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`),
+  getThreadState: (threadId: string) => request<ThreadState>(`/threads/${encodeURIComponent(threadId)}/state`),
+  runStreamUrl: (runId: string) => `${API_BASE}/runs/${encodeURIComponent(runId)}/events/stream`,
   createRun: (
     threadId: string,
     goal: string,
@@ -161,6 +166,10 @@ export const api = {
     `${API_BASE}/artifacts/${encodeURIComponent(artifactId)}?download=1`,
   artifactPreviewUrl: (artifactId: string) => `${API_BASE}/artifacts/${encodeURIComponent(artifactId)}`,
   listWorkspaces: () => request<WorkspaceProject[]>("/workspaces"),
+  getWorkNote: (projectId?: string) => request<WorkNote>(`/memory/achievement${projectId ? `?project_id=${encodeURIComponent(projectId)}` : ""}`),
+  saveWorkNote: (projectId: string, baseRevision: number, content: string) => request<WorkNote>("/memory/achievement", { method: "PUT", body: JSON.stringify({ project_id: projectId, base_revision: baseRevision, content }) }),
+  listWorkNoteRevisions: (projectId: string) => request<WorkNoteRevision[]>(`/memory/achievement/revisions?project_id=${encodeURIComponent(projectId)}`),
+  retryWorkNoteJob: (id: string) => request<{ id: string; status: string }>(`/memory/update-jobs/${encodeURIComponent(id)}/retry`, { method: "POST" }),
   createWorkspace: (name: string) => request<WorkspaceProject>("/workspaces", { method: "POST", body: JSON.stringify({ name }) }),
   prepareWorkspace: (id: string) => request<Record<string, unknown>>(`/workspaces/${encodeURIComponent(id)}/prepare`, { method: "POST" }),
   reconcileWorkspace: (id: string) => request<Record<string, unknown>>(`/workspaces/${encodeURIComponent(id)}/reconcile`, { method: "POST" }),

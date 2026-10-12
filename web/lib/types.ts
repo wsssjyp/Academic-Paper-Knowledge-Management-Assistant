@@ -46,6 +46,9 @@ export type Thread = {
   id: string;
   title: string;
   user_id: string;
+  project_id: string | null;
+  graph_version: string;
+  active_run_id?: string | null;
   metadata: Record<string, unknown>;
   created_at: string;
   updated_at: string;
@@ -55,10 +58,18 @@ export type Message = {
   id: string;
   thread_id: string;
   role: string;
-  content: string;
+  content: string | Array<Record<string, unknown>>;
   metadata: Record<string, unknown>;
-  created_at: string;
+  created_at: string | null;
+  tool_calls?: Array<{ id: string; name: string; args: Record<string, unknown> }>;
+  tool_call_id?: string;
+  name?: string;
+  status?: string;
+  artifact?: Record<string, unknown>;
 };
+export type MessagePage = { messages: Message[]; checkpoint_id: string | null; next_cursor: string | null };
+export type HistoryTask = { id: string; name: string; namespace: string; error: string | null; status: string; interrupts: Array<{ id: string; value: RunInterrupt }> };
+export type ThreadState = { thread_id: string; project_id: string | null; graph_version: string; checkpoint_id: string | null; active_run: Run | null; queue: Run[]; delivery: Run[]; interrupts: Array<{ id: string; value: RunInterrupt }>; tasks: HistoryTask[]; subagents: Array<{ namespace: string; checkpoint_id: string; next: string[]; tasks: HistoryTask[]; interrupts: Array<{ id: string; value: RunInterrupt }> }>; memory_sync?: Record<string, unknown> };
 
 export type RunKind = "sync" | "async";
 
@@ -67,7 +78,7 @@ export type ApprovalDecision = {
   action: "approve" | "reject";
 };
 
-export type ResumeRunPayload =
+export type ResumeRunPayload = { interrupt_id: string; checkpoint_id: string } & (
   | { type: "workspace_authorization"; approved: boolean }
   | {
       type: "approval";
@@ -76,7 +87,7 @@ export type ResumeRunPayload =
   | {
       type: "information_request";
       information: string;
-    };
+    });
 
 export type InterruptToolCall = {
   tool_call_id: string;
@@ -102,12 +113,16 @@ export type RunInterrupt = {
   tool_call_id?: string;
   tool_calls?: InterruptToolCall[];
   clarification?: string;
+  question?: string;
 };
 
 export type Run = {
   id: string;
   thread_id: string;
   user_id: string;
+  queue_sequence?: number;
+  user_message_id?: string | null;
+  checkpoint_id?: string | null;
   status: string;
   mode: string;
   kind: RunKind | string;
@@ -139,12 +154,16 @@ export type Run = {
 };
 
 export type WorkspaceRunOptions = {
+  idempotency_key?: string;
   project_id?: string;
   task_type?: "analysis" | "writing" | "compile";
   target_path?: string;
   target_range?: { start_line: number; end_line: number };
   attachment_ids?: string[];
 };
+export type WorkNoteJob = { id: string; status: string; source_event_id: string; sources: Record<string, unknown>; attempts: number; error: string | null };
+export type WorkNote = { path: string; project_id: string | null; revision: number; content: string; content_hash: string; sources: Record<string, unknown>; sync_status: string; update_jobs: WorkNoteJob[]; updated_at?: string };
+export type WorkNoteRevision = { revision: number; content: string; content_hash: string; author: string; sources: Record<string, unknown>; status: string; created_at: string };
 export type WorkspaceProject = { id: string; name: string; template_version: string; current_version_id: string | null; created_at: string };
 export type WorkspaceFile = { path: string; content: string; version_id: string | null };
 export type WorkspaceMaterial = { id: string; filename: string; media_type?: string; sha256?: string; size_bytes: number; created_at: string };

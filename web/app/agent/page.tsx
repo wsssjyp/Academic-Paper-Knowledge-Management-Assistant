@@ -20,6 +20,7 @@ import {
 
 import { api, isUnauthorizedError } from "@/lib/api";
 import WorkspacePanel from "@/components/WorkspacePanel";
+import WorkNotesPanel from "@/components/WorkNotesPanel";
 import type {
   ApprovalDecision,
   InterruptToolCall,
@@ -30,6 +31,8 @@ import type {
   RunKind,
   Thread,
   WorkspaceRunOptions,
+  WorkspaceProject,
+  ThreadState,
 } from "@/lib/types";
 
 type DecisionMap = Record<string, "approve" | "reject">;
@@ -99,8 +102,27 @@ function interruptSignature(interrupt: RunInterrupt | undefined): string {
   });
 }
 
+function MessageContent({ message }: { message: Message }) {
+  const body = typeof message.content === "string" ? <div className="whitespace-pre-wrap leading-6">{message.content}</div> : message.content.map((block, index) => {
+    const image = typeof block.image_url === "string" ? block.image_url : (block.image_url as { url?: string } | undefined)?.url;
+    const url = image ?? (block.type === "image" && typeof block.url === "string" ? block.url : undefined);
+    if (url && /^(https?:\/\/|data:image\/)/.test(url)) return <img key={index} src={url} alt="会话图片附件" className="mt-2 max-h-80 max-w-full rounded" />;
+    if (typeof block.text === "string") return <p key={index} className="whitespace-pre-wrap leading-6">{block.text}</p>;
+    return <details key={index}><summary>附件或内容块：{String(block.type ?? "内容")}</summary><pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(block, null, 2).slice(0, 12000)}</pre></details>;
+  });
+  return <>{message.role === "tool" ? <details><summary>工具结果 · {message.name ?? message.tool_call_id} · {message.status ?? "已返回"}</summary>{body}</details> : body}
+    {message.tool_calls?.map((call) => <details key={call.id} className="mt-2"><summary>工具调用：{call.name}</summary><pre className="overflow-auto whitespace-pre-wrap text-xs">{JSON.stringify(call.args, null, 2)}</pre></details>)}
+    {Object.keys(message.metadata).length > 0 && <details className="mt-2 text-xs"><summary>运行、附件与版本来源</summary><pre className="overflow-auto whitespace-pre-wrap">{JSON.stringify(message.metadata, null, 2)}</pre></details>}</>;
+}
+
 export default function AgentPage() {
   const [threads, setThreads] = useState<Thread[]>([]);
+  const [projects, setProjects] = useState<WorkspaceProject[]>([]);
+  const [newProjectId, setNewProjectId] = useState("");
+  const [threadState, setThreadState] = useState<ThreadState | null>(null);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [historyCheckpoint, setHistoryCheckpoint] = useState<string | null>(null);
+  const [historyUpdated, setHistoryUpdated] = useState(false);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [goal, setGoal] = useState("");
@@ -114,6 +136,13 @@ export default function AgentPage() {
   const [workspaceOptions, setWorkspaceOptions] = useState<WorkspaceRunOptions>({});
   const [error, setError] = useState<string | null>(null);
   const threadIdRef = useRef<string | null>(null);
+  const historyPinned = useRef(false);
+  const historyRequest = useRef(0);
+  const stateRequest = useRef(0);
+  const pendingRequest = useRef<{ fingerprint: string; key: string } | null>(null);
+  const [draftDirty, setDraftDirty] = useState(false);
+  const [notesDirty, setNotesDirty] = useState(false);
+  const fixedProjectId = threads.find((item) => item.id === threadId)?.project_id ?? null;
 
   useEffect(() => {
     threadIdRef.current = threadId;
@@ -151,11 +180,18 @@ export default function AgentPage() {
   }, [handleError]);
 
   const loadMessages = useCallback(
-    async (id: string) => {
+    async (id: string, force = false) => {
+      if (historyPinned.current && !force) { setHistoryUpdated(true); return; }
+      const requestId = ++historyRequest.current;
       try {
         const loaded = await api.listMessages(id);
-        if (threadIdRef.current === id) {
-          setMessages(loaded);
+        if (threadIdRef.current === id && requestId === historyRequest.current) {
+          if (historyPinned.current && !force) { setHistoryUpdated(true); return; }
+          historyPinned.current = false;
+          setMessages(loaded.messages);
+          setNextCursor(loaded.next_cursor);
+          setHistoryCheckpoint(loaded.checkpoint_id);
+          setHistoryUpdated(false);
         }
       } catch (loadError) {
         if (threadIdRef.current === id) {
@@ -166,8 +202,33 @@ export default function AgentPage() {
     [handleError],
   );
 
+  const loadState = useCallback(async (id: string) => {
+    const requestId = ++stateRequest.current;
+    try {
+      const loaded = await api.getThreadState(id);
+      if (threadIdRef.current !== id || requestId !== stateRequest.current) return;
+      setThreadState(loaded);
+      setRun((current) => loaded.active_run ?? (current?.thread_id === id ? current : loaded.delivery?.[0] ?? null));
+    } catch (cause) { if (threadIdRef.current === id) handleError(cause, "加载会话状态失败"); }
+  }, [handleError]);
+
+  async function loadMore() {
+    if (!threadId || !nextCursor) return;
+    const id = threadId;
+    const snapshotRequest = historyRequest.current;
+    try {
+      const loaded = await api.listMessages(id, nextCursor);
+      if (threadIdRef.current !== id || snapshotRequest !== historyRequest.current) return;
+      if (loaded.checkpoint_id !== historyCheckpoint) throw new Error("历史快照已变化，请重新加载历史。");
+      historyPinned.current = true;
+      setMessages((current) => [...new Map([...current, ...loaded.messages].map((item) => [item.id, item])).values()]);
+      setNextCursor(loaded.next_cursor);
+    } catch (cause) { handleError(cause, "历史分页失败"); }
+  }
+
   useEffect(() => {
     void loadThreads();
+    void api.listWorkspaces().then(setProjects).catch((cause) => handleError(cause, "加载论文项目失败"));
   }, [loadThreads]);
 
   useEffect(() => {
@@ -176,8 +237,12 @@ export default function AgentPage() {
       return;
     }
     setMessages([]);
-    void loadMessages(threadId);
-  }, [threadId, loadMessages]);
+    setThreadState(null); setNextCursor(null); setHistoryCheckpoint(null); historyPinned.current = false;
+    void loadMessages(threadId, true);
+    void loadState(threadId);
+    const timer = window.setInterval(() => void loadState(threadId), 3000);
+    return () => window.clearInterval(timer);
+  }, [threadId, loadMessages, loadState]);
 
   useEffect(() => {
     if (!run || isRunTerminal(run)) return;
@@ -198,6 +263,7 @@ export default function AgentPage() {
 
         setRun((current) => (current?.id === runId ? nextRun : current));
         setEvents(nextEvents);
+        void loadState(activeThreadId);
 
         if (isRunTerminal(nextRun)) {
           if (nextRun.done) {
@@ -231,10 +297,32 @@ export default function AgentPage() {
     run?.done,
     run?.delivered,
     loadMessages,
+    loadState,
     handleError,
   ]);
 
-  const interrupt = run?.state.interrupt;
+  useEffect(() => {
+    if (!run || isRunTerminal(run) || run.status === "queued") return;
+    const id = run.thread_id;
+    const source = new EventSource(api.runStreamUrl(run.id), { withCredentials: true });
+    const reread = () => { if (threadIdRef.current === id) { void loadState(id); void loadMessages(id); } };
+    const onEvent = (event: Event) => {
+      try {
+        const item = JSON.parse((event as MessageEvent).data) as RunEvent;
+        if (threadIdRef.current !== id || !item.seq) return;
+        setEvents((current) => [...new Map([...current, item].map((entry) => [entry.id ?? `${entry.run_id}:${entry.seq}`, entry])).values()].sort((a, b) => a.seq - b.seq));
+        reread();
+      } catch { /* Persistent state polling also handles malformed stream frames. */ }
+    };
+    source.onopen = reread;
+    source.onerror = reread;
+    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "tool.finished", "subagent.completed", "memory.updated", "memory.sync_failed"]) source.addEventListener(type, onEvent);
+    source.addEventListener("run.terminal", () => { reread(); source.close(); });
+    return () => source.close();
+  }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState]);
+
+  const stateInterrupt = threadState?.interrupts?.[0];
+  const interrupt = stateInterrupt?.value ?? run?.state.interrupt;
   const interruptKind = getInterruptKind(interrupt);
   const pendingToolCalls = useMemo(
     () => getInterruptToolCalls(interrupt),
@@ -250,8 +338,10 @@ export default function AgentPage() {
   }, [currentInterruptKey]);
 
   async function createThread() {
+    if (!newProjectId) { setError("新会话必须选择固定论文项目，请先在论文草稿页创建项目。"); return; }
+    if ((draftDirty || notesDirty) && !window.confirm("正文或工作笔记尚未保存，是否切换会话？")) return;
     try {
-      const thread = await api.createThread("研究任务");
+      const thread = await api.createThread("研究任务", newProjectId);
       setThreads((current) => [thread, ...current]);
       threadIdRef.current = thread.id;
       setThreadId(thread.id);
@@ -266,6 +356,7 @@ export default function AgentPage() {
 
   function selectThread(id: string) {
     if (id === threadId) return;
+    if ((draftDirty || notesDirty) && !window.confirm("正文或工作笔记尚未保存，是否切换会话？")) return;
     threadIdRef.current = id;
     setThreadId(id);
     setMessages([]);
@@ -279,7 +370,8 @@ export default function AgentPage() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!threadId || !goal.trim()) return;
-    if (workspaceOptions.project_id && !workspaceOptions.target_path?.trim()) {
+    if (!fixedProjectId) { setError("该会话尚未绑定论文项目，请创建绑定项目的新会话。"); return; }
+    if (workspaceOptions.task_type && !workspaceOptions.target_path?.trim()) {
       setError("请填写本次任务的目标文件。");
       return;
     }
@@ -290,17 +382,22 @@ export default function AgentPage() {
     }
     setBusy(true);
     try {
+      const fingerprint = JSON.stringify({ threadId, goal: goal.trim(), mode, runKind, workspaceOptions });
+      if (pendingRequest.current?.fingerprint !== fingerprint) pendingRequest.current = { fingerprint, key: crypto.randomUUID() };
       const created = await api.createRun(
         threadId,
         goal.trim(),
         mode,
         runKind,
-        workspaceOptions,
+        { ...workspaceOptions, project_id: fixedProjectId, idempotency_key: pendingRequest.current.key },
       );
-      setRun(created);
-      setEvents([]);
+      if (threadIdRef.current !== threadId) return;
+      pendingRequest.current = null;
+      setRun((current) => created.status === "queued" && current && !isRunTerminal(current) ? current : created);
+      if (created.status !== "queued") setEvents([]);
       setGoal("");
       await loadMessages(threadId);
+      await loadState(threadId);
       setError(null);
     } catch (runError) {
       handleError(runError, "运行失败");
@@ -314,6 +411,13 @@ export default function AgentPage() {
     action: "approve" | "reject",
   ) {
     setDecisions((current) => ({ ...current, [toolCallId]: action }));
+  }
+
+  function resumeBinding() {
+    const interruptId = stateInterrupt?.id;
+    const checkpointId = threadState?.checkpoint_id;
+    if (!interruptId || !checkpointId || threadState?.active_run?.id !== run?.id) throw new Error("中断状态已变化，请刷新会话状态后再提交。");
+    return { interrupt_id: interruptId, checkpoint_id: checkpointId };
   }
 
   async function submitApproval() {
@@ -336,10 +440,12 @@ export default function AgentPage() {
       setRun(
         await api.resumeRun(run.id, {
           type: "approval",
+          ...resumeBinding(),
           decisions: payloadDecisions,
         }),
       );
       setError(null);
+      if (threadId) await loadState(threadId);
     } catch (decisionError) {
       handleError(decisionError, "审批提交失败");
     } finally {
@@ -354,10 +460,12 @@ export default function AgentPage() {
       setRun(
         await api.resumeRun(run.id, {
           type: "information_request",
+          ...resumeBinding(),
           information: information.trim(),
         }),
       );
       setInformation("");
+      if (threadId) await loadState(threadId);
       setError(null);
     } catch (informationError) {
       handleError(informationError, "补充信息提交失败");
@@ -370,7 +478,8 @@ export default function AgentPage() {
     if (!run) return;
     setBusy(true);
     try {
-      setRun(await api.resumeRun(run.id, { type: "workspace_authorization", approved }));
+      setRun(await api.resumeRun(run.id, { ...resumeBinding(), type: "workspace_authorization", approved }));
+      if (threadId) await loadState(threadId);
       setError(null);
     } catch (authorizationError) {
       handleError(authorizationError, "任务授权提交失败");
@@ -420,6 +529,7 @@ export default function AgentPage() {
           </button>
         </div>
         <div className="max-h-[70vh] overflow-y-auto p-2">
+          <label className="mb-3 block px-2 text-xs text-slate-500">新会话的固定项目<select aria-label="新会话项目" className="mt-1 w-full rounded border border-slate-300 p-2 text-sm" value={newProjectId} onChange={(event) => setNewProjectId(event.target.value)}><option value="">选择论文项目</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
           {threads.map((thread) => (
             <button
               className={`w-full rounded-md px-3 py-2 text-left text-sm ${
@@ -441,7 +551,8 @@ export default function AgentPage() {
       </aside>
 
       <section className="min-w-0 rounded-lg border border-slate-200 bg-white">
-        <div className="p-5 pb-0"><WorkspacePanel onOptionsChange={setWorkspaceOptions} run={run} /></div>
+        <div className="p-5 pb-0"><WorkspacePanel key={threadId ?? "none"} fixedProjectId={fixedProjectId} onOptionsChange={setWorkspaceOptions} run={run} onDirtyChange={setDraftDirty} />
+          {fixedProjectId && <WorkNotesPanel key={`${threadId}:${fixedProjectId}`} projectId={fixedProjectId} refreshKey={`${run?.id}:${run?.done}:${events.filter((item) => item.type.startsWith("memory.")).length}`} onDirtyChange={setNotesDirty} />}</div>
         <div className="border-b border-slate-100 px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -506,6 +617,7 @@ export default function AgentPage() {
         </div>
 
         <div className="max-h-[52vh] space-y-3 overflow-y-auto p-5">
+          <div className="flex flex-wrap gap-2 text-xs"><button type="button" className="rounded border px-2 py-1" onClick={() => threadId && void loadMessages(threadId, true)}>加载最新历史</button><button type="button" className="rounded border px-2 py-1" onClick={() => threadId && void loadState(threadId)}>刷新会话状态</button>{historyUpdated && <span>有新的历史，当前分页快照已保留。</span>}</div>
           {messages.map((message) => (
             <div
               className={`max-w-3xl rounded-lg px-4 py-3 text-sm ${
@@ -515,17 +627,20 @@ export default function AgentPage() {
               }`}
               key={message.id}
             >
-              <div className="whitespace-pre-wrap leading-6">
-                {message.content}
-              </div>
+              <MessageContent message={message} />
             </div>
           ))}
           {messages.length === 0 ? (
             <div className="py-16 text-center text-sm text-slate-500">
-              新建线程后提交研究任务
+              新建绑定论文项目的会话后提交研究任务
             </div>
           ) : null}
         </div>
+
+        {nextCursor && <button type="button" className="mx-5 mb-3 rounded border px-3 py-2 text-sm" onClick={() => void loadMore()}>加载更多历史（固定快照）</button>}
+        {threadState?.queue?.length ? <section aria-label="排队请求" className="mx-5 mb-4 rounded border border-slate-200 bg-slate-50 p-3"><h2 className="text-sm font-semibold">排队请求（尚未进入已执行历史）</h2>{threadState.queue.map((item) => <div key={item.id} className="mt-2 flex gap-2 text-sm"><span>#{item.queue_sequence} · {item.input.goal}</span><button type="button" className="ml-auto shrink-0 underline" onClick={() => void api.cancelRun(item.id).then(async () => { if (threadId) await loadState(threadId); }).catch((cause) => handleError(cause, "取消排队失败"))}>取消排队</button></div>)}</section> : null}
+        {!!threadState?.tasks?.length && <details className="mx-5 mb-3 rounded border p-3 text-xs"><summary>执行节点状态</summary>{threadState.tasks.map((task) => <p key={task.id} className="mt-2">{task.name} · {task.status}{task.error ? ` · ${task.error}` : ""}</p>)}</details>}
+        {!!threadState?.subagents?.length && <details className="mx-5 mb-3 rounded border p-3 text-xs"><summary>子 Agent 状态</summary>{threadState.subagents.map((child) => <div key={child.namespace} className="mt-2"><p>{child.namespace}</p>{child.tasks.map((task) => <p key={task.id}>{task.name} · {task.status}</p>)}{child.interrupts.map((entry) => <p key={entry.id}>子任务中断：{entry.id} · {entry.value.type ?? "等待恢复"}</p>)}</div>)}</details>}
 
         {interruptKind === "workspace_authorization" ? (
           <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
@@ -618,9 +733,9 @@ export default function AgentPage() {
         ) : interruptKind === "information_request" ? (
           <div className="mx-5 mb-4 rounded-lg border border-sky-200 bg-sky-50 p-4">
             <div className="text-sm font-semibold text-sky-950">需要补充信息</div>
-            {interrupt?.clarification ? (
+            {interrupt?.clarification || interrupt?.question ? (
               <p className="mt-2 text-sm text-sky-900">
-                {interrupt.clarification}
+                {interrupt.clarification ?? interrupt.question}
               </p>
             ) : null}
             <textarea
@@ -672,11 +787,11 @@ export default function AgentPage() {
           </select>
           <button
             className="inline-flex items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-            disabled={busy || !threadId}
+            disabled={busy || !threadId || !fixedProjectId}
             type="submit"
           >
             <Send size={16} />
-            运行
+            {threadState?.active_run ? "加入队列" : "运行"}
           </button>
         </form>
         {error ? (

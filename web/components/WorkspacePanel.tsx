@@ -20,13 +20,14 @@ function CandidateDiff({ before, after }: { before: string; after: string }) {
   </pre>;
 }
 
-export default function WorkspacePanel({ onOptionsChange, run }: { onOptionsChange: (options: WorkspaceRunOptions) => void; run: Run | null }) {
+export default function WorkspacePanel({ onOptionsChange, run, fixedProjectId, onDirtyChange, canSwitchProject }: { onOptionsChange: (options: WorkspaceRunOptions) => void; run: Run | null; fixedProjectId?: string | null; onDirtyChange?: (dirty: boolean) => void; canSwitchProject?: () => boolean }) {
   const [projects, setProjects] = useState<WorkspaceProject[]>([]);
-  const [projectId, setProjectId] = useState("");
+  const [projectId, setProjectId] = useState(fixedProjectId ?? "");
   const [projectName, setProjectName] = useState("");
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [materials, setMaterials] = useState<WorkspaceMaterial[]>([]);
   const [candidates, setCandidates] = useState<WorkspaceCandidate[]>([]);
+  const [candidateBases, setCandidateBases] = useState<Record<string, WorkspaceFile[]>>({});
   const [versions, setVersions] = useState<WorkspaceVersion[]>([]);
   const [skills, setSkills] = useState<WorkspaceSkill[]>([]);
   const [projectSkills, setProjectSkills] = useState<WorkspaceProjectSkill[]>([]);
@@ -36,7 +37,7 @@ export default function WorkspacePanel({ onOptionsChange, run }: { onOptionsChan
   const [content, setContent] = useState("");
   const [baseVersion, setBaseVersion] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
-  const [taskType, setTaskType] = useState<"analysis" | "writing" | "compile">("writing");
+  const [taskType, setTaskType] = useState<"research" | "analysis" | "writing" | "compile">("research");
   const [attachmentIds, setAttachmentIds] = useState<string[]>([]);
   const [rangeStart, setRangeStart] = useState("");
   const [rangeEnd, setRangeEnd] = useState("");
@@ -51,12 +52,23 @@ export default function WorkspacePanel({ onOptionsChange, run }: { onOptionsChan
   currentProject.current = projectId;
   const project = projects.find((item) => item.id === projectId);
 
+  useEffect(() => { if (fixedProjectId !== undefined) setProjectId(fixedProjectId ?? ""); }, [fixedProjectId]);
+  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => { if (dirty) event.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
   const refresh = useCallback(async (id: string) => {
     const [nextFiles, nextMaterials, nextCandidates, nextVersions, nextSkills, nextProjects] = await Promise.all([
       api.listWorkspaceFiles(id), api.listWorkspaceMaterials(id), api.listWorkspaceCandidates(id), api.listWorkspaceVersions(id), api.listProjectSkills(id), api.listWorkspaces(),
     ]);
     if (currentProject.current !== id) return;
     setFiles(nextFiles); setMaterials(nextMaterials); setCandidates(nextCandidates); setVersions(nextVersions); setProjectSkills(nextSkills); setProjects(nextProjects);
+    const baseIds = [...new Set(nextCandidates.filter((item) => item.status === "pending" && item.base_version_id).map((item) => item.base_version_id as string))];
+    const bases = await Promise.all(baseIds.map(async (version) => [version, await api.getWorkspaceVersionFiles(id, version)] as const));
+    if (currentProject.current === id) setCandidateBases(Object.fromEntries(bases));
   }, []);
 
   async function act(action: () => Promise<unknown>, message = "操作已保存") {
@@ -75,17 +87,16 @@ export default function WorkspacePanel({ onOptionsChange, run }: { onOptionsChan
   }, []);
 
   useEffect(() => {
-    setFiles([]); setMaterials([]); setCandidates([]); setVersions([]); setProjectSkills([]); setAttachmentIds([]); setContent(""); setBaseVersion(null); setDirty(false); setRestoreId(""); setHistoryFiles([]); setNotice(""); setError("");
+    setFiles([]); setMaterials([]); setCandidates([]); setCandidateBases({}); setVersions([]); setProjectSkills([]); setAttachmentIds([]); setContent(""); setBaseVersion(null); setDirty(false); setRestoreId(""); setHistoryFiles([]); setNotice(""); setError("");
     if (!projectId) return;
     let live = true;
     void refresh(projectId).catch((cause) => { if (live) setError(cause instanceof Error ? cause.message : "项目加载失败"); });
-    void api.prepareWorkspace(projectId).then((result) => { if (live) setNotice(result.status === "disabled" ? "项目文件已加载，任务执行功能尚未启用" : "工作区已准备好"); }).catch((cause) => { if (live) setError(cause instanceof Error ? cause.message : "执行环境暂不可用"); });
     return () => { live = false; };
   }, [projectId, refresh]);
 
   useEffect(() => {
     const start = Number(rangeStart), end = Number(rangeEnd);
-    onOptionsChange(projectId ? { project_id: projectId, task_type: taskType, target_path: path, attachment_ids: attachmentIds, ...(rangeStart || rangeEnd ? { target_range: { start_line: start, end_line: end } } : {}) } : {});
+    onOptionsChange(projectId ? { project_id: projectId, ...(taskType === "research" ? {} : { task_type: taskType, target_path: path, attachment_ids: attachmentIds, ...(rangeStart || rangeEnd ? { target_range: { start_line: start, end_line: end } } : {}) }) } : {});
   }, [projectId, taskType, path, attachmentIds, rangeStart, rangeEnd, onOptionsChange]);
 
   useEffect(() => {
@@ -110,23 +121,25 @@ export default function WorkspacePanel({ onOptionsChange, run }: { onOptionsChan
 
   return <section className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
     <h2 className="font-semibold">论文写作工作区</h2>
-    <p className="mt-1 text-xs text-slate-500">逐段写作、查看修改后接受。学校模板格式尚待验收。</p>
+    <p className="mt-1 text-xs text-slate-500">逐段写作、查看修改后接受。手动保存会创建新的正式正文版本；候选修改需要单独接受。学校模板格式尚待验收。</p>
     <div className="mt-3 flex flex-wrap gap-2">
-      <select aria-label="论文项目" className={field} disabled={busy} value={projectId} onChange={(event) => { if (!dirty || window.confirm("编辑尚未保存，是否切换项目？")) setProjectId(event.target.value); }}>
-        <option value="">普通研究任务（不使用工作区）</option>
+      <select aria-label="论文项目" className={field} disabled={busy || fixedProjectId !== undefined} value={projectId} onChange={(event) => { if ((!dirty || window.confirm("编辑尚未保存，是否切换项目？")) && (!canSwitchProject || canSwitchProject())) setProjectId(event.target.value); }}>
+        <option value="">选择论文项目</option>
         {projects.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select>
-      <input aria-label="新项目名称" placeholder="新项目名称" className={field} value={projectName} onChange={(event) => setProjectName(event.target.value)} />
-      <button type="button" className={button} disabled={busy || !projectName.trim()} onClick={() => void act(async () => { const item = await api.createWorkspace(projectName.trim()); setProjects((items) => [...items, item]); setProjectName(""); setProjectId(item.id); })}>新建项目</button>
+      {fixedProjectId === undefined && <><input aria-label="新项目名称" placeholder="新项目名称" className={field} value={projectName} onChange={(event) => setProjectName(event.target.value)} />
+      <button type="button" className={button} disabled={busy || !projectName.trim()} onClick={() => { if ((dirty && !window.confirm("编辑尚未保存，是否创建并切换项目？")) || (canSwitchProject && !canSwitchProject())) return; void act(async () => { const item = await api.createWorkspace(projectName.trim()); setProjects((items) => [...items, item]); setProjectName(""); setProjectId(item.id); }); }}>新建项目</button></>}
+      {fixedProjectId && <span className="self-center text-xs text-slate-500">会话项目已固定</span>}
     </div>
     {projectId && <div className="mt-4 space-y-4">
       <div className="flex flex-wrap gap-2">
-        <select aria-label="工作区任务" className={field} value={taskType} onChange={(event) => setTaskType(event.target.value as typeof taskType)}><option value="writing">章节写作</option><option value="analysis">分析与绘图</option><option value="compile">编译 PDF</option></select>
-        <input aria-label="目标文件" className={field} value={path} onChange={(event) => { if (!dirty || window.confirm("编辑尚未保存，是否切换目标文件？")) { setDirty(false); setPath(event.target.value); } }} />
+        <select aria-label="工作区任务" className={field} value={taskType} onChange={(event) => setTaskType(event.target.value as typeof taskType)}><option value="research">研究讨论（自动读取笔记）</option><option value="writing">章节写作</option><option value="analysis">分析与绘图</option><option value="compile">编译 PDF</option></select>
+        <input disabled={busy} aria-label="目标文件" className={field} value={path} onChange={(event) => { if (!dirty || window.confirm("编辑尚未保存，是否切换目标文件？")) { setDirty(false); setPath(event.target.value); } }} />
         <input aria-label="起始行（可选）" className={`${field} w-28`} type="number" min="1" placeholder="起始行" value={rangeStart} onChange={(event) => setRangeStart(event.target.value)} />
         <input aria-label="结束行（可选）" className={`${field} w-28`} type="number" min="1" placeholder="结束行" value={rangeEnd} onChange={(event) => setRangeEnd(event.target.value)} />
       </div>
       <p className="text-xs text-slate-500">在下方任务框填写写作或分析要求。任务执行授权不会接受任何正文修改。</p>
+      {taskType !== "research" && <button type="button" className={button} disabled={busy} onClick={() => void act(() => api.prepareWorkspace(projectId), "执行环境检查已完成")}>检查任务执行环境</button>}
       <button type="button" className={button} disabled={busy} onClick={() => void act(async () => { await api.reconcileWorkspace(projectId); await refresh(projectId); }, "恢复检查已完成；未确认的执行结果仍会保留")}>恢复检查</button>
       <details className="rounded border bg-white p-3" open><summary className="text-sm font-medium">材料与论文来源</summary>
         <label className="mt-3 block text-sm">上传材料<input aria-label="上传项目材料" type="file" disabled={busy} className="ml-3 max-w-full text-xs" accept=".pdf,.docx,.txt,.md,.csv,.xlsx,.json,.tex,.bib,.png,.jpg,.jpeg" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void act(async () => { await api.uploadWorkspaceMaterial(projectId, file); await refresh(projectId); }); }} /></label>
@@ -134,15 +147,16 @@ export default function WorkspacePanel({ onOptionsChange, run }: { onOptionsChan
         <div className="mt-3 flex gap-2"><select aria-label="引用论文库材料" className={`${field} min-w-0 flex-1`} value={paperId} onChange={(event) => setPaperId(event.target.value)}><option value="">选择论文库来源</option>{papers.map((item) => <option key={item.paper_id} value={item.paper_id}>{item.title}</option>)}</select><button className={button} disabled={busy || !paperId} type="button" onClick={() => void act(() => api.addWorkspaceSource(projectId, paperId), "论文已加入项目来源")}>加入来源</button></div>
       </details>
       <div className="grid gap-3 md:grid-cols-[180px_1fr]">
-        <div className="space-y-1">{files.map((file) => <button type="button" key={file.path} className={`${button} block w-full truncate text-left ${path === file.path ? "bg-teal-50" : "bg-white"}`} onClick={() => openFile(file)}>{file.path}</button>)}</div>
-        <div><textarea aria-label="章节文件内容" className={`${field} min-h-64 w-full font-mono`} value={content} onChange={(event) => { setContent(event.target.value); setDirty(true); }} /><button type="button" className={button} disabled={busy || !dirty || !path.trim()} onClick={() => void act(async () => { await api.saveWorkspaceFile(projectId, { path, content, version_id: baseVersion ?? project?.current_version_id ?? null }); setDirty(false); await refresh(projectId); const latest = await api.listWorkspaceFiles(projectId); if (currentProject.current === projectId) setBaseVersion(latest.find((file) => file.path === path)?.version_id ?? null); }, "编辑已保存为新版本")}>保存新版本</button></div>
+        <div className="space-y-1">{files.map((file) => <button type="button" key={file.path} className={`${button} block w-full truncate text-left ${path === file.path ? "bg-teal-50" : "bg-white"}`} disabled={busy} onClick={() => openFile(file)}>{file.path}</button>)}</div>
+        <div><textarea disabled={busy} aria-label="章节文件内容" className={`${field} min-h-64 w-full font-mono`} value={content} onChange={(event) => { setContent(event.target.value); setDirty(true); }} /><button type="button" className={button} disabled={busy || !dirty || !path.trim()} onClick={() => void act(async () => { await api.saveWorkspaceFile(projectId, { path, content, version_id: baseVersion ?? project?.current_version_id ?? null }); setDirty(false); await refresh(projectId); const latest = await api.listWorkspaceFiles(projectId); if (currentProject.current === projectId) setBaseVersion(latest.find((file) => file.path === path)?.version_id ?? null); }, "编辑已保存为新版本")}>保存新版本</button></div>
       </div>
       <details className="rounded border bg-white p-3" open><summary className="text-sm font-medium">候选修改与待补事实</summary>
         {candidates.filter((item) => item.status === "pending").map((item) => <div key={item.id} className="mt-3 rounded border p-3">
           <p className="text-sm font-medium">{item.path}</p><p className="mt-1 text-xs text-slate-500">基础版本：{item.base_version_id ?? "初稿"} · 引用来源：{item.source_ids?.join("、") || "暂无"}</p>
-          <CandidateDiff before={files.find((file) => file.path === item.path)?.content ?? ""} after={item.content} />
+          {item.base_version_id && candidateBases[item.base_version_id] ? <CandidateDiff before={candidateBases[item.base_version_id].find((file) => file.path === item.path)?.content ?? ""} after={item.content} /> : <p className="mt-2 text-xs text-slate-500">正在读取候选基础版本以展示差异。</p>}
+          {item.base_version_id !== project?.current_version_id && <p className="mt-1 text-xs text-amber-900">正式正文已有新版本，需要重新核对候选基础版本后再接受。</p>}
           {!!item.missing_facts?.length && <ul className="my-2 list-inside list-disc text-xs text-amber-800">{item.missing_facts.map((fact, index) => <li key={index}>{fact}</li>)}</ul>}
-          <div className="mt-2 flex gap-2">{(["accept", "reject"] as const).map((action) => <button key={action} type="button" className={button} disabled={busy || (action === "accept" && dirty)} onClick={() => void act(async () => { await api.decideWorkspaceCandidate(projectId, item.id, action); await refresh(projectId); }, action === "accept" ? "候选已接受并形成新版本" : "候选已拒绝")}>{action === "accept" ? "接受正文修改" : "拒绝候选"}</button>)}</div>
+          <div className="mt-2 flex gap-2">{(["accept", "reject"] as const).map((action) => <button key={action} type="button" className={button} disabled={busy || (action === "accept" && (dirty || item.base_version_id !== project?.current_version_id))} onClick={() => void act(async () => { await api.decideWorkspaceCandidate(projectId, item.id, action); await refresh(projectId); }, action === "accept" ? "候选已接受并形成新版本" : "候选已拒绝")}>{action === "accept" ? "接受正文修改" : "拒绝候选"}</button>)}</div>
         </div>)}
         {!candidates.some((item) => item.status === "pending") && <p className="mt-2 text-xs text-slate-500">暂无待处理候选，任务完成后可刷新查看。</p>}
         <button type="button" className={`${button} mt-2`} disabled={busy} onClick={() => void act(() => refresh(projectId), "工作区已刷新")}>刷新候选与版本</button>
