@@ -193,3 +193,24 @@ OpenSandbox Server 固定 1.1.1，控制面默认 `http://127.0.0.1:8090`，与�
 Starter 模板为 `ecust-public-2016-draft-v1`，依据学校2016年公开要求建立替代字体排版草案；
 实际学校模板及格式验收仍待完成。测试按用户要求留到实现后，真实环境测试本轮不执行。
 实施范围和已知限制见 [阶段 19 实施记录](docs/phases/phase-19.md)。
+
+
+## 阶段 20 会话与工作笔记
+
+新会话使用稳定 `thread_id` 保存完整 Checkpoint 历史，固定关联论文项目。
+研究讨论可在沙箱关闭时读取笔记；只有显式写作、分析或编译任务进入工作区授权。
+同会话任务串行排队，审批与信息补充保留 active run，排队输入不会提前进入模型。
+`GET /api/v2/threads/{id}/messages` 返回 `{messages, checkpoint_id, next_cursor}`，
+分页固定快照；独立消息 POST 已关闭，提交任务使用 Run API 和幂等键。
+
+`/draft` 页面复用正文版本/候选确认，并提供项目工作笔记编辑、来源和 revision
+历史。`/memories/` 是应用进程的 StoreBackend 虚拟路由，与沙箱磁盘无关。
+笔记失败可以独立重试，不重新运行写作。人工修改优先；研究信息自动更新保留
+未被人工撤销的历史约束，模型建议标记待确认，正式正文状态只取工作区记录。
+
+升级迁移为 `0008_conversation_memory`、`0009_memory_updates`。旧会话标为 legacy，
+不能用新主图继续执行；清理必须独立停机维护，不在普通启动中清库。维护脚本
+`python -m app.maintenance.phase20_cutover` 先按停机/沙箱隔离证明生成固定 ID 清单，
+再按清单执行；保留论文项目、材料、技能、正文版本和独立用户资料。
+
+真实环境尚未迁移或清理。验收入口和已知限制见 [阶段 20 实施记录](docs/phases/phase-20.md)。
