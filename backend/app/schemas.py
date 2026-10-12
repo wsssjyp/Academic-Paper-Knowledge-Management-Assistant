@@ -51,6 +51,7 @@ class AuthUserResponse(BaseModel):
 
 class ThreadCreate(BaseModel):
     title: str = Field(default="Untitled thread", max_length=300)
+    project_id: str | None = Field(default=None, min_length=1, max_length=36)
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -58,6 +59,9 @@ class ThreadResponse(BaseModel):
     id: str
     user_id: str
     title: str
+    project_id: str | None = None
+    graph_version: str = "phase20-v1"
+    active_run_id: str | None = None
     metadata: dict[str, Any]
     created_at: datetime
     updated_at: datetime
@@ -78,6 +82,7 @@ class MessageResponse(BaseModel):
 
 class RunCreate(BaseModel):
     goal: str = Field(min_length=1, max_length=100_000)
+    idempotency_key: str | None = Field(default=None, min_length=1, max_length=200)
     mode: str = Field(default="normal", pattern="^(simple|normal|complex)$")
     kind: Literal["sync", "async"] = "async"
     sync: bool | None = None
@@ -101,6 +106,9 @@ class RunResponse(BaseModel):
     mode: str
     kind: str
     delivery_status: str
+    queue_sequence: int | None = None
+    user_message_id: str | None = None
+    checkpoint_id: str | None = None
     artifact_id: str | None = None
     parent_run_id: str | None = None
     done: bool = False
@@ -132,6 +140,8 @@ class ApprovalDecision(BaseModel):
 
 
 class ResumeRunRequest(BaseModel):
+    interrupt_id: str | None = Field(default=None, min_length=1, max_length=200)
+    checkpoint_id: str | None = Field(default=None, min_length=1, max_length=200)
     type: Literal["approval", "information_request", "workspace_authorization"] = "approval"
     decisions: list[ApprovalDecision] = Field(default_factory=list, max_length=20)
     information: str | None = Field(default=None, max_length=100_000)

@@ -6,7 +6,7 @@ Create Date: 2026-09-21
 """
 
 from alembic import op
-from sqlalchemy import func
+from sqlalchemy import MetaData, Table, UniqueConstraint, Index, func
 from sqlalchemy.dialects.postgresql import insert
 
 from app.config import settings
@@ -25,11 +25,35 @@ def upgrade() -> None:
     op.execute(f'CREATE SCHEMA IF NOT EXISTS "{settings.langgraph_schema}"')
     bind = op.get_bind()
     # Later migrations own these tables; current ORM metadata also includes them.
-    Base.metadata.create_all(bind=bind, tables=[table for table in Base.metadata.sorted_tables
-        if table.name not in {"tool_operations", "tool_approvals",
+    excluded = {"tool_operations", "tool_approvals",
             "workspace_projects", "workspace_versions", "workspace_materials", "workspace_sources",
             "workspace_candidates", "workspace_task_authorizations", "workspace_operations",
-            "workspace_skills", "project_skill_bindings", "skill_sync_operations"}])
+            "workspace_skills", "project_skill_bindings", "skill_sync_operations",
+            "memory_documents", "memory_revisions", "memory_update_jobs"}
+    future_columns = {
+        "threads": {"project_id", "graph_version", "active_run_id", "next_run_sequence"},
+        "runs": {"queue_sequence", "idempotency_key", "user_message_id", "checkpoint_id"},
+    }
+    # Freeze the initial tables' shape rather than creating future migration columns.
+    # In particular the phase-20 project FK must not reference a table introduced in 0006.
+    initial = MetaData()
+    for source in Base.metadata.tables.values():
+        if source.name in excluded:
+            continue
+        omitted = future_columns.get(source.name, set())
+        table = Table(source.name, initial,
+            *(column._copy() for column in source.columns if column.name not in omitted),
+            schema=source.schema)
+        for constraint in source.constraints:
+            if (isinstance(constraint, UniqueConstraint)
+                    and not any(column.name in omitted for column in constraint.columns)
+                    and not getattr(constraint, "_column_flag", False)):
+                table.append_constraint(UniqueConstraint(
+                    *(column.name for column in constraint.columns), name=constraint.name))
+        for index in source.indexes:
+            if not any(column.name in omitted for column in index.columns) and not getattr(index, "_column_flag", False):
+                Index(index.name, *(table.c[column.name] for column in index.columns), unique=index.unique)
+    initial.create_all(bind=bind)
     op.execute(insert(User.__table__).values(id="default_user", display_name="Default User",
         created_at=func.now(), updated_at=func.now()).on_conflict_do_nothing(index_elements=["id"]))
 

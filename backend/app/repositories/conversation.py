@@ -9,7 +9,8 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.orm import Message, Run, Thread, User
+from app.models.orm import Message, Run, Thread, User, new_id, utcnow
+from app.models.workspace import WorkspaceProject
 
 
 class ConversationRepository:
@@ -34,16 +35,32 @@ class ConversationRepository:
         user_id: str = "default_user",
         title: str = "Untitled thread",
         metadata: dict[str, Any] | None = None,
+        project_id: str | None = None,
     ) -> Thread:
         await self.ensure_user(session, user_id)
+        await self.validate_project(session, project_id, user_id)
         thread = Thread(
             user_id=user_id,
             title=title[:300],
             metadata_json=metadata or {},
+            project_id=project_id,
+            graph_version="phase20-v1",
+            next_run_sequence=1,
         )
         session.add(thread)
         await session.flush()
         return thread
+
+    async def validate_project(self, session: AsyncSession, project_id: str | None, user_id: str) -> None:
+        if project_id is None:
+            return
+        project = await session.get(WorkspaceProject, project_id)
+        if project is None or project.user_id != user_id:
+            raise ValueError("Project not found")
+
+    async def get_thread_for_update(self, session: AsyncSession, thread_id: str) -> Thread | None:
+        result = await session.execute(select(Thread).where(Thread.id == thread_id).with_for_update())
+        return result.scalar_one_or_none()
 
     async def get_thread(
         self,
@@ -126,7 +143,41 @@ class ConversationRepository:
         mode: str = "normal",
         kind: str = "async",
         parent_run_id: str | None = None,
+        idempotency_key: str | None = None,
+        input_scope: dict[str, Any] | None = None,
     ) -> Run:
+        thread = await self.get_thread_for_update(session, thread_id)
+        if thread is None or thread.user_id != user_id:
+            raise ValueError("Thread not found")
+        if thread.graph_version != "phase20-v1":
+            raise ValueError("Legacy conversation requires maintenance cleanup")
+        request_input = {**(input_scope or {}), "goal": goal}
+        project_id = request_input.get("project_id") or thread.project_id
+        if project_id:
+            await self.validate_project(session, project_id, user_id)
+            if thread.project_id and thread.project_id != project_id:
+                raise ValueError("Conversation project cannot be changed")
+            request_input["project_id"] = project_id
+        if request_input.get("task_type") and not project_id:
+            raise ValueError("Workspace tasks require a bound project")
+        if idempotency_key:
+            result = await session.execute(select(Run).where(
+                Run.thread_id == thread_id, Run.idempotency_key == idempotency_key,
+            ))
+            existing = result.scalar_one_or_none()
+            if existing is not None:
+                if (existing.input_json != request_input or existing.mode != mode
+                        or existing.kind != kind or existing.parent_run_id != parent_run_id):
+                    raise ValueError("Idempotency key is already bound to a different request")
+                return existing
+        if project_id and thread.project_id is None:
+            result = await session.execute(select(Run.id).where(Run.thread_id == thread_id).limit(1))
+            if result.scalar_one_or_none() is not None:
+                raise ValueError("Only an empty conversation can first bind a project")
+            thread.project_id = project_id
+        sequence = thread.next_run_sequence
+        thread.next_run_sequence = sequence + 1
+        thread.updated_at = utcnow()
         run = Run(
             thread_id=thread_id,
             user_id=user_id,
@@ -135,12 +186,56 @@ class ConversationRepository:
             kind=kind,
             delivery_status="pending",
             parent_run_id=parent_run_id,
-            input_json={"goal": goal},
+            input_json=request_input,
             state_json={},
+            queue_sequence=sequence,
+            idempotency_key=idempotency_key,
+            user_message_id=new_id(),
         )
         session.add(run)
         await session.flush()
         return run
+
+    async def next_queued_run(self, session: AsyncSession, thread_id: str) -> Run | None:
+        result = await session.execute(select(Run).where(
+            Run.thread_id == thread_id, Run.status == "queued",
+        ).order_by(Run.queue_sequence.asc()).limit(1))
+        return result.scalar_one_or_none()
+
+    async def claim_run(self, session: AsyncSession, run_id: str) -> bool:
+        run = await self.get_run(session, run_id)
+        if run is None:
+            return False
+        thread = await self.get_thread_for_update(session, run.thread_id)
+        if thread is None or thread.graph_version != "phase20-v1":
+            return False
+        # The durable active identity survives approval/information interrupts.
+        if thread.active_run_id:
+            return thread.active_run_id == run.id and run.status in {"queued", "running"}
+        if run.status != "queued":
+            return False
+        blocker = await session.execute(select(Run.id).where(
+            Run.thread_id == thread.id,
+            ((Run.status.in_(("running", "waiting_for_approval", "waiting_for_input")))
+             | ((Run.status == "completed") & (Run.delivery_status != "delivered"))),
+        ).limit(1))
+        if blocker.scalar_one_or_none() is not None:
+            return False
+        first = await self.next_queued_run(session, thread.id)
+        if first is None or first.id != run.id:
+            return False
+        thread.active_run_id = run.id
+        await session.flush()
+        return True
+
+    async def release_run(self, session: AsyncSession, run_id: str) -> None:
+        run = await self.get_run(session, run_id)
+        if run is None:
+            return
+        thread = await self.get_thread_for_update(session, run.thread_id)
+        if thread is not None and thread.active_run_id == run_id:
+            thread.active_run_id = None
+            await session.flush()
 
     async def get_run(self, session: AsyncSession, run_id: str) -> Run | None:
         return await session.get(Run, run_id)
@@ -179,6 +274,7 @@ class ConversationRepository:
         artifact_id: str | None = None,
         done_at: datetime | None = None,
         delivered_at: datetime | None = None,
+        checkpoint_id: str | None = None,
     ) -> Run | None:
         run = await session.get(Run, run_id)
         if run is None:
@@ -199,6 +295,8 @@ class ConversationRepository:
             run.done_at = done_at
         if delivered_at is not None:
             run.delivered_at = delivered_at
+        if checkpoint_id is not None:
+            run.checkpoint_id = checkpoint_id
         await session.flush()
         return run
 

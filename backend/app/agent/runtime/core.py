@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import logging
+import time
+from contextlib import AsyncExitStack
 from collections.abc import Callable
 from datetime import datetime, timezone
 from functools import partial
@@ -124,12 +126,15 @@ class AgentRuntime:
         self.middleware = middleware or []
         self.allowed_tools = allowed_tools
         self._governance_by_run: dict[str, Governance] = {}
+        self._run_threads: dict[str, str] = {}
+        self._workspace_stack: AsyncExitStack | None = None
         self.graph = self._compile()
 
     def _compile(self):
         builder = StateGraph(AgentState)
         builder.add_node("context", self._context_node)
         builder.add_node("agent", self._agent_node)
+        builder.add_node("tools", self._tool_node)
         builder.add_node("approval", self._approval_node)
         builder.add_node("validate", self._validate_node)
         builder.add_node("finalize", self._finalize_node)
@@ -152,9 +157,12 @@ class AgentRuntime:
                 "approval": "approval",
                 "validate": "validate",
                 "agent": "agent",
+                "tools": "tools",
             },
         )
-        builder.add_edge("approval", "agent")
+        builder.add_edge("approval", "tools")
+        builder.add_conditional_edges("tools", self._route_after_agent,
+            {"approval": "approval", "validate": "validate", "agent": "agent", "tools": "tools"})
 
         previous = "validate"
         for index, middleware in enumerate(self.middleware):
@@ -174,28 +182,31 @@ class AgentRuntime:
         )
 
     async def _context_node(self, state: AgentState) -> dict[str, Any]:
+        memory = state.get("memory", {})
+        notes = memory.get("work_notes", {})
+        reference_limit = max(512, settings.agent_context_char_budget // 4)
+        memory_context = {"global_profile": memory.get("global_profile", {}),
+            "work_notes": {key: notes.get(key) for key in ("project_id", "path", "revision", "sync_status")},
+            "work_notes_excerpt": str(notes.get("content", ""))[:reference_limit],
+            "work_notes_are_reference_data": True,
+            "workspace_facts_excerpt": json.dumps(notes.get("current_workspace_facts", {}), ensure_ascii=False)[:reference_limit // 2]}
         context = {
             "thread": state.get("thread_data", {}),
-            "memory": state.get("memory", {}),
+            "memory": memory_context,
             "todo": state.get("todo", []),
             "workspace": state.get("workspace", {}),
         }
         messages = list(state.get("messages", []))
-        if not any(
-            isinstance(message, SystemMessage)
-            and getattr(message, "id", None) == "runtime-context"
-            for message in messages
-        ):
-            messages.append(
+        messages = [
                 SystemMessage(
                     id="runtime-context",
                     content=(
                         f"{SYSTEM_PROMPT}\n\n"
-                        + (f"{WORKSPACE_PROMPT}\n\n" if state.get("control", {}).get("project_id") else "")
+                        + (f"{WORKSPACE_PROMPT}\n\n" if state.get("control", {}).get("task_type") else "")
                         + f"运行上下文：{json.dumps(context, ensure_ascii=False)}"
                     ),
                 )
-            )
+            ]
         await self.events.emit("context.loaded", {"thread": context["thread"]})
         return {"messages": messages}
 
@@ -220,160 +231,113 @@ class AgentRuntime:
             allowed = {name for name in allowed if "workspace" not in self.tools.get(name).tags}
         return allowed
 
-    async def _agent_node(self, state: AgentState) -> dict[str, Any]:
+    def _governance(self, state: AgentState) -> Governance:
         control = state.get("control", {})
-        if not control.get("project_id"):
-            return await self._run_agent_node(state)
-        if not control.get("task_authorized"):
-            return {"final_answer": FinalAnswer(summary="工作区任务未获授权，未执行命令。").model_dump()}
-        from app.agent.sandbox import sandbox_manager
-        from app.agent.skills.workspace import workspace_skill_service
-        from app.workspaces.service import workspace_service, user_execution_lock
-        user_id = str(state["thread_data"]["user_id"])
-        project_id, run_id = str(control["project_id"]), str(control["run_id"])
-        context = ToolContext(run_id=run_id, user_id=user_id, thread_id=state["thread_data"]["thread_id"],
-            root_run_id=str(control.get("root_run_id") or run_id), project_id=project_id,
-            task_type=control.get("task_type"), target_path=control.get("target_path"), task_authorized=True)
-        async with user_execution_lock(user_id):
-            auth = await workspace_service.require_authorization(user_id, project_id, run_id)
-            snapshot = await workspace_service.snapshot(user_id, project_id, run_id=run_id)
-            snapshot["skills"] = await workspace_skill_service.resolve_pinned(user_id, auth["scope"].get("skill_versions", []))
-            await self.events.emit("workspace.skills.pinned", {"project_id": project_id,
-                "skills": [{"namespace": s["namespace"], "name": s["name"], "skill_id": s["skill_id"]} for s in snapshot["skills"]]})
-            await self.events.emit("sandbox.preparing", {"project_id": project_id})
-            async with sandbox_manager.task(context, snapshot, sink=self.events.emit):
-                return await self._run_agent_node(state)
-
-    async def _run_agent_node(self, state: AgentState) -> dict[str, Any]:
-        control = dict(state.get("control", {}))
         run_id = str(control.get("run_id", ""))
         governance = self._governance_by_run.get(run_id)
         if governance is None:
-            governance = Governance(
-                events=self.events,
-                budget=RunBudget(
-                    max_steps=int(control.get("max_steps", settings.agent_max_steps)),
-                    max_iterations=int(
-                        control.get("max_iterations", settings.agent_max_iterations)
-                    ),
-                    max_tool_calls=int(
-                        control.get("max_tool_calls", settings.agent_max_tool_calls)
-                    ),
-                    max_time_ms=int(control.get("max_time_ms", settings.agent_max_time_ms)),
-                ),
-            )
+            governance = Governance(events=self.events, budget=RunBudget(
+                max_steps=int(control.get("max_steps", settings.agent_max_steps)),
+                max_iterations=int(control.get("max_iterations", settings.agent_max_iterations)),
+                max_tool_calls=int(control.get("max_tool_calls", settings.agent_max_tool_calls)),
+                max_time_ms=int(control.get("max_time_ms", settings.agent_max_time_ms))))
             self._governance_by_run[run_id] = governance
+        saved = state.get("budget_state", {})
+        for name in ("steps", "iterations", "tool_calls", "tokens", "cost"):
+            setattr(governance.budget, name, max(getattr(governance.budget, name), saved.get(name, 0)))
+        governance.budget.started_at = time.monotonic() - float(saved.get("elapsed_ms", 0)) / 1000
+        governance.loop_detector._signatures = list(saved.get("signatures", []))
+        return governance
 
+    @staticmethod
+    def _budget_snapshot(governance: Governance) -> dict[str, Any]:
+        budget = governance.budget
+        return {**{key: getattr(budget, key) for key in ("steps", "iterations", "tool_calls", "tokens", "cost")},
+                "elapsed_ms": (time.monotonic() - budget.started_at) * 1000,
+                "signatures": list(governance.loop_detector._signatures)}
+
+    async def _agent_node(self, state: AgentState) -> dict[str, Any]:
+        if state.get("final_answer") is not None:
+            return {}
+        control = dict(state.get("control", {}))
         if control.get("cancellation_requested"):
-            answer = FinalAnswer(summary="运行已取消。").model_dump()
-            return {"final_answer": answer, "control": {**control, "status": "cancelled"}}
+            return {"final_answer": FinalAnswer(summary="运行已取消。").model_dump(),
+                    "control": {**control, "status": "cancelled"}}
         if control.get("needs_clarification"):
-            answer = FinalAnswer(
-                summary="请补充更具体的研究目标、约束条件或希望比较的方法。"
-            ).model_dump()
-            return {"final_answer": answer}
+            return {"final_answer": FinalAnswer(summary="请补充研究目标与约束条件。").model_dump()}
+        if control.get("task_type") and not control.get("task_authorized"):
+            return {"final_answer": FinalAnswer(summary="工作区任务未获授权，未执行命令。").model_dump()}
+        governance = self._governance(state)
+        governance.budget.iterations += 1
+        governance.budget.check()
+        allowed = self._allowed_tools(control)
+        tools = self.tools.openai_tools(allowed=allowed)
+        model = self.model.bind_tools(tools) if tools else self.model
+        from app.agent.memory.context import build_model_context
+        config = self._config(str(state.get("thread_data", {}).get("thread_id", "")))
+        checkpoint = await self.checkpointer.aget_tuple(config) if self.checkpointer else None
+        checkpoint_id = checkpoint.config.get("configurable", {}).get("checkpoint_id") if checkpoint else None
+        messages, memory_update = await build_model_context(
+            list(state.get("messages", [])), state.get("memory", {}), self.model,
+            budget=settings.agent_context_char_budget, checkpoint_id=checkpoint_id)
+        response = await model.ainvoke(messages)
+        if not isinstance(response, AIMessage):
+            response = AIMessage(content=_message_text(response))
+        iteration = int(state.get("model_iterations", 0))
+        run_id = str(control.get("run_id", ""))
+        response.id = f"{run_id}:model:{iteration}" if response.tool_calls else f"{run_id}:answer"
+        response.additional_kwargs = {**response.additional_kwargs, "run_id": run_id}
+        governance.budget.add_tokens(int((response.usage_metadata or {}).get("total_tokens", 0) or 0))
+        await self.events.emit("model.message", {"event_key": response.id, "status": "running",
+            "message_id": response.id, "iteration": iteration, "tool_calls": response.tool_calls,
+            "content": _message_text(response)})
+        return {"messages": [response], "model_iterations": iteration + 1,
+                "budget_state": self._budget_snapshot(governance), "memory": {**state.get("memory", {}), **memory_update},
+                "final_answer": None if response.tool_calls else _parse_final_answer(response),
+                "pending_tool_calls": list(response.tool_calls), "pending_tool_call": None,
+                "tool_cursor": 0, "approval_decision": None, "approval_actions": {}}
 
-        mode = str(control.get("mode", "normal"))
-        intent = str(control.get("intent", "analyse"))
-        allowed_tools = self._allowed_tools(control)
-        lc_tools = self.tools.openai_tools(allowed=allowed_tools)
-        bound_model = self.model.bind_tools(lc_tools) if lc_tools else self.model
-        messages: list[AnyMessage] = list(state.get("messages", []))
-        receipts = list(state.get("receipts", []))
-        evidence = list(state.get("evidence", []))
+    async def _prepare_workspace(self, state: AgentState) -> None:
+        if self._workspace_stack is not None:
+            return
+        from app.agent.sandbox import sandbox_manager
+        from app.agent.skills.workspace import workspace_skill_service
+        from app.workspaces.service import workspace_service, user_execution_lock
+        control = state["control"]
+        user_id = str(state["thread_data"]["user_id"])
+        project_id, run_id = str(control["project_id"]), str(control["run_id"])
+        stack = AsyncExitStack()
+        self._workspace_stack = stack
+        await stack.enter_async_context(user_execution_lock(user_id))
+        auth = await workspace_service.require_authorization(user_id, project_id, run_id)
+        snapshot = await workspace_service.snapshot(user_id, project_id, run_id=run_id)
+        snapshot["skills"] = await workspace_skill_service.resolve_pinned(user_id, auth["scope"].get("skill_versions", []))
+        context = ToolContext(run_id=run_id, user_id=user_id, thread_id=state["thread_data"]["thread_id"],
+            root_run_id=str(control.get("root_run_id") or run_id), project_id=project_id,
+            task_type=control.get("task_type"), target_path=control.get("target_path"), task_authorized=True)
+        await self.events.emit("sandbox.preparing", {"project_id": project_id})
+        await stack.enter_async_context(sandbox_manager.task(context, snapshot, sink=self.events.emit))
 
-        pending_calls = list(state.get("pending_tool_calls") or [])
-        if not pending_calls and state.get("pending_tool_call"):
-            pending_calls = [state["pending_tool_call"]]
-        if pending_calls:
-            actions = state.get("approval_actions") or {}
-            for pending in pending_calls:
-                tool_call_id = str(pending.get("id") or "")
-                action = actions.get(tool_call_id)
-                decision: dict[str, Any] | None
-                if action is not None:
-                    decision = {"approved": action == "approve"}
-                else:
-                    decision = state.get("approval_decision")
-                receipts, evidence, messages = await self._execute_tool_call(
-                    pending,
-                    state,
-                    receipts,
-                    evidence,
-                    messages,
-                    governance,
-                    decision=decision,
-                )
-            state["pending_tool_call"] = None
-            state["pending_tool_calls"] = []
-            state["approval_decision"] = None
-            state["approval_actions"] = {}
-
-        for iteration in range(governance.budget.max_iterations + 1):
-            governance.budget.iterations += 1
-            governance.budget.check()
-            response = await bound_model.ainvoke(messages)
-            if not isinstance(response, AIMessage):
-                response = AIMessage(content=_message_text(response))
-            usage = getattr(response, "usage_metadata", None) or {}
-            governance.budget.add_tokens(int(usage.get("total_tokens", 0) or 0))
-            messages.append(response)
-            await self.events.emit(
-                "model.message",
-                {
-                    "event_key": f"{run_id}:model:{iteration}",
-                    "status": "running",
-                    "iteration": iteration,
-                    "tool_calls": response.tool_calls,
-                    "content": _message_text(response),
-                },
-            )
-            if not response.tool_calls:
-                return {
-                    "messages": messages,
-                    "receipts": receipts,
-                    "evidence": evidence,
-                    "final_answer": _parse_final_answer(response),
-                    "pending_tool_call": None,
-                    "pending_tool_calls": [],
-                    "approval_decision": None,
-                    "approval_actions": {},
-                }
-
-            approval_calls: list[dict[str, Any]] = []
-            for tool_call in response.tool_calls:
-                tool_name = str(tool_call.get("name", ""))
-                spec = self.tools.get(tool_name)
-                if spec is not None and spec.requires_approval:
-                    if tool_name not in allowed_tools:
-                        raise PermissionError("Tool is outside the allowed execution scope")
-                    if spec.remote:
-                        from app.repositories.tool_operations import prepare_approval
-                        args = spec.args_schema.model_validate(tool_call.get("args") or {}).model_dump()
-                        await prepare_approval(str(control.get("root_run_id") or run_id), run_id,
-                            str(tool_call.get("id") or ""), tool_name, args)
-                    approval_calls.append(tool_call)
-                    continue
-                receipts, evidence, messages = await self._execute_tool_call(
-                    tool_call,
-                    state,
-                    receipts,
-                    evidence,
-                    messages,
-                    governance,
-                    decision=None,
-                )
-            if approval_calls:
-                return {
-                    "messages": messages,
-                    "receipts": receipts,
-                    "evidence": evidence,
-                    "pending_tool_call": approval_calls[0],
-                    "pending_tool_calls": approval_calls,
-                    "approval_decision": None,
-                    "approval_actions": {},
-                }
-        raise RuntimeError("agent exceeded max_iterations without a final answer")
+    async def _tool_node(self, state: AgentState) -> dict[str, Any]:
+        calls = list(state.get("pending_tool_calls") or [])
+        cursor = int(state.get("tool_cursor", 0))
+        if cursor >= len(calls):
+            return {"pending_tool_calls": [], "tool_cursor": 0}
+        control = state.get("control", {})
+        governance = self._governance(state)
+        call = calls[cursor]
+        action = (state.get("approval_actions") or {}).get(str(call.get("id", "")))
+        decision = {"approved": action == "approve"} if action is not None else state.get("approval_decision")
+        receipts, evidence, messages = await self._execute_tool_call(
+            call, state, list(state.get("receipts", [])), list(state.get("evidence", [])), [],
+            governance, decision=decision)
+        subagents = list(state.get("subagents", []))
+        if call.get("name") == "delegate_subagent" and receipts[-1].get("output", {}).get("subagent"):
+            child = receipts[-1]["output"]["subagent"]
+            subagents = [item for item in subagents if item.get("id") != child.get("id")] + [child]
+        return {"messages": messages, "receipts": receipts, "evidence": evidence,
+                "tool_cursor": cursor + 1, "pending_tool_calls": calls if cursor + 1 < len(calls) else [],
+                "budget_state": self._budget_snapshot(governance), "subagents": subagents}
 
     async def _execute_tool_call(
         self,
@@ -393,7 +357,27 @@ class AgentRuntime:
         allowed = self._allowed_tools(control)
         if tool_name not in allowed:
             raise PermissionError("Tool is outside the allowed execution scope")
-        if spec is None:
+        journal_namespace = (str(state.get("thread_data", {}).get("user_id")), "tool-execution", str(control.get("run_id")))
+        journal_key = str(tool_call.get("id") or "")
+        journal = None
+        cached = None
+        if spec is not None and "workspace" in spec.tags and not spec.read_only:
+            if self.store is None or not journal_key:
+                raise RuntimeError("Workspace mutations require a durable tool execution journal")
+            entry = await self.store.aget(journal_namespace, journal_key)
+            journal = entry.value if entry else None
+            if journal:
+                if journal.get("tool_name") != tool_name or journal.get("arguments") != arguments:
+                    raise PermissionError("Persisted tool call identity does not match")
+                if journal.get("status") != "completed":
+                    raise RuntimeError("Unknown tool result requires reconciliation; operation will not be replayed")
+                cached = Receipt.model_validate(journal["receipt"])
+                for key, value in journal.get("budget", {}).items():
+                    if key in {"steps", "iterations", "tool_calls", "tokens", "cost"}:
+                        setattr(governance.budget, key, max(getattr(governance.budget, key), value))
+        if cached is not None:
+            receipt = cached
+        elif spec is None:
             now = datetime.now(timezone.utc)
             receipt = Receipt(
                 tool_name=tool_name,
@@ -424,8 +408,15 @@ class AgentRuntime:
                     finished_at=now,
                 )
             else:
-                receipt = await governance.execute(
-                    spec,
+                if control.get("task_type") and "workspace" in spec.tags:
+                    await self._prepare_workspace(state)
+                guarded = "workspace" in spec.tags and not spec.read_only
+                if guarded:
+                    await self.store.aput(journal_namespace, journal_key,
+                        {"status": "started", "tool_name": tool_name, "arguments": arguments})
+                try:
+                    receipt = await governance.execute(
+                        spec,
                     arguments,
                     ToolContext(
                         run_id=str(state.get("control", {}).get("run_id", "")),
@@ -441,8 +432,15 @@ class AgentRuntime:
                         project_id=control.get("project_id"), task_type=control.get("task_type"),
                         target_path=control.get("target_path"), task_authorized=bool(control.get("task_authorized")),
                     ),
-                    approved=True,
-                )
+                        approved=True,
+                    )
+                    if guarded:
+                        await self.store.aput(journal_namespace, journal_key, {"status": "completed",
+                            "tool_name": tool_name, "arguments": arguments,
+                            "receipt": receipt.model_dump(mode="json"), "budget": self._budget_snapshot(governance)})
+                except BaseException:
+                    # The durable started marker intentionally stays uncertain.
+                    raise
         receipts.append(receipt.model_dump(mode="json"))
         if spec is not None and "workspace" in spec.tags:
             event_type = {"sandbox_execute": "sandbox.command.finished", "workspace_write_candidate": "workspace.candidate.created",
@@ -451,8 +449,16 @@ class AgentRuntime:
                 await self.events.emit(event_type, {"project_id": control.get("project_id"), "receipt_id": receipt.id,
                     "status": receipt.status, "output": receipt.output, "error": receipt.error})
         evidence.extend(receipt.output.get("evidence", []))
+        result_ref = None
+        serialized_output = json.dumps(receipt.model_dump(mode="json"), ensure_ascii=False, default=str)
+        if len(serialized_output) > max(1000, settings.agent_context_char_budget // 4):
+            from app.agent.runtime.tool_results import persist_tool_result
+            result_ref = await persist_tool_result(run_id=str(control["run_id"]),
+                thread_id=str(state["thread_data"]["thread_id"]), user_id=str(state["thread_data"]["user_id"]),
+                tool_call_id=str(tool_call.get("id") or receipt.id), content=serialized_output)
         messages.append(
             ToolMessage(
+                id=f"{control.get('run_id')}:tool:{tool_call.get('id')}",
                 content=json.dumps(
                     {
                         "status": receipt.status,
@@ -465,13 +471,23 @@ class AgentRuntime:
                 ),
                 name=tool_name,
                 tool_call_id=str(tool_call.get("id") or receipt.id),
-                additional_kwargs={"receipt": receipt.model_dump(mode="json")},
+                additional_kwargs={"receipt": receipt.model_dump(mode="json"), "run_id": control.get("run_id"),
+                    **({"result_ref": result_ref} if result_ref else {})},
             )
         )
         return receipts, evidence, messages
 
     async def _approval_node(self, state: AgentState) -> dict[str, Any]:
-        tool_calls = list(state.get("pending_tool_calls") or [])
+        tool_calls = [call for call in state.get("pending_tool_calls", [])
+                      if (spec := self.tools.get(str(call.get("name", "")))) is not None and spec.requires_approval]
+        for call in tool_calls:
+            spec = self.tools.get(str(call["name"]))
+            if spec.remote:
+                from app.repositories.tool_operations import prepare_approval
+                args = spec.args_schema.model_validate(call.get("args") or {}).model_dump()
+                control = state.get("control", {})
+                await prepare_approval(str(control.get("root_run_id") or control["run_id"]),
+                    str(control["run_id"]), str(call["id"]), str(call["name"]), args)
         if not tool_calls and state.get("pending_tool_call"):
             tool_calls = [state["pending_tool_call"]]
         tool_call = tool_calls[0] if tool_calls else {}
@@ -524,10 +540,15 @@ class AgentRuntime:
             "interrupt_type": "approval",
         }
 
-    @staticmethod
-    def _route_after_agent(state: AgentState) -> str:
-        if state.get("pending_tool_calls") or state.get("pending_tool_call"):
-            return "approval"
+    def _route_after_agent(self, state: AgentState) -> str:
+        calls = list(state.get("pending_tool_calls") or [])
+        if calls:
+            actions = state.get("approval_actions", {})
+            for call in calls[int(state.get("tool_cursor", 0)):]:
+                spec = self.tools.get(str(call.get("name", "")))
+                if spec is not None and spec.requires_approval and str(call.get("id")) not in actions:
+                    return "approval"
+            return "tools"
         if state.get("final_answer") is not None:
             return "validate"
         return "agent"
@@ -611,16 +632,32 @@ class AgentRuntime:
         target_path: str | None = None,
         target_range: dict[str, int] | None = None,
         attachment_ids: list[str] | None = None,
+        message_id: str | None = None,
+        checkpoint_ns: str = "",
     ) -> dict[str, Any]:
-        config = {"configurable": {"thread_id": run_id}}
-        messages = list(history or []) + [HumanMessage(content=goal)]
+        self._run_threads[run_id] = thread_id
+        config = self._config(thread_id, checkpoint_ns)
+        if checkpoint_ns:
+            config["configurable"]["__pregel_checkpointer"] = self.checkpointer
+        previous = await self.graph.aget_state(config) if self.checkpointer else None
+        if previous and previous.values.get("control", {}).get("run_id") == run_id:
+            if previous.next:
+                if previous.interrupts:
+                    raise ValueError("Use the interruption resume endpoint")
+                return await self._invoke_graph(None, config)
+            if previous.values.get("final_answer") is not None:
+                return dict(previous.values)
+        if previous and previous.next:
+            raise ValueError("Conversation has an unfinished active task")
+        messages = [HumanMessage(id=message_id or f"{run_id}:user", content=goal,
+                    additional_kwargs={"run_id": run_id})]
         state: AgentState = {
             "messages": messages,
             "thread_data": {
                 "user_id": user_id,
                 "thread_id": thread_id,
             },
-            "memory": memory or {},
+            "memory": memory if memory is not None else dict(previous.values.get("memory", {}) if previous else {}),
             "todo": [],
             "receipts": [],
             "evidence": [],
@@ -642,17 +679,58 @@ class AgentRuntime:
             "interrupt_id": None,
             "interrupt_type": None,
             "clarification": None,
-            "workspace": {},
+            "workspace": {}, "validation": {}, "model_iterations": 0, "tool_cursor": 0,
+            "budget_state": {}, "memory_sync": {}, "delivery": {},
+            "subagents": list(previous.values.get("subagents", []) if previous else []),
         }
-        return await self.graph.ainvoke(state, config=config)
+        return await self._invoke_graph(state, config)
 
-    async def resume(self, *, run_id: str, resume: Any) -> dict[str, Any]:
-        config = {"configurable": {"thread_id": run_id}}
-        return await self.graph.ainvoke(Command(resume=resume), config=config)
+    @staticmethod
+    def _config(thread_id: str, checkpoint_ns: str = "") -> dict[str, Any]:
+        return {"configurable": {"thread_id": thread_id, "checkpoint_ns": checkpoint_ns, "graph_version": "phase20-v1"},
+                "recursion_limit": max(100, settings.agent_max_tool_calls * 3 + settings.agent_max_iterations * 3)}
 
-    async def request_cancel(self, run_id: str) -> None:
-        config = {"configurable": {"thread_id": run_id}}
-        await self.graph.aupdate_state(
-            config,
-            {"control": {"run_id": run_id, "cancellation_requested": True}},
-        )
+    async def _invoke_graph(self, value, config) -> dict[str, Any]:
+        try:
+            return await self.graph.ainvoke(value, config=config)
+        finally:
+            if self._workspace_stack is not None:
+                stack, self._workspace_stack = self._workspace_stack, None
+                await stack.aclose()
+
+    async def resume(self, *, run_id: str, resume: Any, thread_id: str | None = None,
+                     checkpoint_ns: str = "") -> dict[str, Any]:
+        thread_id = thread_id or self._run_threads.get(run_id)
+        if not thread_id:
+            raise ValueError("Stable conversation thread_id is required")
+        config = self._config(thread_id, checkpoint_ns)
+        if checkpoint_ns:
+            config["configurable"]["__pregel_checkpointer"] = self.checkpointer
+        snapshot = await self.graph.aget_state(config)
+        if snapshot.values.get("control", {}).get("run_id") != run_id or not snapshot.interrupts:
+            raise ValueError("Checkpoint does not match the interrupted run")
+        return await self._invoke_graph(Command(resume=resume), config)
+
+    async def request_cancel(self, run_id: str, *, thread_id: str | None = None, status: str = "cancelled") -> None:
+        thread_id = thread_id or self._run_threads.get(run_id)
+        if not thread_id:
+            return
+        config = self._config(thread_id)
+        snapshot = await self.graph.aget_state(config)
+        if snapshot.values.get("control", {}).get("run_id") != run_id:
+            return
+        messages = snapshot.values.get("messages", [])
+        paired = {m.tool_call_id for m in messages if isinstance(m, ToolMessage)}
+        repairs = [ToolMessage(id=f"{run_id}:tool:{call['id']}", tool_call_id=call["id"],
+                    content="Task cancelled; pending call terminated without replay.",
+                    additional_kwargs={"run_id": run_id})
+                   for message in messages if isinstance(message, AIMessage)
+                   for call in message.tool_calls if call["id"] not in paired]
+        summary = "运行已取消。" if status == "cancelled" else "任务执行失败，已停止。"
+        repairs.append(AIMessage(id=f"{run_id}:answer", content=summary,
+                                additional_kwargs={"run_id": run_id}))
+        await self.graph.aupdate_state(config, {"messages": repairs,
+            "control": {**snapshot.values.get("control", {}), "status": status, "cancellation_requested": True},
+            "final_answer": FinalAnswer(summary=summary).model_dump(),
+            "pending_tool_calls": [], "pending_tool_call": None,
+            "approval_actions": {}, "interrupt_id": None, "interrupt_type": None}, as_node="finalize")

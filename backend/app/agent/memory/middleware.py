@@ -49,7 +49,8 @@ class MemoryMiddleware:
             str(thread.get("user_id", "default_user")),
             str(thread.get("thread_id", "")),
         )
-        return {"memory": {**state.get("memory", {}), **memory}}
+        # Conversation summary belongs to its checkpoint, not the legacy Store.
+        return {"memory": {**state.get("memory", {}), "global_profile": memory.get("global_profile", {})}}
 
     async def after_agent(self, state: AgentState) -> dict[str, Any]:
         return {}

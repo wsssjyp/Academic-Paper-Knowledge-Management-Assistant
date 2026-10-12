@@ -66,3 +66,9 @@ class AgentState(TypedDict, total=False):
     interrupt_type: str | None
     clarification: str | None
     workspace: dict[str, Any]
+    model_iterations: int
+    tool_cursor: int
+    budget_state: dict[str, Any]
+    subagents: list[dict[str, Any]]
+    memory_sync: dict[str, Any]
+    delivery: dict[str, Any]

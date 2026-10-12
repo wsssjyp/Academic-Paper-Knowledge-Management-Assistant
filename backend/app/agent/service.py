@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from app.agent.mcp import MCPClientManager
 from app.agent.memory import MemoryService
 from app.agent.memory.middleware import (
     MemoryMiddleware,
-    ProfileSuggestionMiddleware,
-    SummarizationMiddleware,
 )
+from app.agent.memory.updates import MemoryUpdateMiddleware, notes_service
+from app.agent.memory.backends import register_memory_tools
 from app.agent.middleware import (
     ClarificationMiddleware,
     ThreadDataMiddleware,
@@ -31,13 +33,20 @@ class AgentService:
         self.runtime: AgentRuntime | None = None
         self.run_manager: RunManager | None = None
         self.resources = agent_resources
+        self._lock = asyncio.Lock()
 
     async def initialize(self) -> None:
+        async with self._lock:
+            await self._initialize()
+
+    async def _initialize(self) -> None:
         if self.runtime is not None:
             return
-        registry = register_internal_tools(ToolRegistry())
-        await MCPClientManager().load(registry)
         await self.resources.initialize()
+        notes_service.bind_store(self.resources.store)
+        registry = register_internal_tools(ToolRegistry())
+        register_memory_tools(registry, notes_service)
+        await MCPClientManager().load(registry)
         workspace_service.bind_store(self.resources.store, backend=self.resources.backend)
         register_workspace_tools(registry)
         memory_service = MemoryService(self.resources.store)
@@ -50,10 +59,9 @@ class AgentService:
                 WorkspaceTaskMiddleware(),
                 UploadsMiddleware(),
                 MemoryMiddleware(memory_service),
+                MemoryUpdateMiddleware(notes_service),
                 ClarificationMiddleware(),
                 TodoMiddleware(),
-                SummarizationMiddleware(memory_service),
-                ProfileSuggestionMiddleware(memory_service),
             ],
         )
         register_subagent_tool(registry, SubagentExecutor(self.runtime))
@@ -61,6 +69,7 @@ class AgentService:
 
     async def close(self) -> None:
         workspace_service.bind_store(None)
+        notes_service.bind_store(None)
         await self.resources.close()
         self.runtime = None
         self.run_manager = None

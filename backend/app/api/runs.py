@@ -27,6 +27,32 @@ from app.services.redis_streams import publish
 
 router = APIRouter(prefix="/api/v2", tags=["runs"])
 
+_PUBLIC_STATE_FIELDS = {
+    "control", "todo", "final_answer", "evidence", "validation", "receipts",
+    "pending_tool_call", "pending_tool_calls", "interrupt", "interrupt_id", "interrupt_type",
+    "clarification", "workspace", "subagents", "memory_sync", "delivery", "budget_state",
+    "retry_count", "checkpoint_thread_id", "checkpoint_id", "graph_version", "reconcile_reason",
+}
+_PRIVATE_FIELDS = {
+    "token", "access_token", "refresh_token", "api_key", "openai_api_key", "secret",
+    "password", "password_hash", "authorization", "credentials", "auth_context",
+    "runtime_context", "runtime-context", "mcp_internal_secret", "postgres_url",
+}
+
+
+def _public_value(value):
+    if isinstance(value, dict):
+        return {key: _public_value(item) for key, item in value.items()
+            if str(key).lower() not in _PRIVATE_FIELDS
+            and not str(key).lower().endswith(("_api_key", "_secret", "_token", "_password"))}
+    if isinstance(value, list):
+        return [_public_value(item) for item in value]
+    return value
+
+
+def _public_state(state: dict) -> dict:
+    return _public_value({key: value for key, value in state.items() if key in _PUBLIC_STATE_FIELDS})
+
 
 def _run_dict(run) -> dict:
     return {
@@ -37,13 +63,16 @@ def _run_dict(run) -> dict:
         "mode": run.mode,
         "kind": run.kind,
         "delivery_status": run.delivery_status,
+        "queue_sequence": run.queue_sequence,
+        "user_message_id": run.user_message_id,
+        "checkpoint_id": run.checkpoint_id,
         "artifact_id": run.artifact_id,
         "parent_run_id": run.parent_run_id,
         "done": run.done_at is not None,
         "delivered": run.delivered_at is not None,
         "input": run.input_json,
         "output": run.output_json,
-        "state": run.state_json,
+        "state": _public_state(run.state_json or {}),
         "error": run.error,
         "created_at": run.created_at,
         "updated_at": run.updated_at,
@@ -74,6 +103,7 @@ def _event_dict(event) -> dict:
 async def create_run(
     thread_id: str,
     payload: RunCreate,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key", min_length=1, max_length=200),
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> dict:
@@ -87,32 +117,39 @@ async def create_run(
     if thread is None:
         raise HTTPException(status_code=404, detail="Thread not found")
     kind = payload.effective_kind()
-    if payload.project_id:
+    project_id = payload.project_id or thread.project_id
+    if payload.project_id and thread.project_id and payload.project_id != thread.project_id:
+        raise HTTPException(409, "Conversation project cannot be changed")
+    if payload.task_type:
+        if not project_id:
+            raise HTTPException(422, "Workspace task scope requires a bound project")
         if not settings.sandbox_enabled:
             raise HTTPException(503, "Workspace execution is disabled; project files and versions remain available")
-        if payload.task_type is None:
-            raise HTTPException(422, "Workspace tasks require task_type")
         from app.workspaces.service import workspace_service
-        await workspace_service.validate_run(current_user.id, payload.project_id)
-    elif payload.task_type or payload.target_path or payload.target_range or payload.attachment_ids:
-        raise HTTPException(422, "Workspace task scope requires project_id")
-    await conversation_repository.add_message(
-        session,
-        thread_id=thread_id,
-        role="user",
-        content=payload.goal,
-    )
-    run = await conversation_repository.create_run(
-        session,
-        thread_id=thread_id,
-        user_id=current_user.id,
-        goal=payload.goal,
-        mode=payload.mode,
-        kind=kind,
-    )
-    if payload.project_id:
-        run.input_json = {**run.input_json, **payload.model_dump(include={"project_id", "task_type", "target_path", "target_range", "attachment_ids"})}
+        await workspace_service.validate_run(current_user.id, project_id)
+    elif payload.target_path or payload.target_range or payload.attachment_ids:
+        raise HTTPException(422, "Workspace task scope requires task_type")
+    if idempotency_key and payload.idempotency_key and idempotency_key != payload.idempotency_key:
+        raise HTTPException(409, "Header and body idempotency keys differ")
+    scope = payload.model_dump(include={"task_type", "target_path", "target_range", "attachment_ids"})
+    if project_id:
+        scope["project_id"] = project_id
+    try:
+        run = await conversation_repository.create_run(
+            session,
+            thread_id=thread_id,
+            user_id=current_user.id,
+            goal=payload.goal,
+            mode=payload.mode,
+            kind=kind,
+            idempotency_key=idempotency_key or payload.idempotency_key,
+            input_scope=scope,
+        )
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
     await session.commit()
+    if run.status != "queued":
+        return _run_dict(run)
 
     if kind == "sync":
         await agent_service.initialize()
@@ -131,14 +168,8 @@ async def create_run(
     try:
         await publish(settings.agent_run_stream, {"run_id": run.id, "kind": kind})
     except Exception as exc:
-        await conversation_repository.update_run(
-            session,
-            run.id,
-            status="failed",
-            error=f"failed to enqueue run: {exc}",
-        )
-        await session.commit()
-        raise HTTPException(status_code=503, detail="Agent queue is unavailable") from exc
+        # The committed queue row remains retryable under the same key.
+        raise HTTPException(status_code=503, detail={"message": "Agent queue is unavailable; run remains queued", "run_id": run.id}) from exc
     return _run_dict(run)
 
 
@@ -155,17 +186,6 @@ async def get_run(
     )
     if run is None:
         raise HTTPException(status_code=404, detail="Run not found")
-    if run.status == "completed" and run.delivery_status != "delivered":
-        await agent_service.initialize()
-        if agent_service.run_manager is not None:
-            await agent_service.run_manager.deliver_pending(limit=20)
-            refreshed = await conversation_repository.get_run_for_user(
-                session,
-                run_id,
-                current_user.id,
-            )
-            if refreshed is not None:
-                run = refreshed
     return _run_dict(run)
 
 
@@ -193,6 +213,8 @@ async def resume_run(
         resume_payload = {
             "approved": payload.approved,
             "reason": payload.reason,
+            "interrupt_id": payload.interrupt_id,
+            "checkpoint_id": payload.checkpoint_id,
         }
     try:
         await agent_service.run_manager.resume(run_id, resume_payload, user_id=current_user.id)
@@ -317,11 +339,10 @@ async def stream_events(
                     default=str,
                 )
                 yield f"id: {event.seq}\nevent: {event.type}\ndata: {payload}\n\n"
-            if current is not None and current.status in {
-                "completed",
-                "failed",
-                "cancelled",
-            }:
+            if current is not None and (
+                current.status in {"failed", "cancelled", "interrupted"}
+                or (current.status == "completed" and current.delivery_status == "delivered")
+            ):
                 payload = json.dumps(_run_dict(current), ensure_ascii=False, default=str)
                 yield f"event: run.terminal\ndata: {payload}\n\n"
                 return

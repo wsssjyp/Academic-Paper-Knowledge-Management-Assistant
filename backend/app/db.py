@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from sqlalchemy import text
+from sqlalchemy.pool import NullPool
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -36,6 +37,11 @@ session_factory = async_sessionmaker(
     class_=AsyncSession,
     expire_on_commit=False,
 )
+
+# Session advisory leases can live for an entire graph execution. They must not
+# consume the bounded pool used by authorization queries and transactions.
+lease_engine = create_async_engine(POSTGRES_DSN, pool_pre_ping=True, poolclass=NullPool)
+lease_session_factory = async_sessionmaker(lease_engine, class_=AsyncSession, expire_on_commit=False)
 
 
 async def create_schemas() -> None:
@@ -87,4 +93,5 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 async def close_db() -> None:
     """Dispose the engine during application shutdown."""
     await engine.dispose()
+    await lease_engine.dispose()
 

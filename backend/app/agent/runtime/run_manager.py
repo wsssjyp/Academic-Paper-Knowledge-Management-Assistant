@@ -6,6 +6,8 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timedelta, timezone
+from contextlib import asynccontextmanager
+from sqlalchemy import text, select
 from pathlib import Path
 from typing import Any
 
@@ -14,8 +16,8 @@ from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 from app.config import settings
 from app.agent.events import EventSink
 from app.agent.runtime.core import AgentRuntime
-from app.models.orm import Artifact
-from app.db import session_scope
+from app.models.orm import Artifact, Run, Thread
+from app.db import session_scope, lease_engine
 from app.repositories.artifacts import artifact_repository
 from app.repositories.conversation import conversation_repository
 from app.repositories.events import event_repository
@@ -78,13 +80,36 @@ class RunManager:
                 middleware=self.runtime.middleware, allowed_tools=self.runtime.allowed_tools)
         return self._runtimes[run_id]
 
+    @asynccontextmanager
+    async def _execution_lock(self, run_id: str):
+        async with session_scope() as session:
+            run = await conversation_repository.get_run(session, run_id)
+        if run is None:
+            yield False
+            return
+        async with lease_engine.connect() as connection:
+            key = f"conversation:execution:{run.thread_id}"
+            locked = bool((await connection.execute(text(
+                "SELECT pg_try_advisory_lock(hashtextextended(:key, 0))"), {"key": key})).scalar())
+            try:
+                yield locked
+            finally:
+                if locked:
+                    await connection.execute(text("SELECT pg_advisory_unlock(hashtextextended(:key, 0))"), {"key": key})
+
     async def execute(self, run_id: str) -> dict[str, Any]:
+        async with self._execution_lock(run_id) as locked:
+            if not locked:
+                return {"control": {"status": "queued"}}
+            return await self._execute_locked(run_id)
+
+    async def _execute_locked(self, run_id: str) -> dict[str, Any]:
         try:
             async with session_scope() as session:
                 run = await conversation_repository.get_run_for_update(session, run_id)
                 if run is None:
                     raise ValueError(f"run not found: {run_id}")
-                if run.status != "queued" or (run.state_json or {}).get("mcp_cutover_requires_restart"):
+                if run.status not in {"queued", "running"} or (run.state_json or {}).get("mcp_cutover_requires_restart"):
                     return {"control": {"status": run.status}, "final_answer": run.output_json}
                 thread = await conversation_repository.get_thread(
                     session,
@@ -92,24 +117,16 @@ class RunManager:
                 )
                 if thread is None:
                     raise ValueError(f"thread not found: {run.thread_id}")
-                messages = await conversation_repository.list_messages(
-                    session,
-                    run.thread_id,
-                    limit=40,
-                )
+                if thread.graph_version != "phase20-v1":
+                    return {"control": {"status": "legacy"}}
+                if not await conversation_repository.claim_run(session, run_id):
+                    return {"control": {"status": "queued"}}
                 goal = str(run.input_json.get("goal", ""))
-                history: list[AnyMessage] = [
-                    HumanMessage(content=message.content)
-                    if message.role == "user"
-                    else AIMessage(content=message.content)
-                    for message in messages
-                    if message.content
-                ]
                 await conversation_repository.update_run(
                     session,
                     run_id,
                     status="running",
-                    state={**run.state_json, "checkpoint_thread_id": run_id},
+                    state={**run.state_json, "checkpoint_thread_id": run.thread_id},
                 )
 
             sink = DatabaseEventSink(run_id)
@@ -120,11 +137,16 @@ class RunManager:
                 user_id=run.user_id,
                 goal=goal,
                 mode=run.mode,
-                history=history,
+                message_id=run.user_message_id,
                 **({key: run.input_json.get(key) for key in ("project_id", "task_type", "target_path", "target_range", "attachment_ids")} if run.input_json.get("project_id") else {}),
             ))
             if result.get("_workspace_cancelled"):
+                await runtime.request_cancel(run_id, thread_id=run.thread_id)
+                async with session_scope() as session:
+                    await conversation_repository.release_run(session, run_id)
                 return result
+            snapshot = await runtime.graph.aget_state(runtime._config(run.thread_id))
+            checkpoint_id = snapshot.config.get("configurable", {}).get("checkpoint_id")
             interrupt_payload = self._interrupt_payload(result)
             if interrupt_payload is not None:
                 interrupt_status = self._interrupt_status(interrupt_payload)
@@ -136,6 +158,7 @@ class RunManager:
                         session,
                         run_id,
                         status=interrupt_status,
+                        checkpoint_id=checkpoint_id,
                         state={
                             **dict(run.state_json or {}),
                             "interrupt": interrupt_payload,
@@ -153,6 +176,13 @@ class RunManager:
                 current = await conversation_repository.get_run_for_update(session, run_id)
                 if current is not None and current.status != "cancelled":
                     await conversation_repository.update_run(session, run_id, status="failed", error=str(exc))
+            if current is not None and current.status != "cancelled":
+                try:
+                    await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
+                    async with session_scope() as session:
+                        await conversation_repository.release_run(session, run_id)
+                except Exception:
+                    logger.exception("Failed checkpoint termination for %s", run_id)
             raise
 
         finally:
@@ -163,6 +193,15 @@ class RunManager:
         # Cancel the individual Run, never the Redis consumer or API server task.
         task = asyncio.create_task(coroutine, name=f"agent-run-{run_id}")
         self._active_tasks[run_id] = task
+        async def watch_cancel():
+            while not task.done():
+                await asyncio.sleep(0.5)
+                async with session_scope() as session:
+                    current = await conversation_repository.get_run(session, run_id)
+                    if current is not None and current.status == "cancelled":
+                        task.cancel()
+                        return
+        watcher = asyncio.create_task(watch_cancel(), name=f"cancel-watch-{run_id}")
         try:
             return await task
         except asyncio.CancelledError:
@@ -176,97 +215,108 @@ class RunManager:
                     return {"_workspace_cancelled": True, "control": {"status": "interrupted"}}
             raise
         finally:
+            watcher.cancel()
+            try:
+                await watcher
+            except asyncio.CancelledError:
+                pass
             self._active_tasks.pop(run_id, None)
 
     async def retry(self, run_id: str) -> dict[str, Any]:
-        """Reset a failed/interrupted run and enqueue it against its checkpoint thread."""
+        """A terminated checkpoint is never reused as the input to a new turn."""
         async with session_scope() as session:
             run = await conversation_repository.get_run(session, run_id)
-            if run is None:
-                raise ValueError(f"run not found: {run_id}")
-            if run.status not in {"failed", "interrupted", "cancelled"}:
-                raise ValueError(f"run status is not retryable: {run.status}")
-            if run.input_json.get("project_id"):
-                raise ValueError("Start a new workspace task; commands are never automatically replayed")
+            if run is None or run.status not in {"failed", "interrupted", "cancelled"}:
+                raise ValueError("Run is not retryable")
+            if run.input_json.get("task_type") or "reconciliation" in (run.error or ""):
+                raise ValueError("Resolve unknown operations and start an explicitly authorized new task")
             if (run.state_json or {}).get("mcp_cutover_requires_restart"):
                 raise ValueError("Start a new run after MCP migration")
-            if "reconciliation" in (run.error or ""):
-                raise ValueError("Resolve the unknown tool outcome before retrying this run")
-            retry_count = int((run.state_json or {}).get("retry_count", 0)) + 1
-            updated = await conversation_repository.update_run(
-                session,
-                run_id,
-                status="queued",
-                error=None,
-                state={
-                    **dict(run.state_json or {}),
-                    "retry_count": retry_count,
-                    "checkpoint_thread_id": run_id,
-                },
-            )
-            if updated is None:
-                raise RuntimeError("failed to reset run for retry")
-            await event_repository.append(
-                session,
-                run_id,
-                "run.retry_requested",
-                {
-                    "event_key": f"{run_id}:retry",
-                    "status": "queued",
-                    "retry_count": retry_count,
-                },
-                event_key=f"{run_id}:retry",
-                status="queued",
-            )
-            result = self._run_dict(updated)
-        await publish(settings.agent_run_stream, {"run_id": run_id})
+            scope = {key: value for key, value in run.input_json.items() if key != "goal"}
+            retry = await conversation_repository.create_run(session, thread_id=run.thread_id,
+                user_id=run.user_id, goal=run.input_json["goal"], mode=run.mode, kind=run.kind,
+                input_scope=scope, idempotency_key=f"retry:{run_id}")
+            result = self._run_dict(retry)
+        await publish(settings.agent_run_stream, {"run_id": retry.id})
         return result
 
-    async def reconcile_stale_runs(
-        self,
-        *,
-        older_than_seconds: int = 3600,
-    ) -> dict[str, int]:
-        """Recover runs left behind by a process restart."""
-        reconciled = 0
-        requeued = 0
-        async with session_scope() as session:
-            stale_runs = await conversation_repository.list_stale_runs(
-                session,
-                older_than_seconds=older_than_seconds,
-            )
-        for run in stale_runs:
-            if run.status == "queued":
-                try:
+    async def reconcile_stale_runs(self, *, older_than_seconds: int = 0) -> dict[str, int]:
+        """Reconcile under the same process-shared lease used by execution."""
+        reconciled = requeued = 0
+        cutoff = datetime.now(timezone.utc) - timedelta(seconds=max(0, older_than_seconds))
+        stale, last_id = [], ""
+        while True:
+            async with session_scope() as session:
+                page = list((await session.execute(select(Run).join(Thread, Thread.id == Run.thread_id)
+                    .where(Run.status == "running", Run.updated_at <= cutoff, Run.id > last_id,
+                           Thread.graph_version == "phase20-v1")
+                    .order_by(Run.id).limit(100))).scalars().all())
+            stale.extend(page)
+            if len(page) < 100:
+                break
+            last_id = page[-1].id
+        for run in stale:
+            async with self._execution_lock(run.id) as locked:
+                if not locked:
+                    continue
+                async with session_scope() as session:
+                    run = await conversation_repository.get_run(session, run.id)
+                    if run is None or run.status != "running" or run.updated_at > cutoff:
+                        continue
+                    thread = await conversation_repository.get_thread(session, run.thread_id)
+                    if (thread is None or thread.graph_version != "phase20-v1"
+                            or thread.active_run_id != run.id):
+                        continue
+                if run.status == "queued":
                     await publish(settings.agent_run_stream, {"run_id": run.id})
                     requeued += 1
-                except Exception:
-                    logger.exception("failed to requeue stale run %s", run.id)
-                continue
-            async with session_scope() as session:
-                await conversation_repository.update_run(
-                    session,
-                    run.id,
-                    status="interrupted",
-                    state={
-                        **dict(run.state_json or {}),
-                        "reconciled_at": run.updated_at.isoformat(),
-                        "reconcile_reason": "process_restarted",
-                    },
-                )
-            sink = DatabaseEventSink(run.id)
-            await sink.emit(
-                "run.interrupted",
-                {
-                    "event_key": f"{run.id}:reconciled",
-                    "status": "interrupted",
-                    "reason": "process_restarted",
-                },
-            )
-            reconciled += 1
+                    continue
+                runtime = self._runtime_for(run.id)
+                snapshot = await runtime.graph.aget_state(runtime._config(run.thread_id))
+                if snapshot.values.get("control", {}).get("run_id") != run.id:
+                    # Admission committed before the first graph input was checkpointed.
+                    async with session_scope() as session:
+                        await conversation_repository.update_run(session, run.id, status="queued")
+                    await publish(settings.agent_run_stream, {"run_id": run.id})
+                    requeued += 1
+                    continue
+                if snapshot.interrupts:
+                    payload = getattr(snapshot.interrupts[0], "value", {})
+                    async with session_scope() as session:
+                        await conversation_repository.update_run(session, run.id, status=self._interrupt_status(payload),
+                            state={**dict(run.state_json or {}), "interrupt": payload})
+                    reconciled += 1
+                    continue
+                if snapshot.values.get("final_answer") is not None and not snapshot.next:
+                    await self._complete(run.id, run.thread_id, dict(snapshot.values))
+                    reconciled += 1
+                    continue
+                ambiguous = False
+                if run.input_json.get("task_type"):
+                    namespace = ("sandbox", "operations", run.user_id, run.id)
+                    offset = 0
+                    while True:
+                        items = await self.runtime.store.asearch(namespace, limit=100, offset=offset)
+                        ambiguous |= any(item.value.get("status") in {"started", "unknown"} for item in items)
+                        if len(items) < 100:
+                            break
+                        offset += len(items)
+                if ambiguous:
+                    async with session_scope() as session:
+                        await conversation_repository.update_run(session, run.id, status="interrupted",
+                            error="Unknown sandbox operation requires reconciliation; no command was replayed")
+                    continue
+                await publish(settings.agent_run_stream, {"run_id": run.id})
+                requeued += 1
         return {"reconciled": reconciled, "requeued": requeued}
 
     async def resume(self, run_id: str, resume: Any, *, user_id: str | None = None) -> dict[str, Any]:
+        async with self._execution_lock(run_id) as locked:
+            if not locked:
+                raise ValueError("Conversation is executing another request")
+            return await self._resume_locked(run_id, resume, user_id=user_id)
+
+    async def _resume_locked(self, run_id: str, resume: Any, *, user_id: str | None = None) -> dict[str, Any]:
         async with session_scope() as session:
             run = await conversation_repository.get_run(session, run_id)
             if run is None or (run.state_json or {}).get("mcp_cutover_requires_restart"):
@@ -276,6 +326,19 @@ class RunManager:
             if run.status not in {"waiting_for_approval", "waiting_for_input"}:
                 raise ValueError("Run is not waiting for input")
             interrupt_value = (run.state_json or {}).get("interrupt", {})
+            thread = await conversation_repository.get_thread(session, run.thread_id)
+            if thread is None or thread.active_run_id != run.id or thread.graph_version != "phase20-v1":
+                raise ValueError("Conversation active run does not match")
+            expected_interrupt = interrupt_value.get("interrupt_id")
+            if expected_interrupt and resume.get("interrupt_id") != expected_interrupt:
+                raise ValueError("Interruption identity does not match")
+        runtime = self._runtime_for(run_id)
+        snapshot = await runtime.graph.aget_state(runtime._config(run.thread_id))
+        if snapshot.values.get("control", {}).get("run_id") != run_id or not snapshot.interrupts:
+            raise ValueError("Checkpoint interruption does not match the active run")
+        actual_checkpoint_id = snapshot.config.get("configurable", {}).get("checkpoint_id")
+        if resume.get("checkpoint_id") and resume["checkpoint_id"] != actual_checkpoint_id:
+            raise ValueError("Checkpoint identity is stale")
         if interrupt_value.get("type") == "workspace_authorization":
             if resume.get("type") != "workspace_authorization" or not isinstance(resume.get("approved"), bool):
                 raise ValueError("A workspace task authorization decision is required")
@@ -306,9 +369,14 @@ class RunManager:
                     raise ValueError("Run is no longer waiting for input")
                 await conversation_repository.update_run(session, run_id, status="running")
         try:
-            result = await self._invoke_task(run_id, self._runtime_for(run_id).resume(run_id=run_id, resume=resume))
+            result = await self._invoke_task(run_id, self._runtime_for(run_id).resume(run_id=run_id, thread_id=run.thread_id, resume=resume))
             if result.get("_workspace_cancelled"):
+                await runtime.request_cancel(run_id, thread_id=run.thread_id)
+                async with session_scope() as session:
+                    await conversation_repository.release_run(session, run_id)
                 return result
+            snapshot = await runtime.graph.aget_state(runtime._config(run.thread_id))
+            checkpoint_id = snapshot.config.get("configurable", {}).get("checkpoint_id")
             interrupt_payload = self._interrupt_payload(result)
             async with session_scope() as session:
                 run = await conversation_repository.get_run_for_update(session, run_id)
@@ -322,6 +390,7 @@ class RunManager:
                         session,
                         run_id,
                         status=interrupt_status,
+                        checkpoint_id=checkpoint_id,
                         state={
                             **dict(run.state_json or {}),
                             "interrupt": interrupt_payload,
@@ -346,6 +415,13 @@ class RunManager:
                 current = await conversation_repository.get_run_for_update(session, run_id)
                 if current is not None and current.status != "cancelled":
                     await conversation_repository.update_run(session, run_id, status="failed", error=str(exc))
+            if current is not None and current.status != "cancelled":
+                try:
+                    await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
+                    async with session_scope() as session:
+                        await conversation_repository.release_run(session, run_id)
+                except Exception:
+                    logger.exception("Failed checkpoint termination for %s", run_id)
             raise
 
         finally:
@@ -357,17 +433,22 @@ class RunManager:
             run = await conversation_repository.get_run_for_update(session, run_id)
             if run is None or run.status in {"completed", "failed", "cancelled"}:
                 return
-            workspace_task = bool(run.input_json.get("project_id"))
+            workspace_task = bool(run.input_json.get("task_type"))
             await conversation_repository.update_run(session, run_id, status="cancelled")
         task = self._active_tasks.get(run_id)
-        if workspace_task and task is not None and task is not asyncio.current_task():
+        if task is not None and task is not asyncio.current_task():
             task.cancel()
             try:
                 await task
             except asyncio.CancelledError:
                 pass
-        elif not workspace_task:
-            await self._runtime_for(run_id).request_cancel(run_id)
+        async with self._execution_lock(run_id) as locked:
+            if not locked:
+                return
+            await self._runtime_for(run_id).request_cancel(run_id, thread_id=run.thread_id)
+            async with session_scope() as session:
+                await conversation_repository.release_run(session, run_id)
+        await self.dispatch_queued()
 
     async def _complete(
         self,
@@ -405,6 +486,8 @@ class RunManager:
                 return
             if current.status == "cancelled":
                 return
+            if current.status == "completed":
+                return  # Delivery retries own the existing completion ledger.
             artifact_id = current.artifact_id
             if (
                 artifact_id is None
@@ -437,7 +520,8 @@ class RunManager:
                     "validation": validation,
                     "receipt_count": len(result.get("receipts", [])),
                     "evidence_count": len(result.get("evidence", [])),
-                    "checkpoint_thread_id": run_id,
+                    "checkpoint_thread_id": thread_id,
+                    "memory_sync": result.get("memory_sync", {}),
                     "done": True,
                     "delivered": False,
                 },
@@ -456,7 +540,16 @@ class RunManager:
                 "delivered": False,
             },
         )
-        await self._deliver(run_id)
+        try:
+            from app.agent.memory.updates import notes_service
+            await notes_service.reconcile_run(run_id, current.user_id,
+                result.get("control", {}).get("project_id") or current.input_json.get("project_id"), result)
+        except Exception:
+            logger.exception("Work note update remains pending for %s", run_id)
+        try:
+            await self._deliver(run_id)
+        except Exception:
+            logger.exception("Completed result is retained; delivery remains pending: %s", run_id)
 
     async def _write_artifact(
         self,
@@ -520,20 +613,18 @@ class RunManager:
                 return False
             if run.delivered_at is not None or run.delivery_status == "delivered":
                 return False
-            if await conversation_repository.get_message(session, run_id) is None:
-                await conversation_repository.add_message(
-                    session,
-                    thread_id=run.thread_id,
-                    role="assistant",
-                    content=str((run.output_json or {}).get("summary", "")),
-                    metadata={
-                        "run_id": run_id,
-                        "artifact_id": run.artifact_id,
-                        "canonical_source": "langgraph",
-                        "projection": True,
-                    },
-                    message_id=run_id,
-                )
+            runtime = self._runtime_for(run_id)
+            config = runtime._config(run.thread_id)
+            snapshot = await runtime.graph.aget_state(config)
+            if snapshot.values.get("control", {}).get("run_id") != run_id:
+                raise RuntimeError("Delivery checkpoint does not match the active run")
+            answer_id = f"{run_id}:answer"
+            updates = {"delivery": {"run_id": run_id, "status": "delivered", "message_id": answer_id}}
+            if not any(getattr(message, "id", None) == answer_id for message in snapshot.values.get("messages", [])):
+                updates["messages"] = [AIMessage(id=answer_id, content=str((run.output_json or {}).get("summary", "")),
+                    additional_kwargs={"run_id": run_id, "artifact_id": run.artifact_id})]
+            await runtime.graph.aupdate_state(config, updates, as_node="finalize")
+            run.checkpoint_id = (await runtime.graph.aget_state(config)).config["configurable"].get("checkpoint_id")
             await conversation_repository.update_run(
                 session,
                 run_id,
@@ -546,6 +637,7 @@ class RunManager:
                     "delivered": True,
                 },
             )
+            await conversation_repository.release_run(session, run_id)
             return True
 
     async def deliver_pending(self, *, limit: int = 100) -> int:
@@ -557,8 +649,11 @@ class RunManager:
                 limit=limit,
             )
         for run in candidates:
-            if await self._deliver(run.id):
-                delivered += 1
+            try:
+                if await self._deliver(run.id):
+                    delivered += 1
+            except Exception:
+                logger.exception("Result delivery remains pending: %s", run.id)
         return delivered
 
     async def cleanup_expired_artifacts(self) -> int:
@@ -583,7 +678,6 @@ class RunManager:
                 item.id != run_id
                 and item.status
                 in {
-                    "queued",
                     "running",
                     "waiting_for_approval",
                     "waiting_for_input",
@@ -622,7 +716,50 @@ class RunManager:
                 "run_id": run_id,
             },
         )
+        await self.dispatch_queued()
+        self._runtimes.pop(run_id, None)
         return True
+
+    async def dispatch_queued(self, *, limit: int = 100) -> int:
+        """The durable SQL queue remains authoritative if Redis publication is lost."""
+        async with session_scope() as session:
+            candidates = list((await session.execute(select(Run).join(Thread, Thread.id == Run.thread_id)
+                .where(Thread.graph_version == "phase20-v1",
+                    (Thread.active_run_id.is_(None) | (Thread.active_run_id == Run.id)), Run.status == "queued")
+                .distinct(Run.thread_id).order_by(Run.thread_id, Run.queue_sequence).limit(limit))).scalars().all())
+        published = 0
+        threads: set[str] = set()
+        for run in candidates:
+            if run.thread_id in threads:
+                continue
+            threads.add(run.thread_id)
+            try:
+                await publish(settings.agent_run_stream, {"run_id": run.id})
+                published += 1
+            except Exception:
+                logger.warning("Run remains in durable queue: %s", run.id)
+        return published
+
+    async def terminate_pending(self, *, limit: int = 100) -> int:
+        """A failed checkpoint cleanup keeps its active identity until retried."""
+        async with session_scope() as session:
+            candidates = list((await session.execute(select(Run).join(Thread, Thread.active_run_id == Run.id)
+                .where(Run.status.in_(("failed", "cancelled")), Thread.graph_version == "phase20-v1")
+                .limit(limit))).scalars().all())
+        terminated = 0
+        for run in candidates:
+            async with self._execution_lock(run.id) as locked:
+                if not locked:
+                    continue
+                try:
+                    await self._runtime_for(run.id).request_cancel(run.id, thread_id=run.thread_id, status=run.status)
+                    async with session_scope() as session:
+                        await conversation_repository.release_run(session, run.id)
+                    terminated += 1
+                    self._runtimes.pop(run.id, None)
+                except Exception:
+                    logger.exception("Active identity retained pending checkpoint termination: %s", run.id)
+        return terminated
 
     async def _emit_run_event(
         self,
@@ -645,6 +782,8 @@ class RunManager:
             "delivery_status": run.delivery_status,
             "artifact_id": run.artifact_id,
             "parent_run_id": run.parent_run_id,
+            "queue_sequence": run.queue_sequence, "user_message_id": run.user_message_id,
+            "checkpoint_id": run.checkpoint_id,
             "done": run.done_at is not None,
             "delivered": run.delivered_at is not None,
             "input": run.input_json,
@@ -664,7 +803,9 @@ class RunManager:
             return None
         first = interrupts[0]
         value = getattr(first, "value", first)
-        return value if isinstance(value, dict) else {"value": value}
+        payload = dict(value) if isinstance(value, dict) else {"value": value}
+        payload.setdefault("interrupt_id", getattr(first, "id", None))
+        return payload
 
     @staticmethod
     def _interrupt_status(payload: dict[str, Any]) -> str:

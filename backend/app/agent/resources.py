@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import asyncio
 from contextlib import AsyncExitStack
 from typing import Any
 
@@ -23,8 +24,15 @@ class AgentResources:
         self.store: Any = None
         self.backend = "memory"
         self._stack = AsyncExitStack()
+        self._lock = asyncio.Lock()
 
     async def initialize(self) -> None:
+        async with self._lock:
+            if self.checkpointer is not None and self.store is not None:
+                return
+            await self._initialize_postgres()
+
+    async def _initialize_postgres(self) -> None:
         try:
             from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
             from langgraph.store.postgres.aio import AsyncPostgresStore
@@ -48,17 +56,25 @@ class AgentResources:
             self.backend = "postgres"
             logger.info("LangGraph Postgres checkpointer/store initialized")
         except Exception:
-            logger.exception(
-                "LangGraph Postgres initialization failed; using in-memory fallback"
-            )
+            logger.exception("LangGraph Postgres initialization failed")
             await self._stack.aclose()
             self._stack = AsyncExitStack()
-            self.checkpointer = InMemorySaver()
-            self.store = InMemoryStore()
-            self.backend = "memory"
+            self.checkpointer = None
+            self.store = None
+            self.backend = "unavailable"
+            raise RuntimeError("Persistent conversation storage is unavailable")
+
+    def use_test_memory(self) -> None:
+        """Explicit dependency injection for isolated tests, never an error fallback."""
+        self.checkpointer = InMemorySaver()
+        self.store = InMemoryStore()
+        self.backend = "memory"
 
     async def close(self) -> None:
         await self._stack.aclose()
+        self.checkpointer = None
+        self.store = None
+        self.backend = "unavailable"
 
 
 agent_resources = AgentResources()

@@ -14,7 +14,7 @@ class WorkspaceTaskMiddleware:
     async def before_agent(self, state) -> dict[str, Any]:
         control = dict(state.get("control", {}))
         project_id = control.get("project_id")
-        if not project_id:
+        if not project_id or not control.get("task_type"):
             return {}
         if control.get("read_only_scope"):
             raise PermissionError("Subagents cannot execute workspace tasks")

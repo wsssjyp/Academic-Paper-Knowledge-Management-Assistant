@@ -101,6 +101,13 @@ class Thread(Base):
         index=True,
     )
     title: Mapped[str] = mapped_column(String(300), default="Untitled thread")
+    project_id: Mapped[str | None] = mapped_column(
+        String(36), ForeignKey(f"{APP_SCHEMA}.workspace_projects.id", ondelete="RESTRICT"),
+        nullable=True, index=True,
+    )
+    graph_version: Mapped[str] = mapped_column(String(40), default="phase20-v1", nullable=False)
+    active_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    next_run_sequence: Mapped[int] = mapped_column(BigInteger, default=1, nullable=False)
     metadata_json: Mapped[dict[str, Any]] = mapped_column(
         "metadata",
         JSONB,
@@ -147,7 +154,11 @@ class Message(Base):
 
 class Run(Base):
     __tablename__ = "runs"
-    __table_args__ = {"schema": APP_SCHEMA}
+    __table_args__ = (
+        UniqueConstraint("thread_id", "idempotency_key", name="uq_runs_thread_idempotency"),
+        UniqueConstraint("thread_id", "queue_sequence", name="uq_runs_thread_queue_sequence"),
+        {"schema": APP_SCHEMA},
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     thread_id: Mapped[str] = mapped_column(
@@ -161,6 +172,10 @@ class Run(Base):
         index=True,
     )
     status: Mapped[str] = mapped_column(String(32), default="queued", index=True)
+    queue_sequence: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    idempotency_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    user_message_id: Mapped[str] = mapped_column(String(36), default=new_id, nullable=False)
+    checkpoint_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
     mode: Mapped[str] = mapped_column(String(32), default="normal")
     kind: Mapped[str] = mapped_column(String(16), default="async", index=True)
     delivery_status: Mapped[str] = mapped_column(
@@ -506,3 +521,6 @@ class Bm25State(Base):
 # Register phase-19 models after the common declarative base is defined.
 from app.models import workspace, workspace_skills  # noqa: E402,F401
 
+
+# Register phase 20 journals with shared metadata.
+from app.models import memory_updates as _memory_updates  # noqa: E402,F401

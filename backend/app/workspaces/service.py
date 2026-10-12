@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import HTTPException
 from sqlalchemy import select, text
 from app.config import settings
-from app.db import session_factory, session_scope
+from app.db import session_factory, session_scope, lease_session_factory
 from app.models.orm import Run, Paper, Upload, new_id, utcnow
 from app.models.workspace import (WorkspaceProject, WorkspaceVersion, WorkspaceMaterial,
     WorkspaceSource, WorkspaceCandidate, WorkspaceTaskAuthorization, WorkspaceOperation)
@@ -28,7 +28,7 @@ async def user_execution_lock(user_id: str):
     if user_id in _held.get():
         yield
         return
-    async with session_factory() as session:
+    async with lease_session_factory() as session:
         await session.execute(text("SELECT pg_advisory_lock(:key)"), {"key": lock_key(user_id)})
         token = _held.set(_held.get() | {user_id})
         try:
@@ -92,7 +92,13 @@ class WorkspaceService:
         return row
 
     async def log(self, session, project, kind, **details):
-        session.add(WorkspaceOperation(user_id=project.user_id, project_id=project.id, kind=kind, details=details))
+        operation = WorkspaceOperation(id=new_id(), user_id=project.user_id, project_id=project.id, kind=kind, details=details)
+        session.add(operation)
+        if kind in {"template", "manual_edit", "candidate_created", "candidate_accept", "candidate_accepted", "candidate_rejected", "restore"}:
+            from app.repositories.memory_updates import register_event
+            await register_event(session, user_id=project.user_id, project_id=project.id,
+                source_event_id=f"workspace:{operation.id}", sources={"kind": kind,
+                    "workspace_operation_id": operation.id, **details})
 
     async def new_version(self, session, project, files, reason, *, missing_facts=None, source_ids=None):
         row = WorkspaceVersion(id=new_id(), project_id=project.id, parent_id=project.current_version_id,
@@ -201,7 +207,8 @@ class WorkspaceService:
             await self.sources_valid(session, project_id, payload.source_ids)
             row = WorkspaceCandidate(id=new_id(), project_id=project_id, run_id=run_id, **payload.model_dump())
             session.add(row)
-            await self.log(session, project, "candidate_created", candidate_id=row.id)
+            await self.log(session, project, "candidate_created", candidate_id=row.id, run_id=run_id,
+                version_id=row.base_version_id, path=row.path)
             await session.flush()
             return serialize(row)
 
@@ -220,9 +227,12 @@ class WorkspaceService:
                 version = await self.new_version(session, project, {**base.files, row.path: row.content}, "candidate_accept",
                     missing_facts=list(dict.fromkeys([*base.missing_facts, *row.missing_facts])), source_ids=list(dict.fromkeys([*base.source_ids, *row.source_ids])))
                 result = serialize(version)
+                await self.log(session, project, "candidate_accepted", candidate_id=row.id,
+                    run_id=row.run_id, version_id=version.id, path=row.path)
             else:
                 result = {"id": row.id, "status": "rejected"}
-                await self.log(session, project, "candidate_rejected", candidate_id=row.id)
+                await self.log(session, project, "candidate_rejected", candidate_id=row.id, run_id=row.run_id,
+                    version_id=row.base_version_id, path=row.path)
             row.status = "accepted" if accept else "rejected"
         if accept:
             await self.sync_store(user_id, project_id)
