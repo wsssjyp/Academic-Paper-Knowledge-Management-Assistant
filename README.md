@@ -214,3 +214,12 @@ Starter 模板为 `ecust-public-2016-draft-v1`，依据学校2016年公开要求
 再按清单执行；保留论文项目、材料、技能、正文版本和独立用户资料。
 
 真实环境尚未迁移或清理。验收入口和已知限制见 [阶段 20 实施记录](docs/phases/phase-20.md)。
+
+## 阶段 21 集中图与 Run 生命周期
+
+Agent 主图、子图、只读历史图模板、Middleware 顺序和 Run 转移规则统一定义于
+`backend/app/agent/state/definitions.py`。Runtime 绑定实现，Run 状态通过锁定事务入口
+修改，并与生命周期 revision 和审计事件共同提交。非法状态冲突返回 HTTP 409。
+新会话图版本为 `agent-state-v1`，旧图不再执行；旧会话和项目笔记只能通过独立
+维护清单清理，普通启动不会清库。阶段实施与尚未执行的真实验收见
+[阶段 21 实施记录](docs/phases/phase-21.md)。
