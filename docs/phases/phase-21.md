@@ -76,6 +76,30 @@ MCP PostgreSQL 测试 3 项、真实模型/业务链路测试 5 项，以及 Win
 `docker compose -f deploy/compose.phase21-acceptance.yml config --quiet` 和
 `git diff --check` 均通过。未执行前端构建；本轮不修改前端。
 
+## 2026-10-14 后续最小回归与服务探测
+
+用户启动 Docker 后，执行状态机范围的定向回归：
+
+```powershell
+# backend 目录，使用同一隔离 Python 环境
+python -m pytest tests/test_phase21_graph.py tests/test_phase21_lifecycle.py tests/test_phase21_architecture.py tests/test_phase21_api.py -q -rs
+```
+
+结果：**207 passed，14.94 秒**；本轮该范围没有失败或跳过，不包含真实数据库测试。
+
+- Docker daemon 已可用，替代上文实施当时的不可用环境记录。
+- 现有 Redis 返回 `PONG`。
+- Qdrant `/healthz` 返回 HTTP 200，`/collections` 返回 `status=ok`、1 个 collection。
+  容器仍标为 unhealthy，健康检查日志显示调用 `curl` 失败，原因为镜像中没有该命令；
+  本轮仅探测，没有修改现有容器或用户的 Compose 配置。
+- 当前 Docker 容器中没有 Postgres。尝试通过隔离验收 Compose 启动
+  `postgres_phase21`，本机无 `postgres:16` 镜像，拉取进入分层下载但进度缓慢。
+  为保持最小测试范围，短等待后主动中止拉取命令，测试容器未就绪。
+  **6 项 PostgreSQL 16 验收尚未执行**，不能计为通过或 pytest 跳过。
+- Neo4j 不属于当前 Postgres 关系图谱运行链路，本轮未操作 Neo4j。
+
+本轮未迁移或清理应用数据，未执行模型/MCP/沙箱完整链路，阶段继续保持进行中。
+
 ## 有限审查与修复
 
 按规范完成两轮只读审查，各发现一项 P1，均做了定向修复：
