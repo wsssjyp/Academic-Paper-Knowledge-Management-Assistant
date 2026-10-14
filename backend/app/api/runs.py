@@ -11,6 +11,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from app.agent.state.definitions import RunTransitionConflict
 from app.agent.service import agent_service
 from app.auth import get_current_user
 from app.db import get_session, session_scope
@@ -157,6 +158,8 @@ async def create_run(
             raise HTTPException(status_code=503, detail="Agent runtime unavailable")
         try:
             await agent_service.run_manager.execute(run.id)
+        except RunTransitionConflict as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
         except Exception as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         async with session_scope() as refreshed:
@@ -245,7 +248,10 @@ async def cancel_run(
     await agent_service.initialize()
     if agent_service.run_manager is None:
         raise HTTPException(status_code=503, detail="Agent runtime unavailable")
-    await agent_service.run_manager.cancel(run_id)
+    try:
+        await agent_service.run_manager.cancel(run_id, user_id=current_user.id)
+    except RunTransitionConflict as exc:
+        raise HTTPException(409, str(exc)) from exc
     async with session_scope() as refreshed:
         loaded = await conversation_repository.get_run(refreshed, run_id)
     if loaded is None:

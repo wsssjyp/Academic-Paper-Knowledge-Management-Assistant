@@ -15,6 +15,8 @@ from app.models.orm import User, Thread, Run, ToolOperation, ToolApproval, Paper
 from app.models.paper import ParsedPaper, TagSet
 from app.repositories.paper import paper_repository
 from app.repositories.tool_operations import prepare_approval, decide_approvals
+from app.agent.state.definitions import RunEvent
+from app.agent.state.lifecycle import CheckpointObservation, initialize_run, transition_run
 from app.services.vector_store import vector_store
 from app.agent.mcp.client import MCPClientManager
 from app.agent.tools.capabilities import ToolContext, ToolRegistry
@@ -47,10 +49,14 @@ async def data():
     async with session_scope() as session:
         session.add(User(id=identifier))
         await session.flush()
-        session.add(Thread(id=identifier, user_id=identifier))
+        thread = Thread(id=identifier, user_id=identifier, next_run_sequence=2)
+        session.add(thread)
         await session.flush()
-        session.add(Run(id=identifier, thread_id=identifier, user_id=identifier,
-            status="running", mode="complex", input_json={"goal": "search and read paper"}))
+        run = Run(id=identifier, thread_id=identifier, user_id=identifier, queue_sequence=1,
+            lifecycle_revision=0, mode="complex", input_json={"goal": "search and read paper"}, state_json={})
+        session.add(run)
+        await initialize_run(session, thread, run)
+        await transition_run(session, identifier, RunEvent.CLAIM)
         await paper_repository.upsert_paper(session, paper)
         await paper_repository.replace_chunks(session, paper)
         await vector_store.index_paper(session, paper)
@@ -63,9 +69,18 @@ def context(identifier, call="c", **extra):
 
 async def approve(identifier, args, call="write"):
     await prepare_approval(identifier, identifier, call, "paper_relation_create", args.model_dump())
+    # Tool acceptance uses explicit deterministic Checkpoint observations; this
+    # helper does not claim real LangGraph resume acceptance.
+    async def observer(run):
+        return CheckpointObservation(run.id, f"cp:{call}", (f"approval:{call}",))
     async with session_scope() as session:
-        (await session.get(Run, identifier)).status = "waiting_for_approval"
-    await decide_approvals(identifier, {call: "approve"}, identifier)
+        await transition_run(session, identifier, RunEvent.WAIT_APPROVAL, observer=observer)
+        run = await session.get(Run, identifier)
+        run.checkpoint_id = f"cp:{call}"
+        run.state_json = {"interrupt": {"interrupt_id": f"approval:{call}", "type": "approval",
+            "tool_calls": [{"tool_call_id": call}]}}
+    await decide_approvals(identifier, {call: "approve"}, identifier, observer=observer,
+        expected_checkpoint_id=f"cp:{call}", expected_interrupt_id=f"approval:{call}")
 
 def relation_args(paper):
     return CONTRACTS["paper_relation_create"].args(relation_type="BELONGS_TO",

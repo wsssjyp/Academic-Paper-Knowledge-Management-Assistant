@@ -16,6 +16,8 @@ from app.mcp_tools import server
 from app.mcp_tools.contracts import ToolFailure
 from app.mcp_tools.security import operation_id
 from app.repositories.tool_operations import prepare_approval, decide_approvals
+from app.agent.state.definitions import RunEvent
+from app.agent.state.lifecycle import CheckpointObservation, initialize_run, transition_run
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.skipif(
     not os.environ.get("TEST_MCP_POSTGRES_URL"), reason="Dedicated Postgres integration DSN not configured")]
@@ -42,10 +44,14 @@ async def database(monkeypatch):
         async with scope() as session:
             session.add(User(id="u"))
             await session.flush()
-            session.add(Thread(id="t", user_id="u"))
+            thread = Thread(id="t", user_id="u", next_run_sequence=2)
+            session.add(thread)
             await session.flush()
-            session.add(Run(id="r", user_id="u", thread_id="t", status="running",
-                            mode="complex", input_json={"goal": "create relation"}))
+            run = Run(id="r", user_id="u", thread_id="t", queue_sequence=1,
+                      lifecycle_revision=0, mode="complex", input_json={"goal": "create relation"}, state_json={})
+            session.add(run)
+            await initialize_run(session, thread, run)
+            await transition_run(session, "r", RunEvent.CLAIM)
             session.add(Paper(paper_id="p", title="Acceptance fixture", filename="test.pdf",
                               dedup_key="test-p", file_hash="test-p"))
             session.add(Direction(name="d"))
@@ -62,11 +68,25 @@ CLAIMS = dict(run_id="r", execution_id="r", user_id="u", allowed_tools=["paper_r
 def meta(call="c"):
     return {"tool_call_id": call, "operation_id": operation_id("r", "r", call)}
 
+async def waiting(scope, call="c"):
+    # This suite tests SQL/MCP operations only; graph observations are an explicit
+    # deterministic protocol fixture, not a real Checkpoint acceptance claim.
+    async def observer(run):
+        return CheckpointObservation(run.id, f"cp:{call}", (f"approval:{call}",))
+    async with scope() as session:
+        await transition_run(session, "r", RunEvent.WAIT_APPROVAL, observer=observer)
+        run = await session.get(Run, "r")
+        run.checkpoint_id = f"cp:{call}"
+        run.state_json = {"interrupt": {"interrupt_id": f"approval:{call}", "type": "approval",
+            "tool_calls": [{"tool_call_id": call}]}}
+    return observer
+
+
 async def approve(scope, call="c"):
     await prepare_approval("r", "r", call, "paper_relation_create", ARGS)
-    async with scope() as session:
-        (await session.get(Run, "r")).status = "waiting_for_approval"
-    await decide_approvals("r", {call: "approve"}, "u")
+    observer = await waiting(scope, call)
+    await decide_approvals("r", {call: "approve"}, "u", observer=observer,
+        expected_checkpoint_id=f"cp:{call}", expected_interrupt_id=f"approval:{call}")
 
 async def test_concurrent_write_replay_and_parameter_binding(database):
     await approve(database)
@@ -94,9 +114,9 @@ async def test_concurrent_write_replay_and_parameter_binding(database):
 
 async def test_rejection_expiration_and_atomic_rollback(database, monkeypatch):
     await prepare_approval("r", "r", "c", "paper_relation_create", ARGS)
-    async with database() as session:
-        (await session.get(Run, "r")).status = "waiting_for_approval"
-    await decide_approvals("r", {"c": "reject"}, "u")
+    observer = await waiting(database)
+    await decide_approvals("r", {"c": "reject"}, "u", observer=observer,
+        expected_checkpoint_id="cp:c", expected_interrupt_id="approval:c")
     with pytest.raises(ToolFailure):
         await server.execute_tool("paper_relation_create", ARGS, CLAIMS, meta())
     await approve(database, "c2")

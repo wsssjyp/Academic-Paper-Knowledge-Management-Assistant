@@ -6,9 +6,8 @@ import json
 import logging
 import time
 from contextlib import AsyncExitStack
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
-from functools import partial
 from typing import Any, Protocol
 
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -19,7 +18,6 @@ from langchain_core.messages import (
     SystemMessage,
     ToolMessage,
 )
-from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
 from app.config import settings
@@ -27,7 +25,13 @@ from app.agent.tools.capabilities import ToolContext, ToolRegistry
 from app.agent.events import EventSink, InMemoryEventSink
 from app.agent.governance import Governance, Receipt, RunBudget
 from app.agent.llm import build_chat_model
-from app.agent.state import AgentState
+from app.agent.state import AgentState, GRAPH_VERSION
+from app.agent.state.compiler import compile_agent_graph
+from app.agent.state.types import ControlFacts, RouteFacts, CheckpointVersionFacts
+from app.agent.state.definitions import (
+    agent_control, invocation_control, can_resume, can_cancel,
+    termination_summary, final_status, require_current_checkpoint,
+)
 from app.schemas import FinalAnswer
 
 logger = logging.getLogger(__name__)
@@ -115,7 +119,8 @@ class AgentRuntime:
         events: EventSink | None = None,
         checkpointer: Any = None,
         store: Any = None,
-        middleware: list[Middleware] | None = None,
+        middleware: list[Middleware] | Mapping[str, Middleware] | None = None,
+        graph_kind: str = "subagent",
         allowed_tools: set[str] | None = None,
     ) -> None:
         self.model = model or build_chat_model()
@@ -124,6 +129,7 @@ class AgentRuntime:
         self.checkpointer = checkpointer
         self.store = store
         self.middleware = middleware or []
+        self.graph_kind = graph_kind
         self.allowed_tools = allowed_tools
         self._governance_by_run: dict[str, Governance] = {}
         self._run_threads: dict[str, str] = {}
@@ -131,54 +137,14 @@ class AgentRuntime:
         self.graph = self._compile()
 
     def _compile(self):
-        builder = StateGraph(AgentState)
-        builder.add_node("context", self._context_node)
-        builder.add_node("agent", self._agent_node)
-        builder.add_node("tools", self._tool_node)
-        builder.add_node("approval", self._approval_node)
-        builder.add_node("validate", self._validate_node)
-        builder.add_node("finalize", self._finalize_node)
-
-        previous = START
-        for index, middleware in enumerate(self.middleware):
-            node_name = f"before_{index}_{self._safe_name(middleware.name)}"
-            builder.add_node(
-                node_name,
-                partial(self._before_middleware_node, middleware),
-            )
-            builder.add_edge(previous, node_name)
-            previous = node_name
-        builder.add_edge(previous, "context")
-        builder.add_edge("context", "agent")
-        builder.add_conditional_edges(
-            "agent",
-            self._route_after_agent,
-            {
-                "approval": "approval",
-                "validate": "validate",
-                "agent": "agent",
-                "tools": "tools",
-            },
-        )
-        builder.add_edge("approval", "tools")
-        builder.add_conditional_edges("tools", self._route_after_agent,
-            {"approval": "approval", "validate": "validate", "agent": "agent", "tools": "tools"})
-
-        previous = "validate"
-        for index, middleware in enumerate(self.middleware):
-            node_name = f"after_{index}_{self._safe_name(middleware.name)}"
-            builder.add_node(
-                node_name,
-                partial(self._after_middleware_node, middleware),
-            )
-            builder.add_edge(previous, node_name)
-            previous = node_name
-        builder.add_edge(previous, "finalize")
-        builder.add_edge("finalize", END)
-        return builder.compile(
-            checkpointer=self.checkpointer,
-            store=self.store,
-            name="paper-assistant",
+        return compile_agent_graph(
+            kind=self.graph_kind,
+            handlers={"context": self._context_node, "agent": self._agent_node,
+                      "tools": self._tool_node, "approval": self._approval_node,
+                      "validate": self._validate_node, "finalize": self._finalize_node},
+            middleware=self.middleware, facts=self._routing_facts,
+            before=self._before_middleware_node, after=self._after_middleware_node,
+            checkpointer=self.checkpointer, store=self.store,
         )
 
     async def _context_node(self, state: AgentState) -> dict[str, Any]:
@@ -257,15 +223,22 @@ class AgentRuntime:
                 "signatures": list(governance.loop_detector._signatures)}
 
     async def _agent_node(self, state: AgentState) -> dict[str, Any]:
-        if state.get("final_answer") is not None:
-            return {}
         control = dict(state.get("control", {}))
-        if control.get("cancellation_requested"):
+        action = agent_control(ControlFacts(
+            final_answer=state.get("final_answer") is not None,
+            cancellation_requested=bool(control.get("cancellation_requested")),
+            needs_clarification=bool(control.get("needs_clarification")),
+            workspace_task=bool(control.get("task_type")),
+            task_authorized=bool(control.get("task_authorized")),
+        ))
+        if action == "already_answered":
+            return {}
+        if action == "cancelled":
             return {"final_answer": FinalAnswer(summary="运行已取消。").model_dump(),
                     "control": {**control, "status": "cancelled"}}
-        if control.get("needs_clarification"):
+        if action == "clarification":
             return {"final_answer": FinalAnswer(summary="请补充研究目标与约束条件。").model_dump()}
-        if control.get("task_type") and not control.get("task_authorized"):
+        if action == "unauthorized":
             return {"final_answer": FinalAnswer(summary="工作区任务未获授权，未执行命令。").model_dump()}
         governance = self._governance(state)
         governance.budget.iterations += 1
@@ -540,18 +513,19 @@ class AgentRuntime:
             "interrupt_type": "approval",
         }
 
-    def _route_after_agent(self, state: AgentState) -> str:
+    def _routing_facts(self, state: AgentState) -> RouteFacts:
+        """Collect registry facts; routing policy lives in definitions."""
         calls = list(state.get("pending_tool_calls") or [])
-        if calls:
-            actions = state.get("approval_actions", {})
-            for call in calls[int(state.get("tool_cursor", 0)):]:
-                spec = self.tools.get(str(call.get("name", "")))
-                if spec is not None and spec.requires_approval and str(call.get("id")) not in actions:
-                    return "approval"
-            return "tools"
-        if state.get("final_answer") is not None:
-            return "validate"
-        return "agent"
+        actions = state.get("approval_actions", {})
+        return RouteFacts(
+            pending_calls=bool(calls),
+            unresolved_approval=any(
+                spec is not None and spec.requires_approval and str(call.get("id")) not in actions
+                for call in calls[int(state.get("tool_cursor", 0)):]
+                for spec in [self.tools.get(str(call.get("name", "")))]
+            ),
+            final_answer=state.get("final_answer") is not None,
+        )
 
     async def _validate_node(self, state: AgentState) -> dict[str, Any]:
         final_answer = state.get("final_answer") or {}
@@ -595,7 +569,7 @@ class AgentRuntime:
 
     async def _finalize_node(self, state: AgentState) -> dict[str, Any]:
         updates: dict[str, Any] = {}
-        control = {**state.get("control", {}), "status": "completed"}
+        control = {**state.get("control", {}), "status": final_status(state.get("control", {}))}
         await self.events.emit(
             "run.completed",
             {
@@ -607,13 +581,6 @@ class AgentRuntime:
         )
         updates.update({"control": control})
         return updates
-
-    @staticmethod
-    def _safe_name(value: str) -> str:
-        return "".join(
-            character if character.isalnum() or character == "_" else "_"
-            for character in value
-        )[:48] or "middleware"
 
     async def invoke(
         self,
@@ -639,15 +606,21 @@ class AgentRuntime:
         config = self._config(thread_id, checkpoint_ns)
         if checkpoint_ns:
             config["configurable"]["__pregel_checkpointer"] = self.checkpointer
+        await self._check_checkpoint_version(config)
         previous = await self.graph.aget_state(config) if self.checkpointer else None
-        if previous and previous.values.get("control", {}).get("run_id") == run_id:
-            if previous.next:
-                if previous.interrupts:
-                    raise ValueError("Use the interruption resume endpoint")
-                return await self._invoke_graph(None, config)
-            if previous.values.get("final_answer") is not None:
-                return dict(previous.values)
-        if previous and previous.next:
+        action = invocation_control(ControlFacts(
+            same_run=bool(previous and previous.values.get("control", {}).get("run_id") == run_id),
+            pending=bool(previous and previous.next),
+            interrupted=bool(previous and previous.interrupts),
+            final_answer=bool(previous and previous.values.get("final_answer") is not None),
+        ))
+        if action == "require_resume":
+            raise ValueError("Use the interruption resume endpoint")
+        if action == "continue":
+            return await self._invoke_graph(None, config)
+        if action == "return_saved":
+            return dict(previous.values)
+        if action == "unfinished":
             raise ValueError("Conversation has an unfinished active task")
         messages = [HumanMessage(id=message_id or f"{run_id}:user", content=goal,
                     additional_kwargs={"run_id": run_id})]
@@ -687,8 +660,17 @@ class AgentRuntime:
 
     @staticmethod
     def _config(thread_id: str, checkpoint_ns: str = "") -> dict[str, Any]:
-        return {"configurable": {"thread_id": thread_id, "checkpoint_ns": checkpoint_ns, "graph_version": "phase20-v1"},
+        return {"configurable": {"thread_id": thread_id, "checkpoint_ns": checkpoint_ns, "graph_version": GRAPH_VERSION},
                 "recursion_limit": max(100, settings.agent_max_tool_calls * 3 + settings.agent_max_iterations * 3)}
+
+    async def _check_checkpoint_version(self, config: dict[str, Any]) -> None:
+        saved = await self.checkpointer.aget_tuple(config) if self.checkpointer else None
+        # Metadata belongs to the persisted checkpoint; caller configuration
+        # must never manufacture compatibility for legacy or unversioned data.
+        require_current_checkpoint(CheckpointVersionFacts(
+            exists=saved is not None,
+            graph_version=(saved.metadata or {}).get("graph_version") if saved else None,
+        ))
 
     async def _invoke_graph(self, value, config) -> dict[str, Any]:
         try:
@@ -706,8 +688,10 @@ class AgentRuntime:
         config = self._config(thread_id, checkpoint_ns)
         if checkpoint_ns:
             config["configurable"]["__pregel_checkpointer"] = self.checkpointer
+        await self._check_checkpoint_version(config)
         snapshot = await self.graph.aget_state(config)
-        if snapshot.values.get("control", {}).get("run_id") != run_id or not snapshot.interrupts:
+        if not can_resume(ControlFacts(same_run=snapshot.values.get("control", {}).get("run_id") == run_id,
+                                       interrupted=bool(snapshot.interrupts))):
             raise ValueError("Checkpoint does not match the interrupted run")
         return await self._invoke_graph(Command(resume=resume), config)
 
@@ -716,8 +700,9 @@ class AgentRuntime:
         if not thread_id:
             return
         config = self._config(thread_id)
+        await self._check_checkpoint_version(config)
         snapshot = await self.graph.aget_state(config)
-        if snapshot.values.get("control", {}).get("run_id") != run_id:
+        if not can_cancel(ControlFacts(same_run=snapshot.values.get("control", {}).get("run_id") == run_id)):
             return
         messages = snapshot.values.get("messages", [])
         paired = {m.tool_call_id for m in messages if isinstance(m, ToolMessage)}
@@ -726,7 +711,7 @@ class AgentRuntime:
                     additional_kwargs={"run_id": run_id})
                    for message in messages if isinstance(message, AIMessage)
                    for call in message.tool_calls if call["id"] not in paired]
-        summary = "运行已取消。" if status == "cancelled" else "任务执行失败，已停止。"
+        summary = termination_summary(status)
         repairs.append(AIMessage(id=f"{run_id}:answer", content=summary,
                                 additional_kwargs={"run_id": run_id}))
         await self.graph.aupdate_state(config, {"messages": repairs,

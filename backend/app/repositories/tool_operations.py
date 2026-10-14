@@ -5,11 +5,19 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.orm import ToolOperation, ToolApproval, Run, Thread
+from app.agent.state.lifecycle import lock_run, transition_run
+from app.agent.state.definitions import RunEvent, RunTransitionConflict
 from app.mcp_tools.contracts import CONTRACT_VERSION, ToolFailure
 from app.mcp_tools.security import argument_hash, operation_id
 
 async def require_run(session: AsyncSession, root_id: str, *, lock: bool = False, active: bool = True) -> Run:
-    run = await session.get(Run, root_id, with_for_update=lock)
+    if lock:
+        try:
+            _, run = await lock_run(session, root_id)
+        except RunTransitionConflict as exc:
+            raise ToolFailure("forbidden", "Execution is unavailable") from exc
+    else:
+        run = await session.get(Run, root_id)
     if run is None:
         raise ToolFailure("forbidden", "Execution is unavailable")
     thread = await session.get(Thread, run.thread_id)
@@ -47,23 +55,24 @@ async def prepare_approval(root_id: str, execution_id: str, call_id: str,
             session.add(ToolApproval(operation_id=operation.id, arguments_hash=operation.arguments_hash,
                                      expires_at=datetime.now(timezone.utc) + timedelta(hours=24)))
 
-async def decide_approvals(root_id: str, decisions: dict[str, str], user_id: str) -> None:
+async def decide_approvals(root_id: str, decisions: dict[str, str], user_id: str, *,
+                           observer=None, expected_checkpoint_id=None, expected_interrupt_id=None) -> None:
     from app.db import session_scope
     async with session_scope() as session:
         run = await require_run(session, root_id, lock=True)
         if run.user_id != user_id or run.status != "waiting_for_approval":
-            raise ToolFailure("invalid_approval", "Run is not waiting for your approval")
+            raise RunTransitionConflict("Run is not waiting for your approval")
         now = datetime.now(timezone.utc)
         for call_id, action in decisions.items():
             if action not in {"approve", "reject"}:
-                raise ToolFailure("invalid_approval", "Unknown approval decision")
+                raise RunTransitionConflict("Unknown approval decision")
             identifier = operation_id(root_id, root_id, call_id)
             operation = await session.get(ToolOperation, identifier, with_for_update=True)
             approval = await session.scalar(select(ToolApproval).where(ToolApproval.operation_id == identifier))
             if operation is None or approval is None or approval.arguments_hash != operation.arguments_hash:
-                raise ToolFailure("invalid_approval", "Approval is not bound to the pending operation")
+                raise RunTransitionConflict("Approval is not bound to the pending operation")
             if approval.status != "pending":
-                raise ToolFailure("invalid_approval", "Approval was already decided")
+                raise RunTransitionConflict("Approval was already decided")
             if approval.expires_at <= now:
                 # A new explicit decision starts a fresh approval validity window.
                 approval.expires_at = now + timedelta(hours=24)
@@ -72,7 +81,9 @@ async def decide_approvals(root_id: str, decisions: dict[str, str], user_id: str
             approval.decided_at = now
             if action == "reject":
                 operation.status = "rejected"
-        run.status = "running"
+        await session.flush()
+        await transition_run(session, root_id, RunEvent.RESUME_APPROVAL, user_id=user_id, observer=observer,
+            expected_checkpoint_id=expected_checkpoint_id, expected_interrupt_id=expected_interrupt_id)
 
 async def check_approval(session: AsyncSession, operation: ToolOperation) -> None:
     approval = await session.scalar(select(ToolApproval).where(ToolApproval.operation_id == operation.id))

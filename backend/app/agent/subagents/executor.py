@@ -29,6 +29,7 @@ class SubagentExecutor:
         child_run_id = str(uuid5(NAMESPACE_URL, f"{context.run_id}:{context.tool_call_id}:child"))
         namespace = f"subagent:{child_run_id}"
         child = AgentRuntime(
+            graph_kind="subagent",
             model=self.parent.model,
             tools=self.parent.tools,
             checkpointer=NamespaceSaver(self.parent.checkpointer, namespace),

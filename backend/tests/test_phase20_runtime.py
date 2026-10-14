@@ -125,7 +125,8 @@ async def test_delegation_inside_parent_keeps_child_namespace_and_history():
     assert result["final_answer"]["summary"] == "parent"
     assert len(result["subagents"]) == 1
     from app.agent.memory.history import HistoryReader
-    projection = await HistoryReader(saver).state("t", graph_version="phase20-v1")
+    from app.agent.state import GRAPH_VERSION
+    projection = await HistoryReader(saver).state("t", graph_version=GRAPH_VERSION)
     assert len(projection["subagents"]) == 1
     assert projection["subagents"][0]["messages"][-1]["content"] == final("child").content
 
@@ -191,6 +192,12 @@ async def test_delivery_and_memory_failure_preserve_completed_result(monkeypatch
         pass
     monkeypatch.setattr(module, "session_scope", sessions)
     monkeypatch.setattr(module.conversation_repository, "get_run_for_update", get)
+    async def transition(session, run_id, event, **kwargs):
+        from app.agent.state.definitions import RunEvent
+        assert event == RunEvent.COMPLETE
+        current.status = "completed"
+        return current
+    monkeypatch.setattr(module.conversation_repository, "transition_run", transition)
     monkeypatch.setattr(module.conversation_repository, "update_run", update)
     monkeypatch.setattr(notes_service, "reconcile_run", failed)
     manager = module.RunManager(AgentRuntime(model=Model(), tools=ToolRegistry(), checkpointer=InMemorySaver()))

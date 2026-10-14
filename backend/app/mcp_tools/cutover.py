@@ -5,6 +5,8 @@ from sqlalchemy import select
 from app.config import settings
 from app.db import session_scope, close_db
 from app.models.orm import Run
+from app.agent.state.lifecycle import transition_run
+from app.agent.state.definitions import RunEvent
 from app.repositories.events import event_repository
 
 async def cutover(*, workers_stopped: bool) -> int:
@@ -12,9 +14,9 @@ async def cutover(*, workers_stopped: bool) -> int:
         raise RuntimeError("Set ACCEPT_NEW_RUNS=false and stop old Workers before cutover")
     async with session_scope() as session:
         runs = (await session.execute(select(Run).where(Run.status.in_(
-            ["queued", "running", "waiting_for_approval", "waiting_for_input"])).with_for_update())).scalars().all()
+            ["queued", "running", "waiting_for_approval", "waiting_for_input"])))).scalars().all()
         for run in runs:
-            run.status = "interrupted"
+            await transition_run(session, run.id, RunEvent.MAINTENANCE_INTERRUPT)
             run.error = "MCP migration requires a new run"
             run.state_json = {**(run.state_json or {}), "mcp_cutover_requires_restart": True}
             await event_repository.append(session, run.id, "run.interrupted",

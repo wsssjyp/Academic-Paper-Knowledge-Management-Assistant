@@ -17,10 +17,11 @@ from deepagents import GeneralPurposeSubagentProfile, HarnessProfile, create_dee
 from deepagents.middleware.filesystem import FilesystemMiddleware
 from langchain_core.language_models.chat_models import BaseChatModel
 from langgraph.checkpoint.base import BaseCheckpointSaver
-from langgraph.graph import END, START, StateGraph
+from langgraph.graph import END, START
 from langgraph.graph.message import add_messages
 
 from app.agent.state import AgentState
+from app.agent.state.compiler import compile_history_graph
 from app.agent.memory.serialization import safe_value, serialize_interrupt, serialize_messages, serialize_task
 
 
@@ -104,12 +105,8 @@ class HistoryReader:
         names.discard(END)
         if not names:
             return deep_snapshot
-        builder = StateGraph(schema)
-        for name in sorted(names):
-            builder.add_node(name, _never_run)
-            builder.add_edge(START, name)
-            builder.add_edge(name, END)
-        compatibility = builder.compile(checkpointer=pinned)
+        compatibility = compile_history_graph(schema=schema, names=sorted(names),
+            handler=_never_run, checkpointer=pinned)
         snapshot = await compatibility.aget_state(config)
         # Custom graph names differ from DeepAgents' model/tool nodes. The
         # reconstructed graph also projects writes from those custom tasks.

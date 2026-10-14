@@ -9,7 +9,8 @@ import pytest
 from sqlalchemy import create_mock_engine
 from sqlalchemy.dialects import postgresql
 
-from app.models.orm import Run, Thread
+from app.models.orm import Run, Thread, Event
+from app.agent.state.definitions import GRAPH_VERSION
 from app.repositories.conversation import ConversationRepository
 
 
@@ -18,19 +19,38 @@ def result(value):
 
 
 def session_for(thread, run=None, results=()):
-    async def get(model, key):
-        if model is Thread:
-            return thread
-        if model is Run:
-            return run
-        return None
-    return SimpleNamespace(get=get, add=Mock(), flush=AsyncMock(),
-        execute=AsyncMock(side_effect=[result(item) for item in results]))
+    pending = list(results)
+    rows = {Run: run}
+    if run is not None and run.user_id is None:
+        run.user_id = thread.user_id
+    async def get(model, key, **kwargs):
+        return thread if model is Thread else rows.get(model)
+    def add(row):
+        if isinstance(row, Run):
+            rows[Run] = row
+            row.id = row.id or "generated-run"
+    async def execute(query):
+        sql = str(query)
+        if "tool_operations" in sql or "tool_approvals" in sql:
+            return SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: []))
+        if "runs" in sql and "FOR UPDATE" in sql:
+            return result(rows[Run])
+        return result(pending.pop(0) if pending else thread)
+    async def scalar(query):
+        sql = str(query)
+        if "max(" in sql:
+            return 0
+        if query.column_descriptions[0]["name"] == "thread_id":
+            return thread.id
+        candidate = pending.pop(0) if pending else None
+        return candidate.id if isinstance(candidate, Run) else candidate
+    return SimpleNamespace(get=get, scalar=AsyncMock(side_effect=scalar), add=Mock(side_effect=add),
+                           flush=AsyncMock(), execute=AsyncMock(side_effect=execute))
 
 
 def new_thread(**kwargs):
     return Thread(id="thread", user_id="user", project_id=None,
-        graph_version="phase20-v1", active_run_id=None, next_run_sequence=1, **kwargs)
+        graph_version=GRAPH_VERSION, active_run_id=None, next_run_sequence=1, **kwargs)
 
 
 @pytest.mark.asyncio
@@ -41,7 +61,9 @@ async def test_enqueue_allocates_sequence_and_stable_message_without_history_wri
     assert run.queue_sequence == 1 and thread.next_run_sequence == 2
     assert len(run.user_message_id) == 36
     assert run.input_json == {"goal": "first"}
-    assert session.add.call_count == 1 and session.add.call_args.args[0] is run
+    assert session.add.call_count == 2 and session.add.call_args_list[0].args[0] is run
+    assert isinstance(session.add.call_args_list[1].args[0], Event)
+    assert run.lifecycle_revision == 1
     assert "FOR UPDATE" in str(session.execute.call_args.args[0])
 
 
@@ -110,7 +132,7 @@ async def test_only_earliest_queue_entry_can_claim():
     thread = new_thread()
     run = Run(id="later", thread_id="thread", status="queued")
     first = Run(id="first", thread_id="thread", status="queued")
-    session = session_for(thread, run, [thread, None, first])
+    session = session_for(thread, run, [thread, first, None])
     assert not await ConversationRepository().claim_run(session, "later")
     assert thread.active_run_id is None
 
@@ -119,16 +141,16 @@ async def test_only_earliest_queue_entry_can_claim():
 async def test_undelivered_result_blocks_execution_even_without_active_marker():
     thread = new_thread()
     run = Run(id="next", thread_id="thread", status="queued")
-    session = session_for(thread, run, [thread, "undelivered"])
+    session = session_for(thread, run, [thread, run, "undelivered"])
     assert not await ConversationRepository().claim_run(session, "next")
-    assert session.execute.await_count == 2
+    assert session.scalar.await_count >= 3
 
 
 @pytest.mark.asyncio
 async def test_claim_and_release_only_own_active_identity():
     thread = new_thread()
     run = Run(id="first", thread_id="thread", status="queued")
-    session = session_for(thread, run, [thread, None, run, thread])
+    session = session_for(thread, run, [thread, run, None])
     repo = ConversationRepository()
     assert await repo.claim_run(session, "first")
     assert thread.active_run_id == "first"

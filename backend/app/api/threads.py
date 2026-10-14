@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user
 from app.db import get_session
+from app.agent.state.definitions import GRAPH_VERSION
 from app.models.orm import User
 from app.agent.resources import agent_resources
 if TYPE_CHECKING:
@@ -97,7 +98,7 @@ async def get_thread(
 
 
 async def _history_reader(thread) -> HistoryReader:
-    if thread.graph_version != "phase20-v1":
+    if thread.graph_version != GRAPH_VERSION:
         raise HTTPException(409, "Legacy conversation requires maintenance cleanup")
     from app.agent.memory.history import HistoryReader
     try:

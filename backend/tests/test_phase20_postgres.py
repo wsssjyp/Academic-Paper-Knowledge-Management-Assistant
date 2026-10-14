@@ -212,10 +212,19 @@ async def test_real_sql_idempotency_project_ownership_and_active_serialization(p
             await repo.create_run(session, thread_id=thread_id, user_id=other_user, goal="forbidden")
     async with db.session_scope() as session:
         assert await repo.claim_run(session, first_id)
-        await repo.update_run(session, first_id, status="waiting_for_input")
+        from app.agent.state.definitions import RunEvent
+        from app.agent.state.lifecycle import CheckpointObservation
+        async def observed(run):
+            return CheckpointObservation(run.id, "checkpoint", ("interrupt",))
+        await repo.transition_run(session, first_id, RunEvent.WAIT_INPUT, observer=observed)
+        await repo.update_run(session, first_id, checkpoint_id="checkpoint",
+            state={"interrupt": {"interrupt_id": "interrupt"}})
     async with db.session_scope() as session:
         assert not await repo.claim_run(session, second_id)
-        await repo.update_run(session, first_id, status="completed", delivery_status="pending")
+        await repo.transition_run(session, first_id, RunEvent.RESUME_INPUT, observer=observed,
+            user_id=user, expected_checkpoint_id="checkpoint", expected_interrupt_id="interrupt")
+        await repo.transition_run(session, first_id, RunEvent.COMPLETE, observer=observed)
+        await repo.update_run(session, first_id, delivery_status="pending")
         await repo.release_run(session, first_id)
     async with db.session_scope() as session:
         assert not await repo.claim_run(session, second_id)

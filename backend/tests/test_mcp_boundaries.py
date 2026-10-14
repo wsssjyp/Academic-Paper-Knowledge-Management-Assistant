@@ -142,6 +142,7 @@ async def test_child_inherits_only_parent_remote_read_tools(monkeypatch):
     class Child:
         def __init__(self, **kwargs):
             assert kwargs["allowed_tools"] == {"list_papers"}
+            assert kwargs["graph_kind"] == "subagent"
         async def invoke(self, **kwargs):
             observed.append(kwargs)
             return {"final_answer": {"summary": "done"}, "evidence": []}
@@ -151,7 +152,9 @@ async def test_child_inherits_only_parent_remote_read_tools(monkeypatch):
         ("paper_relation_create", True, False), ("delegate_subagent", False, True)]:
         registry.register(ToolSpec(name=name, description=name, args_schema=CONTRACTS["list_papers"].args,
             handler=AsyncMock(), remote=remote, read_only=read_only))
-    worker = executor.SubagentExecutor(SimpleNamespace(model=None, tools=registry))
+    from langgraph.checkpoint.memory import InMemorySaver
+    worker = executor.SubagentExecutor(SimpleNamespace(model=None, tools=registry,
+        checkpointer=InMemorySaver(), store=None, events=None))
     context = ToolContext(run_id="r", tool_call_id="c", user_id="u", allowed_tools=[tool.name for tool in registry.list()])
     for _ in range(2):
         await worker.run(executor.SubagentArgs(goal="analyse papers"), context)
@@ -162,8 +165,9 @@ def test_concurrent_runs_have_separate_event_sinks(monkeypatch):
     from app.agent.runtime import run_manager
     monkeypatch.setattr(run_manager, "AgentRuntime", lambda **kwargs: SimpleNamespace(**kwargs))
     base = SimpleNamespace(model=None, tools=None, checkpointer=None, store=None,
-        middleware=[], allowed_tools=None)
+        middleware=[], allowed_tools=None, graph_kind="main")
     manager = run_manager.RunManager(base)
     assert manager._runtime_for("a").events.run_id == "a"
     assert manager._runtime_for("b").events.run_id == "b"
+    assert manager._runtime_for("a").graph_kind == "main"
     assert manager._runtime_for("a") is not manager._runtime_for("b")

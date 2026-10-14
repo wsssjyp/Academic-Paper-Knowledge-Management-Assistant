@@ -51,18 +51,19 @@ class AgentService:
         register_workspace_tools(registry)
         memory_service = MemoryService(self.resources.store)
         self.runtime = AgentRuntime(
+            graph_kind="main",
             tools=registry,
             checkpointer=self.resources.checkpointer,
             store=self.resources.store,
-            middleware=[
-                ThreadDataMiddleware(),
-                WorkspaceTaskMiddleware(),
-                UploadsMiddleware(),
-                MemoryMiddleware(memory_service),
-                MemoryUpdateMiddleware(notes_service),
-                ClarificationMiddleware(),
-                TodoMiddleware(),
-            ],
+            middleware={
+                "thread_data": ThreadDataMiddleware(),
+                "workspace_task": WorkspaceTaskMiddleware(),
+                "uploads": UploadsMiddleware(),
+                "memory": MemoryMiddleware(memory_service),
+                "memory_update": MemoryUpdateMiddleware(notes_service),
+                "clarification": ClarificationMiddleware(),
+                "todo": TodoMiddleware(),
+            },
         )
         register_subagent_tool(registry, SubagentExecutor(self.runtime))
         self.run_manager = RunManager(self.runtime)

@@ -20,6 +20,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.config import settings
+from app.agent.state.definitions import GRAPH_VERSION
 
 APP_SCHEMA = settings.postgres_schema
 
@@ -105,7 +106,7 @@ class Thread(Base):
         String(36), ForeignKey(f"{APP_SCHEMA}.workspace_projects.id", ondelete="RESTRICT"),
         nullable=True, index=True,
     )
-    graph_version: Mapped[str] = mapped_column(String(40), default="phase20-v1", nullable=False)
+    graph_version: Mapped[str] = mapped_column(String(40), default=GRAPH_VERSION, nullable=False)
     active_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     next_run_sequence: Mapped[int] = mapped_column(BigInteger, default=1, nullable=False)
     metadata_json: Mapped[dict[str, Any]] = mapped_column(
@@ -172,6 +173,7 @@ class Run(Base):
         index=True,
     )
     status: Mapped[str] = mapped_column(String(32), default="queued", index=True)
+    lifecycle_revision: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     queue_sequence: Mapped[int] = mapped_column(BigInteger, nullable=False)
     idempotency_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
     user_message_id: Mapped[str] = mapped_column(String(36), default=new_id, nullable=False)

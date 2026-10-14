@@ -1,0 +1,32 @@
+# Isolated local acceptance; never extends or clears the application database.
+# docker compose -f deploy/compose.phase21-acceptance.yml up -d --wait
+# PHASE21_POSTGRES_TEST_URL=postgresql+asyncpg://phase21_test:phase21_test@127.0.0.1:25432/phase21_test
+name: paper-phase21-acceptance
+services:
+  postgres_phase21:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: phase21_test
+      POSTGRES_PASSWORD: phase21_test
+      POSTGRES_DB: phase21_test
+    ports:
+      - "127.0.0.1:25432:5432"
+    volumes:
+      - phase21_test_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phase21_test -d phase21_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  redis_phase21:
+    image: redis:7
+    ports:
+      - "127.0.0.1:26379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+volumes:
+  phase21_test_postgres:

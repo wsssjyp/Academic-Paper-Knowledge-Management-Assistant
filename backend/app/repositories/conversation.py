@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.orm import Message, Run, Thread, User, new_id, utcnow
 from app.models.workspace import WorkspaceProject
+from app.agent.state.definitions import GRAPH_VERSION, RunEvent
+from app.agent.state.lifecycle import initialize_run, transition_run, lock_run
 
 
 class ConversationRepository:
@@ -44,7 +46,7 @@ class ConversationRepository:
             title=title[:300],
             metadata_json=metadata or {},
             project_id=project_id,
-            graph_version="phase20-v1",
+            graph_version=GRAPH_VERSION,
             next_run_sequence=1,
         )
         session.add(thread)
@@ -59,7 +61,7 @@ class ConversationRepository:
             raise ValueError("Project not found")
 
     async def get_thread_for_update(self, session: AsyncSession, thread_id: str) -> Thread | None:
-        result = await session.execute(select(Thread).where(Thread.id == thread_id).with_for_update())
+        result = await session.execute(select(Thread).where(Thread.id == thread_id).with_for_update().execution_options(populate_existing=True))
         return result.scalar_one_or_none()
 
     async def get_thread(
@@ -149,7 +151,7 @@ class ConversationRepository:
         thread = await self.get_thread_for_update(session, thread_id)
         if thread is None or thread.user_id != user_id:
             raise ValueError("Thread not found")
-        if thread.graph_version != "phase20-v1":
+        if thread.graph_version != GRAPH_VERSION:
             raise ValueError("Legacy conversation requires maintenance cleanup")
         request_input = {**(input_scope or {}), "goal": goal}
         project_id = request_input.get("project_id") or thread.project_id
@@ -181,7 +183,7 @@ class ConversationRepository:
         run = Run(
             thread_id=thread_id,
             user_id=user_id,
-            status="queued",
+            lifecycle_revision=0,
             mode=mode,
             kind=kind,
             delivery_status="pending",
@@ -193,7 +195,7 @@ class ConversationRepository:
             user_message_id=new_id(),
         )
         session.add(run)
-        await session.flush()
+        await initialize_run(session, thread, run)
         return run
 
     async def next_queued_run(self, session: AsyncSession, thread_id: str) -> Run | None:
@@ -202,31 +204,22 @@ class ConversationRepository:
         ).order_by(Run.queue_sequence.asc()).limit(1))
         return result.scalar_one_or_none()
 
-    async def claim_run(self, session: AsyncSession, run_id: str) -> bool:
+    async def claim_run(self, session: AsyncSession, run_id: str, *, observer=None) -> bool:
+        from app.agent.state.definitions import RunAdmissionUnavailable
         run = await self.get_run(session, run_id)
         if run is None:
             return False
-        thread = await self.get_thread_for_update(session, run.thread_id)
-        if thread is None or thread.graph_version != "phase20-v1":
+        try:
+            await transition_run(session, run_id,
+                RunEvent.CONTINUE if run.status == "running" else RunEvent.CLAIM,
+                observer=observer)
+        except RunAdmissionUnavailable:
             return False
-        # The durable active identity survives approval/information interrupts.
-        if thread.active_run_id:
-            return thread.active_run_id == run.id and run.status in {"queued", "running"}
-        if run.status != "queued":
-            return False
-        blocker = await session.execute(select(Run.id).where(
-            Run.thread_id == thread.id,
-            ((Run.status.in_(("running", "waiting_for_approval", "waiting_for_input")))
-             | ((Run.status == "completed") & (Run.delivery_status != "delivered"))),
-        ).limit(1))
-        if blocker.scalar_one_or_none() is not None:
-            return False
-        first = await self.next_queued_run(session, thread.id)
-        if first is None or first.id != run.id:
-            return False
-        thread.active_run_id = run.id
-        await session.flush()
         return True
+
+    async def transition_run(self, session: AsyncSession, run_id: str, event: RunEvent | str,
+                             **kwargs) -> Run:
+        return await transition_run(session, run_id, event, **kwargs)
 
     async def release_run(self, session: AsyncSession, run_id: str) -> None:
         run = await self.get_run(session, run_id)
@@ -245,10 +238,11 @@ class ConversationRepository:
         session: AsyncSession,
         run_id: str,
     ) -> Run | None:
-        result = await session.execute(
-            select(Run).where(Run.id == run_id).with_for_update()
-        )
-        return result.scalar_one_or_none()
+        try:
+            _, run = await lock_run(session, run_id)
+            return run
+        except ValueError:
+            return None
 
     async def get_run_for_user(
         self,
@@ -266,7 +260,6 @@ class ConversationRepository:
         session: AsyncSession,
         run_id: str,
         *,
-        status: str | None = None,
         output: dict[str, Any] | None = None,
         state: dict[str, Any] | None = None,
         error: str | None = None,
@@ -279,8 +272,6 @@ class ConversationRepository:
         run = await session.get(Run, run_id)
         if run is None:
             return None
-        if status is not None:
-            run.status = status
         if output is not None:
             run.output_json = output
         if state is not None:
@@ -308,7 +299,9 @@ class ConversationRepository:
     ) -> list[Run]:
         result = await session.execute(
             select(Run)
+            .join(Thread, Thread.id == Run.thread_id)
             .where(
+                Thread.graph_version == GRAPH_VERSION,
                 Run.status == "completed",
                 Run.delivery_status != "delivered",
             )
