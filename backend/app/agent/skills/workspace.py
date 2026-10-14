@@ -60,6 +60,9 @@ def inspect_skill_zip(data: bytes) -> tuple[dict[str, Any], dict[str, bytes]]:
         if len(entries) > settings.workspace_skill_max_files:
             raise ValueError("Too many skill files")
         for entry in entries:
+            # ZipInfo can normalize separators or truncate NULs; validate the
+            # original member name before trusting its normalized filename.
+            _child(Path("skill-check"), entry.orig_filename.rstrip("/"))
             name = entry.filename.rstrip("/")
             _child(Path("skill-check"), name)
             mode = entry.external_attr >> 16
