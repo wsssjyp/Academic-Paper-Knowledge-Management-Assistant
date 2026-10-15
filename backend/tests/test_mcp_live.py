@@ -8,6 +8,7 @@ from uuid import uuid4
 import httpx
 import pytest
 import pytest_asyncio
+from openai import AsyncOpenAI
 from sqlalchemy import select, func
 from app.config import settings
 from app.db import session_scope, close_db
@@ -35,7 +36,18 @@ def event_loop_policy():
     return asyncio.DefaultEventLoopPolicy()
 
 @pytest_asyncio.fixture
-async def data():
+async def live_embedding_client(monkeypatch):
+    # Real requests need more than the SDK's default 5-second connect budget on
+    # this acceptance network. Keep pools scoped to each test's event loop.
+    async with AsyncOpenAI(api_key=settings.resolved_embedding_api_key,
+            base_url=settings.resolved_embedding_base_url,
+            timeout=httpx.Timeout(60, connect=30)) as client:
+        monkeypatch.setattr(vector_store, "_embedding_client", client)
+        yield client
+
+
+@pytest_asyncio.fixture
+async def data(live_embedding_client):
     assert settings.postgres_url.endswith("/mcp_acceptance"), "Use the dedicated acceptance DB"
     assert settings.qdrant_collection.startswith("mcp_acceptance"), "Use an isolated vector collection"
     await close_db()
@@ -230,19 +242,28 @@ async def test_live_redis_roundtrip_and_sse_reconnect_ownership(data):
     async with session_scope() as session:
         session.add(User(id=other))
         await session.flush()
-        session.add(Run(id=other, user_id=identifier, thread_id=identifier, status="completed"))
-        (await session.get(Run, identifier)).status = "completed"
+        # Synthetic terminal Run used only for SSE isolation; keep its queue
+        # fields consistent with the current schema, without executing it.
+        session.add(Run(id=other, user_id=identifier, thread_id=identifier,
+                        queue_sequence=2, status="completed", delivery_status="delivered"))
+        (await session.get(Thread, identifier)).next_run_sequence = 3
+        run = await session.get(Run, identifier)
+        run.status, run.delivery_status = "completed", "delivered"
         owner_token = await issue_session(session, user_id=identifier)
         other_token = await issue_session(session, user_id=other)
     await asyncio.gather(DatabaseEventSink(identifier).emit("acceptance.first", {}),
                          DatabaseEventSink(other).emit("acceptance.other", {}))
+    async with session_scope() as session:
+        resume_seq = await session.scalar(select(Event.seq).where(
+            Event.run_id == identifier, Event.type == "acceptance.first"))
+    assert resume_seq is not None
     await DatabaseEventSink(identifier).emit("acceptance.second", {})
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://acceptance") as client:
         client.cookies.set(settings.auth_cookie_name, owner_token)
         path = f"/api/v2/runs/{identifier}/events/stream"
-        response = await client.get(path, params={"after_seq": 1})
+        response = await asyncio.wait_for(client.get(path, params={"after_seq": resume_seq}), 10)
         assert response.status_code == 200
         assert "acceptance.second" in response.text and "run.terminal" in response.text
         assert "acceptance.first" not in response.text and "acceptance.other" not in response.text
         client.cookies.set(settings.auth_cookie_name, other_token)
-        assert (await client.get(path)).status_code == 404
+        assert (await asyncio.wait_for(client.get(path), 10)).status_code == 404
