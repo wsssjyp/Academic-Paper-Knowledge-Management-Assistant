@@ -22,7 +22,6 @@ dependencies = [
     "redis>=5.2.0",
     "langgraph>=1.0.0",
     "langgraph-checkpoint-postgres>=3.0.0",
-    "langgraph-store-postgres>=0.2.0",
     "langchain>=1.0.0",
     "langchain-openai>=1.0.0",
     "mcp==1.27.0",
