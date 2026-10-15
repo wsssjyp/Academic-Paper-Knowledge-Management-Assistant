@@ -23,6 +23,7 @@ from importlib.metadata import version
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 from types import SimpleNamespace
 from uuid import uuid4
@@ -38,6 +39,13 @@ pytestmark = [pytest.mark.integration, pytest.mark.skipif(
     reason="PHASE20_POSTGRES_TEST_URL unset: real PostgreSQL acceptance NOT executed",
 )]
 BACKEND = Path(__file__).parents[1]
+
+
+@pytest.fixture(scope="module")
+def event_loop_policy():
+    if os.name == "nt":
+        return asyncio.WindowsSelectorEventLoopPolicy()
+    return asyncio.DefaultEventLoopPolicy()
 
 
 def guarded_url(raw: str):
@@ -66,15 +74,13 @@ async def migrate(db, target):
     env = {**os.environ, "POSTGRES_URL": db.url, "POSTGRES_SCHEMA": db.app_schema,
         "LANGGRAPH_SCHEMA": db.graph_schema, "PHASE20_MIGRATION_TARGET": target,
         "PYTHONIOENCODING": "utf-8"}
-    process = await asyncio.create_subprocess_exec(sys.executable, "-c", script,
-        cwd=str(BACKEND), env=env, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
     try:
-        output, _ = await asyncio.wait_for(process.communicate(), timeout=90)
-    except TimeoutError:
-        process.kill()
-        await process.communicate()
-        raise AssertionError("Alembic acceptance migration exceeded 90 seconds")
-    diagnostic = output.decode("utf-8", errors="replace")
+        process = await asyncio.to_thread(subprocess.run, [sys.executable, "-c", script],
+            cwd=str(BACKEND), env=env, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, timeout=90)
+    except subprocess.TimeoutExpired as exc:
+        raise AssertionError("Alembic acceptance migration exceeded 90 seconds") from exc
+    diagnostic = process.stdout.decode("utf-8", errors="replace")
     password = make_url(db.url).password
     if password:
         diagnostic = diagnostic.replace(password, "<redacted>")
@@ -148,11 +154,11 @@ async def postgres(isolated_db, monkeypatch):
         yield db
 
 
-@pytest.mark.parametrize("upgrade_path", ["empty_to_head", "0007_to_0009"])
+@pytest.mark.parametrize("upgrade_path", ["empty_to_head", "0007_to_head"])
 @pytest.mark.asyncio
 async def test_real_alembic_upgrade_paths(isolated_db, upgrade_path):
     db = isolated_db
-    if upgrade_path == "0007_to_0009":
+    if upgrade_path == "0007_to_head":
         await migrate(db, "0007_workspace_skills")
         async with db.engine.connect() as connection:
             old = set(await connection.scalars(text("SELECT column_name FROM information_schema.columns WHERE table_schema=:schema AND table_name='threads'"), {"schema": db.app_schema}))
@@ -160,7 +166,10 @@ async def test_real_alembic_upgrade_paths(isolated_db, upgrade_path):
     await migrate(db, "head")
     async with db.engine.connect() as connection:
         revision = await connection.scalar(text(f'SELECT version_num FROM "{db.app_schema}".alembic_version'))
-        assert revision == "0009_memory_updates"
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
+        expected_head = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini"))).get_current_head()
+        assert revision == expected_head
         columns = set(await connection.scalars(text("SELECT column_name FROM information_schema.columns WHERE table_schema=:schema AND table_name='threads'"), {"schema": db.app_schema}))
         assert {"project_id", "graph_version", "active_run_id", "next_run_sequence"} <= columns
         tables = set(await connection.scalars(text("SELECT table_name FROM information_schema.tables WHERE table_schema=:schema"), {"schema": db.app_schema}))

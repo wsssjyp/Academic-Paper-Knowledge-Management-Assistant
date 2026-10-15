@@ -12,6 +12,7 @@ from contextlib import asynccontextmanager
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 from types import SimpleNamespace
 from uuid import uuid4
@@ -46,17 +47,15 @@ async def migrate(db):
         "    return original(*args, **kwargs)", "context.configure = configure",
         "command.upgrade(Config('alembic.ini'), 'head')",
     ])
-    process = await asyncio.create_subprocess_exec(sys.executable, "-c", script,
-        cwd=str(Path(__file__).parents[1]), env={**os.environ, "POSTGRES_URL": db.url,
-            "POSTGRES_SCHEMA": db.schema, "LANGGRAPH_SCHEMA": db.graph_schema,
-            "PYTHONIOENCODING": "utf-8"}, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT)
     try:
-        output, _ = await asyncio.wait_for(process.communicate(), 90)
-    except TimeoutError:
-        process.kill()
-        await process.communicate()
-        raise AssertionError("Phase 21 migration exceeded 90 seconds")
-    diagnostic = output.decode("utf-8", errors="replace")
+        process = await asyncio.to_thread(subprocess.run, [sys.executable, "-c", script],
+            cwd=str(Path(__file__).parents[1]), env={**os.environ, "POSTGRES_URL": db.url,
+                "POSTGRES_SCHEMA": db.schema, "LANGGRAPH_SCHEMA": db.graph_schema,
+                "PYTHONIOENCODING": "utf-8"}, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, timeout=90)
+    except subprocess.TimeoutExpired as exc:
+        raise AssertionError("Phase 21 migration exceeded 90 seconds") from exc
+    diagnostic = process.stdout.decode("utf-8", errors="replace")
     password = make_url(db.url).password
     if password:
         diagnostic = diagnostic.replace(password, "<redacted>")
