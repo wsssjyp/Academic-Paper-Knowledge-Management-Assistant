@@ -1,8 +1,24 @@
 # 阶段 18 — 内部 MCP Server 实施记录
 
-日期：2026-10-10。最新验收：2026-10-11。
-状态：实现、回归与部分真实验收已落地，目标版本及容器部署验收待完成。
+日期：2026-10-10。最新补验收：2026-10-15。
+状态：实现、回归与 PostgreSQL 16 事务验收已落地，完整容器部署及进程故障验收待完成。
 规划：[phase-18](../plans/phase-18.md)。不满足阶段完成标准，AGENTS.md 保持进行中。
+
+## 2026-10-15 补验收
+
+真实 PostgreSQL 16.15 的 3 项 MCP 持久幂等/审批/回滚测试通过。
+真实 HTTP MCP、9 个工具、Embedding/混合检索/arXiv、模型 Run/Postgres Checkpoint、
+Redis/SSE 的 5 个场景分别通过（首次前 4 项通过，SSE 夹具更新后单独通过）。
+测试 Embedding 连接上限设为 30 秒以适应本机网络，生产 SDK 默认预算未修改。
+该数据库由隔离 Ubuntu 测试容器安装，不代表原 Dockerfile 或完整 Compose 已通过。
+完整结果、复现命令及剩余范围见 [阶段 18–21 测试记录](../testing/phase-18-21-2026-10-15.md)。
+以下 2026-10-11 环境和待办为历史记录，PostgreSQL 16 事务缺口以本次结果补齐；阶段仍进行中。
+
+补测全新镜像安装时发现多余的 `langgraph-store-postgres>=0.2.0` 依赖，已移除；
+官方 `langgraph-checkpoint-postgres` 同时提供 Store。临时 Dockerfile 仅更换 APT/PyPI
+镜像源后，依赖安装和应用 wheel 构建成功，但 Docker 最后解包镜像报只读文件系统，
+Windows C 盘可用空间检查为 0.00 GB。未启动验收 Compose，未验证该新镜像中的新版
+依赖兼容性；也未重启 Docker 或清理用户文件。完整容器部署仍未通过。
 
 ## 实际完成
 

@@ -223,9 +223,12 @@ python -m pytest tests/test_phase21_postgres.py -q -rs
 ```
 
 该测试只使用隔离验收数据库和随机 schema，不能指向应用数据库。
-截至 2026-10-14，阶段 21 综合定向回归记录为 **344 passed、22 skipped**；
-真实 PostgreSQL 16、模型／业务链路及维护清理等尚未验收。
-离线通过不能替代真实验收，跳过项目与完整命令见 [阶段 21 实施记录](docs/phases/phase-21.md)。
+2026-10-15 补验收：定向回归 **344 passed、1 skipped**，新增技能/沙箱适配器/Linux runner
+**87 passed**，真实 PostgreSQL 16.15 验收 **21 passed**。前端类型、构建及 6 项模拟 API
+浏览器回归通过；真实 MCP/模型/Redis/SSE 的 5 个场景分别通过。完整部署、OpenSandbox
+Server、维护清理等仍待完成；范围与复现命令见
+[阶段 18–21 测试记录](docs/testing/phase-18-21-2026-10-15.md)。
+本机容器补验收目前受 C 盘空间耗尽、Docker 镜像解包文件系统只读阻塞。
 
 ## 项目阶段
 
@@ -233,10 +236,10 @@ python -m pytest tests/test_phase21_postgres.py -q -rs
 
 | 阶段 | 当前状态与待验收事项 | 文档 |
 | --- | --- | --- |
-| 18 内部 MCP | 进行中；真实协议和部分链路已验证，Postgres 16、完整容器部署及故障演练待完成 | [计划](docs/plans/phase-18.md) · [实施记录](docs/phases/phase-18.md) |
-| 19 写作工作区与沙箱 | 进行中；代码已落地，真实环境与学校模板验收待完成 | [计划](docs/plans/phase-19.md) · [实施记录](docs/phases/phase-19.md) |
-| 20 会话与工作笔记 | 进行中；离线后端与前端回归已通过，真实持久化／恢复和维护切换待完成 | [计划](docs/plans/phase-20.md) · [实施记录](docs/phases/phase-20.md) |
-| 21 集中状态机 | 进行中；集中图与事务转移入口已落地，真实 PostgreSQL 16 和本地维护清理待完成 | [计划](docs/plans/phase-21.md) · [实施记录](docs/phases/phase-21.md) |
+| 18 内部 MCP | 进行中；真实协议与 PostgreSQL 16 事务已验证，完整容器部署及进程故障演练待完成 | [计划](docs/plans/phase-18.md) · [实施记录](docs/phases/phase-18.md) |
+| 19 写作工作区与沙箱 | 进行中；版本数据库、技能、Linux runner 已验证，完整 Server 链路与学校模板待验收 | [计划](docs/plans/phase-19.md) · [实施记录](docs/phases/phase-19.md) |
+| 20 会话与工作笔记 | 进行中；真实 Checkpoint/Store 定向验收已通过，进程恢复和维护切换待完成 | [计划](docs/plans/phase-20.md) · [实施记录](docs/phases/phase-20.md) |
+| 21 集中状态机 | 进行中；真实 PostgreSQL 16 状态/审计事务验收已通过，本地维护清理待完成 | [计划](docs/plans/phase-21.md) · [实施记录](docs/phases/phase-21.md) |
 
 ## 阶段 19 论文写作工作区
 
@@ -249,7 +252,8 @@ OpenSandbox 离线执行能力。
 OpenSandbox Server 固定 1.1.1，控制面默认 `http://127.0.0.1:8090`，与业务后端分开安装。
 后端 `SANDBOX_STORAGE_ROOT` 与 Server 的存储白名单必须指向同一真实绝对路径；
 `WORKSPACE_STORAGE_DIR` 位于该目录下的 `projects`。不要把工作区目录设置为临时 artifact 目录。
-工作区相关迁移为 `0006_workspaces`、`0007_workspace_skills`；真实环境迁移与验收仍待完成。
+工作区相关迁移为 `0006_workspaces`、`0007_workspace_skills`；隔离 PostgreSQL 16 迁移与
+版本验收已通过，应用环境迁移及完整写作链路仍待完成。
 
 用户技能 ZIP 根目录须有包含 `name`、`description` YAML frontmatter 的 `SKILL.md`；
 可选 `manifest.json` 指定 `version`、`entry` 和 `requires`（预装依赖名称列表）。
