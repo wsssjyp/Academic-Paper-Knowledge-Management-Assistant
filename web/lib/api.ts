@@ -1,4 +1,6 @@
 import type {
+  ProjectDraft,
+  DraftImport,
   ApprovalDecision,
   AuthUser,
   GraphResponse,
@@ -179,6 +181,18 @@ export const api = {
     if (!file.version_id) throw new Error("请先加载项目基础版本后保存。");
     return request<WorkspaceVersion>(`/workspaces/${encodeURIComponent(id)}/files`, { method: "PUT", body: JSON.stringify({ path: file.path, content: file.content, base_version_id: file.version_id }) });
   },
+  getProjectDraft: (id: string) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft`),
+  saveProjectDraft: (id: string, payload: { base_revision: number; files: Record<string, string>; main_file: string; assets?: ProjectDraft["assets"]; candidate_ids?: string[] }) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft`, { method: "PUT", body: JSON.stringify(payload) }),
+  acceptProjectDraft: (id: string, baseRevision: number, baseVersionId: string | null) => request<{ version_id: string; draft: ProjectDraft }>(`/workspaces/${encodeURIComponent(id)}/draft/accept`, { method: "POST", body: JSON.stringify({ base_revision: baseRevision, base_version_id: baseVersionId }) }),
+  rebaseProjectDraft: (id: string, baseRevision: number) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft/rebase`, { method: "POST", body: JSON.stringify({ base_revision: baseRevision }) }),
+  discardProjectDraft: (id: string, baseRevision: number) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft/discard`, { method: "POST", body: JSON.stringify({ base_revision: baseRevision }) }),
+  mergeDraftCandidate: (id: string, baseRevision: number, candidateId: string) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft/merge-candidate`, { method: "POST", body: JSON.stringify({ base_revision: baseRevision, candidate_id: candidateId }) }),
+  getDraftRevision: (id: string, revision: number) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft/revisions/${revision}`),
+  previewDraftImport: (id: string, files: File[]) => { const body = new FormData(); for (const file of files) body.append("files", file, file.webkitRelativePath || file.name); return request<DraftImport>(`/workspaces/${encodeURIComponent(id)}/draft/imports`, { method: "POST", body }); },
+  confirmDraftImport: (id: string, importId: string, payload: { base_revision: number; main_file: string; overwrite: boolean }) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft/imports/${encodeURIComponent(importId)}/confirm`, { method: "POST", body: JSON.stringify(payload) }),
+  createCompilation: (id: string, payload: { draft_revision: number; main_file: string; idempotency_key: string; thread_id?: string }) => request<Run>(`/workspaces/${encodeURIComponent(id)}/compilations`, { method: "POST", body: JSON.stringify(payload) }),
+  latestCompilation: (id: string) => request<{ latest: Run | null; last_successful: Run | null }>(`/workspaces/${encodeURIComponent(id)}/compilations/latest`),
+  getCompilation: (id: string, runId: string) => request<Run>(`/workspaces/${encodeURIComponent(id)}/compilations/${encodeURIComponent(runId)}`),
   listWorkspaceMaterials: (id: string) => request<WorkspaceMaterial[]>(`/workspaces/${encodeURIComponent(id)}/materials`),
   uploadWorkspaceMaterial: (id: string, file: File) => {
     const body = new FormData(); body.append("file", file);

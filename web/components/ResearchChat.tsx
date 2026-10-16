@@ -1,0 +1,782 @@
+"use client";
+
+import {
+  Bot,
+  Check,
+  Download,
+  Plus,
+  RotateCcw,
+  Send,
+  X,
+} from "lucide-react";
+import {
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import { api, isUnauthorizedError } from "@/lib/api";
+import Link from "next/link";
+import { AnswerCards, messageText } from "@/components/ChatAnswer";
+import Markdown from "@/components/Markdown";
+import ResearchTimeline from "@/components/ResearchTimeline";
+import WorkNotesPanel from "@/components/WorkNotesPanel";
+import type {
+  ApprovalDecision,
+  InterruptToolCall,
+  Message,
+  Run,
+  RunEvent,
+  RunInterrupt,
+  RunKind,
+  Thread,
+  WorkspaceRunOptions,
+  WorkspaceProject,
+  WorkspaceMaterial,
+  Paper,
+  ResearchOptions,
+  ThreadState,
+} from "@/lib/types";
+
+type DecisionMap = Record<string, "approve" | "reject">;
+type InterruptKind = "approval" | "information_request" | "workspace_authorization";
+const workspaceOperationLabels: Record<string, string> = {
+  read_project_inputs: "读取项目材料",
+  execute_offline_commands: "执行离线分析命令",
+  write_task_candidates: "生成本次任务候选修改",
+  compile_and_export: "编译与导出产物",
+};
+
+function isRunTerminal(run: Run | null): boolean {
+  if (!run) return false;
+  return (
+    ["failed", "cancelled"].includes(run.status) ||
+    (run.done && run.delivered)
+  );
+}
+
+function getInterruptKind(
+  interrupt: RunInterrupt | undefined,
+): InterruptKind | null {
+  if (!interrupt) return null;
+  if (interrupt.type === "workspace_authorization") return "workspace_authorization";
+  if (
+    interrupt.type === "information_request" ||
+    interrupt.tool_name === "request_additional_info"
+  ) {
+    return "information_request";
+  }
+  if (interrupt.type === "approval") return "approval";
+  if (interrupt.tool_calls?.length || interrupt.tool_call_id) {
+    return "approval";
+  }
+  return null;
+}
+
+function getInterruptToolCalls(
+  interrupt: RunInterrupt | undefined,
+): InterruptToolCall[] {
+  if (!interrupt) return [];
+  if (interrupt.tool_calls?.length) {
+    return interrupt.tool_calls.filter(
+      (toolCall) => toolCall.tool_call_id && toolCall.tool_name,
+    );
+  }
+  if (interrupt.tool_call_id && interrupt.tool_name) {
+    return [
+      {
+        tool_call_id: interrupt.tool_call_id,
+        tool_name: interrupt.tool_name,
+        arguments: interrupt.arguments ?? {},
+      },
+    ];
+  }
+  return [];
+}
+
+function interruptSignature(interrupt: RunInterrupt | undefined): string {
+  if (!interrupt) return "";
+  return JSON.stringify({
+    type: interrupt.type,
+    interrupt_id: interrupt.interrupt_id,
+    tool_name: interrupt.tool_name,
+    tool_call_id: interrupt.tool_call_id,
+    tool_calls: getInterruptToolCalls(interrupt),
+  });
+}
+
+export default function ResearchChat({ projectId: pinnedProjectId, embedded = false, beforeSend, onWorkspaceEvent }: { projectId?: string; embedded?: boolean; beforeSend?: () => Promise<WorkspaceRunOptions>; onWorkspaceEvent?: () => void }) {
+  const [threads, setThreads] = useState<Thread[]>([]);
+  const [projects, setProjects] = useState<WorkspaceProject[]>([]);
+  const [newProjectId, setNewProjectId] = useState("");
+  const [threadState, setThreadState] = useState<ThreadState | null>(null);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [historyCheckpoint, setHistoryCheckpoint] = useState<string | null>(null);
+  const [historyUpdated, setHistoryUpdated] = useState(false);
+  const [threadId, setThreadId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [goal, setGoal] = useState("");
+  const [mode, setMode] = useState("normal");
+  const runKind: RunKind = "async";
+  const [run, setRun] = useState<Run | null>(null);
+  const [events, setEvents] = useState<RunEvent[]>([]);
+  const [historicalEvents, setHistoricalEvents] = useState<Record<string, RunEvent[]>>({});
+  const [decisions, setDecisions] = useState<DecisionMap>({});
+  const [information, setInformation] = useState("");
+  const [busy, setBusy] = useState(false);
+  const workspaceOptions: WorkspaceRunOptions = {};
+  const [error, setError] = useState<string | null>(null);
+  const threadIdRef = useRef<string | null>(null);
+  const messageScrollRef = useRef<HTMLDivElement | null>(null);
+  const followMessages = useRef(true);
+  const historyScrollAnchor = useRef<{ height: number; top: number } | null>(null);
+  const historyPinned = useRef(false);
+  const historyRequest = useRef(0);
+  const stateRequest = useRef(0);
+  const pendingRequest = useRef<{ fingerprint: string; key: string } | null>(null);
+  const draftDirty = false;
+  const [archived, setArchived] = useState(false);
+  const [projectName, setProjectName] = useState("");
+  const [leftOpen, setLeftOpen] = useState(false);
+  const [rightOpen, setRightOpen] = useState(false);
+  const [rightTab, setRightTab] = useState("sources");
+  const [papers, setPapers] = useState<Paper[]>([]);
+  const [materials, setMaterials] = useState<WorkspaceMaterial[]>([]);
+  const [researchOptions, setResearchOptions] = useState<ResearchOptions>({ allow_external_search: false, retrieval_top_k: 5, selected_paper_ids: [], selected_material_ids: [] });
+  const lastEventSeq = useRef<Record<string, number>>({});
+  const [notesDirty, setNotesDirty] = useState(false);
+  const currentThread = threads.find((item) => item.id === threadId);
+  const readOnly = !!currentThread?.archived_at;
+  const fixedProjectId = threads.find((item) => item.id === threadId)?.project_id ?? null;
+
+  useEffect(() => { if (pinnedProjectId) setNewProjectId(pinnedProjectId); }, [pinnedProjectId]);
+
+  useEffect(() => {
+    threadIdRef.current = threadId;
+  }, [threadId]);
+
+  const handleError = useCallback((loadError: unknown, fallback: string) => {
+    if (isUnauthorizedError(loadError)) {
+      setThreads([]);
+      setThreadId(null);
+      setMessages([]);
+      setRun(null);
+      setEvents([]);
+      setDecisions({});
+      setInformation("");
+      setError("请先登录后再继续。");
+      return;
+    }
+    setError(loadError instanceof Error ? loadError.message : fallback);
+  }, []);
+
+  const loadThreads = useCallback(async () => {
+    try {
+      const all = await api.listThreads(archived);
+      const loaded = pinnedProjectId ? all.filter((thread) => thread.project_id === pinnedProjectId) : all;
+      setThreads(loaded);
+      setThreadId((current) => {
+        if (current && loaded.some((thread) => thread.id === current)) {
+          return current;
+        }
+        return loaded[0]?.id ?? null;
+      });
+      setError(null);
+    } catch (loadError) {
+      handleError(loadError, "加载失败");
+    }
+  }, [handleError, archived, pinnedProjectId]);
+
+  const loadMessages = useCallback(
+    async (id: string, force = false) => {
+      if (force) { followMessages.current = true; historyScrollAnchor.current = null; }
+      if (historyPinned.current && !force) { setHistoryUpdated(true); return; }
+      const requestId = ++historyRequest.current;
+      try {
+        const loaded = await api.listMessages(id, undefined, true);
+        if (threadIdRef.current === id && requestId === historyRequest.current) {
+          if (historyPinned.current && !force) { setHistoryUpdated(true); return; }
+          historyPinned.current = false;
+          setMessages(loaded.messages);
+          setNextCursor(loaded.next_cursor);
+          setHistoryCheckpoint(loaded.checkpoint_id);
+          setHistoryUpdated(false);
+        }
+      } catch (loadError) {
+        if (threadIdRef.current === id) {
+          handleError(loadError, "加载消息失败");
+        }
+      }
+    },
+    [handleError],
+  );
+
+  const loadState = useCallback(async (id: string) => {
+    const requestId = ++stateRequest.current;
+    try {
+      const loaded = await api.getThreadState(id);
+      if (threadIdRef.current !== id || requestId !== stateRequest.current) return;
+      setThreadState(loaded);
+      setRun((current) => loaded.active_run ?? (current?.thread_id === id ? current : loaded.delivery?.[0] ?? null));
+    } catch (cause) { if (threadIdRef.current === id) handleError(cause, "加载会话状态失败"); }
+  }, [handleError]);
+
+  async function loadMore() {
+    if (!threadId || !nextCursor) return;
+    const id = threadId;
+    const snapshotRequest = historyRequest.current;
+    try {
+      const loaded = await api.listMessages(id, nextCursor);
+      if (threadIdRef.current !== id || snapshotRequest !== historyRequest.current) return;
+      if (loaded.checkpoint_id !== historyCheckpoint) throw new Error("历史快照已变化，请重新加载历史。");
+      const viewport = messageScrollRef.current;
+      if (viewport) historyScrollAnchor.current = { height: viewport.scrollHeight, top: viewport.scrollTop };
+      historyPinned.current = true;
+      setMessages((current) => [...new Map([...loaded.messages, ...current].map((item) => [item.id, item])).values()]);
+      setNextCursor(loaded.next_cursor);
+    } catch (cause) { handleError(cause, "历史分页失败"); }
+  }
+
+  useEffect(() => {
+    void loadThreads();
+    void api.listPapers().then(setPapers).catch((cause) => handleError(cause, "加载论文失败"));
+    void api.listWorkspaces().then(setProjects).catch((cause) => handleError(cause, "加载论文项目失败"));
+  }, [loadThreads]);
+
+  useEffect(() => {
+    setMaterials([]);
+    setResearchOptions((current) => ({ ...current, selected_paper_ids: [], selected_material_ids: [] }));
+    if (!fixedProjectId) return;
+    let live = true;
+    void api.listWorkspaceMaterials(fixedProjectId).then((loaded) => { if (live) setMaterials(loaded); }).catch((cause) => { if (live) handleError(cause, "加载项目材料失败"); });
+    return () => { live = false; };
+  }, [fixedProjectId, threadId, handleError]);
+
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => { if (notesDirty) event.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [notesDirty]);
+
+  useEffect(() => {
+    if (!threadId) {
+      setRun(null); setEvents([]); setNotesDirty(false);
+      setMessages([]);
+      return;
+    }
+    setMessages([]); setRun(null); setEvents([]); setHistoricalEvents({}); setNotesDirty(false);
+    followMessages.current = true; historyScrollAnchor.current = null;
+    setThreadState(null); setNextCursor(null); setHistoryCheckpoint(null); historyPinned.current = false;
+    void loadMessages(threadId, true);
+    void loadState(threadId);
+    const timer = window.setInterval(() => void loadState(threadId), 3000);
+    return () => window.clearInterval(timer);
+  }, [threadId, loadMessages, loadState, onWorkspaceEvent]);
+
+  useEffect(() => {
+    if (!run || isRunTerminal(run)) return;
+
+    const runId = run.id;
+    const activeThreadId = run.thread_id;
+    let cancelled = false;
+    let timer: number | undefined;
+    let delay = 800;
+
+    const poll = async () => {
+      try {
+        const [nextRun, nextEvents] = await Promise.all([
+          api.getRun(runId),
+          api.listRunEvents(runId),
+        ]);
+        if (cancelled || threadIdRef.current !== activeThreadId) return;
+
+        setRun((current) => (current?.id === runId ? nextRun : current));
+        setEvents((current) => [...new Map([...current, ...nextEvents].map((item) => [`${item.run_id}:${item.seq}`, item])).values()].sort((a, b) => a.seq - b.seq));
+        if (nextEvents.some((item) => item.seq > (lastEventSeq.current[runId] ?? 0) && (item.type.startsWith("workspace.") || (item.type === "tool.finished" && ["candidate", "compile"].includes(String(item.payload.action)))))) onWorkspaceEvent?.();
+        for (const item of nextEvents) lastEventSeq.current[runId] = Math.max(lastEventSeq.current[runId] ?? 0, item.seq);
+        void loadState(activeThreadId);
+
+        if (isRunTerminal(nextRun)) {
+          void loadMessages(activeThreadId);
+          void loadThreads();
+          return;
+        }
+
+        delay = Math.min(Math.round(delay * 1.6), 10_000);
+        timer = window.setTimeout(() => void poll(), delay);
+      } catch (pollError) {
+        if (cancelled || threadIdRef.current !== activeThreadId) return;
+        handleError(pollError, "轮询失败");
+        if (!isUnauthorizedError(pollError)) {
+          delay = Math.min(Math.round(delay * 1.6), 10_000);
+          timer = window.setTimeout(() => void poll(), delay);
+        }
+      }
+    };
+
+    timer = window.setTimeout(() => void poll(), delay);
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
+    };
+  }, [
+    run?.id,
+    run?.status,
+    run?.done,
+    run?.delivered,
+    loadMessages,
+    loadState,
+    handleError,
+    onWorkspaceEvent,
+  ]);
+
+  useEffect(() => {
+    if (!run || isRunTerminal(run) || run.status === "queued") return;
+    const id = run.thread_id;
+    const source = new EventSource(api.runStreamUrl(run.id, lastEventSeq.current[run.id] ?? 0), { withCredentials: true });
+    const reread = () => { if (threadIdRef.current === id) { void loadState(id); void loadMessages(id); } };
+    const onEvent = (event: Event) => {
+      try {
+        const item = JSON.parse((event as MessageEvent).data) as RunEvent;
+        if (threadIdRef.current !== id || !item.seq) return;
+        lastEventSeq.current[item.run_id] = Math.max(lastEventSeq.current[item.run_id] ?? 0, item.seq);
+        setEvents((current) => [...new Map([...current, item].map((entry) => [`${entry.run_id}:${entry.seq}`, entry])).values()].sort((a, b) => a.seq - b.seq));
+        if (item.type.startsWith("workspace.") || (item.type === "tool.finished" && ["candidate", "compile"].includes(String(item.payload.action)))) onWorkspaceEvent?.();
+        if (!item.type.startsWith("answer.")) reread();
+      } catch { /* Persistent state polling also handles malformed stream frames. */ }
+    };
+    source.onopen = reread;
+    source.onerror = reread;
+    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "tool.started", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
+    source.addEventListener("run.terminal", () => { reread(); void loadThreads(); source.close(); });
+    return () => source.close();
+  }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState, onWorkspaceEvent]);
+
+  const stateInterrupt = threadState?.interrupts?.[0];
+  const interrupt = stateInterrupt?.value ?? run?.state.interrupt;
+  const interruptKind = getInterruptKind(interrupt);
+  const pendingToolCalls = useMemo(
+    () => getInterruptToolCalls(interrupt),
+    [interrupt],
+  );
+  const currentInterruptKey = run
+    ? `${run.id}:${interruptSignature(interrupt)}`
+    : null;
+
+  useEffect(() => {
+    setDecisions({});
+    setInformation("");
+  }, [currentInterruptKey]);
+
+  async function createThread() {
+    if (!newProjectId) { setError("新会话必须选择固定论文项目，请先创建或选择项目。"); return; }
+    if ((draftDirty || notesDirty) && !window.confirm("正文或工作笔记尚未保存，是否切换会话？")) return;
+    try {
+      const thread = await api.createThread("Untitled thread", newProjectId);
+      setThreads((current) => [thread, ...current]);
+      threadIdRef.current = thread.id;
+      setThreadId(thread.id);
+      setLeftOpen(false);
+      setMessages([]);
+      setRun(null);
+      setEvents([]);
+      setError(null);
+    } catch (createError) {
+      handleError(createError, "创建失败");
+    }
+  }
+
+  function selectThread(id: string) {
+    if (id === threadId) return;
+    if ((draftDirty || notesDirty) && !window.confirm("正文或工作笔记尚未保存，是否切换会话？")) return;
+    threadIdRef.current = id;
+    setThreadId(id);
+    setLeftOpen(false);
+    setMessages([]);
+    setRun(null);
+    setEvents([]);
+    setDecisions({});
+    setInformation("");
+    setError(null);
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!threadId || !goal.trim() || readOnly) return;
+    if (!fixedProjectId) { setError("该会话尚未绑定论文项目，请创建绑定项目的新会话。"); return; }
+    if (workspaceOptions.task_type && !workspaceOptions.target_path?.trim()) {
+      setError("请填写本次任务的目标文件。");
+      return;
+    }
+    const range = workspaceOptions.target_range;
+    if (range && (!Number.isInteger(range.start_line) || !Number.isInteger(range.end_line) || range.start_line < 1 || range.end_line < range.start_line)) {
+      setError("请填写有效的起始行和结束行，结束行不得小于起始行。");
+      return;
+    }
+    setBusy(true);
+    try {
+      const savedOptions = beforeSend ? await beforeSend() : {};
+      const fingerprint = JSON.stringify({ savedOptions, threadId, goal: goal.trim(), mode, runKind, workspaceOptions, researchOptions });
+      if (pendingRequest.current?.fingerprint !== fingerprint) pendingRequest.current = { fingerprint, key: crypto.randomUUID() };
+      const created = await api.createRun(
+        threadId,
+        goal.trim(),
+        mode,
+        runKind,
+        { ...workspaceOptions, ...savedOptions, ...(savedOptions.task_type === "writing" ? { attachment_ids: [...researchOptions.selected_material_ids] } : {}), research_options: { ...researchOptions }, project_id: fixedProjectId, idempotency_key: pendingRequest.current.key },
+      );
+      if (threadIdRef.current !== threadId) return;
+      pendingRequest.current = null;
+      setRun((current) => created.status === "queued" && current && !isRunTerminal(current) ? current : created);
+      if (created.status !== "queued") setEvents([]);
+      setGoal("");
+      await loadMessages(threadId);
+      await loadState(threadId);
+      void loadThreads();
+      setError(null);
+    } catch (runError) {
+      handleError(runError, "运行失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function setDecision(
+    toolCallId: string,
+    action: "approve" | "reject",
+  ) {
+    setDecisions((current) => ({ ...current, [toolCallId]: action }));
+  }
+
+  function resumeBinding() {
+    const interruptId = stateInterrupt?.id;
+    const checkpointId = threadState?.checkpoint_id;
+    if (!interruptId || !checkpointId || threadState?.active_run?.id !== run?.id) throw new Error("中断状态已变化，请刷新会话状态后再提交。");
+    return { interrupt_id: interruptId, checkpoint_id: checkpointId };
+  }
+
+  async function submitApproval() {
+    if (!run || pendingToolCalls.length === 0) return;
+    const payloadDecisions: ApprovalDecision[] = [];
+    for (const toolCall of pendingToolCalls) {
+      const action = decisions[toolCall.tool_call_id];
+      if (!action) {
+        setError("请为每个待审批动作选择批准或拒绝。");
+        return;
+      }
+      payloadDecisions.push({
+        tool_call_id: toolCall.tool_call_id,
+        action,
+      });
+    }
+
+    setBusy(true);
+    try {
+      setRun(
+        await api.resumeRun(run.id, {
+          type: "approval",
+          ...resumeBinding(),
+          decisions: payloadDecisions,
+        }),
+      );
+      setError(null);
+      if (threadId) await loadState(threadId);
+    } catch (decisionError) {
+      handleError(decisionError, "审批提交失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitInformation() {
+    if (!run || !information.trim()) return;
+    setBusy(true);
+    try {
+      setRun(
+        await api.resumeRun(run.id, {
+          type: "information_request",
+          ...resumeBinding(),
+          information: information.trim(),
+        }),
+      );
+      setInformation("");
+      if (threadId) await loadState(threadId);
+      setError(null);
+    } catch (informationError) {
+      handleError(informationError, "补充信息提交失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function authorizeWorkspace(approved: boolean) {
+    if (!run) return;
+    setBusy(true);
+    try {
+      setRun(await api.resumeRun(run.id, { ...resumeBinding(), type: "workspace_authorization", approved }));
+      if (threadId) await loadState(threadId);
+      setError(null);
+    } catch (authorizationError) {
+      handleError(authorizationError, "任务授权提交失败");
+    } finally { setBusy(false); }
+  }
+
+  async function cancel() {
+    if (!run) return;
+    try {
+      setRun(await api.cancelRun(run.id));
+      setError(null);
+    } catch (cancelError) {
+      handleError(cancelError, "取消失败");
+    }
+  }
+
+  async function retry() {
+    if (!run) return;
+    setBusy(true);
+    try {
+      setRun(await api.retryRun(run.id));
+      setEvents([]);
+      setError(null);
+    } catch (retryError) {
+      handleError(retryError, "重试失败");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createProject() {
+    if (!projectName.trim()) return;
+    setBusy(true);
+    try { const project = await api.createWorkspace(projectName.trim()); setProjects((current) => [project, ...current]); setNewProjectId(project.id); setProjectName(""); setError(null); }
+    catch (cause) { handleError(cause, "创建项目失败"); } finally { setBusy(false); }
+  }
+
+  async function updateThread(updates: { title?: string; archived?: boolean }) {
+    if (!threadId) return;
+    if (updates.archived !== undefined && notesDirty && !window.confirm("工作笔记尚未保存，是否切换会话？")) return;
+    try { await api.updateThread(threadId, updates); await loadThreads(); setError(null); }
+    catch (cause) { handleError(cause, "更新会话失败"); }
+  }
+
+  function toggleSelection(kind: "selected_paper_ids" | "selected_material_ids", id: string) {
+    setResearchOptions((current) => ({ ...current, [kind]: current[kind].includes(id) ? current[kind].filter((item) => item !== id) : [...current[kind], id] }));
+  }
+
+  async function uploadMaterial(file?: File) {
+    if (!file || !fixedProjectId || readOnly) return;
+    const projectId = fixedProjectId;
+    setBusy(true);
+    try { const material = await api.uploadWorkspaceMaterial(projectId, file); if (projectId === threads.find((item) => item.id === threadIdRef.current)?.project_id) { setMaterials((current) => [material, ...current]); setResearchOptions((current) => ({ ...current, selected_material_ids: [...current.selected_material_ids, material.id] })); } setError(null); }
+    catch (cause) { handleError(cause, "材料上传失败"); } finally { setBusy(false); }
+  }
+
+  const streamDrafts = useMemo(() => {
+    const drafts = new Map<string, { id: string; generation: string; text: string; aborted: boolean }>();
+    for (const event of events) {
+      if (event.payload.run_id && event.payload.run_id !== run?.id) continue;
+      const { message_id, generation_id, offset, text } = event.payload;
+      if (typeof message_id !== "string" || typeof generation_id !== "string") continue;
+      if (event.type === "answer.started") drafts.set(message_id, { id: message_id, generation: generation_id, text: "", aborted: false });
+      const draft = drafts.get(message_id);
+      if (!draft || draft.generation !== generation_id) continue;
+      if (event.type === "answer.delta" && typeof text === "string" && typeof offset === "number") {
+        const length = Array.from(draft.text).length;
+        if (offset <= length) draft.text += Array.from(text).slice(length - offset).join("");
+      }
+      if (event.type === "answer.aborted") draft.aborted = true;
+    }
+    return [...drafts.values()].filter((draft) => draft.text && !messages.some((message) => message.id === draft.id && message.answer));
+  }, [events, messages, run?.id]);
+
+  useEffect(() => {
+    let live = true;
+    const ids = [...new Set(messages.map((message) => message.metadata?.run_id).filter((id): id is string => typeof id === "string" && !(id in historicalEvents)))];
+    void Promise.allSettled(ids.map(async (id) => {
+      const loaded = await api.listRunEvents(id);
+      if (live) setHistoricalEvents((current) => ({ ...current, [id]: loaded }));
+    }));
+    return () => { live = false; };
+  }, [messages, run?.id]);
+
+  const processMessages = messages.filter((message) => message.role === "tool" || !!message.tool_calls?.length);
+  const visibleMessages = messages.filter((message) => ["human", "user"].includes(message.role) || (["assistant", "ai"].includes(message.role) && !message.tool_calls?.length && (!!message.answer || !!messageText(message).trim())));
+
+  useEffect(() => {
+    const viewport = messageScrollRef.current;
+    if (!viewport) return;
+    const anchor = historyScrollAnchor.current;
+    if (anchor) {
+      viewport.scrollTop = anchor.top + viewport.scrollHeight - anchor.height;
+      historyScrollAnchor.current = null;
+    } else if (followMessages.current && !historyPinned.current) {
+      viewport.scrollTop = viewport.scrollHeight;
+    }
+  }, [messages, events, currentInterruptKey]);
+
+  return <main className={`relative flex ${embedded ? "h-full" : "h-[calc(100dvh-65px)]"} min-h-0 overflow-hidden bg-slate-50`}>
+    {(leftOpen || rightOpen) && <button aria-label="关闭抽屉遮罩" className="absolute inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => { setLeftOpen(false); if (!notesDirty || window.confirm("工作笔记尚未保存，是否收起面板？")) setRightOpen(false); }} />}
+    {!embedded && <aside aria-label="项目与会话" className={`${leftOpen ? "flex" : "hidden"} absolute inset-y-0 left-0 z-40 w-72 shrink-0 flex-col border-r border-slate-200 bg-white lg:static lg:z-auto lg:flex lg:w-64`}>
+      <div className="border-b p-4"><div className="flex items-center justify-between"><h2 className="font-semibold">研究会话</h2><button className="lg:hidden" aria-label="关闭会话列表" onClick={() => setLeftOpen(false)}><X size={18} /></button></div>
+        <label className="mt-4 block text-xs text-slate-500">新会话的固定项目<select aria-label="新会话项目" value={newProjectId} onChange={(event) => setNewProjectId(event.target.value)} className="mt-1 w-full rounded-lg border p-2 text-sm"><option value="">选择论文项目</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
+        <details className="mt-2 text-xs text-slate-600"><summary className="cursor-pointer">创建论文项目</summary><div className="mt-2 flex gap-1"><input aria-label="新项目名称" value={projectName} onChange={(event) => setProjectName(event.target.value)} className="min-w-0 flex-1 rounded border px-2" placeholder="项目名称" /><button onClick={() => void createProject()} disabled={busy || !projectName.trim()} className="rounded border px-2 py-2">创建项目</button></div></details>
+        <button aria-label="新建会话" onClick={() => void createThread()} disabled={busy || !newProjectId} className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-teal-700 py-2 text-sm text-white disabled:opacity-50"><Plus size={16} />新建会话</button>
+      </div>
+      <div className="flex gap-2 px-4 py-3 text-xs"><button className={!archived ? "font-semibold text-teal-800" : "text-slate-500"} onClick={() => { if (!notesDirty || window.confirm("工作笔记尚未保存，是否切换会话列表？")) setArchived(false); }}>会话</button><button className={archived ? "font-semibold text-teal-800" : "text-slate-500"} onClick={() => { if (!notesDirty || window.confirm("工作笔记尚未保存，是否切换会话列表？")) setArchived(true); }}>已归档</button></div>
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2">{threads.map((thread) => <button key={thread.id} onClick={() => selectThread(thread.id)} className={`w-full rounded-lg px-3 py-3 text-left text-sm ${thread.id === threadId ? "bg-teal-50 text-teal-900" : "hover:bg-slate-50"}`}><p className="truncate font-medium">{thread.title === "Untitled thread" ? "新研究对话" : thread.title}</p><p className="mt-1 truncate text-xs text-slate-400">{projects.find((project) => project.id === thread.project_id)?.name ?? "未绑定项目"} · {new Date(thread.updated_at).toLocaleDateString()}</p></button>)}{threads.length === 0 && <p className="p-3 text-sm text-slate-400">{archived ? "没有归档会话" : "还没有研究会话"}</p>}</div>
+    </aside>}
+    <section className="flex min-w-0 flex-1 flex-col bg-white" aria-label="研究对话">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-4 py-3"><div className="flex min-w-0 items-center gap-2"><button className="rounded border px-2 py-1 text-xs lg:hidden" onClick={() => { setLeftOpen(true); setRightOpen(false); }}>会话列表</button><div className="min-w-0">{embedded && <div className="mb-2 flex gap-2"><select aria-label="项目研究会话" className="max-w-40 rounded border p-1 text-xs" value={threadId ?? ""} onChange={(event) => selectThread(event.target.value)}><option value="">选择会话</option>{threads.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><button type="button" className="shrink-0 text-xs text-teal-800" onClick={() => void createThread()}>新建会话</button></div>}<h1 className="truncate font-semibold">{currentThread?.title === "Untitled thread" ? "新研究对话" : currentThread?.title ?? "研究对话"}</h1><p className="mt-0.5 truncate text-xs text-slate-400">{projects.find((project) => project.id === fixedProjectId)?.name ?? "选择项目，开始研究"}{readOnly ? " · 已归档，只读" : run && !isRunTerminal(run) ? " · 研究进行中" : ""}</p></div></div><div className="flex shrink-0 gap-2 text-xs">
+        {currentThread && <details className="relative"><summary className="cursor-pointer rounded border px-2 py-1">会话管理</summary><div className="absolute right-0 z-20 mt-2 w-36 rounded-lg border bg-white p-2 shadow-lg">{!readOnly && <button className="w-full rounded p-2 text-left hover:bg-slate-50" onClick={() => { const title = window.prompt("会话名称", currentThread.title); if (title?.trim()) void updateThread({ title: title.trim() }); }}>重命名</button>}<button className="w-full rounded p-2 text-left hover:bg-slate-50" disabled={!readOnly && (!!threadState?.active_run || !!threadState?.queue?.length)} onClick={() => void updateThread({ archived: !readOnly })}>{readOnly ? "恢复会话" : "归档会话"}</button></div></details>}
+        <button aria-expanded={rightOpen} onClick={() => { if (rightOpen && notesDirty && !window.confirm("工作笔记尚未保存，是否收起面板？")) return; setRightOpen(!rightOpen); setLeftOpen(false); }} className="rounded border px-2 py-1">{rightOpen ? "收起资料" : "来源与材料"}</button>
+      </div></header>
+      <div ref={messageScrollRef} onScroll={(event) => { const viewport = event.currentTarget; followMessages.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80; }} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-8" aria-label="消息记录">
+        {threadId && <div className="flex flex-wrap gap-3 text-xs text-slate-500"><button onClick={() => void loadMessages(threadId, true)}>加载最新历史</button><button onClick={() => void loadState(threadId)}>刷新会话状态</button>{nextCursor && <button onClick={() => void loadMore()}>加载更多历史（固定快照）</button>}{historyUpdated && <span>有新的历史，当前分页快照已保留。</span>}</div>}
+        {visibleMessages.map((message) => <article key={message.id} className={`mx-auto max-w-3xl rounded-2xl p-4 text-sm ${["human", "user"].includes(message.role) ? "ml-auto border border-teal-100 bg-teal-50" : "bg-white"}`}>
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageText(message)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">复制</button></div>{!["human", "user"].includes(message.role) && typeof message.metadata?.run_id === "string" && visibleMessages.find((item) => !["human", "user"].includes(item.role) && item.metadata?.run_id === message.metadata.run_id)?.id === message.id && <ResearchTimeline events={message.metadata.run_id === run?.id ? [...events.filter((event) => event.run_id === run.id), ...(historicalEvents[message.metadata.run_id] ?? [])] : historicalEvents[message.metadata.run_id] ?? []} />}<Markdown>{messageText(message)}</Markdown>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
+        </article>)}
+        {(!messages.some((message) => message.metadata?.run_id === run?.id) || !run) && <div className="mx-auto max-w-3xl"><ResearchTimeline events={events.filter((event) => !run || event.run_id === run.id)} messages={processMessages} /></div>}
+        {streamDrafts.map((draft) => <article key={`${draft.id}:${draft.generation}`} className="mx-auto max-w-3xl rounded-xl bg-slate-50 p-4 text-sm"><p className="mb-2 text-xs text-teal-700">{draft.aborted || ["failed", "cancelled"].includes(run?.status ?? "") ? "回答未完成" : isRunTerminal(run) ? "回答未通过最终校验" : "研究助手 · 正在生成"}</p><button type="button" className="mb-2 text-xs text-slate-500" onClick={() => void navigator.clipboard.writeText(draft.text).catch(() => setError("复制失败，请手动选择文字复制。"))}>复制</button><Markdown>{draft.text}</Markdown></article>)}
+        {visibleMessages.length === 0 && streamDrafts.length === 0 && <div className="mx-auto max-w-lg py-16 text-center"><Bot className="mx-auto mb-4 text-teal-700" size={30} /><h2 className="text-lg font-semibold text-slate-800">一起推进你的研究</h2><p className="mt-3 text-sm leading-7 text-slate-500">围绕论文提问、比较方法，或制定实验方案。选择项目后开始对话，研究依据和工作笔记会保留在这里。</p><p className="mt-3 text-xs text-slate-400">新建绑定论文项目的会话后提交研究任务</p></div>}
+        {threadState?.queue?.length ? <section aria-label="排队请求" className="mx-auto max-w-3xl rounded-lg border bg-slate-50 p-3"><h2 className="text-xs font-semibold">排队请求（尚未进入已执行历史）</h2>{threadState.queue.map((item) => <div key={item.id} className="mt-2 flex gap-3 text-sm"><span>#{item.queue_sequence} · {item.input.goal}</span><button className="ml-auto shrink-0 text-slate-500 underline" onClick={() => void api.cancelRun(item.id).then(async () => { if (threadId) await loadState(threadId); }).catch((cause) => handleError(cause, "取消排队失败"))}>取消排队</button></div>)}</section> : null}
+        {interruptKind === "workspace_authorization" ? (
+          <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <h2 className="text-sm font-semibold text-amber-950">确认本次工作区任务</h2>
+            <p className="mt-2 text-sm">项目：{interrupt?.project_id ?? String(interrupt?.arguments?.project_id ?? "未指定")}</p>
+            <p className="mt-1 text-sm">目标文件：{interrupt?.target_path ?? String(interrupt?.arguments?.target_path ?? "未指定")}</p>
+            <p className="mt-1 text-sm">操作范围：{interrupt?.task_type ?? String(interrupt?.arguments?.task_type ?? "工作区分析与候选文件生成")}</p>
+            <p className="mt-1 text-sm">文本范围：{interrupt?.target_range ? `第 ${interrupt.target_range.start_line} 至 ${interrupt.target_range.end_line} 行` : "整个目标文件"}</p>
+            <p className="mt-1 text-sm">引用附件：{interrupt?.attachment_ids?.length ?? 0} 份 · 基础版本：{interrupt?.base_version_id ?? "未提供"}</p>
+            <p className="mt-1 text-sm">执行权限：{(interrupt?.operations ?? []).map((operation) => workspaceOperationLabels[operation] ?? operation).join("、") || "未提供"}</p>
+            <p className="mt-1 text-sm">固定技能版本：{interrupt?.skills?.map((skill) => `${skill.namespace}/${skill.name}（${skill.skill_id}）`).join("、") || "无"}</p>
+            <p className="mt-2 text-xs text-amber-900">授权后可执行本次任务。生成的正文修改仍需在候选面板中独立接受。</p>
+            <div className="mt-3 flex gap-2"><button type="button" className="rounded border border-amber-700 px-3 py-2 text-sm" disabled={busy} onClick={() => void authorizeWorkspace(true)}>授权本次任务</button><button type="button" className="rounded border border-slate-300 px-3 py-2 text-sm" disabled={busy} onClick={() => void authorizeWorkspace(false)}>拒绝执行</button></div>
+          </div>
+        ) : interruptKind === "approval" ? (
+          <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-sm font-semibold text-amber-950">
+                需要审批
+              </div>
+              <div className="text-xs text-amber-800">
+                {pendingToolCalls.length} 个待处理动作
+              </div>
+            </div>
+            <div className="mt-3 space-y-3">
+              {pendingToolCalls.map((toolCall) => {
+                const action = decisions[toolCall.tool_call_id];
+                return (
+                  <div
+                    className="rounded-md border border-amber-200 bg-white/70 p-3"
+                    key={toolCall.tool_call_id}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-sm font-medium text-amber-950">
+                        {toolCall.tool_name}
+                      </div>
+                      <code className="text-xs text-amber-700">
+                        {toolCall.tool_call_id}
+                      </code>
+                    </div>
+                    <pre className="mt-3 overflow-x-auto rounded bg-slate-950 p-3 text-xs text-slate-100">
+                      {JSON.stringify(toolCall.arguments ?? {}, null, 2)}
+                    </pre>
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium ${
+                          action === "approve"
+                            ? "border-emerald-700 bg-emerald-700 text-white"
+                            : "border-emerald-300 bg-white text-emerald-800"
+                        }`}
+                        disabled={busy}
+                        onClick={() =>
+                          setDecision(toolCall.tool_call_id, "approve")
+                        }
+                        type="button"
+                      >
+                        <Check size={14} />
+                        批准
+                      </button>
+                      <button
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium ${
+                          action === "reject"
+                            ? "border-rose-700 bg-rose-700 text-white"
+                            : "border-rose-300 bg-white text-rose-700"
+                        }`}
+                        disabled={busy}
+                        onClick={() =>
+                          setDecision(toolCall.tool_call_id, "reject")
+                        }
+                        type="button"
+                      >
+                        <X size={14} />
+                        拒绝
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              className="mt-4 inline-flex items-center gap-2 rounded-md bg-amber-900 px-3 py-2 text-xs font-medium text-white disabled:opacity-60"
+              disabled={busy || pendingToolCalls.length === 0}
+              onClick={() => void submitApproval()}
+              type="button"
+            >
+              <Check size={15} />
+              提交审批
+            </button>
+          </div>
+        ) : interruptKind === "information_request" ? (
+          <div className="mx-5 mb-4 rounded-lg border border-sky-200 bg-sky-50 p-4">
+            <div className="text-sm font-semibold text-sky-950">需要补充信息</div>
+            {interrupt?.clarification || interrupt?.question ? (
+              <p className="mt-2 text-sm text-sky-900">
+                {interrupt.clarification ?? interrupt.question}
+              </p>
+            ) : null}
+            <textarea
+              className="mt-3 min-h-24 w-full resize-y rounded-md border border-sky-300 bg-white px-3 py-2 text-sm outline-none focus:border-sky-600"
+              onChange={(event) => setInformation(event.target.value)}
+              placeholder="补充信息"
+              value={information}
+            />
+            <button
+              className="mt-3 inline-flex items-center gap-2 rounded-md bg-sky-800 px-3 py-2 text-xs font-medium text-white disabled:opacity-60"
+              disabled={busy || !information.trim()}
+              onClick={() => void submitInformation()}
+              type="button"
+            >
+              <Send size={15} />
+              提交补充
+            </button>
+          </div>
+        ) : null}
+
+      </div>
+      {run?.error && <p className="mx-4 mb-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">研究任务未完成：{run.error}</p>}
+      {error && <div role="alert" className="mx-4 mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}
+      <form onSubmit={submit} className="shrink-0 border-t border-slate-100 bg-white px-4 py-3 md:px-8">
+        {readOnly ? <p className="py-4 text-center text-sm text-slate-500">该会话已归档，恢复后可继续发送。</p> : <>
+          <textarea aria-label="研究消息" placeholder="研究目标" value={goal} onChange={(event) => setGoal(event.target.value)} disabled={!threadId} className="min-h-24 max-h-48 w-full resize-y rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-teal-600 disabled:bg-slate-50" />
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600"><button type="button" onClick={() => { setRightTab("materials"); setRightOpen(true); setLeftOpen(false); }} className="rounded-lg border px-3 py-2">引用材料 {researchOptions.selected_paper_ids.length + researchOptions.selected_material_ids.length || ""}</button><label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={researchOptions.allow_external_search} onChange={(event) => setResearchOptions((current) => ({ ...current, allow_external_search: event.target.checked }))} />外部检索</label><details className="relative"><summary className="cursor-pointer">高级设置</summary><div className="absolute bottom-8 left-0 z-20 w-56 space-y-3 rounded-lg border bg-white p-4 shadow-lg"><label className="block">运行模式<select aria-label="运行模式" value={mode} onChange={(event) => setMode(event.target.value)} className="mt-1 w-full rounded border p-2"><option value="simple">简洁</option><option value="normal">标准</option><option value="complex">深入</option></select></label><label className="block">检索数量<input aria-label="检索数量" type="number" min={1} max={20} value={researchOptions.retrieval_top_k} onChange={(event) => setResearchOptions((current) => ({ ...current, retrieval_top_k: Math.max(1, Math.min(20, Number(event.target.value) || 5)) }))} className="mt-1 w-full rounded border p-2" /></label></div></details>
+            <div className="ml-auto flex gap-2">{run && !isRunTerminal(run) && <button type="button" onClick={() => void cancel()} className="rounded-lg border px-3 py-2">停止</button>}{run && ["failed", "cancelled"].includes(run.status) && <button type="button" disabled={busy} onClick={() => void retry()} className="rounded-lg border px-3 py-2"><RotateCcw size={13} className="mr-1 inline" />重试</button>}<button type="submit" disabled={busy || !threadId || !fixedProjectId || !goal.trim()} className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 font-medium text-white disabled:opacity-50"><Send size={14} />{threadState?.active_run ? "加入队列" : "发送"}</button></div>
+          </div><p className="mt-2 text-[11px] text-slate-400">所选资料优先参考，仍可补充检索论文库。实验方案需结合实际条件验证。</p>
+        </>}
+      </form>
+    </section>
+    <aside aria-label="研究辅助面板" className={`${rightOpen ? "flex" : "hidden"} absolute inset-y-0 right-0 z-40 w-[min(92vw,360px)] shrink-0 flex-col border-l border-slate-200 bg-slate-50 lg:static lg:z-auto lg:w-80`}>
+      <div className="flex items-center justify-between gap-2 border-b bg-white p-3 text-sm"><div className="flex gap-3">{[["sources", "来源"], ["materials", "材料"], ["notes", "工作笔记"]].map(([id, label]) => <button key={id} onClick={() => setRightTab(id)} className={rightTab === id ? "font-semibold text-teal-800" : "text-slate-500"}>{label}</button>)}</div><button aria-label="关闭辅助面板" onClick={() => { if (!notesDirty || window.confirm("工作笔记尚未保存，是否收起面板？")) setRightOpen(false); }}><X size={16} /></button></div>
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
+        <div className={rightTab === "sources" ? "space-y-3" : "hidden"}><h2 className="text-sm font-semibold">对话依据</h2><p className="text-xs leading-5 text-slate-500">已校验的引用随回答保存。点击来源可查看论文。</p>{messages.filter((message) => message.answer?.citations?.length).map((message) => <div key={message.id} className="rounded-lg border bg-white p-3 text-sm">{message.answer?.citations?.map((citation, index) => <p key={index} className="mb-2">{typeof citation.paper_id === "string" ? <Link className="text-teal-800 underline" href={`/library/${encodeURIComponent(citation.paper_id)}`}>{String(citation.title ?? citation.paper_id)}</Link> : String(citation.title ?? citation.source_id ?? "项目材料")}{citation.location ? <span className="block text-xs text-slate-500">{typeof citation.location === "string" ? citation.location : JSON.stringify(citation.location)}</span> : null}</p>)}</div>)}<Link href={fixedProjectId ? `/draft?project_id=${encodeURIComponent(fixedProjectId)}` : "/draft"} className="block rounded-lg border border-teal-200 bg-white p-3 text-sm text-teal-800">打开论文草稿与候选修改 →</Link></div>
+        <div className={rightTab === "materials" ? "space-y-4" : "hidden"}><h2 className="text-sm font-semibold">引用资料</h2><p className="text-xs leading-5 text-slate-500">选择后用于下一条消息。项目材料仅在本项目内可用。</p><section><h3 className="mb-2 text-xs font-semibold text-slate-500">当前项目材料</h3><label className="mb-3 block cursor-pointer rounded-lg border border-dashed border-teal-300 bg-white p-3 text-center text-sm text-teal-800">上传项目材料<input aria-label="上传项目材料" type="file" disabled={!fixedProjectId || readOnly || busy} className="mt-2 block w-full text-xs" onChange={(event) => { void uploadMaterial(event.target.files?.[0]); event.target.value = ""; }} /></label>{materials.map((material) => <label key={material.id} className="mb-2 flex gap-2 rounded-lg border bg-white p-3 text-sm"><input type="checkbox" disabled={readOnly} checked={researchOptions.selected_material_ids.includes(material.id)} onChange={() => toggleSelection("selected_material_ids", material.id)} /><span className="min-w-0 break-words">{material.filename}<small className="mt-1 block text-slate-400">{Math.ceil(material.size_bytes / 1024)} KB</small></span></label>)}{materials.length === 0 && <p className="text-xs text-slate-400">暂无项目材料</p>}</section><section><h3 className="mb-2 text-xs font-semibold text-slate-500">已有论文</h3>{papers.map((paper) => <label key={paper.paper_id} className="mb-2 flex gap-2 rounded-lg border bg-white p-3 text-sm"><input type="checkbox" disabled={readOnly} checked={researchOptions.selected_paper_ids.includes(paper.paper_id)} onChange={() => toggleSelection("selected_paper_ids", paper.paper_id)} /><span>{paper.title}</span></label>)}{papers.length === 0 && <p className="text-xs text-slate-400">论文库暂无论文</p>}</section></div>
+        <div className={rightTab === "notes" ? "" : "hidden"}>{fixedProjectId ? <WorkNotesPanel key={`${threadId}:${fixedProjectId}`} projectId={fixedProjectId} refreshKey={`${run?.id}:${run?.done}:${events.filter((item) => item.type.startsWith("memory.")).length}`} onDirtyChange={setNotesDirty} /> : <p className="text-sm text-slate-500">选择项目会话后查看工作笔记。</p>}</div>
+      </div>
+    </aside>
+  </main>;
+}

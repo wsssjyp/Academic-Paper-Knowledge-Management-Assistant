@@ -59,3 +59,10 @@ a {
 .research-markdown th, .research-markdown td { border: 1px solid #d9e0ea; padding: .4em .7em; text-align: left; }
 .research-markdown th { background: #f1f5f9; font-weight: 600; }
 .research-markdown hr { margin: 1em 0; border-color: #d9e0ea; }
+
+.cm-agent-change { background-color: #d1fae5; }
+.cm-human-change { background-color: #fef3c7; }
+.cm-deleted-gutter { color: #be123c; min-width: 16px; }
+.cm-deletion { position: relative; }
+.cm-deletion summary { cursor: pointer; list-style: none; padding: 0 4px; }
+.cm-deletion pre { position: absolute; z-index: 50; top: 18px; left: 0; width: min(450px, 65vw); max-height: 250px; overflow: auto; white-space: pre-wrap; background: #fff1f2; border: 1px solid #fda4af; padding: 12px; box-shadow: 0 6px 20px #0002; text-align: left; }

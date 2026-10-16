@@ -14,7 +14,7 @@ async function setup(page: Page, streaming = false) {
     if (path === "/api/v2/threads") body = [{ id: "t1", title: "测试", project_id: "p1", metadata: {}, updated_at: date }];
     if (path === "/api/v2/workspaces") body = [{ id: "p1", name: "论文项目" }];
     if (path.endsWith("/messages")) body = { checkpoint_id: "cp1", next_cursor: null, messages: streaming ? [] : [{ id: "m1", role: "assistant", content: markdown, metadata: { run_id: "r1" }, answer: { summary: markdown, experiments: [{ id: "e1", title: "消融", objective: "**验证目标**", rationale: "[来源](/library/paper1)", methods: [], datasets: [], evaluation: "$a+b$", evidence_ids: [] }] } }] };
-    if (path.endsWith("/state")) body = { active_run: streaming ? run : null, delivery: [], queue: [], interrupts: [] };
+    if (path.endsWith("/state")) body = { active_run: streaming ? run : null, delivery: streaming ? [] : [run], queue: [], interrupts: [] };
     if (path.endsWith("/runs/r1")) body = run;
     if (path.endsWith("/events")) body = [...events, events[1], ...(streaming ? [event(5, "answer.started", { message_id: "m1", generation_id: "g1" }), event(6, "answer.delta", { message_id: "m1", generation_id: "g1", offset: 0, text: markdown })] : [])];
     if (path.endsWith("/events/stream")) { await route.fulfill({ contentType: "text/event-stream", body: ": heartbeat\n\n" }); return; }

@@ -21,19 +21,19 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
   const seen = new Set<string>();
   for (const event of [...events].sort((a, b) => a.seq - b.seq)) {
     const eventId = `${event.run_id}:${event.seq}`;
-    if (seen.has(eventId) || !(event.type.startsWith("tool.") || event.type === "workspace.compile")) continue;
+    if (seen.has(eventId) || !(event.type.startsWith("tool.") || event.type.startsWith("workspace.compile") || event.type === "workspace.candidate.created")) continue;
     seen.add(eventId);
     const payload = event.payload;
     const tool = str(payload.tool_name) || str(payload.tool) || str(payload.name) || "研究工具";
     // Old events without IDs remain separate: matching names alone would merge distinct calls.
-    const key = `${event.run_id}:${str(payload.tool_call_id) || `event:${event.seq}`}`;
+    const key = `${event.run_id}:${str(payload.tool_call_id) || str(payload.compilation_id) || (event.type.startsWith("workspace.compile") ? "workspace.compile" : `event:${event.seq}`)}`;
     const previous = calls.get(key);
     const output = object(payload.output);
     const rawResources = payload.resources ?? output.resources;
-    const resources = Array.isArray(rawResources) ? rawResources.map(object).map((resource) => ({ id: str(resource.id) || str(resource.paper_id), title: str(resource.title), path: str(resource.path), kind: str(resource.kind) })) : previous?.resources ?? [];
-    const status = str(payload.status) || event.status || event.type.split(".")[1];
+    const resources = (Array.isArray(rawResources) && rawResources.length) ? rawResources.map(object).map((resource) => ({ id: str(resource.id) || str(resource.paper_id), title: str(resource.title), path: str(resource.path), kind: str(resource.kind) })) : previous?.resources ?? [];
+    const status = str(payload.status) || event.status || event.type.split(".").at(-1) || "started";
     const count = payload.result_count ?? output.result_count;
-    calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (event.type === "workspace.compile" ? "compile" : businessAction(tool)), status, resources, count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: object(payload.arguments ?? previous?.args) });
+    calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (event.type.startsWith("workspace.compile") ? "compile" : businessAction(tool)), status, resources, count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: object(payload.arguments ?? previous?.args) });
   }
   // Checkpoint-only legacy history can identify a call, but does not expose its full result.
   for (const message of messages) {
