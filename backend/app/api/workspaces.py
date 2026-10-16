@@ -5,8 +5,48 @@ from app.models.orm import User
 from app.models.workspace import WorkspaceVersion, WorkspaceCandidate, WorkspaceMaterial, WorkspaceSource, WorkspaceOperation
 from app.workspaces.schemas import ProjectCreate, FileEdit, CandidateCreate, SourceCreate, RestoreRequest
 from app.workspaces.service import workspace_service as service
+from app.workspaces.drafts import draft_service
+from app.workspaces.schemas import DraftSave, DraftAction, DraftAccept, DraftMerge, ImportConfirm
+from fastapi.responses import Response
 
 router = APIRouter(prefix="/api/v2/workspaces", tags=["workspaces"])
+
+@router.get("/{project_id}/draft")
+async def draft(project_id: str, user: User = Depends(get_current_user)):
+    return await draft_service.get(user.id, project_id)
+
+@router.put("/{project_id}/draft")
+async def save_draft(project_id: str, payload: DraftSave, user: User = Depends(get_current_user)):
+    return await draft_service.save(user.id, project_id, payload)
+
+@router.get("/{project_id}/draft/revisions/{revision}")
+async def draft_revision(project_id: str, revision: int, user: User = Depends(get_current_user)):
+    return await draft_service.get_revision(user.id, project_id, revision)
+
+@router.post("/{project_id}/draft/accept")
+async def accept_draft(project_id: str, payload: DraftAccept, user: User = Depends(get_current_user)):
+    return await draft_service.accept(user.id, project_id, payload)
+
+@router.post("/{project_id}/draft/discard")
+async def discard_draft(project_id: str, payload: DraftAction, user: User = Depends(get_current_user)):
+    return await draft_service.discard(user.id, project_id, payload.base_revision)
+
+@router.post("/{project_id}/draft/merge-candidate")
+async def merge_candidate(project_id: str, payload: DraftMerge, user: User = Depends(get_current_user)):
+    return await draft_service.merge_candidate(user.id, project_id, payload)
+
+@router.post("/{project_id}/draft/imports", status_code=201)
+async def import_preflight(project_id: str, files: list[UploadFile] = File(...), user: User = Depends(get_current_user)):
+    return await draft_service.preflight(user.id, project_id, files)
+
+@router.post("/{project_id}/draft/imports/{import_id}/confirm")
+async def import_confirm(project_id: str, import_id: str, payload: ImportConfirm, user: User = Depends(get_current_user)):
+    return await draft_service.confirm_import(user.id, project_id, import_id, payload)
+
+@router.get("/{project_id}/draft/assets/{sha256}")
+async def draft_asset(project_id: str, sha256: str, user: User = Depends(get_current_user)):
+    return Response(await draft_service.asset_bytes(user.id, project_id, sha256), media_type="application/octet-stream",
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, immutable"})
 
 @router.get("")
 async def projects(user: User = Depends(get_current_user)):

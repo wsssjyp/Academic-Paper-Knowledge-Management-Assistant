@@ -28,6 +28,7 @@ def upgrade() -> None:
     excluded = {"tool_operations", "tool_approvals",
             "workspace_projects", "workspace_versions", "workspace_materials", "workspace_sources",
             "workspace_candidates", "workspace_task_authorizations", "workspace_operations",
+            "workspace_drafts", "workspace_draft_revisions", "workspace_imports",
             "workspace_skills", "project_skill_bindings", "skill_sync_operations",
             "memory_documents", "memory_revisions", "memory_update_jobs"}
     future_columns = {

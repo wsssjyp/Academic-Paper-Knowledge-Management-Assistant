@@ -1,6 +1,7 @@
 """Ownership, immutable snapshots and cross-process serialization for writing."""
 from __future__ import annotations
 import hashlib
+import os
 import asyncio
 from pathlib import Path, PurePosixPath
 from contextlib import asynccontextmanager
@@ -18,7 +19,7 @@ from app.workspaces.templates import TEMPLATE_FILES, TEMPLATE_VERSION
 
 _held: ContextVar[frozenset[str]] = ContextVar("workspace_user_locks", default=frozenset())
 MATERIAL_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".csv", ".xlsx", ".json", ".tex", ".bib", ".png", ".jpg", ".jpeg"}
-FORMAL_EXTENSIONS = {".tex", ".bib", ".txt", ".md", ".json", ".csv"}
+FORMAL_EXTENSIONS = {".tex", ".bib", ".cls", ".sty", ".bst", ".txt", ".md", ".json", ".csv"}
 
 def lock_key(user_id: str) -> int:
     return int.from_bytes(hashlib.sha256(("workspace:" + user_id).encode()).digest()[:8], "big", signed=True)
@@ -43,7 +44,7 @@ async def transaction_lock(session, user_id):
 
 def safe_path(value: str, *, formal=False) -> str:
     path = PurePosixPath(value)
-    if not value or "\\" in value or ":" in value or path.is_absolute() or any(p in {".", ".."} for p in value.split("/")) or len(value) > 300:
+    if not value or "\x00" in value or "" in value.split("/") or "\\" in value or ":" in value or path.is_absolute() or any(p in {".", ".."} for p in value.split("/")) or len(value) > 300:
         raise HTTPException(422, "Invalid relative workspace path")
     if formal and path.suffix.lower() not in FORMAL_EXTENSIONS:
         raise HTTPException(422, "Unsupported editable file type")
@@ -100,9 +101,9 @@ class WorkspaceService:
                 source_event_id=f"workspace:{operation.id}", sources={"kind": kind,
                     "workspace_operation_id": operation.id, **details})
 
-    async def new_version(self, session, project, files, reason, *, missing_facts=None, source_ids=None):
+    async def new_version(self, session, project, files, reason, *, missing_facts=None, source_ids=None, assets=None, main_file=None):
         row = WorkspaceVersion(id=new_id(), project_id=project.id, parent_id=project.current_version_id,
-            files=files, reason=reason, missing_facts=missing_facts or [], source_ids=source_ids or [])
+            files=files, reason=reason, missing_facts=missing_facts or [], source_ids=source_ids or [], assets=assets or {}, main_file=main_file)
         # Each unique version has its own exclusive files. Failed DB commits can leave
         # unreferenced directories, never alter an existing formal version.
         folder = checked_dir(project_dir(project.user_id, project.id) / "versions" / row.id)
@@ -111,6 +112,14 @@ class WorkspaceService:
             checked_dir(target.parent)
             with target.open("x", encoding="utf-8") as handle:
                 handle.write(content)
+        if assets:
+            from app.workspaces.drafts import draft_service
+            for filename, entry in assets.items():
+                target = folder / safe_path(filename)
+                checked_dir(target.parent)
+                data = draft_service._asset_data(project.user_id, project.id, entry["sha256"], entry["size_bytes"])
+                with target.open("xb") as handle:
+                    handle.write(data)
         session.add(row)
         project.current_version_id = row.id
         await self.log(session, project, reason, version_id=row.id, base_version_id=row.parent_id)
@@ -173,7 +182,7 @@ class WorkspaceService:
                 raise HTTPException(409, "Base version has changed")
             previous = await session.get(WorkspaceVersion, project.current_version_id)
             files = {**previous.files, path: payload.content}
-            row = await self.new_version(session, project, files, "manual_edit", missing_facts=previous.missing_facts, source_ids=previous.source_ids)
+            row = await self.new_version(session, project, files, "manual_edit", missing_facts=previous.missing_facts, source_ids=previous.source_ids, assets=previous.assets, main_file=previous.main_file)
             result = serialize(row)
         await self.sync_store(user_id, project_id)
         return result
@@ -198,7 +207,7 @@ class WorkspaceService:
                 raise HTTPException(422, "Unknown base version")
             if run_id and auth.scope.get("target_range"):
                 bounds = auth.scope["target_range"]
-                before = base.files.get(payload.path, "").splitlines(keepends=True)
+                before = auth.scope.get("draft_files", base.files).get(payload.path, "").splitlines(keepends=True)
                 after = payload.content.splitlines(keepends=True)
                 start, end = bounds["start_line"] - 1, bounds["end_line"]
                 suffix_length = len(before) - end
@@ -225,7 +234,7 @@ class WorkspaceService:
                     raise HTTPException(409, "Candidate base version has changed")
                 base = await session.get(WorkspaceVersion, row.base_version_id)
                 version = await self.new_version(session, project, {**base.files, row.path: row.content}, "candidate_accept",
-                    missing_facts=list(dict.fromkeys([*base.missing_facts, *row.missing_facts])), source_ids=list(dict.fromkeys([*base.source_ids, *row.source_ids])))
+                    missing_facts=list(dict.fromkeys([*base.missing_facts, *row.missing_facts])), source_ids=list(dict.fromkeys([*base.source_ids, *row.source_ids])), assets=base.assets, main_file=base.main_file)
                 result = serialize(version)
                 await self.log(session, project, "candidate_accepted", candidate_id=row.id,
                     run_id=row.run_id, version_id=version.id, path=row.path)
@@ -252,7 +261,7 @@ class WorkspaceService:
             old = await session.scalar(select(WorkspaceVersion).where(WorkspaceVersion.id == version_id, WorkspaceVersion.project_id == project_id))
             if old is None:
                 raise HTTPException(404, "Version not found")
-            row = await self.new_version(session, project, old.files.copy(), "restore", missing_facts=old.missing_facts, source_ids=old.source_ids)
+            row = await self.new_version(session, project, old.files.copy(), "restore", missing_facts=old.missing_facts, source_ids=old.source_ids, assets=old.assets, main_file=old.main_file)
             result = serialize(row)
         await self.sync_store(user_id, project_id)
         return result
@@ -342,7 +351,11 @@ class WorkspaceService:
             if run is None or run.user_id != user_id or run.input_json.get("project_id") != project_id:
                 raise HTTPException(403, "Run does not belong to workspace")
             await self.sources_valid(session, project_id, attachment_ids or [])
-            scope = {"task_type": task_type, "target_path": target_path, "attachment_ids": attachment_ids or [], "target_range": target_range,
+            from app.workspaces.drafts import draft_service
+            _, draft = await draft_service._current(session, project)
+            scope = {"draft_revision": draft.revision, "draft_revision_id": draft.id,
+                "draft_files": draft.files, "draft_assets": draft.assets, "main_file": draft.main_file,
+                "task_type": task_type, "target_path": target_path, "attachment_ids": attachment_ids or [], "target_range": target_range,
                 "skill_versions": skill_versions or [], "base_version_id": project.current_version_id}
             existing = await session.get(WorkspaceTaskAuthorization, run_id)
             if existing:
@@ -352,7 +365,7 @@ class WorkspaceService:
                 return serialize(existing)
             if target_range:
                 version = await session.get(WorkspaceVersion, project.current_version_id)
-                if target_range["end_line"] > len(version.files.get(target_path, "").splitlines()):
+                if target_range["end_line"] > len(draft.files.get(target_path, "").splitlines()):
                     raise HTTPException(422, "Target range exceeds existing file")
             scope["source_ids"] = list(await session.scalars(select(WorkspaceSource.id).where(WorkspaceSource.project_id == project_id)))
             inputs = checked_dir(project_dir(user_id, project_id) / "inputs")
@@ -454,14 +467,38 @@ class WorkspaceService:
                 checked_dir(path.parent, create=False)
                 if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != content:
                     raise HTTPException(409, "Formal version integrity failure")
+            for filename, entry in (version.assets or {}).items():
+                path = formal / safe_path(filename)
+                checked_dir(path.parent, create=False)
+                if path.is_symlink() or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+                    raise HTTPException(409, "Formal resource integrity failure")
             actual_files = set()
             for path in formal.rglob("*"):
                 if path.is_symlink():
                     raise HTTPException(409, "Symlink in formal version")
                 if path.is_file():
                     actual_files.add(path.relative_to(formal).as_posix())
-            if actual_files != set(version.files):
+            if actual_files != set(version.files) | set(version.assets or {}):
                 raise HTTPException(409, "Formal version has unexpected files")
+            if run_id and "draft_revision" in auth.scope:
+                from app.workspaces.drafts import draft_service
+                formal = checked_dir(base / "tasks" / run_id / "draft")
+                frozen = {path: content.encode("utf-8") for path, content in auth.scope["draft_files"].items()}
+                for path, entry in auth.scope.get("draft_assets", {}).items():
+                    frozen[path] = draft_service._asset_data(user_id, project_id, entry["sha256"], entry["size_bytes"])
+                for filename, data in frozen.items():
+                    path = formal / safe_path(filename)
+                    checked_dir(path.parent)
+                    if path.is_symlink():
+                        raise HTTPException(409, "Symlink in draft snapshot")
+                    if path.exists():
+                        if path.read_bytes() != data:
+                            raise HTTPException(409, "Draft snapshot integrity failure")
+                    else:
+                        with path.open("xb") as handle:
+                            handle.write(data)
+                if any(p.is_symlink() for p in formal.rglob("*")) or {p.relative_to(formal).as_posix() for p in formal.rglob("*") if p.is_file()} != set(frozen):
+                    raise HTTPException(409, "Draft snapshot has unexpected files")
             source_query = select(WorkspaceSource).where(WorkspaceSource.project_id == project_id)
             if run_id:
                 source_query = source_query.where(WorkspaceSource.id.in_(auth.scope.get("source_ids", [])))

@@ -26,6 +26,8 @@ class WorkspaceVersion(Base):
     files: Mapped[dict[str, Any]] = mapped_column(JSONB)
     missing_facts: Mapped[list[str]] = mapped_column(JSONB, default=list)
     source_ids: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    assets: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    main_file: Mapped[str | None] = mapped_column(String(300), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 class WorkspaceMaterial(Base):
@@ -82,4 +84,34 @@ class WorkspaceOperation(Base):
     kind: Mapped[str] = mapped_column(String(80))
     status: Mapped[str] = mapped_column(String(32), default="completed")
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class WorkspaceDraft(Base):
+    __tablename__ = "workspace_drafts"
+    __table_args__ = {"schema": APP_SCHEMA}
+    project_id: Mapped[str] = mapped_column(ForeignKey(f"{APP_SCHEMA}.workspace_projects.id", ondelete="CASCADE"), primary_key=True)
+    revision: Mapped[int] = mapped_column(default=0)
+
+class WorkspaceDraftRevision(Base):
+    __tablename__ = "workspace_draft_revisions"
+    __table_args__ = (UniqueConstraint("project_id", "revision", name="uq_workspace_draft_revision"), {"schema": APP_SCHEMA})
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey(f"{APP_SCHEMA}.workspace_projects.id", ondelete="CASCADE"), index=True)
+    revision: Mapped[int] = mapped_column()
+    base_version_id: Mapped[str] = mapped_column(String(36))
+    files: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    assets: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    main_file: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    candidate_ids: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    conflicts: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+class WorkspaceImport(Base):
+    __tablename__ = "workspace_imports"
+    __table_args__ = {"schema": APP_SCHEMA}
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey(f"{APP_SCHEMA}.workspace_projects.id", ondelete="CASCADE"), index=True)
+    files: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    assets: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    status: Mapped[str] = mapped_column(String(32), default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

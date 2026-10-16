@@ -20,3 +20,23 @@ class SourceCreate(BaseModel):
 
 class RestoreRequest(BaseModel):
     base_version_id: str
+
+class DraftSave(BaseModel):
+    base_revision: int = Field(ge=0)
+    files: dict[str, str]
+    main_file: str | None = None
+    assets: dict[str, dict] | None = None
+    candidate_ids: list[str] | None = None
+
+class DraftAction(BaseModel):
+    base_revision: int = Field(ge=0)
+
+class DraftAccept(DraftAction):
+    base_version_id: str
+
+class DraftMerge(DraftAction):
+    candidate_id: str
+
+class ImportConfirm(DraftAction):
+    main_file: str | None = None
+    overwrite: bool = False
