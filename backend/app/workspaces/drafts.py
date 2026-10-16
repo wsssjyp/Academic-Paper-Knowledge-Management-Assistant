@@ -142,8 +142,9 @@ class DraftService:
             self._check(old, payload.base_revision)
             assets = old.assets if payload.assets is None else payload.assets
             candidate_ids = old.candidate_ids if payload.candidate_ids is None else payload.candidate_ids
-            if set(candidate_ids) - set(old.candidate_ids):
-                raise HTTPException(422, 'Merge candidate before adding its provenance')
+            if set(candidate_ids) != set(old.candidate_ids):
+                raise HTTPException(422, 'Candidate provenance can change only through merge, accept or discard')
+            candidate_ids = old.candidate_ids
             validate_files(payload.files, assets, payload.main_file)
             for entry in assets.values():
                 self._asset_data(user_id, project_id, entry['sha256'], entry['size_bytes'])
@@ -156,11 +157,65 @@ class DraftService:
             project = await workspace_service.project(session, user_id, project_id, lock=True)
             head, old = await self._current(session, project)
             self._check(old, revision)
+            candidates = await session.scalars(select(WorkspaceCandidate).where(
+                WorkspaceCandidate.project_id == project_id,
+                WorkspaceCandidate.id.in_(old.candidate_ids)).with_for_update())
+            for candidate in candidates:
+                if candidate.status == 'pending':
+                    candidate.status = 'rejected'
+                    await workspace_service.log(session, project, 'candidate_rejected',
+                        candidate_id=candidate.id, run_id=candidate.run_id,
+                        version_id=candidate.base_version_id, path=candidate.path,
+                        reason='draft_discarded')
             version = await session.get(WorkspaceVersion, project.current_version_id)
             main = version.main_file or ('main.tex' if 'main.tex' in version.files else next((p for p in version.files if p.endswith('.tex')), None))
             row = await self._append(session, head, old, files=version.files, assets=version.assets or {},
                 base_version_id=version.id, main_file=main, candidate_ids=[], conflicts=[])
             await workspace_service.log(session, project, 'draft_discarded', revision=row.revision)
+            return self._result(row)
+
+    async def rebase(self, user_id, project_id, revision):
+        """Merge newer formal text into a saved draft without overwriting edits."""
+        async with session_scope() as session:
+            project = await workspace_service.project(session, user_id, project_id, lock=True)
+            head, old = await self._current(session, project)
+            self._check(old, revision)
+            if old.base_version_id == project.current_version_id:
+                return self._result(old)
+            base = await session.get(WorkspaceVersion, old.base_version_id)
+            formal = await session.get(WorkspaceVersion, project.current_version_id)
+            files, assets, conflicts = dict(old.files), dict(old.assets), list(old.conflicts)
+            for path in set(base.files) | set(formal.files) | set(old.files):
+                before, ours, theirs = base.files.get(path), old.files.get(path), formal.files.get(path)
+                if ours == before:
+                    if theirs is None:
+                        files.pop(path, None)
+                    else:
+                        files[path] = theirs
+                elif theirs != before and ours != theirs:
+                    merged, conflict = merge_text(before or '', ours or '', theirs or '')
+                    if ours is None or theirs is None:
+                        conflict = True
+                    if conflict:
+                        conflicts.append({'path': path, 'candidate_id': 'formal',
+                            'base': before or '', 'current': ours or '', 'incoming': theirs or ''})
+                    else:
+                        files[path] = merged
+            for path in set(base.assets or {}) | set(formal.assets or {}) | set(old.assets):
+                before, ours, theirs = (base.assets or {}).get(path), old.assets.get(path), (formal.assets or {}).get(path)
+                if ours == before:
+                    if theirs is None:
+                        assets.pop(path, None)
+                    else:
+                        assets[path] = theirs
+                elif theirs != before and ours != theirs:
+                    raise HTTPException(409, {'message': 'Resource changed in both versions; resolve the resource before rebasing', 'path': path})
+            main_file = formal.main_file if old.main_file == base.main_file else old.main_file
+            if main_file not in files:
+                main_file = next((p for p in files if p.endswith('.tex')), None)
+            validate_files(files, assets, main_file)
+            row = await self._append(session, head, old, files=files, assets=assets,
+                main_file=main_file, base_version_id=formal.id, conflicts=conflicts)
             return self._result(row)
 
     async def accept(self, user_id, project_id, payload):

@@ -187,7 +187,7 @@ class WorkspaceService:
         await self.sync_store(user_id, project_id)
         return result
 
-    async def candidate(self, user_id, project_id, payload, run_id=None):
+    async def candidate(self, user_id, project_id, payload, run_id=None, tool_call_id=None):
         safe_path(payload.path, formal=True)
         async with session_scope() as session:
             project = await self.project(session, user_id, project_id, lock=True)
@@ -219,6 +219,13 @@ class WorkspaceService:
             await self.log(session, project, "candidate_created", candidate_id=row.id, run_id=run_id,
                 version_id=row.base_version_id, path=row.path)
             await session.flush()
+            if run_id and tool_call_id:
+                from app.repositories.events import event_repository
+                await event_repository.append(session, run_id, "workspace.candidate.created", {
+                    "tool_call_id": tool_call_id, "tool_name": "workspace_write_candidate",
+                    "action": "candidate", "status": "completed", "project_id": project_id,
+                    "candidate_id": row.id, "resources": [{"id": row.id, "path": row.path, "kind": "file"}],
+                }, event_key=f"candidate:{row.id}:saved", status="completed")
             return serialize(row)
 
     async def decide_candidate(self, user_id, project_id, candidate_id, accept):
@@ -352,11 +359,25 @@ class WorkspaceService:
                 raise HTTPException(403, "Run does not belong to workspace")
             await self.sources_valid(session, project_id, attachment_ids or [])
             from app.workspaces.drafts import draft_service
-            _, draft = await draft_service._current(session, project)
+            if run.input_json.get("draft_revision") is not None:
+                from app.models.workspace import WorkspaceDraftRevision
+                draft = await session.scalar(select(WorkspaceDraftRevision).where(
+                    WorkspaceDraftRevision.project_id == project_id,
+                    WorkspaceDraftRevision.revision == run.input_json["draft_revision"]))
+                if draft is None:
+                    raise HTTPException(409, "Pinned draft revision is unavailable")
+                if run.input_json.get("draft_base_version_id", draft.base_version_id) != draft.base_version_id:
+                    raise HTTPException(409, "Pinned draft base version does not match")
+            else:
+                # Legacy or dynamically prepared workspace Runs acquire their
+                # one immutable snapshot when the authorization is prepared.
+                _, draft = await draft_service._current(session, project)
+                run.input_json = {**run.input_json, "draft_revision": draft.revision,
+                    "draft_base_version_id": draft.base_version_id}
             scope = {"draft_revision": draft.revision, "draft_revision_id": draft.id,
                 "draft_files": draft.files, "draft_assets": draft.assets, "main_file": draft.main_file,
                 "task_type": task_type, "target_path": target_path, "attachment_ids": attachment_ids or [], "target_range": target_range,
-                "skill_versions": skill_versions or [], "base_version_id": project.current_version_id}
+                "skill_versions": run.input_json.get("workspace_skill_versions", skill_versions or []), "base_version_id": draft.base_version_id}
             existing = await session.get(WorkspaceTaskAuthorization, run_id)
             if existing:
                 comparison_keys = ("task_type", "target_path", "attachment_ids", "target_range")
@@ -393,7 +414,7 @@ class WorkspaceService:
                         handle.write(data)
                 scope["input_manifest"].append({"filename": filename, "sha256": expected_hash, "source_id": source_id})
             row = WorkspaceTaskAuthorization(run_id=run_id, user_id=user_id, project_id=project_id,
-                base_version_id=project.current_version_id, scope=scope, expires_at=utcnow() + timedelta(hours=24))
+                base_version_id=draft.base_version_id, scope=scope, expires_at=utcnow() + timedelta(hours=24))
             session.add(row)
             await self.log(session, project, "task_authorization_created", run_id=run_id, scope=scope)
             await session.flush()

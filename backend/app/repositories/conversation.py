@@ -10,7 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.orm import Message, Run, Thread, User, Paper, new_id, utcnow
-from app.models.workspace import WorkspaceProject, WorkspaceMaterial
+from app.models.workspace import WorkspaceProject, WorkspaceMaterial, WorkspaceDraftRevision
 from app.agent.state.definitions import GRAPH_VERSION, RunEvent
 from app.agent.state.lifecycle import initialize_run, transition_run, lock_run
 
@@ -170,6 +170,19 @@ class ConversationRepository:
         idempotency_key: str | None = None,
         input_scope: dict[str, Any] | None = None,
     ) -> Run:
+        # A project also serializes draft initialization. Keep project -> thread
+        # lock order consistent with deterministic compilation admission.
+        observed = await self.get_thread(session, thread_id, user_id=user_id)
+        if observed is None:
+            raise ValueError("Thread not found")
+        locked_project_id = (input_scope or {}).get("project_id") or observed.project_id
+        project_id = locked_project_id
+        project = None
+        if project_id:
+            project = await session.scalar(select(WorkspaceProject).where(
+                WorkspaceProject.id == project_id, WorkspaceProject.user_id == user_id).with_for_update())
+            if project is None:
+                raise ValueError("Project not found")
         thread = await self.get_thread_for_update(session, thread_id)
         if thread is None or thread.user_id != user_id:
             raise ValueError("Thread not found")
@@ -179,6 +192,8 @@ class ConversationRepository:
             raise ValueError("Legacy conversation requires maintenance cleanup")
         request_input = {**(input_scope or {}), "goal": goal}
         project_id = request_input.get("project_id") or thread.project_id
+        if project_id != locked_project_id:
+            raise ValueError("Conversation project binding changed; retry admission")
         if project_id:
             await self.validate_project(session, project_id, user_id)
             if thread.project_id and thread.project_id != project_id:
@@ -192,6 +207,14 @@ class ConversationRepository:
             ))
             existing = result.scalar_one_or_none()
             if existing is not None:
+                # An omitted revision means the revision chosen on the original
+                # admission, even when the user has saved a newer draft since.
+                if request_input.get("draft_revision") is None and "draft_revision" in existing.input_json:
+                    request_input["draft_revision"] = existing.input_json["draft_revision"]
+                if "draft_revision" in existing.input_json:
+                    request_input["draft_base_version_id"] = existing.input_json.get("draft_base_version_id")
+                if "workspace_skill_versions" in existing.input_json:
+                    request_input["workspace_skill_versions"] = existing.input_json["workspace_skill_versions"]
                 if (existing.input_json != request_input or existing.mode != mode
                         or existing.kind != kind or existing.parent_run_id != parent_run_id):
                     raise ValueError("Idempotency key is already bound to a different request")
@@ -201,6 +224,26 @@ class ConversationRepository:
             if result.scalar_one_or_none() is not None:
                 raise ValueError("Only an empty conversation can first bind a project")
             thread.project_id = project_id
+        if project_id:
+            from app.workspaces.drafts import draft_service
+            revision = request_input.get("draft_revision")
+            if revision is None:
+                _, draft = await draft_service._current(session, project)
+            else:
+                if not isinstance(revision, int) or isinstance(revision, bool) or revision < 0:
+                    raise ValueError("Invalid draft revision")
+                draft = await session.scalar(select(WorkspaceDraftRevision).where(
+                    WorkspaceDraftRevision.project_id == project_id,
+                    WorkspaceDraftRevision.revision == revision))
+                if draft is None:
+                    raise ValueError("Draft revision does not belong to project")
+            request_input["draft_revision"] = draft.revision
+            request_input["draft_base_version_id"] = draft.base_version_id
+            if request_input.get("task_type"):
+                from app.workspaces.admission import skill_snapshot
+                request_input["workspace_skill_versions"] = await skill_snapshot(session, user_id, project_id)
+        elif request_input.get("draft_revision") is not None:
+            raise ValueError("Draft revision requires a bound project")
         options = request_input.get("research_options") or {}
         papers = set(options.get("selected_paper_ids", []))
         if papers:

@@ -27,7 +27,13 @@ class WorkspaceTaskMiddleware:
         async with user_execution_lock(user_id):
             authorization = await workspace_service.get_task_authorization(user_id, run_id)
             if authorization is None:
-                pins = await workspace_skill_service.pin_project_versions(user_id, project_id)
+                from app.db import session_scope
+                from app.models.orm import Run
+                async with session_scope() as session:
+                    run = await session.get(Run, run_id)
+                    pins = (run.input_json or {}).get("workspace_skill_versions") if run else None
+                if pins is None:
+                    pins = await workspace_skill_service.pin_project_versions(user_id, project_id)
                 # Only immutable logical IDs and manifests enter checkpoints/SQL.
                 pins = [{k: v for k, v in item.items() if k != "directory"} for item in pins]
                 authorization = await workspace_service.create_task_authorization(

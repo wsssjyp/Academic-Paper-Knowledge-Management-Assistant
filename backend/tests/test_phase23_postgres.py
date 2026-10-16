@@ -128,7 +128,12 @@ async def test_authorized_frozen_draft_range_and_three_way_merge(context):
         run = await ConversationRepository().create_run(session, thread_id=thread.id, user_id=ctx.owner, goal='write', input_scope={'project_id': project_id})
         run_id = run.id
         await transition_run(session, run_id, RunEvent.CLAIM, user_id=ctx.owner)
+    # Formal edits in another tab must not change the draft's authorization base.
+    from app.workspaces.schemas import FileEdit
+    await ctx.workspace.edit(ctx.owner, project_id, FileEdit(path='other.tex', content='separate formal edit', base_version_id=ctx.project['current_version_id']))
     auth = await ctx.workspace.create_task_authorization(ctx.owner, project_id, run_id, 'writing', target_path='main.tex', target_range={'start_line': 3, 'end_line': 3})
+    assert auth['base_version_id'] == saved['base_version_id']
+    assert auth['scope']['base_version_id'] == saved['base_version_id']
     assert auth['scope']['draft_revision'] == saved['revision']
     assert auth['scope']['draft_files']['main.tex'] == 'a\nb\nc\n'
     await ctx.workspace.approve_task(ctx.owner, run_id, True)
@@ -136,7 +141,16 @@ async def test_authorized_frozen_draft_range_and_three_way_merge(context):
     from app.workspaces.tools import read_file
     frozen = await read_file(user_id=ctx.owner, project_id=project_id, run_id=run_id, path='main.tex')
     assert frozen['content'] == 'a\nb\nc\n' and frozen['draft_revision'] == 1
-    candidate = await ctx.workspace.candidate(ctx.owner, project_id, CandidateCreate(base_version_id=ctx.project['current_version_id'], path='main.tex', content='a\nb\nC\n'), run_id=run_id)
+    candidate = await ctx.workspace.candidate(ctx.owner, project_id, CandidateCreate(base_version_id=ctx.project['current_version_id'], path='main.tex', content='a\nb\nC\n'), run_id=run_id, tool_call_id='saved-candidate')
+    from app.models.orm import Event
+    async with ctx.db.scope() as session:
+        assert await session.get(WorkspaceCandidate, candidate['id']) is not None
+        saved_event = await session.scalar(select(Event).where(Event.run_id == run_id, Event.type == 'workspace.candidate.created'))
+        assert saved_event is not None
+        assert saved_event.payload['tool_call_id'] == 'saved-candidate'
+        assert saved_event.payload['candidate_id'] == candidate['id']
+        assert saved_event.payload['resources'][0]['path'] == 'main.tex'
+        assert saved_event.event_key == f"candidate:{candidate['id']}:saved"
     merged = await ctx.drafts.merge_candidate(ctx.owner, project_id, DraftMerge(base_revision=2, candidate_id=candidate['id']))
     assert merged['files']['main.tex'] == 'A\nb\nC\n'
     assert not merged['conflicts']
@@ -145,3 +159,85 @@ async def test_authorized_frozen_draft_range_and_three_way_merge(context):
     assert failure.value.status_code == 403
     # The immutable authorization still points to the original saved draft.
     assert (await ctx.workspace.get_task_authorization(ctx.owner, run_id))['scope']['draft_files']['main.tex'] == 'a\nb\nc\n'
+
+@pytest.mark.asyncio
+async def test_queued_run_pins_revision_before_later_saves_and_retries(context):
+    from app.repositories.conversation import ConversationRepository
+    ctx = context
+    repo = ConversationRepository()
+    project_id = ctx.project['id']
+    original = await ctx.drafts.save(ctx.owner, project_id, DraftSave(base_revision=0, files={'main.tex': 'queued snapshot'}, main_file='main.tex'))
+    async with ctx.db.scope() as session:
+        thread = await repo.create_thread(session, user_id=ctx.owner, project_id=project_id)
+        run = await repo.create_run(session, thread_id=thread.id, user_id=ctx.owner, goal='write', idempotency_key='queued-draft', input_scope={'project_id': project_id, 'task_type': 'writing'})
+        thread_id, run_id = thread.id, run.id
+        assert run.input_json['draft_revision'] == original['revision']
+        assert run.input_json['draft_base_version_id'] == original['base_version_id']
+    await ctx.drafts.save(ctx.owner, project_id, DraftSave(base_revision=1, files={'main.tex': 'newer manual edit'}, main_file='main.tex'))
+    async with ctx.db.scope() as session:
+        retried = await repo.create_run(session, thread_id=thread_id, user_id=ctx.owner, goal='write', idempotency_key='queued-draft', input_scope={'project_id': project_id, 'task_type': 'writing'})
+        assert retried.id == run_id and retried.input_json['draft_revision'] == 1
+    with pytest.raises(ValueError, match='Idempotency key'):
+        async with ctx.db.scope() as session:
+            await repo.create_run(session, thread_id=thread_id, user_id=ctx.owner, goal='write', idempotency_key='queued-draft', input_scope={'project_id': project_id, 'task_type': 'writing', 'draft_revision': 2})
+    auth = await ctx.workspace.create_task_authorization(ctx.owner, project_id, run_id, 'writing', target_path='main.tex')
+    assert auth['scope']['draft_revision'] == 1
+    assert auth['scope']['draft_files']['main.tex'] == 'queued snapshot'
+    assert (await ctx.drafts.get(ctx.owner, project_id))['files']['main.tex'] == 'newer manual edit'
+
+
+@pytest.mark.asyncio
+async def test_explicit_old_revision_is_preserved_and_unknown_revision_rejected(context):
+    from app.repositories.conversation import ConversationRepository
+    ctx = context
+    repo = ConversationRepository()
+    project_id = ctx.project['id']
+    await ctx.drafts.save(ctx.owner, project_id, DraftSave(base_revision=0, files={'main.tex': 'current'}, main_file='main.tex'))
+    async with ctx.db.scope() as session:
+        thread = await repo.create_thread(session, user_id=ctx.owner, project_id=project_id)
+        thread_id = thread.id
+        run = await repo.create_run(session, thread_id=thread_id, user_id=ctx.owner, goal='old snapshot', input_scope={'project_id': project_id, 'draft_revision': 0})
+        run_id = run.id
+        assert run.input_json['draft_revision'] == 0
+    auth = await ctx.workspace.create_task_authorization(ctx.owner, project_id, run_id, 'writing')
+    assert auth['scope']['draft_files'] == ctx.draft['files']
+    with pytest.raises(ValueError, match='does not belong'):
+        async with ctx.db.scope() as session:
+            await repo.create_run(session, thread_id=thread_id, user_id=ctx.owner, goal='invalid snapshot', input_scope={'project_id': project_id, 'draft_revision': 999})
+
+
+@pytest.mark.asyncio
+async def test_discard_rejects_only_merged_candidates_in_same_transaction(context, monkeypatch):
+    from app.models.workspace import WorkspaceOperation
+    ctx = context
+    project_id = ctx.project['id']
+    formal = ctx.project['current_version_id']
+    merged_candidate = await ctx.workspace.candidate(ctx.owner, project_id, CandidateCreate(base_version_id=formal, path='main.tex', content='merged text'))
+    untouched = await ctx.workspace.candidate(ctx.owner, project_id, CandidateCreate(base_version_id=formal, path='other.tex', content='pending elsewhere'))
+    merged = await ctx.drafts.merge_candidate(ctx.owner, project_id, DraftMerge(base_revision=0, candidate_id=merged_candidate['id']))
+    with pytest.raises(HTTPException) as failure:
+        await ctx.drafts.save(ctx.owner, project_id, DraftSave(base_revision=merged['revision'], files=merged['files'], main_file=merged['main_file'], candidate_ids=[]))
+    assert failure.value.status_code == 422
+    original_log = ctx.workspace.log
+    async def fail_log(session, project, kind, **details):
+        if kind == 'candidate_rejected':
+            raise RuntimeError('injected rejection audit failure')
+        return await original_log(session, project, kind, **details)
+    monkeypatch.setattr(ctx.workspace, 'log', fail_log)
+    with pytest.raises(RuntimeError, match='rejection audit failure'):
+        await ctx.drafts.discard(ctx.owner, project_id, merged['revision'])
+    assert (await ctx.drafts.get(ctx.owner, project_id))['revision'] == merged['revision']
+    async with ctx.db.scope() as session:
+        assert (await session.get(WorkspaceCandidate, merged_candidate['id'])).status == 'pending'
+    monkeypatch.setattr(ctx.workspace, 'log', original_log)
+    discarded = await ctx.drafts.discard(ctx.owner, project_id, merged['revision'])
+    assert discarded['candidate_ids'] == [] and discarded['files'] == ctx.draft['files']
+    async with ctx.db.scope() as session:
+        assert (await session.get(WorkspaceCandidate, merged_candidate['id'])).status == 'rejected'
+        assert (await session.get(WorkspaceCandidate, untouched['id'])).status == 'pending'
+        rejection = await session.scalar(select(WorkspaceOperation).where(WorkspaceOperation.project_id == project_id, WorkspaceOperation.kind == 'candidate_rejected'))
+        assert rejection.details['candidate_id'] == merged_candidate['id']
+        assert rejection.details['reason'] == 'draft_discarded'
+    with pytest.raises(HTTPException) as failure:
+        await ctx.drafts.merge_candidate(ctx.owner, project_id, DraftMerge(base_revision=discarded['revision'], candidate_id=merged_candidate['id']))
+    assert failure.value.status_code == 409

@@ -31,6 +31,10 @@ async def accept_draft(project_id: str, payload: DraftAccept, user: User = Depen
 async def discard_draft(project_id: str, payload: DraftAction, user: User = Depends(get_current_user)):
     return await draft_service.discard(user.id, project_id, payload.base_revision)
 
+@router.post("/{project_id}/draft/rebase")
+async def rebase_draft(project_id: str, payload: DraftAction, user: User = Depends(get_current_user)):
+    return await draft_service.rebase(user.id, project_id, payload.base_revision)
+
 @router.post("/{project_id}/draft/merge-candidate")
 async def merge_candidate(project_id: str, payload: DraftMerge, user: User = Depends(get_current_user)):
     return await draft_service.merge_candidate(user.id, project_id, payload)

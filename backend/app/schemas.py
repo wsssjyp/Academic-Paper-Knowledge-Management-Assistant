@@ -104,6 +104,7 @@ class RunCreate(BaseModel):
     task_type: Literal["analysis", "writing", "compile"] | None = None
     target_path: str | None = Field(default=None, max_length=300)
     target_range: dict[str, int] | None = None
+    draft_revision: int | None = Field(default=None, ge=0)
     attachment_ids: list[str] = Field(default_factory=list, max_length=100)
 
     def effective_kind(self) -> Literal["sync", "async"]:

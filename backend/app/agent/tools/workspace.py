@@ -74,7 +74,8 @@ async def _sources(args, context):
 async def _candidate(args, context):
     await _authorized(context)
     from app.workspaces.tools import write_candidate
-    candidate = await write_candidate(user_id=context.user_id, project_id=context.project_id, run_id=context.run_id, **args.model_dump())
+    candidate = await write_candidate(user_id=context.user_id, project_id=context.project_id, run_id=context.run_id,
+        tool_call_id=context.tool_call_id, **args.model_dump())
     from app.agent.sandbox import sandbox_manager
     responses = await sandbox_manager.proxy(context).aupload_files([(f"/workspace/candidate/{args.path}", args.content.encode())])
     if responses[0].error:

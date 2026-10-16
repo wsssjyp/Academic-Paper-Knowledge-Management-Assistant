@@ -159,3 +159,73 @@ async def test_import_capacity_and_explicit_multi_tex_main(context, monkeypatch)
 @pytest.mark.parametrize('base,current,incoming,expected,conflict', [('a\nb\nc\n', 'A\nb\nc\n', 'a\nb\nC\n', 'A\nb\nC\n', False), ('a\n', 'A\n', 'B\n', 'A\n', True), ('a\n', 'new\na\n', 'other\na\n', 'new\na\n', True)])
 def test_three_way_line_merges(base,current,incoming,expected,conflict):
     assert drafts.merge_text(base,current,incoming) == (expected,conflict)
+
+
+def test_run_schema_retains_draft_revision_and_rejects_negative():
+    from app.schemas import RunCreate
+    from pydantic import ValidationError
+    assert RunCreate(goal='write', draft_revision=0).model_dump()['draft_revision'] == 0
+    assert RunCreate(goal='write').draft_revision is None
+    with pytest.raises(ValidationError):
+        RunCreate(goal='write', draft_revision=-1)
+
+
+@pytest.mark.asyncio
+async def test_run_api_forwards_explicit_revision_into_admission(monkeypatch):
+    from app.api import runs
+    from app.schemas import RunCreate
+    monkeypatch.setattr(runs.settings, 'accept_new_runs', True)
+    monkeypatch.setattr(runs.conversation_repository, 'get_thread', AsyncMock(return_value=SimpleNamespace(project_id='project')))
+    admission = AsyncMock(return_value=SimpleNamespace(status='completed', input_json={'draft_revision': 7}))
+    monkeypatch.setattr(runs.conversation_repository, 'create_run', admission)
+    monkeypatch.setattr(runs, '_run_dict', lambda row: row.input_json)
+    session = SimpleNamespace(commit=AsyncMock())
+    result = await runs.create_run('thread', RunCreate(goal='write', project_id='project', draft_revision=7),
+        idempotency_key=None, session=session, current_user=SimpleNamespace(id='owner'))
+    assert admission.call_args.kwargs['input_scope']['draft_revision'] == 7
+    assert result == {'draft_revision': 7}
+    session.commit.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_discard_rejects_merged_candidates_and_save_preserves_provenance(context):
+    ctx = context
+    await ctx.service.get('owner', 'project')
+    for identifier, path in [('merged', 'main.tex'), ('unmerged', 'other.tex')]:
+        ctx.session.add(WorkspaceCandidate(id=identifier, project_id='project', base_version_id='formal', path=path,
+            content='candidate text', status='pending', missing_facts=[], source_ids=[]))
+    merged = await ctx.service.merge_candidate('owner', 'project', DraftMerge(base_revision=0, candidate_id='merged'))
+    with pytest.raises(HTTPException) as failure:
+        await ctx.service.save('owner', 'project', DraftSave(base_revision=1, files=merged['files'], main_file='main.tex', candidate_ids=[]))
+    assert failure.value.status_code == 422
+    assert (await ctx.service.get('owner', 'project'))['candidate_ids'] == ['merged']
+    discarded = await ctx.service.discard('owner', 'project', 1)
+    assert discarded['candidate_ids'] == []
+    assert (await ctx.session.get(WorkspaceCandidate, 'merged')).status == 'rejected'
+    assert (await ctx.session.get(WorkspaceCandidate, 'unmerged')).status == 'pending'
+    with pytest.raises(HTTPException) as failure:
+        await ctx.service.merge_candidate('owner', 'project', DraftMerge(base_revision=discarded['revision'], candidate_id='merged'))
+    assert failure.value.status_code == 409
+    assert any(call.args[2] == 'candidate_rejected' and call.kwargs['candidate_id'] == 'merged' for call in drafts.workspace_service.log.call_args_list)
+
+
+@pytest.mark.asyncio
+async def test_formal_rebase_merges_disjoint_edits_and_preserves_conflicts(context):
+    ctx = context
+    await ctx.service.get('owner', 'project')
+    await ctx.service.save('owner', 'project', DraftSave(base_revision=0, files={'main.tex': 'A\nb\nc\n'}, main_file='main.tex'))
+    formal = WorkspaceVersion(id='new-formal', project_id='project', files={'main.tex': 'a\nb\nC\n'}, assets={}, main_file='main.tex', missing_facts=[], source_ids=[])
+    ctx.session.add(formal)
+    ctx.project.current_version_id = formal.id
+    merged = await ctx.service.rebase('owner', 'project', 1)
+    assert merged['files']['main.tex'] == 'A\nb\nC\n'
+    assert merged['base_version_id'] == formal.id
+    assert not merged['conflicts']
+    ctx.session.add(WorkspaceVersion(id='overlap', project_id='project', files={'main.tex': 'Z\nb\nC\n'}, assets={}, main_file='main.tex', missing_facts=[], source_ids=[]))
+    ctx.project.current_version_id = 'overlap'
+    conflict = await ctx.service.rebase('owner', 'project', 2)
+    assert conflict['files']['main.tex'] == merged['files']['main.tex']
+    assert conflict['conflicts'][0]['incoming'] == 'Z\nb\nC\n'
+    with pytest.raises(HTTPException) as error:
+        await ctx.service.accept('owner', 'project', DraftAccept(base_revision=3, base_version_id='overlap'))
+    assert error.value.status_code == 409

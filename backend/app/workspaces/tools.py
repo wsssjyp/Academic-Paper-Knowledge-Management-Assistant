@@ -18,11 +18,12 @@ async def read_file(*, user_id: str, project_id: str, run_id: str, path: str):
     raise HTTPException(404, "File not found")
 
 async def write_candidate(*, user_id: str, project_id: str, run_id: str, path: str,
-    content: str, missing_facts: list[str] | None = None, source_ids: list[str] | None = None):
+    content: str, missing_facts: list[str] | None = None, source_ids: list[str] | None = None,
+    tool_call_id: str | None = None):
     auth = await workspace_service.require_authorization(user_id, project_id, run_id)
     payload = CandidateCreate(path=path, content=content, base_version_id=auth["base_version_id"],
         missing_facts=missing_facts or [], source_ids=source_ids or [])
-    return await workspace_service.candidate(user_id, project_id, payload, run_id=run_id)
+    return await workspace_service.candidate(user_id, project_id, payload, run_id=run_id, tool_call_id=tool_call_id)
 
 async def get_sources(*, user_id: str, project_id: str, run_id: str):
     auth = await workspace_service.require_authorization(user_id, project_id, run_id)

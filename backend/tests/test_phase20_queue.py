@@ -31,6 +31,8 @@ def session_for(thread, run=None, results=()):
             row.id = row.id or "generated-run"
     async def execute(query):
         sql = str(query)
+        if "threads" in sql and "FOR UPDATE" not in sql:
+            return result(thread)
         if "tool_operations" in sql or "tool_approvals" in sql:
             return SimpleNamespace(scalars=lambda: SimpleNamespace(all=lambda: []))
         if "runs" in sql and "FOR UPDATE" in sql:
@@ -38,6 +40,8 @@ def session_for(thread, run=None, results=()):
         return result(pending.pop(0) if pending else thread)
     async def scalar(query):
         sql = str(query)
+        if "workspace_projects" in sql:
+            return SimpleNamespace(id="project", user_id=thread.user_id)
         if "max(" in sql:
             return 0
         if query.column_descriptions[0]["name"] == "thread_id":

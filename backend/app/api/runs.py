@@ -133,6 +133,10 @@ async def create_run(
     if idempotency_key and payload.idempotency_key and idempotency_key != payload.idempotency_key:
         raise HTTPException(409, "Header and body idempotency keys differ")
     scope = payload.model_dump(include={"task_type", "target_path", "target_range", "attachment_ids"})
+    if payload.draft_revision is not None:
+        if not project_id:
+            raise HTTPException(422, "Draft revision requires a bound project")
+        scope["draft_revision"] = payload.draft_revision
     scope["research_options"] = payload.research_options.model_dump()
     if project_id:
         scope["project_id"] = project_id
