@@ -129,6 +129,7 @@ class SandboxManager:
             raise SandboxUnavailable("Sandbox API URL must identify the management origin")
         return ConnectionConfig(domain=url.netloc, protocol=url.scheme,
                                 api_key=self.config.sandbox_api_key,
+                                use_server_proxy=getattr(self.config, "sandbox_use_server_proxy", False),
                                 retry_policy=RetryPolicy.disabled())
 
     def _manifest(self, context, manifest):

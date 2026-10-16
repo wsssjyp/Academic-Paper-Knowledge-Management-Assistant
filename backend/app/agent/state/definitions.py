@@ -13,6 +13,12 @@ MAIN_MIDDLEWARE = (
 ROUTE_PRIORITY = ("approval", "tools", "validate", "agent")
 
 
+def run_execution_branch(run) -> str:
+    """Button compilation is deterministic and never enters a model graph."""
+    return "workspace_compile" if (getattr(run, "kind", None) == "compile" and
+        (run.input_json or {}).get("execution_kind") == "workspace_compile") else "graph"
+
+
 def require_current_checkpoint(facts: CheckpointVersionFacts) -> None:
     """Only absent or explicitly current checkpoints may enter execution."""
     if facts.exists and facts.graph_version != GRAPH_VERSION:

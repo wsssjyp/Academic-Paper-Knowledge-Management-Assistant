@@ -14,7 +14,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
 
 from app.config import settings
-from app.agent.state.definitions import GRAPH_VERSION, RunEvent, RunTransitionConflict, interruption_event, interruption_status, resumption_event
+from app.agent.state.definitions import GRAPH_VERSION, RunEvent, RunTransitionConflict, interruption_event, interruption_status, resumption_event, run_execution_branch
 from app.agent.state.lifecycle import CheckpointObservation
 from app.agent.events import EventSink
 from app.agent.runtime.core import AgentRuntime
@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 
 def _is_workspace_run(run) -> bool:
-    return bool(run.input_json.get("task_type") or (run.state_json or {}).get("workspace_task_scope"))
+    return bool(run_execution_branch(run) == "workspace_compile" or run.input_json.get("task_type") or (run.state_json or {}).get("workspace_task_scope"))
 
 
 class DatabaseEventSink:
@@ -90,6 +90,17 @@ class RunManager:
         return self._runtimes[run_id]
 
     async def _observe_checkpoint(self, run: Run) -> CheckpointObservation:
+        if run_execution_branch(run) == "workspace_compile":
+            statuses = []
+            namespace = ("sandbox", "operations", run.user_id, run.id)
+            offset = 0
+            while True:
+                items = await self.runtime.store.asearch(namespace, limit=100, offset=offset)
+                statuses.extend(item.value.get("status", "unknown") for item in items)
+                if len(items) < 100:
+                    break
+                offset += len(items)
+            return CheckpointObservation(None, None, (), tuple(statuses))
         runtime = self._runtime_for(run.id)
         config = runtime._config(run.thread_id)
         await runtime._check_checkpoint_version(config)
@@ -152,6 +163,12 @@ class RunManager:
                     raise ValueError(f"thread not found: {run.thread_id}")
                 if thread.graph_version != GRAPH_VERSION:
                     return {"control": {"status": "legacy"}}
+                if run_execution_branch(run) == "workspace_compile" and run.status == "running":
+                    await conversation_repository.transition_run(session, run_id, RunEvent.INTERRUPT)
+                    await conversation_repository.update_run(session, run_id,
+                        error="Compilation execution was interrupted; reconcile before a new explicit attempt")
+                    await conversation_repository.release_run(session, run_id)
+                    return {"control": {"status": "interrupted"}}
                 if not await conversation_repository.claim_run(session, run_id, observer=self._observe_checkpoint):
                     return {"control": {"status": "queued"}}
                 goal = str(run.input_json.get("goal", ""))
@@ -162,6 +179,8 @@ class RunManager:
                 )
 
             sink = DatabaseEventSink(run_id)
+            if run_execution_branch(run) == "workspace_compile":
+                return await self._execute_compilation(run, sink)
             runtime = self._runtime_for(run_id)
             result = await self._invoke_task(run_id, runtime.invoke(
                 run_id=run_id,
@@ -213,10 +232,13 @@ class RunManager:
                 current = await conversation_repository.get_run_for_update(session, run_id)
                 if current is not None and current.status in {"queued", "running", "waiting_for_approval", "waiting_for_input"}:
                     await conversation_repository.transition_run(session, run_id, RunEvent.FAIL)
-                    await conversation_repository.update_run(session, run_id, error=str(exc))
+                    await conversation_repository.update_run(session, run_id,
+                        output=getattr(exc, "compilation_result", None),
+                        error=str(exc) or type(exc).__name__)
             if current is not None and current.status == "failed":
                 try:
-                    await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
+                    if run_execution_branch(current) != "workspace_compile":
+                        await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
                     async with session_scope() as session:
                         await conversation_repository.release_run(session, run_id)
                 except Exception:
@@ -226,6 +248,33 @@ class RunManager:
         finally:
             self._runtimes.pop(run_id, None)
             self._active_tasks.pop(run_id, None)
+
+    async def _execute_compilation(self, run, sink):
+        from app.workspaces.compilation import compilation_service
+        result = await self._invoke_task(run.id, compilation_service.execute(run, sink))
+        if result.get("_workspace_cancelled"):
+            async with session_scope() as session:
+                await conversation_repository.release_run(session, run.id)
+            return result
+        successful = result["compile"]["exit_code"] == 0
+        async with session_scope() as session:
+            current = await conversation_repository.get_run_for_update(session, run.id)
+            if current is None or current.status == "cancelled":
+                await conversation_repository.release_run(session, run.id)
+                return {"control": {"status": "cancelled"}}
+            await conversation_repository.transition_run(session, run.id,
+                RunEvent.COMPLETE if successful else RunEvent.FAIL, observer=self._observe_checkpoint)
+            now = datetime.now(timezone.utc)
+            await conversation_repository.update_run(session, run.id, output=result,
+                done_at=now, delivered_at=now, delivery_status="delivered",
+                state={**dict(current.state_json or {}), "done": True, "delivered": True},
+                error=None if successful else "LaTeX compilation failed; see compilation diagnostics")
+            await conversation_repository.release_run(session, run.id)
+        await sink.emit("run.completed" if successful else "run.failed", {
+            "run_id": run.id, "status": "completed" if successful else "failed",
+            "event_key": f"{run.id}:compile-result", "artifacts": result["artifacts"]})
+        await self.dispatch_queued()
+        return result
 
     async def _invoke_task(self, run_id: str, coroutine) -> dict[str, Any]:
         # Cancel the individual Run, never the Redis consumer or API server task.
@@ -306,6 +355,14 @@ class RunManager:
                     if (thread is None or thread.graph_version != GRAPH_VERSION
                             or thread.active_run_id != run.id):
                         continue
+                if run_execution_branch(run) == "workspace_compile":
+                    async with session_scope() as session:
+                        await conversation_repository.transition_run(session, run.id, RunEvent.INTERRUPT)
+                        await conversation_repository.update_run(session, run.id,
+                            error="Compilation process stopped; no command was replayed; reconcile before retry")
+                        await conversation_repository.release_run(session, run.id)
+                    reconciled += 1
+                    continue
                 runtime = self._runtime_for(run.id)
                 config = runtime._config(run.thread_id)
                 await runtime._check_checkpoint_version(config)
@@ -473,7 +530,8 @@ class RunManager:
                     await conversation_repository.update_run(session, run_id, error=str(exc))
             if current is not None and current.status == "failed":
                 try:
-                    await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
+                    if run_execution_branch(current) != "workspace_compile":
+                        await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
                     async with session_scope() as session:
                         await conversation_repository.release_run(session, run_id)
                 except Exception:
@@ -505,7 +563,8 @@ class RunManager:
         async with self._execution_lock(run_id) as locked:
             if not locked:
                 return
-            await self._runtime_for(run_id).request_cancel(run_id, thread_id=run.thread_id)
+            if run_execution_branch(run) != "workspace_compile":
+                await self._runtime_for(run_id).request_cancel(run_id, thread_id=run.thread_id)
             async with session_scope() as session:
                 await conversation_repository.release_run(session, run_id)
         await self.dispatch_queued()
@@ -822,7 +881,8 @@ class RunManager:
                 if not locked:
                     continue
                 try:
-                    await self._runtime_for(run.id).request_cancel(run.id, thread_id=run.thread_id, status=run.status)
+                    if run_execution_branch(run) != "workspace_compile":
+                        await self._runtime_for(run.id).request_cancel(run.id, thread_id=run.thread_id, status=run.status)
                     async with session_scope() as session:
                         await conversation_repository.release_run(session, run.id)
                     terminated += 1

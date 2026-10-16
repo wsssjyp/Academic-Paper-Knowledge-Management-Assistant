@@ -1,10 +1,6 @@
 """Governed workspace capabilities; authentication IDs never come from model args."""
 from __future__ import annotations
 
-import io
-import json
-import shlex
-import zipfile
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -139,55 +135,40 @@ async def _export(args, context):
 
 async def _compile(args, context):
     auth = await _authorized(context)
-    from app.agent.sandbox import sandbox_manager
-    from app.workspaces.service import workspace_service, safe_path
+    if auth.get("scope", {}).get("task_type") != "compile" and not auth.get("scope", {}).get("compile_requested"):
+        raise PermissionError("Compilation requires an explicit user request bound to the authorized scope")
+    from app.workspaces.compilation import compile_snapshot
+    from app.workspaces.service import workspace_service
     from app.models.workspace import WorkspaceCandidate, WorkspaceVersion
     from app.db import session_scope
     from app.agent.resources import agent_resources
     namespace = (context.user_id, "workspace", context.project_id, "compile_attempts")
-    previous_attempts = await agent_resources.store.aget(namespace, context.run_id)
-    attempts = int(previous_attempts.value.get("count", 0)) if previous_attempts else 0
+    previous = await agent_resources.store.aget(namespace, context.run_id)
+    attempts = int(previous.value.get("count", 0)) if previous else 0
     if attempts >= 3:
         raise RuntimeError("Compilation allows the initial attempt and at most two repairs")
     await agent_resources.store.aput(namespace, context.run_id, {"count": attempts + 1})
-    main_path = safe_path(args.main_path, formal=True)
-    if not main_path.endswith(".tex"):
-        raise ValueError("LaTeX entry must be a .tex file")
+    scope = auth.get("scope", {})
+    revision = scope.get("draft_revision")
+    assets = scope.get("draft_assets", {})
     base_version_id = auth["base_version_id"]
-    files = {item["path"]: item["content"] for item in await workspace_service.files(context.user_id, context.project_id, base_version_id)}
+    files = dict(scope.get("draft_files") or {})
+    if not files:
+        files = {item["path"]: item["content"] for item in await workspace_service.files(context.user_id, context.project_id, base_version_id)}
     async with session_scope() as session:
         version = await session.get(WorkspaceVersion, base_version_id)
         missing = list(version.missing_facts)
+        if revision is None:
+            assets = getattr(version, "assets", {}) or {}
         if args.candidate_id:
             candidate = await session.get(WorkspaceCandidate, args.candidate_id)
-            if candidate is None or candidate.project_id != context.project_id or candidate.base_version_id != base_version_id:
-                raise ValueError("Candidate is outside the authorized project version")
+            if candidate is None or candidate.project_id != context.project_id or candidate.base_version_id != base_version_id or candidate.run_id != context.run_id:
+                raise ValueError("Candidate is outside the authorized task snapshot")
             files[candidate.path] = candidate.content
             missing.extend(candidate.missing_facts)
-    if main_path not in files:
-        raise ValueError("LaTeX entry is not in the selected version")
-    proxy = sandbox_manager.proxy(context)
-    upload = await proxy.aupload_files([(f"/workspace/candidate/compile/{name}", content.encode()) for name, content in files.items()])
-    if any(item.error for item in upload):
-        raise RuntimeError("Could not stage the pinned LaTeX version")
-    result = await proxy.aexecute("cd /workspace/candidate/compile && latexmk -xelatex -interaction=nonstopmode -halt-on-error -latexoption=-no-shell-escape " + shlex.quote(main_path), timeout=60)
-    missing = list(dict.fromkeys(missing))
-    diagnostics = {"version_id": base_version_id, "candidate_id": args.candidate_id, "exit_code": result.exit_code, "output": result.output, "missing_facts": missing}
-    log = await _artifact(context, "compile-log.json", json.dumps(diagnostics, ensure_ascii=False).encode(), "application/json", kind="compile_log", version_id=base_version_id, missing_facts=missing)
-    artifacts = [log]
-    bundle = io.BytesIO()
-    with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as archive:
-        for name, content in files.items():
-            archive.writestr(name, content)
-        archive.writestr("missing-facts.json", json.dumps(missing, ensure_ascii=False))
-    artifacts.append(await _artifact(context, "latex-project.zip", bundle.getvalue(), "application/zip", version_id=base_version_id, missing_facts=missing))
-    if result.exit_code == 0:
-        path = f"/workspace/candidate/compile/{Path(main_path).with_suffix('.pdf').as_posix()}"
-        pdf = (await proxy.adownload_files([path]))[0]
-        if pdf.error or pdf.content is None:
-            raise RuntimeError("Compilation completed but the PDF could not be retrieved")
-        artifacts.append(await _artifact(context, "thesis-preview.pdf", pdf.content, "application/pdf", kind="workspace_pdf", version_id=base_version_id, missing_facts=missing))
-    return {"compile": diagnostics, "artifacts": artifacts, "missing_facts": missing}
+    return await compile_snapshot(context, files=files, assets=assets,
+        main_file=args.main_path, version_id=base_version_id, draft_revision=revision,
+        candidate_id=args.candidate_id, missing_facts=missing)
 
 
 def register_workspace_tools(registry: ToolRegistry) -> None:
@@ -198,7 +179,7 @@ def register_workspace_tools(registry: ToolRegistry) -> None:
         ("sandbox_execute", "Execute offline commands within the authorized candidate directory, at most 60 seconds.", CommandArgs, _command, False, 70),
         ("sandbox_write_file", "Write a UTF-8 task script or candidate file; no formal/input writes.", UploadArgs, _upload, False, 70),
         ("workspace_export", "Export a task artifact through the authenticated artifact endpoint.", ExportArgs, _export, False, 70),
-        ("workspace_compile", "Compile a pinned LaTeX version with XeLaTeX and no shell escape; preserve diagnostics.", CompileArgs, _compile, False, 90),
+        ("workspace_compile", "Only when the user explicitly requests compilation: compile the pinned LaTeX snapshot with XeLaTeX and no shell escape; preserve diagnostics.", CompileArgs, _compile, False, 90),
     ]
     for name, description, schema, handler, read_only, timeout in specs:
         registry.register(ToolSpec(name=name, description=description, args_schema=schema, handler=handler,
