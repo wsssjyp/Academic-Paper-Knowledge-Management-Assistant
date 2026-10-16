@@ -72,6 +72,18 @@ test("archived threads are read only and restore through owned thread endpoint",
   await expect.poll(() => restored).toEqual({ archived: false });
 });
 
+test("candidate links open the conversation project in the draft workspace", async ({ page }) => {
+  await setup(page);
+  await page.route("**/api/v2/threads/t1/messages*", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ checkpoint_id: "cp1", next_cursor: null, messages: [
+    { id: "candidate-answer", role: "assistant", content: "候选已准备", metadata: {}, answer: { summary: "候选已准备", candidate_versions: [{ id: "candidate1" }] } }
+  ] }) }));
+  await page.goto("/chat");
+  const link = page.getByRole("link", { name: "在论文草稿中查看并接受候选修改" });
+  await expect(link).toHaveAttribute("href", "/draft?project_id=p1");
+  await link.click();
+  await expect(page.getByLabel("论文项目", { exact: true })).toHaveValue("p1");
+});
+
 test("mobile uses separate session and reference drawers", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); await setup(page); await page.goto("/chat");
   await expect(page.getByRole("complementary", { name: "项目与会话" })).toBeHidden();

@@ -20,9 +20,9 @@ function CandidateDiff({ before, after }: { before: string; after: string }) {
   </pre>;
 }
 
-export default function WorkspacePanel({ onOptionsChange, run, fixedProjectId, onDirtyChange, canSwitchProject }: { onOptionsChange: (options: WorkspaceRunOptions) => void; run: Run | null; fixedProjectId?: string | null; onDirtyChange?: (dirty: boolean) => void; canSwitchProject?: () => boolean }) {
+export default function WorkspacePanel({ onOptionsChange, run, fixedProjectId, initialProjectId, onDirtyChange, canSwitchProject }: { onOptionsChange: (options: WorkspaceRunOptions) => void; run: Run | null; fixedProjectId?: string | null; initialProjectId?: string; onDirtyChange?: (dirty: boolean) => void; canSwitchProject?: () => boolean }) {
   const [projects, setProjects] = useState<WorkspaceProject[]>([]);
-  const [projectId, setProjectId] = useState(fixedProjectId ?? "");
+  const [projectId, setProjectId] = useState(fixedProjectId ?? initialProjectId ?? "");
   const [projectName, setProjectName] = useState("");
   const [files, setFiles] = useState<WorkspaceFile[]>([]);
   const [materials, setMaterials] = useState<WorkspaceMaterial[]>([]);

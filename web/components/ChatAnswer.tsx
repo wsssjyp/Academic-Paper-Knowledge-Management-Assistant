@@ -13,7 +13,7 @@ export function messageText(message: Message): string {
   return message.content;
 }
 
-export function AnswerCards({ answer }: { answer: FinalAnswer }) {
+export function AnswerCards({ answer, projectId }: { answer: FinalAnswer; projectId?: string | null }) {
   return <div className="mt-4 space-y-3">
     {answer.experiments?.map((experiment, index) => <article key={experiment.id} className="rounded-xl border border-teal-200 bg-white p-4">
       <h3 className="font-semibold text-teal-900">方案 {index + 1} · {experiment.title}</h3>
@@ -29,6 +29,6 @@ export function AnswerCards({ answer }: { answer: FinalAnswer }) {
     {!!answer.missing_facts?.length && <p className="text-amber-800">待补充：{answer.missing_facts.join("；")}</p>}
     {!!answer.next_steps?.length && <div><h3 className="font-medium">下一步</h3><ol className="mt-1 list-inside list-decimal">{answer.next_steps.map((text, i) => <li key={i}>{text}</li>)}</ol></div>}
     {answer.artifacts?.map((artifact, index) => { const id = artifact.artifact_id ?? artifact.id; return typeof id === "string" ? <a key={id} className="mr-3 inline-block text-teal-800 underline" href={api.artifactDownloadUrl(id)}>下载 {String(artifact.name ?? `产物 ${index + 1}`)}</a> : null; })}
-    {!!answer.candidate_versions?.length && <Link className="block text-teal-800 underline" href="/draft">在论文草稿中查看并接受候选修改</Link>}
+    {!!answer.candidate_versions?.length && <Link className="block text-teal-800 underline" href={projectId ? `/draft?project_id=${encodeURIComponent(projectId)}` : "/draft"}>在论文草稿中查看并接受候选修改</Link>}
   </div>;
 }
