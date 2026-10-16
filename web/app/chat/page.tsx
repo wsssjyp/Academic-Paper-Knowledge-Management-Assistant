@@ -21,6 +21,8 @@ import {
 import { api, isUnauthorizedError } from "@/lib/api";
 import Link from "next/link";
 import { AnswerCards, messageText } from "@/components/ChatAnswer";
+import Markdown from "@/components/Markdown";
+import ResearchTimeline from "@/components/ResearchTimeline";
 import WorkNotesPanel from "@/components/WorkNotesPanel";
 import type {
   ApprovalDecision,
@@ -121,6 +123,7 @@ export default function ChatPage() {
   const runKind: RunKind = "async";
   const [run, setRun] = useState<Run | null>(null);
   const [events, setEvents] = useState<RunEvent[]>([]);
+  const [historicalEvents, setHistoricalEvents] = useState<Record<string, RunEvent[]>>({});
   const [decisions, setDecisions] = useState<DecisionMap>({});
   const [information, setInformation] = useState("");
   const [busy, setBusy] = useState(false);
@@ -261,7 +264,7 @@ export default function ChatPage() {
       setMessages([]);
       return;
     }
-    setMessages([]); setRun(null); setEvents([]); setNotesDirty(false);
+    setMessages([]); setRun(null); setEvents([]); setHistoricalEvents({}); setNotesDirty(false);
     followMessages.current = true; historyScrollAnchor.current = null;
     setThreadState(null); setNextCursor(null); setHistoryCheckpoint(null); historyPinned.current = false;
     void loadMessages(threadId, true);
@@ -337,13 +340,13 @@ export default function ChatPage() {
         const item = JSON.parse((event as MessageEvent).data) as RunEvent;
         if (threadIdRef.current !== id || !item.seq) return;
         lastEventSeq.current[item.run_id] = Math.max(lastEventSeq.current[item.run_id] ?? 0, item.seq);
-        setEvents((current) => [...new Map([...current, item].map((entry) => [entry.id ?? `${entry.run_id}:${entry.seq}`, entry])).values()].sort((a, b) => a.seq - b.seq));
+        setEvents((current) => [...new Map([...current, item].map((entry) => [`${entry.run_id}:${entry.seq}`, entry])).values()].sort((a, b) => a.seq - b.seq));
         if (!item.type.startsWith("answer.")) reread();
       } catch { /* Persistent state polling also handles malformed stream frames. */ }
     };
     source.onopen = reread;
     source.onerror = reread;
-    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "tool.finished", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
+    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "tool.started", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.compile", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
     source.addEventListener("run.terminal", () => { reread(); void loadThreads(); source.close(); });
     return () => source.close();
   }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState]);
@@ -584,6 +587,16 @@ export default function ChatPage() {
     return [...drafts.values()].filter((draft) => draft.text && !messages.some((message) => message.id === draft.id && message.answer));
   }, [events, messages, run?.id]);
 
+  useEffect(() => {
+    let live = true;
+    const ids = [...new Set(messages.map((message) => message.metadata?.run_id).filter((id): id is string => typeof id === "string" && id !== run?.id))];
+    void Promise.allSettled(ids.map(async (id) => {
+      const loaded = await api.listRunEvents(id);
+      if (live) setHistoricalEvents((current) => ({ ...current, [id]: loaded }));
+    }));
+    return () => { live = false; };
+  }, [messages, run?.id]);
+
   const processMessages = messages.filter((message) => message.role === "tool" || !!message.tool_calls?.length);
   const visibleMessages = messages.filter((message) => ["human", "user"].includes(message.role) || (["assistant", "ai"].includes(message.role) && !message.tool_calls?.length && (!!message.answer || !!messageText(message).trim())));
 
@@ -618,12 +631,12 @@ export default function ChatPage() {
       <div ref={messageScrollRef} onScroll={(event) => { const viewport = event.currentTarget; followMessages.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80; }} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-8" aria-label="消息记录">
         {threadId && <div className="flex flex-wrap gap-3 text-xs text-slate-500"><button onClick={() => void loadMessages(threadId, true)}>加载最新历史</button><button onClick={() => void loadState(threadId)}>刷新会话状态</button>{nextCursor && <button onClick={() => void loadMore()}>加载更多历史（固定快照）</button>}{historyUpdated && <span>有新的历史，当前分页快照已保留。</span>}</div>}
         {visibleMessages.map((message) => <article key={message.id} className={`mx-auto max-w-3xl rounded-2xl p-4 text-sm ${["human", "user"].includes(message.role) ? "ml-auto border border-teal-100 bg-teal-50" : "bg-white"}`}>
-          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageText(message)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">复制</button></div><div className="whitespace-pre-wrap break-words leading-7">{messageText(message)}</div>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageText(message)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">复制</button></div>{!["human", "user"].includes(message.role) && typeof message.metadata?.run_id === "string" && visibleMessages.find((item) => !["human", "user"].includes(item.role) && item.metadata?.run_id === message.metadata.run_id)?.id === message.id && <ResearchTimeline events={message.metadata.run_id === run?.id ? events.filter((event) => event.run_id === run.id) : historicalEvents[message.metadata.run_id] ?? []} />}<Markdown>{messageText(message)}</Markdown>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
         </article>)}
-        {streamDrafts.map((draft) => <article key={`${draft.id}:${draft.generation}`} className="mx-auto max-w-3xl rounded-xl bg-slate-50 p-4 text-sm"><p className="mb-2 text-xs text-teal-700">{draft.aborted || ["failed", "cancelled"].includes(run?.status ?? "") ? "回答未完成" : isRunTerminal(run) ? "回答未通过最终校验" : "研究助手 · 正在生成"}</p><div className="whitespace-pre-wrap break-words leading-7">{draft.text}</div></article>)}
+        {(!messages.some((message) => message.metadata?.run_id === run?.id) || !run) && <div className="mx-auto max-w-3xl"><ResearchTimeline events={events.filter((event) => !run || event.run_id === run.id)} messages={processMessages} /></div>}
+        {streamDrafts.map((draft) => <article key={`${draft.id}:${draft.generation}`} className="mx-auto max-w-3xl rounded-xl bg-slate-50 p-4 text-sm"><p className="mb-2 text-xs text-teal-700">{draft.aborted || ["failed", "cancelled"].includes(run?.status ?? "") ? "回答未完成" : isRunTerminal(run) ? "回答未通过最终校验" : "研究助手 · 正在生成"}</p><button type="button" className="mb-2 text-xs text-slate-500" onClick={() => void navigator.clipboard.writeText(draft.text).catch(() => setError("复制失败，请手动选择文字复制。"))}>复制</button><Markdown>{draft.text}</Markdown></article>)}
         {visibleMessages.length === 0 && streamDrafts.length === 0 && <div className="mx-auto max-w-lg py-16 text-center"><Bot className="mx-auto mb-4 text-teal-700" size={30} /><h2 className="text-lg font-semibold text-slate-800">一起推进你的研究</h2><p className="mt-3 text-sm leading-7 text-slate-500">围绕论文提问、比较方法，或制定实验方案。选择项目后开始对话，研究依据和工作笔记会保留在这里。</p><p className="mt-3 text-xs text-slate-400">新建绑定论文项目的会话后提交研究任务</p></div>}
         {threadState?.queue?.length ? <section aria-label="排队请求" className="mx-auto max-w-3xl rounded-lg border bg-slate-50 p-3"><h2 className="text-xs font-semibold">排队请求（尚未进入已执行历史）</h2>{threadState.queue.map((item) => <div key={item.id} className="mt-2 flex gap-3 text-sm"><span>#{item.queue_sequence} · {item.input.goal}</span><button className="ml-auto shrink-0 text-slate-500 underline" onClick={() => void api.cancelRun(item.id).then(async () => { if (threadId) await loadState(threadId); }).catch((cause) => handleError(cause, "取消排队失败"))}>取消排队</button></div>)}</section> : null}
-        {(processMessages.length > 0 || events.length > 0) && <details className="mx-auto max-w-3xl rounded-lg border border-slate-100 p-3 text-xs text-slate-500"><summary className="cursor-pointer">研究过程与工具进度</summary><div className="mt-3 space-y-2">{processMessages.map((message) => <p key={message.id}>{message.role === "tool" ? "研究工具已返回结果" : "正在查阅研究资料"}</p>)}{events.filter((item) => !item.type.startsWith("answer.")).slice(-20).map((event) => <p key={`${event.run_id}:${event.seq}`}>{event.type.startsWith("tool.") ? "资料工具" : event.type.startsWith("subagent.") ? "研究子任务" : event.type.startsWith("memory.") ? "工作笔记同步" : "研究任务"} · {event.type.endsWith("failed") ? "未完成" : event.type.endsWith("completed") || event.type.endsWith("finished") ? "已完成" : event.type.endsWith("interrupted") ? "等待确认" : "处理中"}</p>)}</div></details>}
         {interruptKind === "workspace_authorization" ? (
           <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
             <h2 className="text-sm font-semibold text-amber-950">确认本次工作区任务</h2>

@@ -37,3 +37,25 @@ a {
   text-decoration: none;
 }
 
+
+.research-markdown { min-width: 0; overflow-wrap: anywhere; line-height: 1.8; }
+.research-markdown > :first-child { margin-top: 0; }
+.research-markdown > :last-child { margin-bottom: 0; }
+.research-markdown p, .research-markdown blockquote, .research-markdown pre, .research-markdown ul, .research-markdown ol, .research-markdown .markdown-table-scroll { margin: .7em 0; }
+.research-markdown h1, .research-markdown h2, .research-markdown h3, .research-markdown h4 { font-weight: 600; line-height: 1.4; margin: 1em 0 .5em; }
+.research-markdown h1 { font-size: 1.5em; }
+.research-markdown h2 { font-size: 1.3em; }
+.research-markdown h3 { font-size: 1.15em; }
+.research-markdown ul { list-style: disc; padding-left: 1.5em; }
+.research-markdown ol { list-style: decimal; padding-left: 1.5em; }
+.research-markdown li > p { margin: .2em 0; }
+.research-markdown a { color: #0f766e; text-decoration: underline; }
+.research-markdown blockquote { border-left: 3px solid #99c8c0; padding-left: 1em; color: #60708b; }
+.research-markdown pre { max-width: 100%; overflow-x: auto; background: #f1f5f9; border-radius: .5rem; padding: 1rem; white-space: pre; }
+.research-markdown code { font-family: ui-monospace, monospace; font-size: .9em; }
+.research-markdown :not(pre) > code { background: #f1f5f9; border-radius: .25rem; padding: .15em .3em; }
+.research-markdown .markdown-table-scroll, .research-markdown .katex-display { max-width: 100%; overflow-x: auto; }
+.research-markdown table { border-collapse: collapse; min-width: 100%; }
+.research-markdown th, .research-markdown td { border: 1px solid #d9e0ea; padding: .4em .7em; text-align: left; }
+.research-markdown th { background: #f1f5f9; font-weight: 600; }
+.research-markdown hr { margin: 1em 0; border-color: #d9e0ea; }
