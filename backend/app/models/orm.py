@@ -108,6 +108,7 @@ class Thread(Base):
     )
     graph_version: Mapped[str] = mapped_column(String(40), default=GRAPH_VERSION, nullable=False)
     active_run_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     next_run_sequence: Mapped[int] = mapped_column(BigInteger, default=1, nullable=False)
     metadata_json: Mapped[dict[str, Any]] = mapped_column(
         "metadata",

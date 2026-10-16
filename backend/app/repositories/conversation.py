@@ -9,8 +9,8 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.orm import Message, Run, Thread, User, new_id, utcnow
-from app.models.workspace import WorkspaceProject
+from app.models.orm import Message, Run, Thread, User, Paper, new_id, utcnow
+from app.models.workspace import WorkspaceProject, WorkspaceMaterial
 from app.agent.state.definitions import GRAPH_VERSION, RunEvent
 from app.agent.state.lifecycle import initialize_run, transition_run, lock_run
 
@@ -44,7 +44,7 @@ class ConversationRepository:
         thread = Thread(
             user_id=user_id,
             title=title[:300],
-            metadata_json=metadata or {},
+            metadata_json={**(metadata or {}), "title_manually_set": title != "Untitled thread"},
             project_id=project_id,
             graph_version=GRAPH_VERSION,
             next_run_sequence=1,
@@ -83,13 +83,35 @@ class ConversationRepository:
         session: AsyncSession,
         *,
         user_id: str = "default_user",
+        archived: bool = False,
     ) -> list[Thread]:
         result = await session.execute(
             select(Thread)
-            .where(Thread.user_id == user_id)
+            .where(Thread.user_id == user_id, Thread.archived_at.is_not(None) if archived else Thread.archived_at.is_(None))
             .order_by(Thread.updated_at.desc())
         )
         return list(result.scalars().all())
+
+    async def update_thread(self, session: AsyncSession, thread_id: str, *, user_id: str,
+                            title: str | None = None, archived: bool | None = None) -> Thread:
+        thread = await self.get_thread_for_update(session, thread_id)
+        if thread is None or thread.user_id != user_id:
+            raise ValueError("Thread not found")
+        if archived:
+            runs = await self.list_runs(session, thread_id)
+            if thread.active_run_id or any(run.status not in {"completed", "failed", "cancelled"}
+                    or (run.status == "completed" and run.delivery_status != "delivered") for run in runs):
+                raise ValueError("Conversation has active, queued or undelivered runs")
+        if title is not None:
+            if not title.strip():
+                raise ValueError("Title cannot be blank")
+            thread.title = title.strip()[:300]
+            thread.metadata_json = {**thread.metadata_json, "title_manually_set": True}
+        if archived is not None:
+            thread.archived_at = utcnow() if archived else None
+        thread.updated_at = utcnow()
+        await session.flush()
+        return thread
 
     async def add_message(
         self,
@@ -151,6 +173,8 @@ class ConversationRepository:
         thread = await self.get_thread_for_update(session, thread_id)
         if thread is None or thread.user_id != user_id:
             raise ValueError("Thread not found")
+        if thread.archived_at is not None:
+            raise ValueError("Archived conversation is read-only")
         if thread.graph_version != GRAPH_VERSION:
             raise ValueError("Legacy conversation requires maintenance cleanup")
         request_input = {**(input_scope or {}), "goal": goal}
@@ -177,7 +201,21 @@ class ConversationRepository:
             if result.scalar_one_or_none() is not None:
                 raise ValueError("Only an empty conversation can first bind a project")
             thread.project_id = project_id
+        options = request_input.get("research_options") or {}
+        papers = set(options.get("selected_paper_ids", []))
+        if papers:
+            found_papers = set(await session.scalars(select(Paper.paper_id).where(Paper.paper_id.in_(papers))))
+            if found_papers != papers:
+                raise ValueError("Selected paper not found")
+        materials = set(options.get("selected_material_ids", []))
+        if materials:
+            found = set(await session.scalars(select(WorkspaceMaterial.id).where(
+                WorkspaceMaterial.project_id == project_id, WorkspaceMaterial.id.in_(materials))))
+            if found != materials:
+                raise ValueError("Selected project material not found")
         sequence = thread.next_run_sequence
+        if sequence == 1 and not thread.metadata_json.get("title_manually_set"):
+            thread.title = (goal.splitlines()[0].strip() or "研究对话")[:30]
         thread.next_run_sequence = sequence + 1
         thread.updated_at = utcnow()
         run = Run(

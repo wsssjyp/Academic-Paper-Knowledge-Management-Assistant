@@ -28,6 +28,10 @@ from app.services.redis_streams import publish
 logger = logging.getLogger(__name__)
 
 
+def _is_workspace_run(run) -> bool:
+    return bool(run.input_json.get("task_type") or (run.state_json or {}).get("workspace_task_scope"))
+
+
 class DatabaseEventSink:
     """Persist runtime events before forwarding them to an optional sink."""
 
@@ -61,6 +65,8 @@ class DatabaseEventSink:
                 )
         except Exception:
             logger.exception("failed to persist run event")
+            if event_type.startswith("answer."):
+                raise
         if self.downstream is not None:
             await self.downstream.emit(event_type, payload)
 
@@ -89,7 +95,7 @@ class RunManager:
         await runtime._check_checkpoint_version(config)
         snapshot = await runtime.graph.aget_state(config)
         statuses = []
-        if run.input_json.get("task_type"):
+        if _is_workspace_run(run) or snapshot.values.get("control", {}).get("task_type"):
             namespaces = (("sandbox", "operations", run.user_id, run.id),
                           (run.user_id, "tool-execution", run.id))
             for namespace in namespaces:
@@ -164,6 +170,7 @@ class RunManager:
                 goal=goal,
                 mode=run.mode,
                 message_id=run.user_message_id,
+                research_options=run.input_json.get("research_options"),
                 **({key: run.input_json.get(key) for key in ("project_id", "task_type", "target_path", "target_range", "attachment_ids")} if run.input_json.get("project_id") else {}),
             ))
             if result.get("_workspace_cancelled"):
@@ -188,7 +195,7 @@ class RunManager:
                         run_id,
                         checkpoint_id=checkpoint_id,
                         state={
-                            **dict(run.state_json or {}),
+                            **dict(current.state_json or {}),
                             "interrupt": interrupt_payload,
                             "interrupt_type": interrupt_payload.get("type"),
                         },
@@ -260,7 +267,7 @@ class RunManager:
             run = await conversation_repository.get_run(session, run_id)
             if run is None or run.status not in {"failed", "interrupted", "cancelled"}:
                 raise ValueError("Run is not retryable")
-            if run.input_json.get("task_type") or "reconciliation" in (run.error or ""):
+            if _is_workspace_run(run) or "reconciliation" in (run.error or ""):
                 raise ValueError("Resolve unknown operations and start an explicitly authorized new task")
             if (run.state_json or {}).get("mcp_cutover_requires_restart"):
                 raise ValueError("Start a new run after MCP migration")
@@ -328,7 +335,7 @@ class RunManager:
                     reconciled += 1
                     continue
                 ambiguous = False
-                if run.input_json.get("task_type"):
+                if _is_workspace_run(run):
                     namespace = ("sandbox", "operations", run.user_id, run.id)
                     offset = 0
                     while True:

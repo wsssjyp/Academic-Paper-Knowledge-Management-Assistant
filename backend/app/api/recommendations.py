@@ -1,59 +1,9 @@
-"""Experiment recommendation endpoint."""
-
-from __future__ import annotations
-
+"""Deprecated recommendation endpoint; research now uses conversation runs."""
 from fastapi import APIRouter, Depends, HTTPException
-
-from app.agent.memory import MemoryService
-from app.agent.service import agent_service
 from app.auth import get_current_user
 from app.models.orm import User
-from app.models.recommendation import (
-    RecommendationRequest,
-    RecommendationResponse,
-)
-from app.services.recommendations import recommendation_service
-
 router = APIRouter(prefix="/api/v2/recommendations", tags=["recommendations"])
 
-
-@router.post("", response_model=RecommendationResponse)
-async def create_recommendations(
-    request: RecommendationRequest,
-    current_user: User = Depends(get_current_user),
-) -> RecommendationResponse:
-    try:
-        sources = await recommendation_service.retrieve(
-            request.query,
-            request.top_k,
-        )
-        if not sources:
-            raise HTTPException(
-                status_code=404,
-                detail="No relevant papers found.",
-            )
-        memory = {}
-        if request.thread_id:
-            await agent_service.initialize()
-            if agent_service.resources.store is not None:
-                memory = await MemoryService(
-                    agent_service.resources.store
-                ).load(current_user.id, request.thread_id)
-        report = await recommendation_service.generate(
-            request.query,
-            sources,
-            memory=memory,
-        )
-    except HTTPException:
-        raise
-    except Exception as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Recommendation generation failed: {exc}",
-        ) from exc
-    return RecommendationResponse(
-        query=request.query,
-        sources=sources,
-        report=report,
-    )
-
+@router.post("")
+async def create_recommendations(current_user: User = Depends(get_current_user)):
+    raise HTTPException(410, "Use POST /api/v2/threads/{thread_id}/runs for research conversations")

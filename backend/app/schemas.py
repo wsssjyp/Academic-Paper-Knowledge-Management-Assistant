@@ -55,6 +55,11 @@ class ThreadCreate(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+class ThreadUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    archived: bool | None = None
+
+
 class ThreadResponse(BaseModel):
     id: str
     user_id: str
@@ -62,6 +67,7 @@ class ThreadResponse(BaseModel):
     project_id: str | None = None
     graph_version: str = "phase20-v1"
     active_run_id: str | None = None
+    archived_at: datetime | None = None
     metadata: dict[str, Any]
     created_at: datetime
     updated_at: datetime
@@ -80,7 +86,15 @@ class MessageResponse(BaseModel):
     created_at: datetime
 
 
+class ResearchOptions(BaseModel):
+    allow_external_search: bool = False
+    retrieval_top_k: int = Field(default=5, ge=1, le=20)
+    selected_paper_ids: list[str] = Field(default_factory=list, max_length=100)
+    selected_material_ids: list[str] = Field(default_factory=list, max_length=100)
+
+
 class RunCreate(BaseModel):
+    research_options: ResearchOptions = Field(default_factory=ResearchOptions)
     goal: str = Field(min_length=1, max_length=100_000)
     idempotency_key: str | None = Field(default=None, min_length=1, max_length=200)
     mode: str = Field(default="normal", pattern="^(simple|normal|complex)$")
@@ -161,7 +175,21 @@ class EventResponse(BaseModel):
     created_at: datetime
 
 
+class ExperimentSuggestion(BaseModel):
+    id: str = ""
+    title: str
+    objective: str
+    rationale: str
+    methods: list[str] = Field(default_factory=list)
+    datasets: list[str] = Field(default_factory=list)
+    evaluation: str
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
 class FinalAnswer(BaseModel):
+    experiments: list[ExperimentSuggestion] = Field(default_factory=list)
+    risks: list[str] = Field(default_factory=list)
+    next_steps: list[str] = Field(default_factory=list)
     summary: str
     claims: list[dict[str, Any]] = Field(default_factory=list)
     citations: list[dict[str, Any]] = Field(default_factory=list)

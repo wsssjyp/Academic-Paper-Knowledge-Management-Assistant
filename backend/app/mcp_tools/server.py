@@ -19,7 +19,7 @@ from app.config import settings
 from app.db import close_db, engine, session_scope
 from app.agent.tools.capabilities import ToolContext
 from app.mcp_tools import business
-from app.mcp_tools.contracts import CONTRACTS, ToolFailure
+from app.mcp_tools.contracts import CONTRACTS, CONTRACT_VERSION, ToolFailure
 from app.mcp_tools.security import verify_token, operation_id, secret
 from app.models.orm import PaperRelation, ToolOperation
 from app.repositories.paper import paper_repository
@@ -98,6 +98,11 @@ async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, A
             raise ToolFailure("forbidden", "Run is not authorized to execute")
         if not contract.visible(run.mode, infer_intent(str(run.input_json.get("goal", "")))):
             raise ToolFailure("forbidden", "Tool is not available for this run")
+        options = run.input_json.get("research_options") or {}
+        if name == "external_paper_search" and not options.get("allow_external_search", False):
+            raise ToolFailure("forbidden", "External search is disabled for this run")
+        if name in {"paper_search", "search_chunks"}:
+            args.k = min(args.k, max(1, min(int(options.get("retrieval_top_k", 5)), 20)))
         operation = await ensure_operation(session, run, execution_id, call_id, name, normalized)
         if operation.status == "succeeded":
             return checked_output(name, operation.result or {}, identifier)
@@ -106,7 +111,10 @@ async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, A
         if not contract.read_only:
             await check_approval(session, operation)
         context = ToolContext(run_id=root_id, user_id=run.user_id, thread_id=run.thread_id)
-        if contract.read_only:
+        if name == "project_material_read":
+            from app.workspaces.material_reader import read_selected_material
+            output = await asyncio.wait_for(read_selected_material(session, run, args), contract.timeout)
+        elif contract.read_only:
             output = await asyncio.wait_for(HANDLERS[name](args, context), contract.timeout)
         else:
             from sqlalchemy.exc import IntegrityError
@@ -136,7 +144,7 @@ async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, A
         return output
 
 def create_app() -> FastAPI:
-    server = Server("paper-assistant-tools", version="1")
+    server = Server("paper-assistant-tools", version=CONTRACT_VERSION)
 
     @server.list_tools()
     async def list_tools() -> list[Tool]:
@@ -211,7 +219,7 @@ def create_app() -> FastAPI:
             async with engine.connect() as connection:
                 await connection.execute(text("SELECT 1 FROM " + settings.postgres_schema + ".tool_operations LIMIT 1"))
             await asyncio.to_thread(business.vector_store._client.get_collections)
-            return {"status": "ok", "contract_version": "1", "tools": len(CONTRACTS)}
+            return {"status": "ok", "contract_version": CONTRACT_VERSION, "tools": len(CONTRACTS)}
         except Exception:
             return JSONResponse(status_code=503, content={"status": "unavailable"})
 

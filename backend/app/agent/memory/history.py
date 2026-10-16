@@ -128,7 +128,7 @@ class HistoryReader:
             raise ValueError("history graph version does not match")
         return await self._snapshot(saved)
 
-    async def page(self, thread_id: str, *, graph_version: str | None = None, cursor: str | None = None, limit: int = 50) -> dict[str, Any]:
+    async def page(self, thread_id: str, *, graph_version: str | None = None, cursor: str | None = None, limit: int = 50, latest: bool = False) -> dict[str, Any]:
         if not 1 <= limit <= 200:
             raise ValueError("history page limit must be between 1 and 200")
         offset, checkpoint_id, expected_digest = 0, None, None
@@ -142,6 +142,7 @@ class HistoryReader:
                 offset = data["offset"]
                 checkpoint_id = data["checkpoint_id"]
                 expected_digest = data["digest"]
+                latest = bool(data.get("latest", False))
                 if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0 or not isinstance(checkpoint_id, str):
                     raise ValueError()
             except Exception as exc:
@@ -157,10 +158,21 @@ class HistoryReader:
         if offset > len(messages):
             raise ValueError("invalid history cursor offset")
         next_cursor = None
-        if offset + limit < len(messages):
+        if latest:
+            if not cursor:
+                offset = len(messages)
+            start = max(0, offset - limit)
+            page = messages[start:offset]
+            if start > 0:
+                data = {"thread_id": thread_id, "graph_version": graph_version, "checkpoint_id": checkpoint_id,
+                    "offset": start, "digest": digest, "latest": True}
+                next_cursor = base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip("=")
+        else:
+            page = messages[offset:offset + limit]
+        if not latest and offset + limit < len(messages):
             data = {"thread_id": thread_id, "graph_version": graph_version, "checkpoint_id": checkpoint_id, "offset": offset + limit, "digest": digest}
             next_cursor = base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip("=")
-        return {"messages": messages[offset:offset + limit], "checkpoint_id": checkpoint_id, "next_cursor": next_cursor}
+        return {"messages": page, "checkpoint_id": checkpoint_id, "next_cursor": next_cursor}
 
     async def state(self, thread_id: str, *, graph_version: str | None = None) -> dict[str, Any]:
         snapshot = await self._read_snapshot(thread_id, graph_version=graph_version)

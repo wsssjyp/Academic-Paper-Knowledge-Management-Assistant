@@ -45,6 +45,8 @@ class SubagentExecutor:
             mode="complex",
             root_run_id=context.root_run_id or context.run_id,
             read_only_scope=True,
+            project_id=context.project_id,
+            research_options=dict(context.research_options) if context.research_options else None,
         )
         if result.get("__interrupt__"):
             # Read-only children cannot ask for write approval or workspace access.

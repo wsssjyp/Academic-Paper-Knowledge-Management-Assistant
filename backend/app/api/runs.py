@@ -133,6 +133,7 @@ async def create_run(
     if idempotency_key and payload.idempotency_key and idempotency_key != payload.idempotency_key:
         raise HTTPException(409, "Header and body idempotency keys differ")
     scope = payload.model_dump(include={"task_type", "target_path", "target_range", "attachment_ids"})
+    scope["research_options"] = payload.research_options.model_dump()
     if project_id:
         scope["project_id"] = project_id
     try:
@@ -345,6 +346,10 @@ async def stream_events(
                     default=str,
                 )
                 yield f"id: {event.seq}\nevent: {event.type}\ndata: {payload}\n\n"
+            # A terminal Run may still have multiple pages of persisted deltas.
+            # Drain every page before emitting terminal and closing the stream.
+            if len(events) >= 100:
+                continue
             if current is not None and (
                 current.status in {"failed", "cancelled", "interrupted"}
                 or (current.status == "completed" and current.delivery_status == "delivered")

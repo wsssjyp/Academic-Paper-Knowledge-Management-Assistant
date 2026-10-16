@@ -54,3 +54,8 @@ class RelationCreateArgs(StrictArgs):
     reason: str = Field(default="", max_length=2000)
 
 
+
+class MaterialReadArgs(StrictArgs):
+    material_id: str = Field(min_length=1, max_length=36)
+    cursor: str | None = Field(default=None, max_length=30)
+    max_chars: int = Field(default=8000, ge=1, le=12000)

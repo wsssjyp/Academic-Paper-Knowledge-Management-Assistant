@@ -82,6 +82,8 @@ class ControlState(TypedDict, total=False):
     target_range: dict[str, int] | None
     attachment_ids: list[str]
     task_authorized: bool
+    research_options: dict[str, Any]
+    structured_research: bool
     max_time_ms: int
 
 

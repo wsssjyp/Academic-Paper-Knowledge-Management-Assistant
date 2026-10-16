@@ -26,6 +26,7 @@ class ToolContext(BaseModel):
     task_type: str | None = None
     target_path: str | None = None
     task_authorized: bool = False
+    research_options: dict[str, Any] = {}
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]

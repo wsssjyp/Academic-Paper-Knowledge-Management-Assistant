@@ -38,6 +38,9 @@ def serialize_messages(messages: list[BaseMessage], *, thread_id: str, created_a
     for index, message in enumerate(messages):
         if isinstance(message, SystemMessage) or message.id == "runtime-context":
             continue
+        if (isinstance(message, AIMessage) and message.additional_kwargs.get("answer_pending_validation")
+                and not isinstance(message.additional_kwargs.get("answer"), dict)):
+            continue
         role = {"human": "user", "ai": "assistant", "tool": "tool"}.get(message.type)
         if role is None:
             continue
@@ -51,6 +54,15 @@ def serialize_messages(messages: list[BaseMessage], *, thread_id: str, created_a
             "content": safe_value(message.content), "metadata": metadata,
             "created_at": metadata.get("created_at") or created_at,
         }
+        answer = message.additional_kwargs.get("answer")
+        if isinstance(message, AIMessage) and isinstance(answer, dict):
+            from app.schemas import FinalAnswer
+            try:
+                normalized = FinalAnswer.model_validate(answer).model_dump(mode="json")
+                item["answer"] = safe_value(normalized)
+                item["content"] = normalized["summary"]
+            except ValueError:
+                pass
         if isinstance(message, AIMessage) and message.tool_calls:
             item["tool_calls"] = safe_value(message.tool_calls)
         if isinstance(message, ToolMessage):

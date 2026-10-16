@@ -20,6 +20,7 @@ from app.schemas import (
     MessageResponse,
     ThreadCreate,
     ThreadResponse,
+    ThreadUpdate,
 )
 
 router = APIRouter(prefix="/api/v2/threads", tags=["threads"])
@@ -33,6 +34,7 @@ def _thread_dict(thread) -> dict:
         "project_id": thread.project_id,
         "graph_version": thread.graph_version,
         "active_run_id": thread.active_run_id,
+        "archived_at": thread.archived_at,
         "metadata": thread.metadata_json,
         "created_at": thread.created_at,
         "updated_at": thread.updated_at,
@@ -56,6 +58,8 @@ async def create_thread(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    if not payload.project_id:
+        raise HTTPException(422, "A project is required for a new conversation")
     try:
         thread = await conversation_repository.create_thread(
             session,
@@ -71,11 +75,13 @@ async def create_thread(
 
 @router.get("", response_model=list[ThreadResponse])
 async def list_threads(
+    archived: bool = False,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> list[dict]:
     threads = await conversation_repository.list_threads(
         session,
+        archived=archived,
         user_id=current_user.id,
     )
     return [_thread_dict(thread) for thread in threads]
@@ -113,6 +119,7 @@ async def list_messages(
     thread_id: str,
     cursor: str | None = None,
     limit: int = Query(default=50, ge=1, le=200),
+    latest: bool = False,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> dict:
@@ -125,7 +132,7 @@ async def list_messages(
         raise HTTPException(status_code=404, detail="Thread not found")
     reader = await _history_reader(thread)
     try:
-        return await reader.page(thread_id, graph_version=thread.graph_version, cursor=cursor, limit=limit)
+        return await reader.page(thread_id, graph_version=thread.graph_version, cursor=cursor, limit=limit, latest=latest)
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
 
@@ -175,3 +182,15 @@ async def add_message(
         raise HTTPException(status_code=404, detail="Thread not found")
     raise HTTPException(410, "Independent history writes are disabled; submit a run instead")
 
+
+
+@router.patch("/{thread_id}", response_model=ThreadResponse)
+async def update_thread(thread_id: str, payload: ThreadUpdate,
+                        session: AsyncSession = Depends(get_session),
+                        current_user: User = Depends(get_current_user)) -> dict:
+    try:
+        thread = await conversation_repository.update_thread(session, thread_id,
+            user_id=current_user.id, title=payload.title, archived=payload.archived)
+    except ValueError as exc:
+        raise HTTPException(404 if str(exc) == "Thread not found" else 409, str(exc)) from exc
+    return _thread_dict(thread)

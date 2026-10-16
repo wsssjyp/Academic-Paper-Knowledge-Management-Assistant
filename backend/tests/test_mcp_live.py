@@ -65,7 +65,8 @@ async def data(live_embedding_client):
         session.add(thread)
         await session.flush()
         run = Run(id=identifier, thread_id=identifier, user_id=identifier, queue_sequence=1,
-            lifecycle_revision=0, mode="complex", input_json={"goal": "search and read paper"}, state_json={})
+            lifecycle_revision=0, mode="complex", input_json={"goal": "search and read paper",
+                "research_options": {"allow_external_search": True, "retrieval_top_k": 5}}, state_json={})
         session.add(run)
         await initialize_run(session, thread, run)
         await transition_run(session, identifier, RunEvent.CLAIM)
@@ -99,11 +100,11 @@ def relation_args(paper):
         source_type="Paper", source_id=paper.paper_id, target_type="Direction",
         target_id="MCP acceptance", reason="live acceptance")
 
-async def test_live_nine_tools_and_evidence(data, monkeypatch):
+async def test_live_business_tools_and_evidence(data, monkeypatch):
     identifier, paper = data
     async with running_server(monkeypatch) as url:
         manager = MCPClientManager(url)
-        assert len(await manager.discover()) == 9
+        assert len(await manager.discover()) == len(CONTRACTS)
         async with httpx.AsyncClient() as client:
             assert (await client.get(url.rsplit("/mcp", 1)[0] + "/health/ready")).status_code == 200
         queries = {

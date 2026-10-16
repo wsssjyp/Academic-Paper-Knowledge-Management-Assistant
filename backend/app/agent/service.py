@@ -24,6 +24,7 @@ from app.agent.subagents import SubagentExecutor, register_subagent_tool
 from app.agent.tools import register_internal_tools
 from app.agent.tools.capabilities import ToolRegistry
 from app.agent.tools.workspace import register_workspace_tools
+from app.agent.tools.workspace_request import register_workspace_request_tool
 from app.agent.middleware.workspace import WorkspaceTaskMiddleware
 from app.workspaces.service import workspace_service
 
@@ -49,6 +50,7 @@ class AgentService:
         await MCPClientManager().load(registry)
         workspace_service.bind_store(self.resources.store, backend=self.resources.backend)
         register_workspace_tools(registry)
+        register_workspace_request_tool(registry)
         memory_service = MemoryService(self.resources.store)
         self.runtime = AgentRuntime(
             graph_kind="main",

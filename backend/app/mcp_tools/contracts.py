@@ -4,10 +4,10 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, create_model
 from app.mcp_tools.arguments import (
     SearchArgs, ChunkSearchArgs, ExternalSearchArgs, ChunkIdArgs,
-    ChunkContextArgs, PaperIdArgs, EmptyArgs, GraphQueryArgs, RelationCreateArgs,
+    ChunkContextArgs, PaperIdArgs, EmptyArgs, GraphQueryArgs, RelationCreateArgs, MaterialReadArgs,
 )
 
-CONTRACT_VERSION = "1"
+CONTRACT_VERSION = "2"
 
 class ResultBase(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -43,9 +43,10 @@ def result_model(name: str, **fields: Any) -> type[BaseModel]:
 ITEMS = (list[dict[str, Any]], ...)
 OBJECT = (dict[str, Any], ...)
 CONTRACTS = {c.name: c for c in [
+    Contract("project_material_read", "Read a selected project material with source locations; independent of sandbox.", MaterialReadArgs, result_model("MaterialReadResult", material_id=(str, ...), filename=(str, ...), next_cursor=(str | None, None))),
     Contract("paper_search", "Search indexed papers with dense + BM25 retrieval.", SearchArgs, result_model("PaperSearchResult", results=ITEMS)),
     Contract("search_chunks", "Search citable paper chunks.", ChunkSearchArgs, result_model("ChunkSearchResult", chunks=ITEMS)),
-    Contract("external_paper_search", "Search arXiv, OpenAlex and Semantic Scholar.", ExternalSearchArgs, result_model("ExternalSearchResult", papers=ITEMS, sources_used=(list[str], ...), errors=(dict[str, str], ...)), timeout=45, visibility="intent", intents=("search",)),
+    Contract("external_paper_search", "Search arXiv, OpenAlex and Semantic Scholar.", ExternalSearchArgs, result_model("ExternalSearchResult", papers=ITEMS, sources_used=(list[str], ...), errors=(dict[str, str], ...)), timeout=45),
     Contract("read_chunk", "Read an exact chunk.", ChunkIdArgs, result_model("ReadChunkResult", chunk=OBJECT), visibility="intent", intents=("read", "search", "analyse")),
     Contract("get_chunk_context", "Read neighboring chunks.", ChunkContextArgs, result_model("ChunkContextResult", chunks=ITEMS), visibility="intent", intents=("read", "search", "analyse")),
     Contract("paper_read", "Read a paper and its source chunks.", PaperIdArgs, result_model("PaperReadResult", paper=OBJECT, chunks=ITEMS), visibility="intent", intents=("read", "search", "analyse")),
