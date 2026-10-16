@@ -18,6 +18,7 @@ from app.config import settings
 from app.agent.tools.capabilities import ToolContext, ToolSpec
 from app.agent.events import EventSink, InMemoryEventSink
 from app.mcp_tools.contracts import MCPUnavailable
+from app.agent.progress import tool_progress
 
 
 class Receipt(BaseModel):
@@ -125,7 +126,9 @@ class Governance:
             cached = self._idempotent_results[idempotency_key]
             await self.events.emit(
                 "tool.cache_hit",
-                {"tool_name": spec.name, "receipt_id": cached.id},
+                {"tool_name": spec.name, "tool_call_id": context.tool_call_id,
+                 "receipt_id": cached.id, "status": cached.status, "duration_ms": 0,
+                 **tool_progress(spec.name, arguments, cached.output)},
             )
             return cached
 
@@ -133,7 +136,9 @@ class Governance:
         started_at = datetime.now(timezone.utc)
         await self.events.emit(
             "tool.started",
-            {"tool_name": spec.name, "arguments": args_model.model_dump()},
+            {"tool_name": spec.name, "tool_call_id": context.tool_call_id,
+             "arguments": args_model.model_dump(), "status": "running",
+             **tool_progress(spec.name, arguments)},
         )
         error: Exception | None = None
         output: dict[str, Any] = {}
@@ -146,8 +151,18 @@ class Governance:
                 )
                 error = None
                 break
+            except asyncio.CancelledError:
+                await self.events.emit("tool.cancelled", {"tool_name": spec.name,
+                    "tool_call_id": context.tool_call_id, "status": "cancelled",
+                    "duration_ms": int((datetime.now(timezone.utc) - started_at).total_seconds() * 1000),
+                    **tool_progress(spec.name, arguments)})
+                raise
             except Exception as exc:
                 if isinstance(exc, MCPUnavailable):
+                    await self.events.emit("tool.failed", {"tool_name": spec.name,
+                        "tool_call_id": context.tool_call_id, "status": "error",
+                        "duration_ms": int((datetime.now(timezone.utc) - started_at).total_seconds() * 1000),
+                        **tool_progress(spec.name, arguments)})
                     raise
                 if isinstance(exc, GraphInterrupt):
                     raise
@@ -157,6 +172,7 @@ class Governance:
                         "tool.retry",
                         {
                             "tool_name": spec.name,
+                            "tool_call_id": context.tool_call_id,
                             "attempt": attempt + 1,
                             "error": str(exc),
                         },
@@ -183,7 +199,9 @@ class Governance:
             self._idempotent_results[idempotency_key] = receipt
         await self.events.emit(
             "tool.finished",
-            receipt.model_dump(mode="json"),
+            {**receipt.model_dump(mode="json"), "tool_call_id": context.tool_call_id,
+             "duration_ms": int((finished_at - started_at).total_seconds() * 1000),
+             **tool_progress(spec.name, arguments, output)},
         )
         return receipt
 
