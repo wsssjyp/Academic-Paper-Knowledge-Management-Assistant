@@ -214,7 +214,7 @@ class ConversationRepository:
             if found != materials:
                 raise ValueError("Selected project material not found")
         sequence = thread.next_run_sequence
-        if sequence == 1 and not thread.metadata_json.get("title_manually_set"):
+        if sequence == 1 and not (thread.metadata_json or {}).get("title_manually_set"):
             thread.title = (goal.splitlines()[0].strip() or "研究对话")[:30]
         thread.next_run_sequence = sequence + 1
         thread.updated_at = utcnow()

@@ -5,6 +5,12 @@ from app.workspaces.schemas import CandidateCreate
 
 async def read_file(*, user_id: str, project_id: str, run_id: str, path: str):
     auth = await workspace_service.require_authorization(user_id, project_id, run_id)
+    if "draft_files" in auth["scope"]:
+        content = auth["scope"]["draft_files"].get(path)
+        if content is None:
+            raise HTTPException(404, "File not found")
+        return {"path": path, "content": content, "version_id": auth["base_version_id"],
+            "draft_revision": auth["scope"]["draft_revision"]}
     files = await workspace_service.files(user_id, project_id, auth["base_version_id"])
     for item in files:
         if item["path"] == path:
