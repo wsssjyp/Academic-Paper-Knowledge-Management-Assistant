@@ -123,16 +123,17 @@ export const api = {
     request<GraphResponse>(
       `/papers/${encodeURIComponent(paperId)}/graph?depth=2`,
     ),
-  listThreads: () => request<Thread[]>("/threads"),
+  listThreads: (archived = false) => request<Thread[]>(`/threads${archived ? "?archived=true" : ""}`),
+  updateThread: (id: string, updates: { title?: string; archived?: boolean }) => request<Thread>(`/threads/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(updates) }),
   createThread: (title: string, projectId?: string) =>
     request<Thread>("/threads", {
       method: "POST",
       body: JSON.stringify({ title, metadata: {}, project_id: projectId ?? null }),
     }),
-  listMessages: (threadId: string, cursor?: string) =>
-    request<MessagePage>(`/threads/${encodeURIComponent(threadId)}/messages${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`),
+  listMessages: (threadId: string, cursor?: string, latest = false) =>
+    request<MessagePage>(`/threads/${encodeURIComponent(threadId)}/messages${cursor ? `?cursor=${encodeURIComponent(cursor)}` : latest ? "?latest=true" : ""}`),
   getThreadState: (threadId: string) => request<ThreadState>(`/threads/${encodeURIComponent(threadId)}/state`),
-  runStreamUrl: (runId: string) => `${API_BASE}/runs/${encodeURIComponent(runId)}/events/stream`,
+  runStreamUrl: (runId: string, afterSeq = 0) => `${API_BASE}/runs/${encodeURIComponent(runId)}/events/stream?after_seq=${afterSeq}`,
   createRun: (
     threadId: string,
     goal: string,

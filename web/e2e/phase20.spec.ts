@@ -36,13 +36,12 @@ test("fixed project research retries use same key and queued input stays separat
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(run) });
   });
   await page.route("**/api/v2/threads/t1/state", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ thread_id: "t1", project_id: "p1", checkpoint_id: "cp1", active_run: null, queue: queued ? [run] : [], interrupts: [], tasks: [], subagents: [], delivery: [] }) }));
-  await page.goto("/agent");
-  await expect(page.getByLabel("论文项目")).toBeDisabled();
-  await expect(page.getByLabel("论文项目")).toHaveValue("p1");
+  await page.goto("/chat");
+  await expect(page.getByRole("region", { name: "研究对话", exact: true })).toContainText("固定实验项目");
   await page.getByPlaceholder("研究目标").fill("新的研究问题");
-  await page.getByRole("button", { name: "运行", exact: true }).click();
+  await page.getByRole("button", { name: "发送", exact: true }).click();
   await expect(page.getByText("队列暂不可用，请重试")).toBeVisible();
-  await page.getByRole("button", { name: "运行", exact: true }).click();
+  await page.getByRole("button", { name: "发送", exact: true }).click();
   await expect(page.getByRole("region", { name: "排队请求" })).toContainText("新的研究问题");
   expect(payloads[0].idempotency_key).toBe(payloads[1].idempotency_key);
   expect(payloads[1].project_id).toBe("p1");
@@ -97,12 +96,11 @@ test("new conversation sends the selected project and fixes its workspace scope"
     if (route.request().method() === "POST") { payload = route.request().postDataJSON(); await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ...thread, id: "t2", title: "研究任务" }) }); return; }
     await route.fulfill({ contentType: "application/json", body: JSON.stringify([thread]) });
   });
-  await page.goto("/agent");
+  await page.goto("/chat");
   await page.getByLabel("新会话项目").selectOption("p1");
-  await page.getByRole("button", { name: "新建线程", exact: true }).click();
+  await page.getByRole("button", { name: "新建会话", exact: true }).click();
   await expect.poll(() => (payload as Record<string, unknown> | null)?.project_id).toBe("p1");
-  await expect(page.getByLabel("论文项目")).toHaveValue("p1");
-  await expect(page.getByLabel("论文项目")).toBeDisabled();
+  await expect(page.getByRole("region", { name: "研究对话", exact: true })).toContainText("固定实验项目");
 });
 
 test("history snapshot pagination and interrupt resume carry stable server identity", async ({ page }) => {
@@ -119,10 +117,11 @@ test("history snapshot pagination and interrupt resume carry stable server ident
   await page.route("**/api/v2/threads/t1/state", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ thread_id: "t1", project_id: "p1", checkpoint_id: "cp1", active_run: interrupted, queue: [], delivery: [], interrupts: [{ id: "int1", value: { type: "information_request", question: "补充数据集" } }], tasks: [], subagents: [] }) }));
   await page.route("**/api/v2/runs/r1", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(interrupted) }));
   await page.route("**/api/v2/runs/r1/resume", async (route) => { resume = route.request().postDataJSON(); await route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...run, status: "running" }) }); });
-  await page.goto("/agent");
-  await expect(page.getByText("正在检索", { exact: true })).toBeVisible();
+  await page.goto("/chat");
+  await expect(page.getByText("研究过程与工具进度", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "加载更多历史（固定快照）" }).click();
-  await expect(page.getByText("工具结果 · paper_search", { exact: false })).toBeVisible();
+  await page.getByText("研究过程与工具进度", { exact: true }).click();
+  await expect(page.getByText("研究工具已返回结果", { exact: true })).toBeVisible();
   expect(calls).toContain("fixed-cursor");
   await page.getByPlaceholder("补充信息").fill("使用公开数据集");
   await page.getByRole("button", { name: "提交补充", exact: true }).click();

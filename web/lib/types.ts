@@ -42,7 +42,12 @@ export type GraphResponse = {
   }>;
 };
 
+export type ResearchOptions = { allow_external_search: boolean; retrieval_top_k: number; selected_paper_ids: string[]; selected_material_ids: string[] };
+export type FinalAnswer = { summary: string; claims?: Array<Record<string, unknown>>; citations?: Array<Record<string, unknown>>; artifacts?: Array<Record<string, unknown>>; candidate_versions?: Array<Record<string, unknown>>; missing_facts?: string[]; experiments?: Array<{ id: string; title: string; objective: string; rationale: string; methods: string[]; datasets: string[]; evaluation: string; evidence_ids: string[] }>; risks?: string[]; next_steps?: string[] };
+
+
 export type Thread = {
+  archived_at?: string | null;
   id: string;
   title: string;
   user_id: string;
@@ -55,6 +60,7 @@ export type Thread = {
 };
 
 export type Message = {
+  answer?: FinalAnswer | null;
   id: string;
   thread_id: string;
   role: string;
@@ -154,6 +160,7 @@ export type Run = {
 };
 
 export type WorkspaceRunOptions = {
+  research_options?: ResearchOptions;
   idempotency_key?: string;
   project_id?: string;
   task_type?: "analysis" | "writing" | "compile";

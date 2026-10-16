@@ -3,7 +3,6 @@
 import {
   BookOpen,
   Bot,
-  FlaskConical,
   GitBranch,
   Home,
   LogIn,
@@ -22,8 +21,7 @@ const navigation = [
   { href: "/", label: "总览", icon: Home },
   { href: "/library", label: "论文库", icon: BookOpen },
   { href: "/graph", label: "知识图谱", icon: GitBranch },
-  { href: "/recommendations", label: "实验建议", icon: FlaskConical },
-  { href: "/agent", label: "Agent", icon: Bot },
+  { href: "/chat", label: "研究对话", icon: Bot },
   { href: "/draft", label: "论文草稿", icon: BookOpen },
   { href: "/profile", label: "研究画像", icon: UserRound },
   { href: "/settings", label: "设置", icon: Settings },
