@@ -71,11 +71,14 @@ services:
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ""
       MCP_INTERNAL_SECRET: ${MCP_INTERNAL_SECRET:?Set MCP_INTERNAL_SECRET in the Compose environment}
+      WORKSPACE_STORAGE_DIR: /data/workspaces/projects
     env_file:
       - path: ./backend/.env
         required: false
     expose:
       - "8001"
+    volumes:
+      - workspaces_storage:/data/workspaces:ro
     depends_on:
       migration:
         condition: service_completed_successfully
@@ -102,6 +105,7 @@ services:
       ARTIFACT_DIR: /data/artifacts
       MCP_INTERNAL_URL: http://mcp-tools:8001/mcp
       MCP_INTERNAL_SECRET: ${MCP_INTERNAL_SECRET:?Set MCP_INTERNAL_SECRET in the Compose environment}
+      WORKSPACE_STORAGE_DIR: /data/workspaces/projects
     env_file:
       - path: ./backend/.env
         required: false
@@ -119,6 +123,7 @@ services:
     volumes:
       - uploads_storage:/data/uploads
       - artifacts_storage:/data/artifacts
+      - workspaces_storage:/data/workspaces
     healthcheck:
       test:
         [
@@ -164,3 +169,4 @@ volumes:
   qdrant_storage:
   uploads_storage:
   artifacts_storage:
+  workspaces_storage:

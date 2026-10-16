@@ -4,7 +4,13 @@ AI/ML 论文知识管理助手：上传 PDF、解析文本、提取结构化标�
 关系图谱和 Qdrant 混合索引，再通过 LangGraph Agent 完成实验建议、证据引用和
 可审批研究任务，并在持久化项目工作区中逐段编写、确认和管理论文正文。
 
-当前阶段 18–21 均在进行中，真实环境验收与维护切换仍有未完成项，见下方项目阶段记录。
+当前阶段 18–22 均在进行中，真实环境验收与维护切换仍有未完成项，见下方项目阶段记录。
+
+研究入口已统一为 `/chat`，原实验建议与 Agent 页面跳转至此。新会话须绑定论文项目，
+支持页内创建项目、流式回答、实验卡片、材料引用及会话归档恢复。完整正文编辑继续使用草稿页。
+外部检索默认关闭；MCP contract 2 要求后端和工具服务同步部署。
+旧实验建议 POST 返回 410，改用 thread/Run API。
+阶段 22 计划与验收范围见 [计划](docs/plans/phase-22.md) 和 [实施记录](docs/phases/phase-22.md)。
 
 ## 功能
 
@@ -19,7 +25,7 @@ AI/ML 论文知识管理助手：上传 PDF、解析文本、提取结构化标�
 - 异步 Run、artifact 下载、幂等结果投递和交付状态
 - Cookie 会话认证、多用户资源归属校验
 - 多工具审批、信息补充中断和动态工具披露
-- 内部 MCP Server：9 个业务工具统一发现与调用，持久化操作和绑定审批
+- 内部 MCP Server：10 个工具统一发现与调用，包含只读项目材料，持久化操作和绑定审批
 - 论文写作工作区：项目材料、章节任务、候选稿确认、正式正文版本与恢复
 - 稳定会话 Checkpoint、同会话持久 Run 队列和只读历史分页
 - 项目工作笔记：人工编辑、不可变 revision、来源追踪与独立更新重试
@@ -116,7 +122,7 @@ npm run dev
 本地前端默认使用 `http://localhost:3000`。已有数据的部署需先阅读下方维护切换说明；
 `alembic upgrade head` 只升级数据库结构，不会迁移旧图或清理旧会话。
 
-MCP 必须先启动。客户端握手和 9 项契约校验失败时，Agent 不启用本地业务工具回退。
+MCP 必须先启动。客户端握手和当前 10 项契约校验失败时，Agent 不启用本地业务工具回退。
 移除旧 `MCP_SERVERS` 和 `MCP_TOOL_ALLOWLIST` 配置；第一版只支持自己的内部 Server。
 共享论文库保持原语义。关系写入要求运行中的自有 Run 和绑定参数摘要的用户审批，
 子 Agent 只读。部署切换、回滚和真实验收步骤见 [阶段 18 实施记录](docs/phases/phase-18.md)。
@@ -130,7 +136,8 @@ MCP 必须先启动。客户端握手和 9 项契约校验失败时，Agent 不�
 | GET | `/api/v2/papers/{paper_id}` | 论文详情 |
 | DELETE | `/api/v2/papers/{paper_id}` | 删除论文 |
 | GET | `/api/v2/papers/{paper_id}/graph` | 关系子图 |
-| POST | `/api/v2/recommendations` | 生成实验建议 |
+| POST | `/api/v2/recommendations` | 已停用（410），请使用会话 Run |
+| PATCH | `/api/v2/threads/{thread_id}` | 重命名、归档或恢复会话 |
 | POST | `/api/v2/threads` | 创建 thread |
 | GET | `/api/v2/threads` | thread 列表 |
 | GET | `/api/v2/threads/{thread_id}/messages` | 固定 Checkpoint 快照的历史分页 |
