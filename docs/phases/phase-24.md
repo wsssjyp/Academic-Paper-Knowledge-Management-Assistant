@@ -72,3 +72,17 @@ python -m app.workspaces.migrate_user_storage <source-directory> <separate-targe
 Docker Desktop 端口冲突后的完整恢复仍待真实复验；本轮未创建真实沙箱、执行应用迁移或切换既有目录。
 
 本轮验证：后端定向回归共 55 passed、10 skipped（1 项 Windows 符号链接权限、9 项未配置独立数据库的真实 PostgreSQL 验收）；前端 `tsc --noEmit` 通过，Phase 23/24 浏览器模拟 API 回归 10 passed。离线结果不替代真实预热延迟与恢复验收。
+
+## 用户授权本地启用（2026-10-17）
+
+用户随后明确要求开启沙箱。本次对当前本地应用启用两个开关，不将该操作提升为阶段完成或整体故障恢复验收通过，也不改变其他部署的默认关闭配置。
+
+- API/Worker 原本均已停止，数据库仅有两个 completed Run。先备份应用 PostgreSQL 并用 `pg_restore --list` 校验，工作区 8 个文件完成复制备份及逐文件 SHA-256 校验。
+- 应用迁移从 `0011_phase22_chat` 升级到 `0014_phase24_subtasks`，未执行历史清理或旧会话维护切换。
+- 复用原 `paper-assistant_workspaces_storage` 卷，以 Docker daemon 的真实卷路径作为后端、MCP 与控制服务相同的 Linux 绝对路径。旧 `/data/workspaces` 挂载仍保留，不删除、不覆盖或复制切换原有正文；用户沙箱目录新增于同一持久卷。
+- 独立普通应用控制服务 `paper-sandbox-sandbox-server-1` 启动，未启用或复用已停止的验收控制服务。Docker Desktop 代理模式启用。
+- 应用健康检查返回 200，Postgres/Redis/Qdrant/models/MCP 均为 ok；真实 prepare 返回 warm，再次 prepare 复用原逻辑 ID 和 generation。执行实例实际限制 1 CPU / 1 GiB，原草稿读取 200，原文件哈希复核一致。
+- 本机私密配置、数据库/文件备份、启动脚本与冒烟证据位于 `D:/private/paper-sandbox-enable-20261017-212352/`；密钥未写入仓库。后续本机启动使用其中的 `start.ps1`，以保持沙箱 overlay 和专用镜像，不应改用缺少 overlay 的普通启动命令。
+- 后端复用已验证依赖镜像并打包当前源码；前端按现有 lockfile 构建生产镜像，大包下载缓慢后改用校验完整性后的 npm 缓存。`localhost:8080/chat`、`/draft`、`/api/v2/health`、`/api/v2/sandbox` 均返回 200；部署后的前端资源包含手动编译暂停文案与准备环境入口。
+
+本次启动不包含真实写作/模型任务、端口冲突后的完整恢复或学校模板验收。手动编译入口仍移除，后端原授权问题仍保留。
