@@ -65,6 +65,8 @@ WORKSPACE_PROMPT = """工作区任务只执行用户授权的目标与范围。
 workspace_write_candidate 保存候选，不接受正式正文。只有用户明确要求编译时才调用 workspace_compile，
 保存候选后不得自动编译；编译至多首次加两次修复。
 返回的产物、候选版本和待补事实放入 artifacts、candidate_versions、missing_facts。
+编译工具返回的 workspace_execution 证据只支持本次工具执行及产物说明，使用其实际 evidence id；
+artifact_id 是文件标识，不是论文证据。执行证据不得用于支撑论文研究结论或 experiments。
 编译成功不代表学校格式验收通过。"""
 
 
@@ -143,6 +145,10 @@ def _historical_evidence(previous) -> list[dict[str, Any]]:
         if not isinstance(message, AIMessage) or not isinstance(answer, dict):
             continue
         for citation in answer.get("citations", []):
+            if (citation.get("source_type") == "workspace_compile"
+                    or citation.get("type") == "workspace_execution"
+                    or str(citation.get("evidence_id", "")).startswith("workspace-compile:")):
+                continue  # Execution references are scoped to their original Run.
             identifier = str(citation.get("evidence_id") or "")
             if not identifier or identifier in evidence:
                 continue
@@ -726,11 +732,18 @@ class AgentRuntime:
 
     async def _validate_node(self, state: AgentState) -> dict[str, Any]:
         final_answer = state.get("final_answer") or {}
+        from app.workspaces.compilation_evidence import trusted_compilation_references
+        execution_evidence, artifact_aliases, compilation_artifacts = trusted_compilation_references(state)
         evidence = {
             str(item.get("id")): item
             for item in state.get("evidence", [])
             if isinstance(item, dict) and item.get("id")
+            and item.get("source_type") != "workspace_compile"
+            and item.get("type") != "workspace_execution"
+            and not str(item["id"]).startswith("workspace-compile:")
         }
+        research_evidence_ids = set(evidence)
+        evidence.update(execution_evidence)
         evidence_ids = set(evidence)
         strict = bool(state.get("control", {}).get("structured_research"))
         citations = []
@@ -744,6 +757,7 @@ class AgentRuntime:
                 or citation.get("id")
                 or ""
             )
+            evidence_id = artifact_aliases.get(evidence_id, evidence_id)
             if evidence_id and evidence_id in evidence_ids:
                 citations.append({**citation, **(evidence[evidence_id] if strict else {}), "evidence_id": evidence_id})
             else:
@@ -751,11 +765,20 @@ class AgentRuntime:
         if strict:
             for claim in final_answer.get("claims", []):
                 references = claim.get("evidence_ids") or [claim.get("evidence_id")]
+                references = [artifact_aliases.get(str(ref), str(ref)) for ref in references]
+                if claim.get("evidence_ids"):
+                    claim["evidence_ids"] = references
+                else:
+                    claim["evidence_id"] = references[0]
+                if any(ref in execution_evidence for ref in references):
+                    if claim.get("source_type") not in {None, "workspace_compile"}:
+                        invalid.append({"claim": dict(claim)})
+                    claim["source_type"] = "workspace_compile"
                 if not references or any(str(ref) not in evidence_ids for ref in references):
                     invalid.append({"claim": claim})
             for index, experiment in enumerate(final_answer.get("experiments", [])):
                 references = experiment.get("evidence_ids", [])
-                if not references or any(str(ref) not in evidence_ids for ref in references):
+                if not references or any(str(ref) not in research_evidence_ids for ref in references):
                     invalid.append({"experiment": experiment.get("title", "")})
                 experiment["id"] = str(uuid5(NAMESPACE_URL,
                     f"{state['control']['run_id']}:experiment:{index}"))
@@ -763,6 +786,13 @@ class AgentRuntime:
                     if str(reference) in evidence_ids and not any(c["evidence_id"] == str(reference) for c in citations):
                         citations.append({**evidence[str(reference)], "evidence_id": str(reference)})
         final_answer["citations"] = citations
+        if compilation_artifacts:
+            # Preserve server-produced file metadata and expose completed outputs
+            # even when the model only mentions them in its summary/citations.
+            artifacts = {str(item.get("artifact_id") or item.get("id")): item
+                         for item in final_answer.get("artifacts", []) if isinstance(item, dict)}
+            artifacts.update(compilation_artifacts)
+            final_answer["artifacts"] = list(artifacts.values())
         if strict:
             for citation in citations:
                 metadata = citation.get("metadata", {})

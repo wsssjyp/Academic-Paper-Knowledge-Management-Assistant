@@ -52,6 +52,10 @@ async def test_compile_pins_assets_and_exports_complete_source(monkeypatch, exit
     assert result["compile"]["draft_revision"] == 4
     assert result["compile"]["diagnostics"] == [{"path": "chapters/main.tex", "line": 12, "message": "Undefined control sequence"}]
     assert ("thesis-preview.pdf" in artifacts) == (exit_code == 0)
+    assert result["execution"] == {"run_id": "r", "user_id": "u", "project_id": "p"}
+    assert {e["artifact_id"] for e in result["evidence"]} == {a["artifact_id"] for a in result["artifacts"]}
+    assert all(e["source_type"] == "workspace_compile" and e["metadata"]["exit_code"] == exit_code
+               for e in result["evidence"])
     first_directory = uploaded[0][0].rsplit("/chapters", 1)[0]
     await compilation.compile_snapshot(context, **args)
     assert not proxy.aupload_files.call_args.args[0][0][0].startswith(first_directory + "/")

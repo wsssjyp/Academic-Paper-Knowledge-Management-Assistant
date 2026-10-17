@@ -105,6 +105,10 @@ async def compile_snapshot(context, *, files: dict[str, str], assets: dict,
         artifact["draft_revision"] = draft_revision
     receipt = {"summary": "PDF 已生成。" if exit_code == 0 else "编译失败，请查看日志。",
                "compile": diagnostics, "artifacts": artifacts, "missing_facts": missing}
+    from app.workspaces.compilation_evidence import compilation_evidence
+    receipt["execution"] = {"run_id": context.run_id, "user_id": context.user_id,
+                            "project_id": context.project_id}
+    receipt["evidence"] = compilation_evidence(receipt)
     if execution_error is not None:
         raise CompilationExecutionError(output, receipt) from execution_error
     return receipt
