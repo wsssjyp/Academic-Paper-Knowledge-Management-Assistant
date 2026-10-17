@@ -1,7 +1,12 @@
 FROM debian:bookworm-slim
+# Bootstrap HTTPS trust from the pinned Debian-based Python image. The minimal
+# Debian image does not ship ca-certificates before its first apt invocation.
+COPY --from=python:3.11-slim-bookworm /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 # All dependencies are installed at build time. Payloads cannot create sockets.
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 python-is-python3 python3-seccomp python3-numpy python3-pandas python3-scipy python3-matplotlib \
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=30 -o APT::Update::Error-Mode=any update \
+    && apt-get -o Acquire::Retries=2 -o Acquire::https::Timeout=30 install -y --no-install-recommends \
+    ca-certificates python3 python-is-python3 python3-seccomp python3-numpy python3-pandas python3-scipy python3-matplotlib \
     python3-openpyxl python3-pil python3-sklearn python3-statsmodels \
     python3-seaborn python3-fitz python3-docx \
     texlive-xetex texlive-lang-chinese texlive-latex-extra latexmk biber \

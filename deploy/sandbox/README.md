@@ -1,4 +1,4 @@
-# Phase 19 offline execution image
+# Offline execution image and phase 23 deployment
 
 Build `paper-offline-v1` from this directory, using a separately installed
 `opensandbox-server==1.1.1` control plane. Configure the backend image by immutable
@@ -38,7 +38,92 @@ The explicit project reconciliation endpoint can match operation metadata and
 confirmed terminal Run state before killing stale instances. Unmatched uncertain
 creation reservations and live/unknown Runs remain retained for operator review.
 
-No container, protocol, database, network, privilege, resource or persistence
-tests have been executed. These controls are implemented but must pass real
-isolation acceptance before enabling the sandbox in deployment. The default
-feature flag stays disabled; this document does not certify isolation.
+Phase 19 runner-only acceptance has been recorded separately in the project
+testing logs. Complete Server/SDK/TeX/isolation/lifecycle acceptance is still
+required before enabling the feature; runner tests do not certify that chain.
+
+## Phase 23: Docker Desktop / WSL2
+
+Use the independent `deploy/compose.sandbox.yml`. It pins SDK/Server 1.1.1 and
+execd 1.1.0; application state remains in Postgres. The control plane keeps its
+own metadata in the separate `sandbox_control` volume. Management is published
+only on localhost:8090. Execd ports 40000–40120 bind only to the private Docker
+bridge (default 172.17.0.1); use `docker network inspect bridge` to verify that
+address. SDK clients use Server proxy. Containers join `paper-sandbox-control`;
+the application overlay uses this private network rather than the host port.
+
+Create a private env file outside Git containing:
+
+```text
+SANDBOX_API_KEY=<at least 32 random characters>
+SANDBOX_STORAGE_ROOT=<dedicated real absolute Linux path>
+SANDBOX_BRIDGE_IP=172.17.0.1
+SANDBOX_ENABLED=false
+```
+
+On Docker Desktop a Windows directory may appear to the daemon as
+`/run/desktop/mnt/host/d/...`; verify the actual bind with Docker inspect.
+Do not use a Windows `D:\...` string as the Server whitelist. Backend, MCP and
+Server must mount the same persistent directory at that identical Linux path.
+The applications use its `projects` subdirectory. Do not copy existing project
+data until backups and hashes have been verified.
+
+From the repository root (replace the private env-file path):
+
+```powershell
+docker compose --env-file D:/private/sandbox.env -f deploy/compose.sandbox.yml build
+docker compose --env-file D:/private/sandbox.env -f deploy/compose.sandbox.yml up -d sandbox-server
+```
+
+The first image contains approximately 484 MB of compressed TeX/analysis
+packages; reserve adequate disk space and a reliable download connection. The
+execution image bootstraps CA trust from the Debian-based Python image and
+keeps TLS verification enabled. The Server build uses a persistent pip cache,
+120-second read timeout and two retries. A failed build is not acceptance.
+
+Use an explicitly isolated path containing both `phase23` and `acceptance` for
+real validation. Set `PHASE23_SANDBOX_API_URL=http://127.0.0.1:8090`,
+`PHASE23_SANDBOX_API_KEY`, `PHASE23_SANDBOX_STORAGE_ROOT` and optionally
+`PHASE23_SANDBOX_IMAGE=paper-assistant-sandbox:23`, then run:
+
+```powershell
+python deploy/sandbox/acceptance.py --output D:/private/phase23-acceptance.json
+```
+
+The script creates only UUID-tagged acceptance directories and containers,
+tests actual kernel policies and `.tex + .bib + PNG` compilation, checks PDF
+and source output, kills timed-out/cancelled instances, confirms destruction
+and tests persistence using a new instance. Any failed or uncertain cleanup
+exits nonzero; reconcile tagged instances before retrying. It never enables
+application execution. It also does not certify a school template or the
+application UI/queue/SDK end-to-end chain.
+
+## Preserving existing workspaces
+
+Stop the application API/workers before copying a working directory. Keep
+database and filesystem backups together. `backup_workspace.py` copies only
+regular files/directories to a NEW destination, compares SHA-256 manifests
+before/after copying, and never overwrites the source or an existing backup:
+
+```text
+python deploy/sandbox/backup_workspace.py <offline-source> <new-backup-directory>
+```
+
+It writes `<new-backup-directory>.manifest.json` beside the backup. Copy the
+verified backup to the shared Linux root and compare manifests again before
+switching. Provision candidate directories with uid/gid 1000. Keep original
+application volumes for rollback. No automatic migration, pruning or clearing
+of projects, conversations, notes, versions, materials or skills is performed.
+
+After real acceptance and a verified data copy, apply the optional overlay
+`docker-compose.yml + deploy/compose.sandbox-app.yml` using the same private
+env file (also provide the existing MCP secret). This overrides workspace
+paths and shares the directory read-only with MCP. The old `/data/workspaces`
+named-volume mount is retained for rollback. Set `SANDBOX_ENABLED=true` only
+after validation; the overlay defaults to false. Database release migration
+is `0012_phase23_drafts`; keep `agent-state-v1` and existing histories.
+
+2026-10-16: Docker/WSL2 are available locally, but Server image dependency
+download failed with a PyPI read timeout and the complete execution image was
+not built. No real Server/SDK compilation or application storage switch has
+been accepted. See `docs/phases/phase-23.md` for the current boundary.

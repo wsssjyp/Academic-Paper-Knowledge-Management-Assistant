@@ -1,0 +1,34 @@
+# Independent control plane. Never mounts Docker socket into task containers.
+name: paper-sandbox
+services:
+  sandbox-server:
+    image: paper-assistant-sandbox-server:1.1.1
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile.server
+    restart: unless-stopped
+    environment:
+      SANDBOX_API_KEY: ${SANDBOX_API_KEY:?Set a private control-plane key}
+      SANDBOX_STORAGE_ROOT: ${SANDBOX_STORAGE_ROOT:?Set the identical absolute Linux storage path}
+      SANDBOX_BRIDGE_IP: ${SANDBOX_BRIDGE_IP:-172.17.0.1}
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - sandbox_control:/srv/opensandbox
+      - type: bind
+        source: ${SANDBOX_STORAGE_ROOT}
+        target: ${SANDBOX_STORAGE_ROOT}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [sandbox_control_net]
+  sandbox-image:
+    profiles: [build]
+    build: ./sandbox
+    image: paper-assistant-sandbox:23
+    entrypoint: ["true"]
+volumes:
+  sandbox_control:
+networks:
+  sandbox_control_net:
+    name: paper-sandbox-control

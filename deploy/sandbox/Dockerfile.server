@@ -1,0 +1,5 @@
+FROM python:3.11-slim-bookworm
+RUN --mount=type=cache,target=/root/.cache/pip pip install --timeout 120 --retries 2 opensandbox-server==1.1.1
+COPY server.toml /opt/paper/server.toml
+COPY start_server.py /opt/paper/start_server.py
+ENTRYPOINT ["python", "/opt/paper/start_server.py"]

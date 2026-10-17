@@ -98,6 +98,7 @@ class Settings(BaseSettings):
     sandbox_enabled: bool = False
     sandbox_api_url: str = "http://127.0.0.1:8090"
     sandbox_api_key: str | None = None
+    sandbox_use_server_proxy: bool = False
     sandbox_image: str = "paper-assistant-sandbox:19"
     sandbox_isolation_profile: str = "paper-offline-v1"
     sandbox_storage_root: str = "./workspace_storage"
