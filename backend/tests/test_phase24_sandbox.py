@@ -4,6 +4,7 @@ import base64
 from contextlib import asynccontextmanager
 import copy
 import json
+import shlex
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -96,7 +97,7 @@ def fake_sdk(monkeypatch):
             self.renew = AsyncMock()
             self.close = AsyncMock()
             async def run(args, opts):
-                payload = json.loads(base64.b64decode(args[-1]))
+                payload = json.loads(base64.b64decode(shlex.split(args)[-1]))
                 output = "paper-offline-v1" if payload["op"] == "probe" else '{"clean": true}'
                 return SimpleNamespace(exit_code=0, text=output, logs=SimpleNamespace(stderr=[]), error=None)
             self.commands = SimpleNamespace(run=AsyncMock(side_effect=run))
@@ -325,7 +326,7 @@ async def test_unconfirmed_process_cleanup_destroys_instance(tmp_path, fake_sdk)
         previous = sandbox.commands.run.side_effect
         async def bad_cleanup(args, opts):
             result = await previous(args, opts)
-            if json.loads(base64.b64decode(args[-1]))["op"] == "cleanup":
+            if json.loads(base64.b64decode(shlex.split(args)[-1]))["op"] == "cleanup":
                 result.text = '{"clean": false}'
             return result
         sandbox.commands.run.side_effect = bad_cleanup
@@ -417,5 +418,6 @@ async def test_backend_passes_scope_and_clamps_command_timeout(fake_sdk):
     backend = OpenSandboxBackend(sandbox, 100, scope=scope)
     await backend.aexecute("true", timeout=120)
     args, kwargs = sandbox.commands.run.call_args
-    assert json.loads(base64.b64decode(args[0][-1]))["scope"] == scope
+    assert isinstance(args[0], str)  # execd 1.1.0 requires the command wire field.
+    assert json.loads(base64.b64decode(shlex.split(args[0])[-1]))["scope"] == scope
     assert kwargs["opts"].timeout.total_seconds() == 60

@@ -11,6 +11,7 @@ services:
       SANDBOX_API_KEY: ${SANDBOX_API_KEY:?Set a private control-plane key}
       SANDBOX_STORAGE_ROOT: ${SANDBOX_STORAGE_ROOT:?Set the identical absolute Linux storage path}
       SANDBOX_BRIDGE_IP: ${SANDBOX_BRIDGE_IP:-172.17.0.1}
+      SANDBOX_DOCKER_DESKTOP: ${SANDBOX_DOCKER_DESKTOP:-false}
     ports:
       - "127.0.0.1:8090:8090"
     volumes:

@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import shlex
 from uuid import uuid4
 from datetime import timedelta
 from typing import Any
@@ -49,7 +50,7 @@ class OpenSandboxBackend(BaseSandbox):
         cwd = self.scope["cwd"] if self.scope else "/workspace/candidate"
         encoded = base64.b64encode(json.dumps(payload).encode()).decode()
         result = await asyncio.wait_for(self.sandbox.commands.run(
-            ["/usr/bin/python3", "/opt/paper/offline_runner.py", encoded],
+            shlex.join(["/usr/bin/python3", "/opt/paper/offline_runner.py", encoded]),
             opts=RunCommandOpts(uid=1000, gid=1000, working_directory=cwd,
                                 timeout=timedelta(seconds=seconds),
                                 envs={"HOME": cwd, "TMPDIR": cwd, "PYTHONDONTWRITEBYTECODE": "1"}),

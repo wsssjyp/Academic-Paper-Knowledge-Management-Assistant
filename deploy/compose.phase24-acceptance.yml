@@ -1,0 +1,77 @@
+# Explicit isolated acceptance; never mounts existing application volumes.
+name: paper-phase24-acceptance-app
+services:
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+  qdrant:
+    image: qdrant/qdrant:v1.13.2
+  migration:
+    image: paper-assistant-backend:latest
+    working_dir: /app
+    command: [python, -m, alembic, upgrade, head]
+    environment:
+      POSTGRES_URL: postgresql+asyncpg://acceptance:phase24-local-test@paper-phase24-acceptance-postgres:5432/phase24_acceptance
+    volumes:
+      - ../backend:/app:ro
+  mcp-tools:
+    image: paper-assistant-backend:latest
+    working_dir: /app
+    command: [python, -m, uvicorn, app.mcp_tools.server:app, --host, 0.0.0.0, --port, "8001"]
+    env_file: ../backend/.env
+    environment:
+      POSTGRES_URL: postgresql+asyncpg://acceptance:phase24-local-test@paper-phase24-acceptance-postgres:5432/phase24_acceptance
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ""
+      MCP_INTERNAL_SECRET: ${SANDBOX_API_KEY:?Private acceptance key required}
+      WORKSPACE_STORAGE_DIR: ${SANDBOX_STORAGE_ROOT}/projects
+    volumes:
+      - ../backend:/app:ro
+      - ${SANDBOX_STORAGE_ROOT}:${SANDBOX_STORAGE_ROOT}:ro
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+  backend:
+    image: paper-assistant-backend:latest
+    working_dir: /app
+    command: [python, -m, uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000"]
+    env_file: ../backend/.env
+    environment:
+      POSTGRES_URL: postgresql+asyncpg://acceptance:phase24-local-test@paper-phase24-acceptance-postgres:5432/phase24_acceptance
+      REDIS_URL: redis://redis:6379/0
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ""
+      QDRANT_COLLECTION: phase24_acceptance
+      MCP_INTERNAL_URL: http://mcp-tools:8001/mcp
+      MCP_INTERNAL_SECRET: ${SANDBOX_API_KEY:?Private acceptance key required}
+      SANDBOX_ENABLED: "true"
+      SANDBOX_USER_ENABLED: "true"
+      SANDBOX_API_URL: http://paper-phase24-acceptance-sandbox-sandbox-server-1:8090
+      SANDBOX_API_KEY: ${SANDBOX_API_KEY}
+      SANDBOX_USE_SERVER_PROXY: "true"
+      SANDBOX_IMAGE: paper-assistant-sandbox:23
+      SANDBOX_STORAGE_ROOT: ${SANDBOX_STORAGE_ROOT}
+      WORKSPACE_STORAGE_DIR: ${SANDBOX_STORAGE_ROOT}/projects
+      UPLOAD_DIR: ${SANDBOX_STORAGE_ROOT}/uploads
+      ARTIFACT_DIR: ${SANDBOX_STORAGE_ROOT}/artifacts
+      ALLOW_ANONYMOUS_DEFAULT_USER: "false"
+      AUTO_CREATE_TABLES: "false"
+      ENABLE_WORKERS: "true"
+    volumes:
+      - ../backend:/app:ro
+      - ${SANDBOX_STORAGE_ROOT}:${SANDBOX_STORAGE_ROOT}
+    ports:
+      - 127.0.0.1:18024:8000
+    networks: [default, sandbox_control]
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+      mcp-tools:
+        condition: service_started
+networks:
+  default:
+    external: true
+    name: paper-phase24-acceptance
+  sandbox_control:
+    external: true
+    name: paper-sandbox-control

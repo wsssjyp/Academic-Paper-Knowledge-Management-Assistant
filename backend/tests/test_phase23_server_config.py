@@ -20,6 +20,14 @@ def test_private_config_and_sdk_version_port_range():
     assert config["storage"]["allowed_host_paths"] == ["/srv/paper-acceptance"]
 
 
+def test_desktop_keeps_loopback_listener_and_explicit_host_gateway():
+    config = tomllib.loads(module.runtime_config((ROOT / "deploy/sandbox/server.toml").read_text(), {
+        "SANDBOX_API_KEY": "x" * 48, "SANDBOX_STORAGE_ROOT": "/srv/paper-acceptance",
+        "SANDBOX_DOCKER_DESKTOP": "true"}))
+    assert config["docker"]["publish_host"] == "127.0.0.1"
+    assert config["docker"]["host_ip"] == "host.docker.internal"
+
+
 @pytest.mark.parametrize("env", [{}, {"SANDBOX_API_KEY": "x" * 48, "SANDBOX_STORAGE_ROOT": "/"},
     {"SANDBOX_API_KEY": "x" * 48, "SANDBOX_STORAGE_ROOT": "/srv/private", "SANDBOX_BRIDGE_IP": "0.0.0.0"}])
 def test_invalid_config_fails_closed(env):

@@ -21,8 +21,14 @@ def runtime_config(template: str, environment: dict[str, str]) -> str:
     address = ipaddress.IPv4Address(bridge)
     if not address.is_private or address.is_unspecified or address.is_loopback:
         raise ValueError("SANDBOX_BRIDGE_IP must identify the private Docker bridge")
+    desktop = environment.get("SANDBOX_DOCKER_DESKTOP", "false").lower() == "true"
+    # Desktop publishes ports on the Windows host, not the VM bridge address.
+    # Keep listeners on loopback and proxy from the control container via its
+    # explicit host gateway. Linux deployments retain the private bridge bind.
+    publish_host = "127.0.0.1" if desktop else bridge
+    proxy_host = "host.docker.internal" if desktop else bridge
     result = result.replace('publish_host = "127.0.0.1"',
-        'publish_host = ' + json.dumps(bridge) + '\nhost_ip = ' + json.dumps(bridge))
+        'publish_host = ' + json.dumps(publish_host) + '\nhost_ip = ' + json.dumps(proxy_host))
     parsed = tomllib.loads(result)
     assert parsed["storage"]["allowed_host_paths"] == [root]
     return result

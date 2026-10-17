@@ -47,8 +47,13 @@ async def prepare_project(project_id: str, user: User = Depends(get_current_user
     await workspace_service.validate_run(user.id, project_id)
     if settings.sandbox_enabled and getattr(settings, "sandbox_user_enabled", False):
         await agent_service.initialize()
-        from app.agent.sandbox import sandbox_manager
-        return await sandbox_manager.prepare(ToolContext(user_id=user.id, project_id=project_id))
+        from app.agent.sandbox import sandbox_manager, SandboxBusy, SandboxUnavailable
+        try:
+            return await sandbox_manager.prepare(ToolContext(user_id=user.id, project_id=project_id))
+        except SandboxBusy as exc:
+            raise HTTPException(423, str(exc)) from exc
+        except SandboxUnavailable as exc:
+            raise HTTPException(503, str(exc)) from exc
     if not settings.sandbox_enabled:
         return {"status": "disabled", "project_id": project_id}
     await agent_service.initialize()

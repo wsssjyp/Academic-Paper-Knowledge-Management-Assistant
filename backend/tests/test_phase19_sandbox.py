@@ -137,8 +137,10 @@ class ScriptedRemote:
         return SimpleNamespace(metadata=self.metadata)
 
     async def run(self, command, *, opts):
-        assert command[:2] == ["/usr/bin/python3", "/opt/paper/offline_runner.py"]
-        payload = json.loads(base64.b64decode(command[2]))
+        import shlex
+        argv = shlex.split(command)
+        assert argv[:2] == ["/usr/bin/python3", "/opt/paper/offline_runner.py"]
+        payload = json.loads(base64.b64decode(argv[2]))
         self.calls.append((payload, opts))
         if self.delay:
             await asyncio.sleep(self.delay)

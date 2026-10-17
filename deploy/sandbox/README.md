@@ -1,5 +1,50 @@
 # Offline execution image and phase 23 deployment
 
+## Phase 24 acceptance update (2026-10-17)
+
+Real isolated results are recorded in
+`docs/testing/phase24-acceptance-2026-10-17.md`. The overall gate is **not passed**:
+the application compilation Run lacks its durable authorization record, and a
+transport-recovery replacement hit a Docker Desktop port conflict. Keep normal
+application `SANDBOX_USER_ENABLED=false`; passing native SDK compilation alone
+does not certify the application button or school templates.
+
+For Docker Desktop set `SANDBOX_DOCKER_DESKTOP=true` in the private control-plane
+env file. The generated config binds execd ports to `127.0.0.1` and reaches them
+from the server container via `host.docker.internal`; binding `172.17.0.1` is not
+supported by the tested Desktop host. Native Linux keeps the private bridge
+default. SDK commands use quoted shell text for execd 1.1.0 compatibility; native
+argv requests returned 400 in real validation. The runner permits read-only
+TeX/font caches while retaining task-specific workspace read/write restrictions.
+
+New opt-in acceptance entry points:
+
+- `backend/tests/test_phase24_postgres.py`: set `PHASE24_POSTGRES_TEST_URL` to the
+  dedicated loopback `phase24_acceptance` database, then run pytest. The tests
+  own UUID schemas and refuse other database names.
+- `deploy/compose.phase24-acceptance.yml`: isolated API/MCP/Redis/Qdrant deployment
+  using the existing backend dependency image and read-only current source.
+  Prerequisites are the private sandbox env file, `paper-phase24-acceptance`
+  Docker network and dedicated `paper-phase24-acceptance-postgres` container;
+  it never mounts application data volumes. API port is 18024.
+- `deploy/sandbox/phase24_acceptance.py`: run in that isolated Linux backend with
+  its configured Postgres Store and shared absolute host root. Copy the sibling
+  `acceptance.py` too, or mount the repository. `--idle-seconds 905` measures real
+  idle reclamation; without it the report records that check as not run.
+- `deploy/sandbox/phase24_app_acceptance.py --confirm-isolated --output <private-json>`:
+  real HTTP/auth/shared/instruction/compilation checks. `--metadata-only` excludes
+  sandbox creation. `--chat-only` makes two real-model root Runs and inspects the
+  durable child task, events and checkpoint history. No HTTP mocks are used.
+- `web/playwright.phase24-live.config.ts`: run with `PHASE24_LIVE_ACCEPTANCE=1`
+  and a separately running isolated web dev server on 13024, proxying to 18024.
+  This configuration does not start the normal 3000 application server.
+- `phase24_transport_acceptance.py`: controlled, operator-coordinated pause of
+  the dedicated test control service; preserves unknown results and never
+  automatically replays commands. Its report retains subsequent creation errors.
+
+The phase-23 documentation and 2 GiB script below remain historical baseline
+checks, not substitutes for Phase 24's 1 GiB and application-chain acceptance.
+
 Build `paper-offline-v1` from this directory, using a separately installed
 `opensandbox-server==1.1.1` control plane. Configure the backend image by immutable
 digest. The server host and backend must share the SAME absolute persistent path

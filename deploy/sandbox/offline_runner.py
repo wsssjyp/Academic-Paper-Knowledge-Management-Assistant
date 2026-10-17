@@ -46,7 +46,8 @@ def restrict_writes(scope=None):
     null_device = os.open("/dev/null", os.O_PATH | os.O_NOFOLLOW)
     try:
         entries = [("/workspace/candidate", writes)] if not scope else [
-            *((root, reads) for root in ("/usr", "/bin", "/lib", "/lib64", "/etc", "/dev/null", *scope["read"])),
+            *((root, reads) for root in ("/usr", "/bin", "/lib", "/lib64", "/etc",
+                                        "/var/lib/texmf", "/var/cache/fontconfig", "/dev/null", *scope["read"])),
             *((root, writes | reads) for root in scope["write"]),
         ]
         for root, access in entries:
