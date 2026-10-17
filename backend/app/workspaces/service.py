@@ -344,7 +344,7 @@ class WorkspaceService:
             await session.flush()
             return serialize(row)
 
-    async def create_task_authorization(self, user_id, project_id, run_id, task_type, target_path=None, attachment_ids=None, target_range=None, skill_versions=None):
+    async def create_task_authorization(self, user_id, project_id, run_id, task_type, target_path=None, attachment_ids=None, target_range=None, skill_versions=None, shared_write_authorized=False):
         if task_type not in {"analysis", "writing", "compile"}:
             raise HTTPException(422, "Unsupported workspace task")
         if target_path:
@@ -378,9 +378,15 @@ class WorkspaceService:
                 "draft_files": draft.files, "draft_assets": draft.assets, "main_file": draft.main_file,
                 "task_type": task_type, "target_path": target_path, "attachment_ids": attachment_ids or [], "target_range": target_range,
                 "skill_versions": run.input_json.get("workspace_skill_versions", skill_versions or []), "base_version_id": draft.base_version_id}
+            if settings.sandbox_user_enabled:
+                from app.workspaces.instructions import project_instructions
+                scope["instruction_version"] = project_instructions.preview(user_id, project_id)["published"]
+                scope["shared_write_authorized"] = bool(shared_write_authorized)
             existing = await session.get(WorkspaceTaskAuthorization, run_id)
             if existing:
                 comparison_keys = ("task_type", "target_path", "attachment_ids", "target_range")
+                if settings.sandbox_user_enabled:
+                    comparison_keys += ("shared_write_authorized",)
                 if existing.user_id != user_id or existing.project_id != project_id or any(existing.scope.get(key) != scope.get(key) for key in comparison_keys):
                     raise HTTPException(409, "Run scope is immutable")
                 return serialize(existing)
@@ -557,6 +563,7 @@ class WorkspaceService:
             return {"project_id": project_id, "user_id": user_id, "version_id": version_id,
                 "template_version": project.template_version, "inputs_dir": str(inputs),
                 "formal_dir": str(formal), "candidate_dir": str(candidate_dir),
+                **({"instruction_version": auth.scope.get("instruction_version")} if run_id and settings.sandbox_user_enabled else {}),
                 "sources": [serialize(row) for row in sources]}
 
 workspace_service = WorkspaceService()

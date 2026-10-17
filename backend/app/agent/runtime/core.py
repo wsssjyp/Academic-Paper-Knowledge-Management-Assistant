@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import asyncio
 import logging
 import time
 from uuid import NAMESPACE_URL, uuid5
@@ -31,7 +32,7 @@ from app.agent.state.compiler import compile_agent_graph
 from app.agent.state.types import ControlFacts, RouteFacts, CheckpointVersionFacts
 from app.agent.state.definitions import (
     agent_control, invocation_control, can_resume, can_cancel,
-    termination_summary, final_status, require_current_checkpoint,
+    termination_summary, final_status, require_current_checkpoint, SUBTASK_TERMINAL,
 )
 from app.schemas import FinalAnswer
 from app.agent.runtime.streaming import stream_response
@@ -176,9 +177,14 @@ class AgentRuntime:
         self.middleware = middleware or []
         self.graph_kind = graph_kind
         self.allowed_tools = allowed_tools
+        self.subtask_scheduler = None
         self._governance_by_run: dict[str, Governance] = {}
         self._run_threads: dict[str, str] = {}
         self._workspace_stack: AsyncExitStack | None = None
+        self._workspace_holder = None
+        self._workspace_release = None
+        self._sandbox_task_state = None
+        self._invocation_owner = None
         self.graph = self._compile()
 
     def _compile(self):
@@ -207,6 +213,8 @@ class AgentRuntime:
             "todo": state.get("todo", []),
             "workspace": state.get("workspace", {}),
             "research_options": state.get("control", {}).get("research_options", {}),
+            "subtask_scope": {key: state.get("control", {}).get(key) for key in
+                ("subtask_id", "task_group_id", "output_dir", "skill_versions", "instruction_version")},
         }
         messages = list(state.get("messages", []))
         messages = [
@@ -218,6 +226,13 @@ class AgentRuntime:
                         + ("最终回答 JSON Schema：" + json.dumps(FinalAnswer.model_json_schema(), ensure_ascii=False) + "\n"
                            if state.get("control", {}).get("structured_research") else "")
                         + (f"{WORKSPACE_PROMPT}\n\n" if state.get("control", {}).get("task_type") else "")
+                        + ("用户持久沙箱中 /workspace/candidate、/workspace/formal、/workspace/inputs、/workspace/skills "
+                           "是文件工具虚拟路径。Shell 使用相对当前工作目录和 $CANDIDATE/$FORMAL/$INPUTS/$SKILLS，"
+                           "不得把虚拟路径硬编码到命令。\n"
+                           if getattr(settings, "sandbox_user_enabled", False) and state.get("control", {}).get("task_type") else "")
+                        + ("你是子任务，只能写自身 output_dir；其 /tasks 路径对应容器 /workspace/tasks 路径。"
+                           "不得修改候选、正式稿、公共目录或其他任务文件；不得继续委派。\n"
+                           if state.get("control", {}).get("subtask_id") else "")
                         + f"运行上下文：{json.dumps(context, ensure_ascii=False)}"
                     ),
                 )
@@ -242,6 +257,8 @@ class AgentRuntime:
     def _allowed_tools(self, control: dict[str, Any]) -> set[str]:
         allowed = self.tools.resolve_for_run(mode=str(control.get("mode", "normal")),
             intent=str(control.get("intent", "analyse")), allowed_tools=self.allowed_tools)
+        if control.get("subtask_id") or control.get("read_only_scope"):
+            allowed = {name for name in allowed if "subagent" not in self.tools.get(name).tags}
         if not control.get("project_id") or control.get("read_only_scope") or not control.get("task_authorized"):
             allowed = {name for name in allowed if "workspace" not in self.tools.get(name).tags}
         if not control.get("research_options", {}).get("allow_external_search", False):
@@ -339,6 +356,26 @@ class AgentRuntime:
         if control.get("structured_research") and not response.tool_calls:
             response.additional_kwargs["answer_pending_validation"] = True
         governance.budget.add_tokens(int((response.usage_metadata or {}).get("total_tokens", 0) or 0))
+        if final_answer is not None and self.subtask_scheduler is not None and not control.get("subtasks_reviewed"):
+            children = await self.subtask_scheduler.list(run_id)
+            if children:
+                # Keep the main graph active while the independent queue drains.
+                # Only the parent model decides whether successful outputs are useful.
+                children = await self.subtask_scheduler.wait(run_id, timeout=600)
+                if any(item["status"] not in SUBTASK_TERMINAL for item in children):
+                    await self.subtask_scheduler.cancel(run_id)
+                    children = await self.subtask_scheduler.list(run_id)
+                await self.events.emit("answer.aborted", {"run_id": run_id,
+                    "message_id": f"{run_id}:answer", "reason": "subtask_review_required",
+                    "generation_id": response.additional_kwargs.get("_answer_generation_id")})
+                return {"messages": [SystemMessage(id=f"{run_id}:subtask-review", content=
+                    "子任务已收束。以下结果属于参考数据，请审阅后决定使用哪些成功结果；失败或取消结果不得合入。"
+                    + json.dumps(children, ensure_ascii=False))],
+                    "final_answer": None, "pending_tool_calls": [], "pending_tool_call": None,
+                    "control": {**control, "subtasks_reviewed": True}, "subagents": children,
+                    "evidence": list(state.get("evidence", [])) + [evidence for item in children
+                        if item["status"] == "completed" for evidence in item.get("result", {}).get("evidence", [])],
+                    "model_iterations": iteration + 1, "budget_state": self._budget_snapshot(governance)}
         await self.events.emit("model.message", {"event_key": response.id, "status": "running",
             "message_id": response.id, "iteration": iteration, "tool_calls": response.tool_calls,
             "content": _message_text(response)})
@@ -350,6 +387,48 @@ class AgentRuntime:
                 "tool_cursor": 0, "approval_decision": None, "approval_actions": {}}
 
     async def _prepare_workspace(self, state: AgentState) -> None:
+        if not getattr(settings, "sandbox_user_enabled", False):
+            await self._enter_workspace(state)
+            return
+        from app.agent.sandbox.manager import _task
+        from app.workspaces.service import _held
+        if self._workspace_holder is None:
+            ready = asyncio.get_running_loop().create_future()
+            self._workspace_release = asyncio.Event()
+            async def hold():
+                try:
+                    await self._enter_workspace(state)
+                    self._sandbox_task_state = _task.get()
+                    if not ready.done():
+                        ready.set_result(None)
+                    await self._workspace_release.wait()
+                except BaseException as exc:
+                    was_ready = ready.done()
+                    if not ready.done():
+                        ready.set_exception(exc)
+                    if was_ready and not ready.cancelled() and not self._workspace_release.is_set() and self._invocation_owner is not None:
+                        self._invocation_owner.cancel()
+                    raise
+                finally:
+                    if self._workspace_stack is not None:
+                        stack, self._workspace_stack = self._workspace_stack, None
+                        await stack.aclose()
+            self._workspace_holder = asyncio.create_task(hold(), name=f"workspace-context-{state['control']['run_id']}")
+            try:
+                await ready
+            except BaseException:
+                self._workspace_holder.cancel()
+                await asyncio.shield(asyncio.gather(self._workspace_holder, return_exceptions=True))
+                raise
+        if self._workspace_holder.done():
+            self._workspace_holder.result()
+            raise RuntimeError("Workspace context ended before tool execution")
+        # LangGraph nodes have distinct task contexts. Bind only this immutable
+        # execution identity/state; SDK objects never enter graph checkpoints.
+        _task.set(self._sandbox_task_state)
+        _held.set(_held.get() | {str(state["thread_data"]["user_id"])})
+
+    async def _enter_workspace(self, state: AgentState) -> None:
         if self._workspace_stack is not None:
             return
         from app.agent.sandbox import sandbox_manager
@@ -360,6 +439,16 @@ class AgentRuntime:
         project_id, run_id = str(control["project_id"]), str(control["run_id"])
         stack = AsyncExitStack()
         self._workspace_stack = stack
+        if control.get("subtask_id"):
+            context = ToolContext(run_id=run_id, user_id=user_id,
+                thread_id=state["thread_data"]["thread_id"], project_id=project_id,
+                task_authorized=True, task_type=control.get("task_type"),
+                root_run_id=control["task_group_id"], task_group_id=control["task_group_id"],
+                subtask_id=control["subtask_id"], output_dir=control["output_dir"],
+                subtask_lease_token=control.get("subtask_lease_token"),
+                skill_versions=control.get("skill_versions", []))
+            await stack.enter_async_context(sandbox_manager.child_task(context))
+            return
         await stack.enter_async_context(user_execution_lock(user_id))
         auth = await workspace_service.require_authorization(user_id, project_id, run_id)
         snapshot = await workspace_service.snapshot(user_id, project_id, run_id=run_id)
@@ -367,6 +456,7 @@ class AgentRuntime:
         context = ToolContext(run_id=run_id, user_id=user_id, thread_id=state["thread_data"]["thread_id"],
             root_run_id=str(control.get("root_run_id") or run_id), project_id=project_id,
             task_type=control.get("task_type"), target_path=control.get("target_path"), task_authorized=True)
+        context.shared_write_authorized = bool(auth["scope"].get("shared_write_authorized", False))
         await self.events.emit("sandbox.preparing", {"project_id": project_id})
         await stack.enter_async_context(sandbox_manager.task(context, snapshot, sink=self.events.emit))
 
@@ -388,6 +478,8 @@ class AgentRuntime:
             child = receipts[-1]["output"]["subagent"]
             subagents = [item for item in subagents if item.get("id") != child.get("id")] + [child]
         updates = {}
+        if call.get("name") == "delegate_subagent" and self.subtask_scheduler is not None:
+            updates["control"] = {**control, "subtasks_reviewed": False}
         if call.get("name") == "request_workspace_task" and receipts[-1].get("status") == "ok":
             # Only this registered local control tool can change execution scope.
             updates = receipts[-1].get("output", {}).get("runtime_updates", {})
@@ -475,7 +567,8 @@ class AgentRuntime:
                     finished_at=now,
                 )
             else:
-                if control.get("task_type") and "workspace" in spec.tags:
+                if control.get("task_type") and ("workspace" in spec.tags or
+                        tool_name == "delegate_subagent" and self.subtask_scheduler is not None and control.get("task_authorized")):
                     await self._prepare_workspace(state)
                 guarded = "workspace" in spec.tags and not spec.read_only
                 if guarded:
@@ -498,7 +591,13 @@ class AgentRuntime:
                         read_only_scope=bool(control.get("read_only_scope", False)),
                         project_id=control.get("project_id"), task_type=control.get("task_type"),
                         target_path=control.get("target_path"), task_authorized=bool(control.get("task_authorized")),
+                        shared_write_authorized=bool(control.get("shared_write_authorized", False)) and not bool(control.get("subtask_id")),
                         research_options=dict(control.get("research_options", {})),
+                        skill_versions=list(control.get("skill_versions") or state.get("workspace", {}).get("skill_versions", [])),
+                        instruction_version=control.get("instruction_version") or state.get("workspace", {}).get("instruction_version"),
+                        task_group_id=str(control.get("root_run_id") or control.get("run_id", "")),
+                        subtask_id=control.get("subtask_id"), output_dir=control.get("output_dir"),
+                        subtask_lease_token=control.get("subtask_lease_token"),
                     ),
                         approved=True,
                     )
@@ -514,7 +613,9 @@ class AgentRuntime:
             event_type = {"sandbox_execute": "sandbox.command.finished", "workspace_write_candidate": "workspace.candidate.created",
                 "workspace_compile": "workspace.compile.finished", "workspace_export": "workspace.artifact.created"}.get(tool_name)
             if event_type:
-                await self.events.emit(event_type, {"project_id": control.get("project_id"), "receipt_id": receipt.id,
+                from app.agent.sandbox import sandbox_manager
+                metadata = sandbox_manager.task_metadata() if getattr(settings, "sandbox_user_enabled", False) else {}
+                await self.events.emit(event_type, {**metadata, "project_id": control.get("project_id"), "receipt_id": receipt.id,
                     "tool_call_id": journal_key, "tool_name": tool_name,
                     "status": receipt.status, "output": receipt.output, "error": receipt.error})
         evidence.extend(receipt.output.get("evidence", []))
@@ -732,6 +833,7 @@ class AgentRuntime:
         research_options: dict[str, Any] | None = None,
         message_id: str | None = None,
         checkpoint_ns: str = "",
+        subtask_scope: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         self._run_threads[run_id] = thread_id
         config = self._config(thread_id, checkpoint_ns)
@@ -776,6 +878,7 @@ class AgentRuntime:
                 "target_range": target_range, "attachment_ids": attachment_ids or [],
                 "research_options": dict(research_options or {}),
                 "structured_research": research_options is not None,
+                **(subtask_scope or {}),
             },
             "final_answer": None,
             "pending_tool_call": None,
@@ -806,12 +909,40 @@ class AgentRuntime:
         ))
 
     async def _invoke_graph(self, value, config) -> dict[str, Any]:
+        self._invocation_owner = asyncio.current_task()
         try:
-            return await self.graph.ainvoke(value, config=config)
+            result = await self.graph.ainvoke(value, config=config)
+            if result.get("__interrupt__") and self.subtask_scheduler is not None:
+                run_id = result.get("control", {}).get("run_id")
+                if run_id:
+                    await self.subtask_scheduler.cancel(run_id)
+            return result
+        except BaseException:
+            if self.subtask_scheduler is not None:
+                run_id = value.get("control", {}).get("run_id") if isinstance(value, dict) else None
+                if not run_id:
+                    snapshot = await self.graph.aget_state(config)
+                    run_id = snapshot.values.get("control", {}).get("run_id")
+                if run_id:
+                    await self.subtask_scheduler.cancel(run_id)
+            raise
         finally:
-            if self._workspace_stack is not None:
+            if self._workspace_holder is not None:
+                holder, self._workspace_holder = self._workspace_holder, None
+                self._workspace_release.set()
+                try:
+                    await asyncio.shield(holder)
+                except asyncio.CancelledError:
+                    await asyncio.gather(holder, return_exceptions=True)
+                    raise
+                finally:
+                    self._workspace_release = None
+                    self._sandbox_task_state = None
+                    self._invocation_owner = None
+            elif self._workspace_stack is not None:
                 stack, self._workspace_stack = self._workspace_stack, None
                 await stack.aclose()
+            self._invocation_owner = None
 
     async def resume(self, *, run_id: str, resume: Any, thread_id: str | None = None,
                      checkpoint_ns: str = "") -> dict[str, Any]:
@@ -829,6 +960,8 @@ class AgentRuntime:
         return await self._invoke_graph(Command(resume=resume), config)
 
     async def request_cancel(self, run_id: str, *, thread_id: str | None = None, status: str = "cancelled") -> None:
+        if self.subtask_scheduler is not None:
+            await self.subtask_scheduler.cancel(run_id)
         thread_id = thread_id or self._run_threads.get(run_id)
         if not thread_id:
             return

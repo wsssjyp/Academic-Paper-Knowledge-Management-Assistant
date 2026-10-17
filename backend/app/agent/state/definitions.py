@@ -12,6 +12,26 @@ MAIN_MIDDLEWARE = (
 )
 ROUTE_PRIORITY = ("approval", "tools", "validate", "agent")
 
+# Child tasks never enter the main Run queue, nor recursively delegate.
+SUBTASK_MAX_PARALLEL = 2
+SUBTASK_GROUP_BUDGET_SECONDS = 600
+SUBTASK_TERMINAL = frozenset({"completed", "failed", "cancelled", "timed_out", "unknown"})
+SUBTASK_TRANSITIONS = MappingProxyType({
+    "queued": frozenset({"running", "cancelled", "timed_out"}),
+    "running": frozenset({"queued", "completed", "failed", "cancelled", "timed_out", "unknown"}),
+})
+
+
+def require_subtask_transition(source: str, target: str) -> None:
+    if target not in SUBTASK_TRANSITIONS.get(source, ()):
+        raise ValueError(f"Illegal subtask transition {source} -> {target}")
+
+
+def subtask_parent_action(parent_status: str, authorized: bool = True) -> str:
+    if not authorized or parent_status in {"completed", "cancelled", "failed", "interrupted"}:
+        return "cancel"
+    return "execute" if parent_status == "running" else "wait"
+
 
 def run_execution_branch(run) -> str:
     """Button compilation is deterministic and never enters a model graph."""

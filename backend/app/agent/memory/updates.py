@@ -258,6 +258,20 @@ class NotesService:
             result = await self._commit(user_id, project_id, base_revision, sections, "human", {"kind": "manual_edit"})
             return {key: value for key, value in result.items() if key != "sections"}
 
+    async def agent_edit(self, user_id, project_id, *, base_revision, content, run_id):
+        """Direct agent updates share the prepared revision journal and CAS."""
+        if len(content) > 200000:
+            raise HTTPException(422, "Note exceeds size limit")
+        async with user_execution_lock(user_id):
+            await self._recover(user_id, project_id)
+            snapshot = await self._snapshot(user_id, project_id)
+            if snapshot["revision"] != base_revision:
+                raise HTTPException(409, "Base revision has changed")
+            patch = split_sections(content)
+            sections = merge_patch(snapshot["sections"], patch)
+            return await self._commit(user_id, project_id, base_revision, sections, "agent",
+                {"kind": "agent_file_edit", "run_id": run_id})
+
     async def revisions(self, user_id, project_id=None, limit=50):
         async with session_scope() as session:
             doc = await self._document(session, user_id, project_id)

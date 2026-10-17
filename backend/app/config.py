@@ -96,6 +96,7 @@ class Settings(BaseSettings):
 
     # Phase 19 is opt-in until isolated real-environment acceptance is complete.
     sandbox_enabled: bool = False
+    sandbox_user_enabled: bool = False
     sandbox_api_url: str = "http://127.0.0.1:8090"
     sandbox_api_key: str | None = None
     sandbox_use_server_proxy: bool = False

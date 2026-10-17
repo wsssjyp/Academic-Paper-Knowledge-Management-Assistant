@@ -26,7 +26,14 @@ class ToolContext(BaseModel):
     task_type: str | None = None
     target_path: str | None = None
     task_authorized: bool = False
+    shared_write_authorized: bool = False
     research_options: dict[str, Any] = {}
+    skill_versions: list[dict[str, Any]] = []
+    instruction_version: Any = None
+    task_group_id: str = ""
+    subtask_id: str | None = None
+    subtask_lease_token: str | None = None
+    output_dir: str | None = None
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]

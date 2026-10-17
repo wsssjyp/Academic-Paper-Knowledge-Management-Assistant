@@ -61,6 +61,10 @@ async def compile_snapshot(context, *, files: dict[str, str], assets: dict,
         payload[name] = content
     # Every attempt gets a fresh tree, including retries within the same Run.
     directory = f"/workspace/candidate/compilation-{uuid4().hex}"
+    if settings.sandbox_user_enabled:
+        # The persistent user container resolves each task's actual cwd. File
+        # tools and the shell both interpret this as a task-relative directory.
+        directory = directory.removeprefix("/workspace/candidate/")
     proxy = sandbox_manager.proxy(context)
     uploads = await proxy.aupload_files([(f"{directory}/{name}", data) for name, data in payload.items()])
     if len(uploads) != len(payload) or any(item.error for item in uploads):

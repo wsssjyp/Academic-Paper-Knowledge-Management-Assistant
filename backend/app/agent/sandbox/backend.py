@@ -27,9 +27,11 @@ def sync(coro: Any) -> Any:
 
 
 class OpenSandboxBackend(BaseSandbox):
-    def __init__(self, sandbox: Any, command_timeout: int = 60):
+    def __init__(self, sandbox: Any, command_timeout: int = 60, *, scope: dict | None = None, aliases: dict | None = None):
         self.sandbox = sandbox
         self.command_timeout = min(60, command_timeout)
+        self.scope = scope
+        self.aliases = aliases
 
     @property
     def id(self) -> str:
@@ -39,13 +41,18 @@ class OpenSandboxBackend(BaseSandbox):
         return sync(self.aexecute(command, timeout=timeout))
 
     async def _call(self, payload: dict, timeout: int | None = None) -> ExecuteResponse:
+        if self.scope is not None:
+            payload = {**payload, "scope": self.scope}
+        if self.aliases is not None:
+            payload = {**payload, "aliases": self.aliases}
         seconds = min(self.command_timeout, timeout or self.command_timeout)
+        cwd = self.scope["cwd"] if self.scope else "/workspace/candidate"
         encoded = base64.b64encode(json.dumps(payload).encode()).decode()
         result = await asyncio.wait_for(self.sandbox.commands.run(
             ["/usr/bin/python3", "/opt/paper/offline_runner.py", encoded],
-            opts=RunCommandOpts(uid=1000, gid=1000, working_directory="/workspace/candidate",
+            opts=RunCommandOpts(uid=1000, gid=1000, working_directory=cwd,
                                 timeout=timedelta(seconds=seconds),
-                                envs={"HOME": "/workspace/candidate", "TMPDIR": "/workspace/candidate", "PYTHONDONTWRITEBYTECODE": "1"}),
+                                envs={"HOME": cwd, "TMPDIR": cwd, "PYTHONDONTWRITEBYTECODE": "1"}),
         ), timeout=seconds + 5)
         if result.exit_code is None:
             raise RuntimeError("Remote execution outcome unknown; quarantine required")

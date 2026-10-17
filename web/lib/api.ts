@@ -86,6 +86,21 @@ async function requestAuthUser(
 }
 
 export const api = {
+  sandboxStatus: () => request<SandboxStatus>("/sandbox"),
+  sandboxSubtasks: (project: string) => request<Array<{ id: string; parent_run_id: string; status: string; summary: string }>>(`/sandbox/projects/${project}/subtasks`),
+  prepareSandbox: () => request<SandboxStatus>("/sandbox/prepare", { method: "POST" }),
+  sandboxAction: (action: "recycle" | "reconcile") => request<SandboxStatus>(`/sandbox/${action}`, { method: "POST" }),
+  sharedFiles: () => request<SharedFile[]>("/sandbox/files"),
+  uploadShared: (file: File, path: string, version?: string) => {
+    const body = new FormData(); body.set("file", file); body.set("path", path); if (version) body.set("version", version);
+    return request<SharedFile>("/sandbox/files/upload", { method: "POST", body });
+  },
+  sharedDownload: (path: string) => `${API_BASE}/sandbox/files/download?path=${encodeURIComponent(path)}`,
+  renameShared: (file: SharedFile, target: string) => request<SharedFile>("/sandbox/files/rename", { method: "POST", body: JSON.stringify({ ...file, target }) }),
+  deleteShared: (file: SharedFile) => request(`/sandbox/files?path=${encodeURIComponent(file.path)}&version=${file.version}`, { method: "DELETE" }),
+  projectInstructions: (project: string) => request<ProjectInstructions>(`/sandbox/projects/${project}/instructions`),
+  saveInstructions: (project: string, content: string, revision: string | null) => request<ProjectInstructions>(`/sandbox/projects/${project}/instructions`, { method: "PUT", body: JSON.stringify({ content, revision }) }),
+  publishInstructions: (project: string, revision: string) => request<ProjectInstructions>(`/sandbox/projects/${project}/instructions/publish`, { method: "POST", body: JSON.stringify({ revision, confirmed: true }) }),
   health: () => request<HealthResponse>("/health"),
   register: (username: string, password: string, displayName: string) =>
     requestAuthUser("/auth/register", {
@@ -287,4 +302,8 @@ export const api = {
       body: JSON.stringify({ role }),
     }),
 };
+
+export type SharedFile = { path: string; version: string; size_bytes: number };
+export type SandboxStatus = { status: string; enabled?: boolean; logical_id?: string; generation?: number; [key: string]: unknown };
+export type ProjectInstructions = { content: string; revision: string | null; published: { version: string } | null; notice: string };
 

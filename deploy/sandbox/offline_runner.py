@@ -10,11 +10,13 @@ import re
 import sys
 import platform
 import stat
+import signal
+import time
 
 import seccomp
 
 
-def restrict_writes():
+def restrict_writes(scope=None):
     """Landlock ABI 3 enforces inherited writes ONLY to the task candidate tree."""
     if platform.machine() not in {"x86_64", "aarch64"}:
         raise RuntimeError("unsupported Landlock syscall architecture")
@@ -35,16 +37,28 @@ def restrict_writes():
     # REFER (cross-directory links/renames), TRUNCATE. Reading/executing preinstalled
     # tools stays permitted. No global /tmp or /dev/shm write exception exists.
     writes = (1 << 1) | sum(1 << bit for bit in range(4, 15))
-    attr = Ruleset(writes)
+    reads = (1 << 0) | (1 << 2) | (1 << 3)
+    attr = Ruleset(writes | reads if scope else writes)
     fd = libc.syscall(create_ruleset, ctypes.byref(attr), ctypes.sizeof(attr), 0)
     if fd < 0:
         raise RuntimeError("Landlock ruleset unavailable")
-    candidate = os.open("/workspace/candidate", os.O_PATH | os.O_DIRECTORY)
+    candidates = []
     null_device = os.open("/dev/null", os.O_PATH | os.O_NOFOLLOW)
     try:
-        rule = PathRule(writes, candidate)
-        if libc.syscall(add_rule, fd, 1, ctypes.byref(rule), 0) < 0:
-            raise RuntimeError("Landlock candidate rule rejected")
+        entries = [("/workspace/candidate", writes)] if not scope else [
+            *((root, reads) for root in ("/usr", "/bin", "/lib", "/lib64", "/etc", "/dev/null", *scope["read"])),
+            *((root, writes | reads) for root in scope["write"]),
+        ]
+        for root, access in entries:
+            if not Path(root).exists():
+                continue
+            candidate = os.open(str(Path(root).resolve()), os.O_PATH | os.O_NOFOLLOW)
+            candidates.append(candidate)
+            if not stat.S_ISDIR(os.fstat(candidate).st_mode):
+                access &= (1 << 0) | (1 << 1) | (1 << 2) | (1 << 14)
+            rule = PathRule(access, candidate)
+            if libc.syscall(add_rule, fd, 1, ctypes.byref(rule), 0) < 0:
+                raise RuntimeError("Landlock scope rule rejected")
         device_info = os.fstat(null_device)
         if not stat.S_ISCHR(device_info.st_mode) or os.major(device_info.st_rdev) != 1 or os.minor(device_info.st_rdev) != 3:
             raise RuntimeError("/dev/null is not the expected output discard device")
@@ -54,12 +68,13 @@ def restrict_writes():
         if libc.syscall(restrict_self, fd, 0) < 0:
             raise RuntimeError("Landlock restriction failed")
     finally:
-        os.close(candidate)
+        for candidate in candidates:
+            os.close(candidate)
         os.close(null_device)
         os.close(fd)
 
 
-def confine():
+def confine(scope=None):
     if os.getuid() != 1000 or os.getgid() != 1000 or any(group != 1000 for group in os.getgroups()):
         raise RuntimeError("non-root execution required")
     if ctypes.CDLL(None, use_errno=True).prctl(38, 1, 0, 0, 0) != 0:
@@ -67,7 +82,7 @@ def confine():
     resource.setrlimit(resource.RLIMIT_NPROC, (128, 128))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_FSIZE, (200 * 1024 * 1024, 200 * 1024 * 1024))
-    restrict_writes()
+    restrict_writes(scope)
     rules = seccomp.SyscallFilter(defaction=seccomp.ALLOW)
     # Block network creation/use (including loopback and inherited descriptors),
     # namespace escapes, ptrace and kernel privilege interfaces.
@@ -84,24 +99,77 @@ def confine():
     rules.add_rule(seccomp.ERRNO(errno.EPERM), 452)
     rules.load()
     os.environ.clear()
-    os.environ.update(PATH="/usr/local/bin:/usr/bin:/bin", HOME="/workspace/candidate",
-                      TMPDIR="/workspace/candidate", MPLBACKEND="Agg",
+    cwd = scope["cwd"] if scope else "/workspace/candidate"
+    os.chdir(cwd)
+    os.environ.update(PATH="/usr/local/bin:/usr/bin:/bin", HOME=cwd,
+                      TMPDIR=cwd, MPLBACKEND="Agg",
                       PYTHONDONTWRITEBYTECODE="1", LANG="C.UTF-8")
+    for key in ("INPUTS", "FORMAL", "CANDIDATE", "SKILLS"):
+        value = aliases.get("/workspace/" + key.lower())
+        if value:
+            os.environ[key] = value
 
 
 def safe_path(value, write=False):
     path = Path(value)
     if not path.is_absolute():
-        path = Path("/workspace/candidate") / path
+        path = Path(scope["cwd"] if scope else "/workspace/candidate") / path
+    for alias, target in sorted(aliases.items(), key=lambda item: -len(item[0])):
+        if str(path) == alias or str(path).startswith(alias + "/"):
+            path = Path(target) / path.relative_to(alias)
+            break
     resolved = path.resolve()
-    roots = [Path("/workspace/candidate")] if write else [Path("/workspace")]
+    roots = [Path(p).resolve() for p in scope["write" if write else "read"]] if scope else ([Path("/workspace/candidate")] if write else [Path("/workspace")])
     if not any(resolved.is_relative_to(root) for root in roots):
         raise PermissionError("path outside permitted workspace")
     return resolved
 
 
-confine()
 payload = json.loads(base64.b64decode(sys.argv[1], validate=True))
+scope = payload.get("scope")
+aliases = payload.get("aliases", {})
+if scope is not None:
+    for kind in ("read", "write"):
+        for value in scope[kind]:
+            path = Path(value)
+            if not path.is_absolute() or not path.resolve().is_relative_to("/workspace") or path.resolve() == Path("/workspace"):
+                raise PermissionError("Invalid task scope")
+    if not any(Path(scope["cwd"]).resolve().is_relative_to(Path(p).resolve()) for p in scope["write"]):
+        raise PermissionError("Task cwd must be writable")
+    scope["read"] = list(set(scope["read"] + scope["write"]))
+if payload["op"] == "cleanup":
+    # Management-only operation. The SDK invokes it after the task group settles.
+    # Other same-uid processes must disappear before a container can be reused.
+    if os.getuid() != 1000:
+        raise PermissionError("Unexpected cleanup uid")
+    ancestors, current = {os.getpid()}, os.getppid()
+    while current > 1 and current not in ancestors:
+        ancestors.add(current)
+        current = int(Path(f"/proc/{current}/stat").read_text().rsplit(")", 1)[1].split()[1])
+    def remaining():
+        result = []
+        for entry in Path("/proc").iterdir():
+            try:
+                if entry.name.isdigit() and int(entry.name) not in ancestors and entry.stat().st_uid == 1000:
+                    fields = (entry / "stat").read_text().rsplit(")", 1)[1].split()
+                    if fields[0] != "Z":
+                        result.append(int(entry.name))
+            except (FileNotFoundError, ProcessLookupError):
+                pass
+        return result
+    for _ in range(20):
+        pending = remaining()
+        if not pending:
+            print(json.dumps({"clean": True}))
+            sys.exit(0)
+        for pid in pending:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        time.sleep(.05)
+    raise RuntimeError("Task process cleanup unconfirmed")
+confine(scope)
 op = payload["op"]
 if op == "probe":
     # Filter load success is required before reporting the immutable profile.

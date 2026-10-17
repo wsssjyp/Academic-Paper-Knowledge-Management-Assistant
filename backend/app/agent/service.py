@@ -33,6 +33,7 @@ class AgentService:
     def __init__(self) -> None:
         self.runtime: AgentRuntime | None = None
         self.run_manager: RunManager | None = None
+        self.subtask_scheduler = None
         self.resources = agent_resources
         self._lock = asyncio.Lock()
 
@@ -67,10 +68,25 @@ class AgentService:
                 "todo": TodoMiddleware(),
             },
         )
-        register_subagent_tool(registry, SubagentExecutor(self.runtime))
+        from app.config import settings
+        executor = SubagentExecutor(self.runtime)
+        if getattr(settings, "sandbox_user_enabled", False):
+            from app.agent.memory.files import register_file_tools
+            register_file_tools(registry)
+            from app.agent.subagents.durable import DurableSubtaskScheduler
+            async def emit(event_type, payload):
+                from app.agent.runtime.run_manager import DatabaseEventSink
+                await DatabaseEventSink(payload["parent_run_id"]).emit(event_type, payload)
+            self.subtask_scheduler = DurableSubtaskScheduler(executor.execute_persisted, emit=emit)
+            executor.scheduler = self.subtask_scheduler
+            self.runtime.subtask_scheduler = self.subtask_scheduler
+        register_subagent_tool(registry, executor)
         self.run_manager = RunManager(self.runtime)
 
     async def close(self) -> None:
+        if self.subtask_scheduler is not None:
+            await self.subtask_scheduler.close()
+            self.subtask_scheduler = None
         workspace_service.bind_store(None)
         notes_service.bind_store(None)
         await self.resources.close()

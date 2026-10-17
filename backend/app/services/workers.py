@@ -61,6 +61,7 @@ class WorkerSupervisor:
                 name="agent-delivery-worker",
             ),
             asyncio.create_task(self._memory_loop(), name="memory-update-worker"),
+            asyncio.create_task(self._subtask_loop(), name="subtask-worker"),
         ]
         logger.info("background workers started")
 
@@ -120,6 +121,15 @@ class WorkerSupervisor:
             except Exception:
                 logger.exception("memory update/reconciliation loop failed")
             await asyncio.sleep(max(1.0, settings.agent_delivery_poll_seconds))
+
+    async def _subtask_loop(self) -> None:
+        while not self.stop_event.is_set():
+            try:
+                if agent_service.subtask_scheduler is not None:
+                    await agent_service.subtask_scheduler.tick()
+            except Exception:
+                logger.exception("durable subtask dispatch failed")
+            await asyncio.sleep(1)
 
     async def stop(self) -> None:
         self.stop_event.set()

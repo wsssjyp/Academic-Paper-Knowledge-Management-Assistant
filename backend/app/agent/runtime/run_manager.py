@@ -87,6 +87,7 @@ class RunManager:
                 checkpointer=self.runtime.checkpointer, store=self.runtime.store,
                 middleware=self.runtime.middleware, allowed_tools=self.runtime.allowed_tools,
                 graph_kind=self.runtime.graph_kind)
+            self._runtimes[run_id].subtask_scheduler = getattr(self.runtime, "subtask_scheduler", None)
         return self._runtimes[run_id]
 
     async def _observe_checkpoint(self, run: Run) -> CheckpointObservation:
@@ -132,7 +133,8 @@ class RunManager:
             yield False
             return
         async with lease_engine.connect() as connection:
-            key = f"conversation:execution:{run.thread_id}"
+            key = (f"agent:user-execution:{run.user_id}" if getattr(settings, "sandbox_user_enabled", False)
+                   else f"conversation:execution:{run.thread_id}")
             locked = bool((await connection.execute(text(
                 "SELECT pg_try_advisory_lock(hashtextextended(:key, 0))"), {"key": key})).scalar())
             try:

@@ -45,6 +45,10 @@ async def get_compilation(project_id: str, run_id: str, user: User = Depends(get
 @router.post("/{project_id}/prepare")
 async def prepare_project(project_id: str, user: User = Depends(get_current_user)):
     await workspace_service.validate_run(user.id, project_id)
+    if settings.sandbox_enabled and getattr(settings, "sandbox_user_enabled", False):
+        await agent_service.initialize()
+        from app.agent.sandbox import sandbox_manager
+        return await sandbox_manager.prepare(ToolContext(user_id=user.id, project_id=project_id))
     if not settings.sandbox_enabled:
         return {"status": "disabled", "project_id": project_id}
     await agent_service.initialize()

@@ -95,6 +95,27 @@ class SandboxManager:
     def __init__(self, resources=agent_resources, config=settings):
         self.resources, self.config = resources, config
 
+    @property
+    def enabled(self):
+        return bool(self.config.sandbox_enabled and getattr(self.config, "sandbox_user_enabled", False))
+
+    def user_lock(self, user_id, *, wait=True):
+        from .persistent import PersistentSandboxManager
+        return PersistentSandboxManager(self.resources, self.config).user_lock(user_id, wait=wait)
+
+    async def status(self, context):
+        return {"enabled": False, "state": "disabled", "generation": 0}
+
+    async def prepare(self, context, manifest=None):
+        raise SandboxUnavailable("User sandbox execution is disabled")
+
+    async def recycle(self, context):
+        raise SandboxUnavailable("User sandbox execution is disabled")
+
+    @staticmethod
+    def task_metadata():
+        return {}
+
     def _gate(self, context, *, authorization=True):
         if not self.config.sandbox_enabled:
             raise SandboxUnavailable("Sandbox execution is disabled")
@@ -421,4 +442,11 @@ class SandboxManager:
                     _task.reset(token)
 
 
-sandbox_manager = SandboxManager()
+def _configured_manager():
+    if getattr(settings, "sandbox_user_enabled", False):
+        from .persistent import PersistentSandboxManager
+        return PersistentSandboxManager()
+    return SandboxManager()
+
+
+sandbox_manager = _configured_manager()

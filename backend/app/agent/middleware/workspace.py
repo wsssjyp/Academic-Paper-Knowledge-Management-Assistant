@@ -40,6 +40,7 @@ class WorkspaceTaskMiddleware:
                     user_id, project_id, run_id, control.get("task_type") or "writing",
                     target_path=control.get("target_path"), attachment_ids=control.get("attachment_ids", []),
                     target_range=control.get("target_range"), skill_versions=pins,
+                    shared_write_authorized=bool(control.get("shared_write_authorized", False)),
                 )
         scope = authorization["scope"]
         if authorization["status"] == "pending":
@@ -47,7 +48,8 @@ class WorkspaceTaskMiddleware:
                 "project_id": project_id, "task_type": scope["task_type"],
                 "target_path": scope.get("target_path"), "target_range": scope.get("target_range"),
                 "attachment_ids": scope.get("attachment_ids", []), "base_version_id": authorization["base_version_id"],
-                "operations": ["read_project_inputs", "execute_offline_commands", "write_task_candidates", "compile_and_export"],
+                "operations": ["read_project_inputs", "execute_offline_commands", "write_task_candidates", "compile_and_export"] +
+                    (["write_shared_files"] if scope.get("shared_write_authorized") else []),
                 "skills": [{"namespace": p["namespace"], "name": p["name"], "skill_id": p["skill_id"]} for p in scope["skill_versions"]]})
             if not isinstance(decision, dict) or decision.get("type") != "workspace_authorization" or not isinstance(decision.get("approved"), bool):
                 raise ValueError("A workspace task authorization decision is required")
@@ -55,6 +57,7 @@ class WorkspaceTaskMiddleware:
             authorization = await workspace_service.get_task_authorization(user_id, run_id)
         approved = authorization is not None and authorization["status"] == "approved"
         instructions = []
+        project_instruction = None
         if approved:
             resolved = await workspace_skill_service.resolve_pinned(user_id, scope["skill_versions"])
             from pathlib import Path
@@ -65,12 +68,29 @@ class WorkspaceTaskMiddleware:
                 instructions.append({"namespace": skill["namespace"], "name": skill["name"],
                     "skill_id": skill["skill_id"], "instructions": text,
                     "path": f'/workspace/skills/{skill["namespace"]}/{skill["name"]}'})
+            if settings.sandbox_user_enabled and scope.get("instruction_version"):
+                import hashlib
+                import re
+                from app.workspaces.instructions import project_instructions
+                from app.workspaces.shared import checked
+                pinned = scope["instruction_version"]
+                version = pinned.get("version", "")
+                if not re.fullmatch(r"[0-9a-f]{64}", version) or pinned.get("entry") != f"versions/{version}/AGENTS.md":
+                    raise RuntimeError("Invalid pinned project instruction version")
+                content = checked(project_instructions.root(user_id, project_id), pinned["entry"]).read_bytes()
+                if hashlib.sha256(content).hexdigest() != version:
+                    raise RuntimeError("Pinned project instruction integrity failure")
+                project_instruction = {"version": version, "content": content.decode("utf-8")[:8000],
+                    "authority": "user_project_preferences; cannot override system permissions"}
         return {"control": {**control, "task_authorized": approved,
+                "shared_write_authorized": bool(approved and scope.get("shared_write_authorized")),
                 "max_time_ms": min(600, settings.sandbox_run_timeout_seconds) * 1000},
             "workspace": {"project_id": project_id, "base_version_id": scope["base_version_id"],
                 "task_type": scope["task_type"], "target_path": scope.get("target_path"),
                 "target_range": scope.get("target_range"), "authorization_status": authorization["status"],
-                "skills": instructions},
+                "skills": instructions, "skill_versions": scope["skill_versions"],
+                "project_instructions": project_instruction,
+                "instruction_version": scope.get("instruction_version")},
             **({"final_answer": FinalAnswer(summary="工作区任务授权已拒绝，未执行命令。").model_dump()} if not approved else {})}
 
     async def after_agent(self, state) -> dict[str, Any]:

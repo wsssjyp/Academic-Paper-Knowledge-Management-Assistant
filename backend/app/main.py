@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -25,6 +26,7 @@ from app.api import (
     workspace_skills,
     workspace_execution,
     memory,
+    sandbox,
 )
 from app.services.workers import worker_supervisor
 
@@ -33,6 +35,19 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger(__name__)
+
+
+async def reap_user_sandboxes():
+    """Idle reclamation uses execution activity, never page polling."""
+    from app.agent.sandbox import sandbox_manager
+    while True:
+        await asyncio.sleep(60)
+        try:
+            await sandbox_manager.reap_idle()
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            logger.exception("sandbox idle reconciliation failed")
 
 
 @asynccontextmanager
@@ -51,10 +66,15 @@ async def lifespan(_: FastAPI):
     except Exception:
         logger.exception("agent runtime failed to initialize")
     await worker_supervisor.start()
+    sandbox_reaper = (asyncio.create_task(reap_user_sandboxes())
+        if settings.sandbox_enabled and settings.sandbox_user_enabled else None)
     logger.info("application initialized")
     try:
         yield
     finally:
+        if sandbox_reaper:
+            sandbox_reaper.cancel()
+            await asyncio.gather(sandbox_reaper, return_exceptions=True)
         await worker_supervisor.stop()
         await agent_service.close()
         await close_db()
@@ -93,3 +113,4 @@ app.include_router(workspaces.router)
 app.include_router(workspace_skills.router)
 app.include_router(workspace_execution.router)
 app.include_router(memory.router)
+app.include_router(sandbox.router)

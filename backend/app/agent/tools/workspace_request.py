@@ -15,6 +15,7 @@ class WorkspaceTaskArgs(BaseModel):
     target_path: str | None = Field(default=None, max_length=300)
     target_range: dict[str, int] | None = None
     entire_file: bool = False
+    shared_write_authorized: bool = False
     attachment_ids: list[str] = Field(default_factory=list, max_length=100)
 
 
@@ -39,6 +40,8 @@ async def request_workspace_task(args: WorkspaceTaskArgs, context: ToolContext) 
     from app.repositories.conversation import conversation_repository
     scope = {"task_type": args.task_type, "target_path": args.target_path,
         "target_range": args.target_range, "attachment_ids": args.attachment_ids}
+    if settings.sandbox_user_enabled:
+        scope["shared_write_authorized"] = args.shared_write_authorized
     # This marker is derived scope, not a rewrite of the user's immutable input.
     # It lets recovery/cancellation inspect sandbox journals for dynamic tasks.
     async with session_scope() as session:

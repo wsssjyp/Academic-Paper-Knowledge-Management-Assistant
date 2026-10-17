@@ -51,3 +51,26 @@ class NamespaceSaver(BaseCheckpointSaver):
 
     def get_next_version(self, current, channel):
         return self.saver.get_next_version(current, channel)
+
+
+class FencedNamespaceSaver(NamespaceSaver):
+    """A stale worker cannot commit checkpoint writes under a replaced lease."""
+    def __init__(self, saver, namespace, validate_lease):
+        super().__init__(saver, namespace)
+        self.validate_lease = validate_lease
+
+    async def _check(self):
+        if not await self.validate_lease():
+            raise RuntimeError("Child execution lease is no longer current")
+
+    async def aget_tuple(self, config):
+        await self._check()
+        return await super().aget_tuple(config)
+
+    async def aput(self, config, checkpoint, metadata, new_versions):
+        await self._check()
+        return await super().aput(config, checkpoint, metadata, new_versions)
+
+    async def aput_writes(self, config, writes, task_id, task_path=""):
+        await self._check()
+        return await super().aput_writes(config, writes, task_id, task_path)
