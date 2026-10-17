@@ -11,6 +11,9 @@ async function setup(page: Page) {
     let body: unknown = [];
     if (path.endsWith("/auth/me")) body = { id: "u1", username: "researcher", display_name: "研究者" };
     if (path === "/api/v2/workspaces") body = [project];
+    if (path === "/api/v2/workspaces/p1/draft") body = { revision: 0, revision_id: "d0", base_version_id: "v1", main_file: "main.tex", files: { "main.tex": "Linked project draft" }, assets: {}, candidate_ids: [], conflicts: [] };
+    if (path === "/api/v2/workspaces/p1/files") body = [{ path: "main.tex", content: "Linked project draft", version_id: "v1" }];
+    if (path === "/api/v2/workspaces/p1/compilations/latest") body = { latest: null, last_successful: null };
     if (path === "/api/v2/threads") body = url.searchParams.has("archived") ? [] : [thread];
     if (path === "/api/v2/papers") body = [{ paper_id: "paper1", title: "真实论文依据" }];
     if (path.endsWith("/materials")) body = [{ id: "material1", filename: "notes.pdf", size_bytes: 1024 }];
@@ -82,6 +85,7 @@ test("candidate links open the conversation project in the draft workspace", asy
   await expect(link).toHaveAttribute("href", "/draft?project_id=p1");
   await link.click();
   await expect(page.getByLabel("论文项目", { exact: true })).toHaveValue("p1");
+  await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Linked project draft");
 });
 
 test("mobile uses separate session and reference drawers", async ({ page }) => {
