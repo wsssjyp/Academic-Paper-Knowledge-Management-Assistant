@@ -53,7 +53,7 @@ async function setup(page: Page) {
 }
 async function edit(page: Page, text: string) { const editor = page.getByLabel("LaTeX 代码编辑器"); await editor.click(); await page.keyboard.press("ControlOrMeta+a"); await page.keyboard.insertText(text); }
 
-test("import, edit, save before Agent task, review candidate, compile, accept and refresh", async ({ page }) => {
+test("import, edit, save before Agent task, review candidate, accept and refresh", async ({ page }) => {
   const fixture = await setup(page); await page.goto("/draft?project_id=p1");
   await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Original paragraph");
   await page.getByLabel("导入项目文件", { exact: true }).setInputFiles({ name: "main.tex", mimeType: "text/plain", buffer: Buffer.from(initial) });
@@ -68,9 +68,8 @@ test("import, edit, save before Agent task, review candidate, compile, accept an
   await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Agent section");
   await expect(page.locator(".cm-agent-change")).not.toHaveCount(0);
   await expect(page.locator(".cm-human-change").filter({ hasText: "Human edited" })).not.toHaveCount(0);
-  await page.getByRole("button", { name: "编译 PDF", exact: true }).click(); await expect(page.getByRole("link", { name: "下载 PDF", exact: true })).toBeVisible();
-  await expect(page.getByTitle("论文 PDF 预览", { exact: true })).toHaveAttribute("src", "/api/v2/artifacts/pdf1");
-  expect(fixture.compileInput?.draft_revision).toBe(fixture.draft.revision);
+  await expect(page.getByRole("button", { name: "编译 PDF", exact: true })).toHaveCount(0);
+  expect(fixture.compileInput).toBeNull();
   await page.screenshot({ path: "test-results/phase23-draft-desktop.png", fullPage: true });
   await page.getByRole("button", { name: "整体接受", exact: true }).click(); await expect(page.getByRole("status")).toContainText("所有文件已整体接受");
   expect(fixture.formal["refs.bib"]).toContain("@article"); expect(fixture.formal["main.tex"]).toContain("Agent section");
@@ -101,13 +100,19 @@ test("narrow workspace switches code and PDF tabs", async ({ page }) => {
 });
 
 
-test("a failed compile keeps the prior successful PDF and marks changed drafts stale", async ({ page }) => {
-  const fixture = await setup(page); await page.goto("/draft?project_id=p1"); await expect(page.getByLabel("LaTeX 代码编辑器")).toBeVisible();
-  await page.getByRole("button", { name: "编译 PDF", exact: true }).click(); await expect(page.getByRole("link", { name: "下载 PDF", exact: true })).toBeVisible();
-  await edit(page, initial.replace("Original paragraph", "New paragraph")); await expect(page.getByText("预览不是最新草稿", { exact: true })).toBeVisible();
-  fixture.compileFailure = true; await page.getByRole("button", { name: "编译 PDF", exact: true }).click();
-  await expect(page.getByText("本次编译失败", { exact: false })).toBeVisible(); await expect(page.getByRole("link", { name: "下载 PDF", exact: true })).toHaveAttribute("href", /pdf1/);
-  await page.getByRole("button", { name: "main.tex:3 · Missing package" }).click(); await expect(page.getByLabel("LaTeX 代码编辑器")).toBeFocused();
+test("historical compilation failure preserves the last PDF while manual compile is unavailable", async ({ page }) => {
+  await setup(page);
+  const success = { id: "old-success", status: "completed", done: true, output: { compile: { draft_revision: 0 }, artifacts: [{ artifact_id: "pdf1", media_type: "application/pdf" }] } };
+  const failure = { id: "old-failure", status: "failed", done: true, error: "Missing package", output: { compile: { diagnostics: [{ path: "main.tex", line: 3, message: "Missing package" }] } } };
+  await page.route("**/compilations/latest", route => route.fulfill({ json: { latest: failure, last_successful: success } }));
+  await page.goto("/draft?project_id=p1");
+  await expect(page.getByRole("button", { name: "编译 PDF", exact: true })).toHaveCount(0);
+  await expect(page.getByText("本次编译失败", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: "下载 PDF", exact: true })).toHaveAttribute("href", /pdf1/);
+  await edit(page, initial.replace("Original paragraph", "New paragraph"));
+  await expect(page.getByText("预览不是最新草稿", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "main.tex:3 · Missing package" }).click();
+  await expect(page.getByLabel("LaTeX 代码编辑器")).toBeFocused();
 });
 
 test("typing while a candidate merge is in flight survives the server response", async ({ page }) => {

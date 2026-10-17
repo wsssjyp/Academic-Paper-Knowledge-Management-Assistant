@@ -1,5 +1,6 @@
 """Draft boundaries without external services; PostgreSQL acceptance stays separate."""
 import hashlib
+import asyncio
 import io
 import stat
 import zipfile
@@ -72,6 +73,24 @@ async def test_immutable_save_stale_conflict_and_refresh(context):
     with pytest.raises(HTTPException) as exc:
         await ctx.service.get_revision('other', 'project', 0)
     assert exc.value.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_draft_initialization_and_reads_do_not_wait_for_execution_lock(context, monkeypatch):
+    owned = drafts.workspace_service.project
+    waiting = asyncio.Event()
+    async def busy_project(session, user, project_id, **kwargs):
+        if kwargs.get('lock'):
+            await waiting.wait()  # Simulate a slow sandbox holding the user lock.
+        return await owned(session, user, project_id, **kwargs)
+    monkeypatch.setattr(drafts.workspace_service, 'project', busy_project)
+    async with asyncio.timeout(1):
+        first = await context.service.get('owner', 'project')
+        again = await context.service.get('owner', 'project')
+    assert first['revision_id'] == again['revision_id']
+    with pytest.raises(HTTPException) as denied:
+        await context.service.get('other', 'project')
+    assert denied.value.status_code == 404
 
 
 @pytest.mark.asyncio

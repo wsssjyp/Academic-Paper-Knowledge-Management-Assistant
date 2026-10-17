@@ -96,3 +96,22 @@ test("instruction preview and publication require explicit confirmation; subtask
   await expect(page.getByLabel("项目指令", { exact: true })).toHaveValue("# Writing rules\n\n**Cite sources**");
   await expect(page.getByText("已发布版本：instruction-v1", { exact: true })).toBeVisible();
 });
+
+
+test("manual preparation is available after recycling; unresolved reconciliation stays visible", async ({ page }) => {
+  const fixture = await setup(page);
+  let prepareCount = 0;
+  await page.route("**/sandbox/prepare", async route => { prepareCount++; await route.fulfill({ json: { status: "warm" } }); });
+  await page.route("**/sandbox/recycle", route => route.fulfill({ json: { status: "absent" } }));
+  await page.route("**/sandbox/reconcile", route => route.fulfill({ json: { status: "unknown", retained_operation_ids: ["pending"] } }));
+  await openPanel(page);
+  await expect.poll(() => prepareCount).toBeGreaterThan(0);
+  page.on("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "回收环境", exact: true }).click();
+  const count = prepareCount;
+  await page.getByRole("button", { name: "准备环境", exact: true }).click();
+  await expect.poll(() => prepareCount).toBe(count + 1);
+  await page.getByRole("button", { name: "协调恢复", exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "仍有操作结果未知" })).toBeVisible();
+  expect(fixture.published).toBe(0);
+});

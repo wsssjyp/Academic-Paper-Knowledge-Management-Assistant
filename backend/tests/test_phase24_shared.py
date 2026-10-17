@@ -7,6 +7,14 @@ from fastapi import HTTPException
 from app.workspaces import shared, instructions
 
 
+def test_reconciliation_with_retained_operations_is_not_reported_as_complete():
+    from app.api.sandbox import lifecycle_response
+    result = lifecycle_response({'recovered_operation_ids': [], 'retained_operation_ids': ['pending']})
+    assert result['status'] == 'unknown'
+    assert result['retained_operation_ids'] == ['pending']
+    assert lifecycle_response({'recovered_operation_ids': ['done'], 'retained_operation_ids': []})['status'] == 'reconciled'
+
+
 @pytest.fixture
 def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(shared.settings, "sandbox_storage_root", str(tmp_path))

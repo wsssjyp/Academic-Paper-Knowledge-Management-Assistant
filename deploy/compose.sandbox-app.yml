@@ -4,6 +4,7 @@ services:
   backend:
     environment:
       SANDBOX_ENABLED: ${SANDBOX_ENABLED:-false}
+      SANDBOX_USER_ENABLED: ${SANDBOX_USER_ENABLED:-false}
       SANDBOX_API_URL: http://sandbox-server:8090
       SANDBOX_API_KEY: ${SANDBOX_API_KEY:?Set sandbox control-plane key}
       SANDBOX_USE_SERVER_PROXY: "true"

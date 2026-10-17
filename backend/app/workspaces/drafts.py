@@ -123,7 +123,18 @@ class DraftService:
 
     async def get(self, user_id, project_id):
         async with session_scope() as session:
-            project = await workspace_service.project(session, user_id, project_id, lock=True)
+            project = await workspace_service.project(session, user_id, project_id)
+            head = await session.get(WorkspaceDraft, project.id)
+            if head is not None:
+                # Revisions are immutable: a concurrent save may advance the head,
+                # but the revision observed here remains a consistent snapshot.
+                row = await session.scalar(select(WorkspaceDraftRevision).where(
+                    WorkspaceDraftRevision.project_id == project.id,
+                    WorkspaceDraftRevision.revision == head.revision))
+                return self._result(row)
+            # Initialization only inserts DB rows. Serialize with project writers
+            # and other initializers, without waiting for sandbox RPC/user locks.
+            project = await workspace_service.project(session, user_id, project_id, row_lock=True)
             _, row = await self._current(session, project)
             return self._result(row)
 

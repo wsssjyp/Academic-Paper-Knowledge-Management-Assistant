@@ -81,11 +81,11 @@ class WorkspaceService:
         self.store = store
         self.store_backend = backend
 
-    async def project(self, session, user_id, project_id, *, lock=False):
+    async def project(self, session, user_id, project_id, *, lock=False, row_lock=False):
         if lock:
             await transaction_lock(session, user_id)
         query = select(WorkspaceProject).where(WorkspaceProject.id == project_id, WorkspaceProject.user_id == user_id)
-        if lock:
+        if lock or row_lock:
             query = query.with_for_update()
         row = await session.scalar(query)
         if row is None:

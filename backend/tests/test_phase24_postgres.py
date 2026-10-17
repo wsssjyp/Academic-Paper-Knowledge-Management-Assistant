@@ -114,6 +114,44 @@ async def test_migration_unique_user_binding_and_registry_recovery(database):
             session.add(UserSandbox(user_id="owner"))
 
 
+@pytest.mark.asyncio
+async def test_draft_reads_and_concurrent_initialization_while_user_execution_locked(database, monkeypatch):
+    from app.models.orm import User
+    from app.models.workspace import WorkspaceProject, WorkspaceVersion, WorkspaceDraftRevision
+    from app.workspaces import drafts
+    from app.workspaces.service import lock_key
+    db = database
+    monkeypatch.setattr(drafts, "session_scope", db.scope)
+    async with db.scope() as session:
+        session.add(User(id="draft-owner"))
+        await session.flush()
+        session.add(WorkspaceProject(id="draft-project", user_id="draft-owner", name="Draft test"))
+        await session.flush()
+        session.add(WorkspaceVersion(id="draft-version", project_id="draft-project", reason="template",
+            files={"main.tex": "immutable source"}, assets={}, main_file="main.tex"))
+        await session.flush()
+        project = await session.get(WorkspaceProject, "draft-project")
+        project.current_version_id = "draft-version"
+    service = drafts.DraftService()
+    # Slow sandbox preparation holds this session lock across network I/O.
+    async with db.engine.connect() as connection:
+        await connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": lock_key("draft-owner")})
+        try:
+            async with asyncio.timeout(5):
+                first, second = await asyncio.gather(
+                    service.get("draft-owner", "draft-project"),
+                    service.get("draft-owner", "draft-project"))
+                again = await service.get("draft-owner", "draft-project")
+            assert first["revision_id"] == second["revision_id"] == again["revision_id"]
+            assert again["files"] == {"main.tex": "immutable source"}
+            async with db.scope() as session:
+                rows = (await session.scalars(select(WorkspaceDraftRevision).where(
+                    WorkspaceDraftRevision.project_id == "draft-project"))).all()
+                assert len(rows) == 1
+        finally:
+            await connection.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key("draft-owner")})
+
+
 CHILD = r'''
 import asyncio, os, sys
 from app.agent.sandbox.persistent import PersistentSandboxManager

@@ -21,7 +21,10 @@ def enabled():
 
 
 def lifecycle_response(result):
-    return {**result, "status": result.get("status") or result.get("state") or "reconciled"}
+    status = result.get("status") or result.get("state")
+    if result.get("retained_operation_ids"):
+        status = "unknown"
+    return {**result, "status": status or "reconciled"}
 
 
 def require_enabled():

@@ -9,6 +9,13 @@ transport-recovery replacement hit a Docker Desktop port conflict. Keep normal
 application `SANDBOX_USER_ENABLED=false`; passing native SDK compilation alone
 does not certify the application button or school templates.
 
+The manual PDF compilation button has subsequently been removed at the user's
+request. Historical PDFs and logs remain readable. This removes the broken UI
+entry point; it does not fix durable compilation authorization in the backend.
+The shared workspace panel offers explicit preparation after recycling. If
+reconciliation retains operations, the UI reports an unknown outcome requiring
+operator review; it does not replay commands or clear capacity reservations.
+
 For Docker Desktop set `SANDBOX_DOCKER_DESKTOP=true` in the private control-plane
 env file. The generated config binds execd ports to `127.0.0.1` and reaches them
 from the server container via `host.docker.internal`; binding `172.17.0.1` is not
@@ -104,6 +111,8 @@ SANDBOX_API_KEY=<at least 32 random characters>
 SANDBOX_STORAGE_ROOT=<dedicated real absolute Linux path>
 SANDBOX_BRIDGE_IP=172.17.0.1
 SANDBOX_ENABLED=false
+SANDBOX_USER_ENABLED=false
+SANDBOX_DOCKER_DESKTOP=true
 ```
 
 On Docker Desktop a Windows directory may appear to the daemon as
@@ -167,6 +176,15 @@ paths and shares the directory read-only with MCP. The old `/data/workspaces`
 named-volume mount is retained for rollback. Set `SANDBOX_ENABLED=true` only
 after validation; the overlay defaults to false. Database release migration
 is `0012_phase23_drafts`; keep `agent-state-v1` and existing histories.
+
+For a separately validated Phase 24 deployment, both `SANDBOX_ENABLED=true` and
+`SANDBOX_USER_ENABLED=true` are required in that deployment's private env file.
+The overlay passes both flags explicitly; root application `.env` values such
+as the existing MCP secret must also be supplied when using `--env-file`.
+Phase 24 additionally requires migrations through `0014_phase24_subtasks`.
+Do not enable these flags on the existing application until its data backup,
+shared-path verification and acceptance are complete. Starting only
+`compose.sandbox.yml` does not enable application execution or switch storage.
 
 2026-10-16: Docker/WSL2 are available locally, but Server image dependency
 download failed with a PyPI read timeout and the complete execution image was
