@@ -6,9 +6,13 @@ import Markdown from "./Markdown";
 import type { Message, RunEvent } from "@/lib/types";
 
 type Resource = { id?: string; title?: string; path?: string; kind?: string };
-type Entry = { key: string; tool: string; action: string; status: string; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; environment?: string; summary?: string; log?: string; error?: string; time?: string };
+type Entry = { key: string; tool: string; action: string; status: string; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; environment?: string; summary?: string; log?: string; error?: string; time?: string; role?: string; subtaskId?: string; goal?: string; review?: { status: string; reason: string; round: number }; skills?: string[] };
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const str = (value: unknown) => typeof value === "string" ? value : "";
+const roleNames: Record<string, string> = { researcher: "资料 Agent", writer: "写作 Agent", experimenter: "实验 Agent" };
+const roleName = (role?: string) => roleNames[role ?? ""] || "子 Agent";
+const reviewNames: Record<string, string> = { pending: "待审核", accepted: "审核通过", revision_requested: "退回修改", blocked: "审核阻塞" };
+const reviewName = (status: string) => reviewNames[status] || status;
 
 function businessAction(tool: string): string {
   if (tool === "request_additional_info") return "clarify";
@@ -29,6 +33,23 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
     if (seen.has(eventId)) continue;
     seen.add(eventId);
     const payload = event.payload;
+    const subtaskId = str(payload.subtask_id);
+    const childEvent = Boolean(subtaskId || roleNames[str(payload.role)]);
+    // Child messages and tool output can contain unreviewed draft text. Only
+    // expose their attribution and structured task metadata in the timeline.
+    if (event.type === "model.message" && childEvent) continue;
+    if (event.type.startsWith("subtask.")) {
+      const id = subtaskId || str(payload.id);
+      const key = `${event.run_id}:subtask:${id || `event:${event.seq}`}`;
+      const previous = calls.get(key);
+      const handoff = object(object(payload.result).handoff);
+      const review = object(payload.review);
+      const deliverables = Array.isArray(handoff.deliverables) ? handoff.deliverables.map(object).map((item) => ({ title: str(item.title), path: str(item.path), kind: str(item.kind) })) : previous?.resources ?? [];
+      calls.set(key, { key, tool: "异步子任务", action: "subtask", status: str(payload.status) || event.status || previous?.status || "queued", resources: deliverables, args: {}, role: str(payload.role) || previous?.role, subtaskId: id, goal: str(payload.goal) || previous?.goal,
+        review: Object.keys(review).length ? { status: str(review.status), reason: str(review.reason).slice(0, 1000), round: typeof review.round === "number" ? review.round : 0 } : previous?.review,
+        skills: Array.isArray(payload.skill_versions) ? payload.skill_versions.map(object).map((skill) => `${str(skill.name)}@${str(skill.version)}`) : previous?.skills, time: previous?.time || event.created_at });
+      continue;
+    }
     // Content accompanying calls is a public action summary. Never read provider
     // reasoning fields, and never put final answers into the process timeline.
     if (event.type === "model.message" && Array.isArray(payload.tool_calls) && payload.tool_calls.length) {
@@ -52,7 +73,7 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
     const environment = [payload.logical_sandbox_id ?? payload.logical_id, typeof payload.generation === "number" ? `generation ${payload.generation}` : undefined, payload.task_group_id, payload.subtask_id].filter((value) => typeof value === "string").join(" · ");
     const artifacts: Resource[] = Array.isArray(output.artifacts) ? output.artifacts.map(object).map((item) => ({ id: str(item.artifact_id) || str(item.id), title: str(item.name), kind: "artifact" })) : [];
     calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (preparation ? "environment" : event.type.startsWith("workspace.compile") ? "compile" : businessAction(tool)), status, resources: [...new Map([...resources, ...artifacts].map((item) => [`${item.kind}:${item.id}:${item.path}`, item])).values()], count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: { ...previous?.args, ...object(payload.arguments) }, environment: environment || previous?.environment,
-      summary: str(output.summary) || previous?.summary, log: str(compile.output) || str(output.output) || previous?.log, error: str(payload.error) || previous?.error, time: previous?.time || event.created_at });
+      summary: childEvent || previous?.subtaskId ? undefined : str(output.summary) || previous?.summary, log: childEvent || previous?.subtaskId ? undefined : str(compile.output) || str(output.output) || previous?.log, error: childEvent || previous?.subtaskId ? undefined : str(payload.error) || previous?.error, time: previous?.time || event.created_at, role: str(payload.role) || previous?.role, subtaskId: subtaskId || previous?.subtaskId });
   }
   // Checkpoint-only legacy history can identify a call, but does not expose its full result.
   for (const message of messages) {
@@ -66,6 +87,10 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
 }
 
 function label(entry: Entry): string {
+  if (entry.action === "subtask") {
+    const status = /timed_out|timeout/.test(entry.status) ? "已超时" : /unknown|indeterminate/.test(entry.status) ? "结果未知，等待核对" : /cancel/.test(entry.status) ? "已取消" : /error|failed/.test(entry.status) ? "失败" : /succeeded|completed|finished|success/.test(entry.status) ? "已完成" : /queued|waiting/.test(entry.status) ? "排队中" : "正在执行";
+    return `${roleName(entry.role)} · ${status}`;
+  }
   if (entry.action === "plan") return "行动说明";
   if (/unknown|indeterminate/.test(entry.status)) return `${entry.tool} · 结果未知，等待协调恢复`;
   if (/queued|waiting/.test(entry.status)) return `${entry.tool} · 排队中`;
@@ -91,13 +116,18 @@ function label(entry: Entry): string {
 export default function ResearchTimeline({ events, messages = [], projectId }: { events: RunEvent[]; messages?: Message[]; projectId?: string | null }) {
   const entries = timelineEntries(events, messages);
   if (!entries.length) return null;
-  return <section aria-label="研究时间线" className="my-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"><h3 className="font-medium text-slate-700">研究过程</h3><p className="mb-3 mt-1 text-[11px] text-slate-400">行动说明、工具调用与执行结果</p><ol className="space-y-4 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key}>
+  return <section aria-label="研究时间线" className="my-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"><h3 className="font-medium text-slate-700">研究过程</h3><p className="mb-3 mt-1 text-[11px] text-slate-400">行动说明、工具调用与执行结果</p><ol className="space-y-4 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key} data-subtask-id={entry.action === "subtask" ? entry.subtaskId : undefined}>
     <p>{label(entry)}{/cache_hit|cached/.test(entry.status) ? " · 缓存命中" : ""}{entry.duration !== undefined ? ` · ${(entry.duration / 1000).toFixed(1)} 秒` : ""}</p>
+    {entry.action !== "subtask" && (entry.subtaskId || roleNames[entry.role ?? ""]) && <p className="text-slate-500">归属：{roleName(entry.role)}{entry.subtaskId ? ` · ${entry.subtaskId}` : ""}</p>}
+    {entry.goal && <p className="mt-1 whitespace-pre-wrap">目标：{entry.goal}</p>}
+    {entry.review && <p className="mt-1" aria-label="子任务审核">{reviewName(entry.review.status)} · 第 {entry.review.round} 轮{entry.review.reason ? `：${entry.review.reason}` : ""}</p>}
+    {entry.action === "subtask" && !!entry.resources.length && <ul aria-label="子任务交付物" className="mt-1 space-y-1">{entry.resources.map((item, index) => <li className="break-all" key={index}>交付物：{item.title || item.kind || "任务产物"}{item.path ? ` · ${item.path}` : ""}</li>)}</ul>}
+    {!!entry.skills?.length && <p className="mt-1 text-slate-500">使用技能：{entry.skills.join("、")}</p>}
     {entry.time && <time dateTime={entry.time} className="text-[11px] text-slate-400">{new Date(entry.time).toLocaleTimeString("zh-CN", { hour12: false })}</time>}
     {entry.summary && <div className="mt-1 text-sm"><Markdown>{entry.summary}</Markdown></div>}
     {entry.error && <p className="mt-1 text-rose-800">{entry.error}</p>}
     {entry.action === "compile" && entry.resources.some((item) => item.kind === "artifact") && <div className="mt-2 flex flex-wrap gap-3">{entry.resources.filter((item) => item.kind === "artifact" && item.id).map((item) => <a className="text-teal-800 underline" key={item.id} href={api.artifactDownloadUrl(item.id!)}>{item.title || "下载产物"}</a>)}{projectId && <Link className="text-teal-800 underline" href={`/draft?project_id=${encodeURIComponent(projectId)}`}>在论文草稿中预览 PDF →</Link>}</div>}
-    {entry.action !== "plan" && <details className="mt-1"><summary className="cursor-pointer text-slate-500">工具详情</summary><p className="mt-1 break-all">{entry.tool}</p>
+    {entry.action !== "plan" && entry.action !== "subtask" && <details className="mt-1"><summary className="cursor-pointer text-slate-500">工具详情</summary><p className="mt-1 break-all">{entry.tool}</p>
       {entry.environment && <p className="break-all">{entry.environment}</p>}
       {Object.entries(entry.args).filter(([name, value]) => ["query", "paper_id", "target_path", "path", "main_file", "main_path", "command", "task_type", "top_k"].includes(name) && ["string", "number"].includes(typeof value)).map(([name, value]) => <p key={name} className="whitespace-pre-wrap break-all">{name}: {String(value).slice(0, 2000)}</p>)}
       {!!entry.resources.length && <ul className="mt-1 space-y-1">{entry.resources.map((resource, index) => <li key={`${resource.id}:${index}`}>{resource.id && resource.title && (!resource.kind || resource.kind === "paper") ? <Link className="text-teal-800 underline" href={`/library/${encodeURIComponent(resource.id)}`}>{resource.title}</Link> : resource.title || resource.path || resource.id || "研究资源"}</li>)}</ul>}
