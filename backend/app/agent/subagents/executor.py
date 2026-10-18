@@ -4,16 +4,26 @@ from __future__ import annotations
 
 from uuid import NAMESPACE_URL, uuid5
 
-from pydantic import BaseModel, Field
+import json
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent.tools.capabilities import ToolContext, ToolRegistry, ToolSpec
 from app.agent.runtime.core import AgentRuntime
 from app.agent.subagents.checkpoints import NamespaceSaver, FencedNamespaceSaver
+from app.agent.subagents.roles import Role, role_tools, TaskPlan, accepted_children, validate_handoff
+from app.agent.skills.managed import pin_skills, read_pinned_skill, validate_skill_pins
 
 
 class SubagentArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     goal: str = Field(min_length=1, max_length=10_000)
     allowed_tools: list[str] = Field(default_factory=list, max_length=20)
+    role: Role | None = None
+    context: str = Field(default="", max_length=20_000)
+    acceptance_criteria: list[str] = Field(default_factory=list, max_length=20)
+    skill_names: list[str] = Field(default_factory=list, max_length=4)
+    source_subtask_ids: list[str] = Field(default_factory=list, max_length=20)
 
 
 class SubagentExecutor:
@@ -24,6 +34,62 @@ class SubagentExecutor:
         self.scheduler = scheduler
 
     async def run(self, args: SubagentArgs, context: ToolContext) -> dict:
+        if context.collaboration_policy or args.role:
+            return await self._run_specialist(args, context)
+        return await self._run_legacy(args, context)
+
+    async def _run_specialist(self, args: SubagentArgs, context: ToolContext) -> dict:
+        if context.subtask_id or context.read_only_scope or context.root_run_id and context.root_run_id != context.run_id:
+            raise ValueError("Child agents cannot delegate")
+        if not args.role or not args.acceptance_criteria or not args.context.strip():
+            raise ValueError("Specialist dispatch requires role, context and acceptance criteria")
+        if not context.tool_call_id or self.scheduler is None:
+            raise ValueError("Specialist dispatch requires a persistent scheduler and tool-call ID")
+        child_id = str(uuid5(NAMESPACE_URL, f"{context.run_id}:{context.tool_call_id}:child"))
+        # Replay resolves the original immutable release, never the current catalog.
+        for existing in await self.scheduler.repository.list(context.run_id):
+            if existing["id"] == child_id:
+                if (existing.get("user_id") != context.user_id or existing.get("project_id") != context.project_id
+                        or existing["payload"].get("dispatch_args") != args.model_dump()):
+                    raise ValueError("Subtask dispatch identity was reused with different arguments")
+                return {"subagent": self.scheduler.public(existing)}
+        pins = pin_skills(args.role, args.skill_names)
+        candidates = set(context.delegable_tools)
+        allowed = role_tools(args.role, candidates)
+        if not context.task_authorized:
+            allowed -= {"file_read", "file_list", "file_search", "file_write"}
+        if args.allowed_tools:
+            allowed &= set(args.allowed_tools)
+        allowed.add("read_subagent_skill")
+        rows = await self.scheduler.list(context.run_id)
+        accepted = {row["id"]: row for row in accepted_children(rows)}
+        if any(identifier not in accepted for identifier in args.source_subtask_ids):
+            raise ValueError("Only accepted subtasks of this Run may supply downstream context")
+        sources = [accepted[identifier] for identifier in args.source_subtask_ids]
+        evidence = list(context.input_evidence)
+        for source in sources:
+            evidence.extend(source.get("result", {}).get("evidence", []))
+        evidence = list({str(item["id"]): item for item in evidence if item.get("id")}.values())
+        child_id = str(uuid5(NAMESPACE_URL, f"{context.run_id}:{context.tool_call_id}:child"))
+        child = await self.scheduler.dispatch({
+            "id": child_id, "parent_run_id": context.run_id, "tool_call_id": context.tool_call_id,
+            "user_id": context.user_id, "project_id": context.project_id, "thread_id": context.thread_id,
+            "checkpoint_ns": f"subagent:{child_id}", "output_dir": f"/tasks/{context.run_id}/{child_id}/output",
+            "status": "queued", "result": {}, "attempts": 0,
+            "payload": {"role": args.role, "goal": args.goal, "context": args.context,
+                "acceptance_criteria": args.acceptance_criteria, "skill_pins": pins,
+                "allowed_tools": sorted(allowed), "may_mutate": "file_write" in allowed,
+                "input_evidence": evidence, "source_subtask_ids": args.source_subtask_ids,
+                "source_handoffs": [source.get("result", {}).get("handoff", {}) for source in sources],
+                "research_options": {**context.research_options, "allow_external_search": False},
+                "authorization": {"task_authorized": context.task_authorized,
+                    "task_type": context.task_type, "target_path": context.target_path},
+                "instruction_version": context.instruction_version, "skill_versions": list(context.skill_versions),
+                "revision_round": 0, "dispatch_args": args.model_dump()},
+        })
+        return {"subagent": child}
+
+    async def _run_legacy(self, args: SubagentArgs, context: ToolContext) -> dict:
         inherited = {name for name in context.allowed_tools
                      if (spec := self.parent.tools.get(name)) is not None and spec.remote and spec.read_only}
         allowed = inherited & set(args.allowed_tools) if args.allowed_tools else inherited
@@ -84,6 +150,49 @@ class SubagentExecutor:
         }
 
     async def execute_persisted(self, record):
+        if record["payload"].get("role"):
+            return await self._execute_specialist(record)
+        if record["payload"].get("may_mutate"):
+            raise RuntimeError("Legacy mutating child requires reconciliation; no automatic replay")
+        return await self._execute_legacy(record)
+
+    async def _execute_specialist(self, record):
+        payload = record["payload"]
+        role, pins = payload["role"], payload["skill_pins"]
+        validate_skill_pins(role, pins)
+        allowed = role_tools(role, set(payload["allowed_tools"]))
+        if allowed != set(payload["allowed_tools"]):
+            raise PermissionError("Persisted specialist capabilities exceed role policy")
+        authorized = bool(payload.get("authorization", {}).get("task_authorized"))
+        if not authorized and allowed & {"file_read", "file_list", "file_search", "file_write"}:
+            raise PermissionError("Persisted file capabilities require workspace authorization")
+        async def validate_lease():
+            return await self.scheduler.repository.heartbeat(record["id"], record["lease_token"])
+        child = AgentRuntime(graph_kind="subagent", model=self.parent.model, tools=self.parent.tools,
+            checkpointer=FencedNamespaceSaver(self.parent.checkpointer, record["checkpoint_ns"], validate_lease),
+            store=self.parent.store, events=SubtaskEventSink(self.parent.events, record), allowed_tools=allowed)
+        goal = json.dumps({"goal": payload["goal"], "context": payload["context"],
+            "acceptance_criteria": payload["acceptance_criteria"], "accepted_inputs": payload.get("source_handoffs", []),
+            "review_feedback": payload.get("review_feedback", [])}, ensure_ascii=False)
+        result = await child.invoke(run_id=record["id"], thread_id=record["thread_id"], user_id=record["user_id"],
+            project_id=record["project_id"], goal=goal, mode="complex", root_run_id=record["parent_run_id"],
+            read_only_scope=not authorized, task_type=payload.get("authorization", {}).get("task_type"),
+            subtask_scope={"subtask_id": record["id"], "task_group_id": record["parent_run_id"],
+                "output_dir": record["output_dir"], "task_authorized": authorized,
+                "subtask_lease_token": record["lease_token"], "specialist_role": role,
+                "skill_pins": pins, "input_evidence": payload.get("input_evidence", []),
+                "skill_versions": payload.get("skill_versions", []),
+                "instruction_version": payload.get("instruction_version"), "shared_write_authorized": False},
+            research_options=payload.get("research_options"))
+        if result.get("__interrupt__"):
+            raise RuntimeError("Child needs input; return a needs_input handoff to the parent")
+        handoff = validate_handoff(result.get("final_answer", {}).get("handoff", {}), role=role,
+            evidence=result.get("evidence", []), output_dir=record["output_dir"])
+        # Only evidence actually referenced by the validated handoff is handed downstream.
+        evidence = [item for item in result.get("evidence", []) if item.get("id") in handoff["evidence_ids"]]
+        return {"handoff": handoff, "evidence": evidence}
+
+    async def _execute_legacy(self, record):
         """Resume only read-only child capabilities; no unsafe command replay."""
         payload = record["payload"]
         allowed = {name for name in payload["allowed_tools"]
@@ -130,12 +239,26 @@ class SubtaskEventSink:
         from app.agent.runtime.run_manager import DatabaseEventSink
         await DatabaseEventSink(self.record["parent_run_id"]).emit("subtask." + event_type,
             {**payload, "subtask_id": self.record["id"], "task_group_id": self.record["parent_run_id"],
+             "role": self.record.get("payload", {}).get("role"),
              "event_key": f"{self.record['id']}:{payload.get('event_key', event_type)}"})
 
 
 class SubtaskQueryArgs(BaseModel):
     subtask_id: str | None = None
     timeout_seconds: float = Field(default=10, ge=0, le=30)
+
+
+class SkillReadArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=64)
+    path: str = Field(default="SKILL.md", max_length=200)
+
+
+class ReviewArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    subtask_id: str = Field(min_length=1, max_length=100)
+    decision: Literal["accepted", "revision_requested", "blocked"]
+    reason: str = Field(min_length=1, max_length=4000)
 
 
 def register_subagent_tool(
@@ -149,7 +272,7 @@ def register_subagent_tool(
         ToolSpec(
             name="delegate_subagent",
             description=(
-                "Delegate one bounded read-only research subtask to a child agent."
+                "Delegate a bounded task to researcher (internal evidence), writer (candidate), or experimenter (read-only design/interpretation). Specify role, context, acceptance_criteria, skill_names; source_subtask_ids must be accepted."
             ),
             args_schema=SubagentArgs,
             handler=handler,
@@ -158,6 +281,22 @@ def register_subagent_tool(
             tags=("subagent",),
         )
     )
+    async def load_skill(args: SkillReadArgs, context: ToolContext):
+        if not context.specialist_role or not context.subtask_id:
+            raise PermissionError("Managed skills are loaded only inside their specialist task")
+        validate_skill_pins(context.specialist_role, context.skill_pins)
+        return read_pinned_skill(context.skill_pins, args.name, args.path)
+
+    registry.register(ToolSpec(name="read_subagent_skill", description="Read one selected immutable specialist skill file, SKILL.md or references/handoff.md.",
+        args_schema=SkillReadArgs, handler=load_skill, read_only=True, idempotent=True))
+
+    async def plan(args: TaskPlan, context: ToolContext):
+        if context.subtask_id or context.read_only_scope:
+            raise PermissionError("Only the main Agent plans the user task")
+        return {"plan": args.model_dump()}
+
+    registry.register(ToolSpec(name="plan_research_task", description="Record the goal, task_kind and required specialist roles before dispatch. conversation/execution need no professional work; research/writing/experiment/mixed require their roles.",
+        args_schema=TaskPlan, handler=plan, read_only=True, tags=("subagent",)))
     if executor.scheduler is not None:
         async def query(args, context):
             rows = await executor.scheduler.list(context.run_id)
@@ -168,6 +307,17 @@ def register_subagent_tool(
 
         async def cancel(args, context):
             return {"subtasks": await executor.scheduler.cancel(context.run_id, args.subtask_id)}
+
+        async def review(args: ReviewArgs, context: ToolContext):
+            if context.subtask_id or context.read_only_scope:
+                raise PermissionError("Only the main Agent reviews child output")
+            if not context.tool_call_id:
+                raise ValueError("Persistent reviews require a tool-call ID")
+            row = await executor.scheduler.review(context.run_id, args.subtask_id, args.decision, args.reason, context.tool_call_id)
+            return {"subagent": row, "evidence": row.get("result", {}).get("evidence", []) if args.decision == "accepted" else []}
+
+        registry.register(ToolSpec(name="review_subagent", description="Review a finished task with a specific reason: accepted, revision_requested (max two), or blocked. Missing input is blocked, never automatically retried.",
+            args_schema=ReviewArgs, handler=review, read_only=True, tags=("subagent",)))
 
         for name, handler in (("query_subagents", query), ("wait_subagents", wait), ("cancel_subagent", cancel)):
             registry.register(ToolSpec(name=name, description="Inspect, wait for, or cancel this Run's child tasks.",

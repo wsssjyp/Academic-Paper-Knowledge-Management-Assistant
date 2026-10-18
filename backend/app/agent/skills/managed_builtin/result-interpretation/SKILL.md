@@ -1,7 +1,8 @@
 ---
 name: result-interpretation
 description: 解读已有实验数据、比较条件与统计局限，提出验证步骤或用户运行代码。
-version: 1.0.0
+metadata:
+  version: "1.0.0"
 ---
 
 # 实验结果解读

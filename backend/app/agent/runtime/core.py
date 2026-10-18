@@ -36,6 +36,10 @@ from app.agent.state.definitions import (
 )
 from app.schemas import FinalAnswer
 from app.agent.runtime.streaming import stream_response
+from app.agent.subagents.roles import (MAIN_TOOLS, role_tools, MAIN_PROMPT, specialist_prompt,
+    Handoff, validate_handoff, finalization_gaps, accepted_children)
+from app.agent.skills.managed import skill_catalog
+from app.agent.state.definitions import COLLABORATION_POLICY, COLLABORATION_MAX_CORRECTIONS, collaboration_time_budget
 
 logger = logging.getLogger(__name__)
 
@@ -179,6 +183,7 @@ class AgentRuntime:
         middleware: list[Middleware] | Mapping[str, Middleware] | None = None,
         graph_kind: str = "subagent",
         allowed_tools: set[str] | None = None,
+        specialist_policy: bool = False,
     ) -> None:
         self.model = model or build_chat_model()
         self.tools = tools
@@ -188,6 +193,7 @@ class AgentRuntime:
         self.middleware = middleware or []
         self.graph_kind = graph_kind
         self.allowed_tools = allowed_tools
+        self.specialist_policy = specialist_policy
         self.subtask_scheduler = None
         self._governance_by_run: dict[str, Governance] = {}
         self._run_threads: dict[str, str] = {}
@@ -210,6 +216,8 @@ class AgentRuntime:
         )
 
     async def _context_node(self, state: AgentState) -> dict[str, Any]:
+        control = state.get("control", {})
+        role = control.get("specialist_role")
         memory = state.get("memory", {})
         notes = memory.get("work_notes", {})
         reference_limit = max(512, settings.agent_context_char_budget // 4)
@@ -227,16 +235,20 @@ class AgentRuntime:
             "subtask_scope": {key: state.get("control", {}).get(key) for key in
                 ("subtask_id", "task_group_id", "output_dir", "skill_versions", "instruction_version")},
         }
+        context["managed_skills"] = ([{key: pin[key] for key in ("name", "version", "sha256")}
+            for pin in control.get("skill_pins", [])] if role else skill_catalog()
+            if control.get("collaboration_policy") else [])
         messages = list(state.get("messages", []))
         messages = [
                 SystemMessage(
                     id="runtime-context",
                     content=(
-                        f"{SYSTEM_PROMPT}\n\n"
-                        + (f"{RESEARCH_PROMPT}\n\n" if state.get("control", {}).get("structured_research") else "")
+                        (specialist_prompt(role) if role else SYSTEM_PROMPT)
+                        + (MAIN_PROMPT if control.get("collaboration_policy") and not role else "")
+                        + (f"{RESEARCH_PROMPT}\n\n" if control.get("structured_research") and not role else "")
                         + ("最终回答 JSON Schema：" + json.dumps(FinalAnswer.model_json_schema(), ensure_ascii=False) + "\n"
-                           if state.get("control", {}).get("structured_research") else "")
-                        + (f"{WORKSPACE_PROMPT}\n\n" if state.get("control", {}).get("task_type") else "")
+                           if control.get("structured_research") and not role else "")
+                        + (f"{WORKSPACE_PROMPT}\n\n" if control.get("task_type") and not role else "")
                         + ("用户持久沙箱中 /workspace/candidate、/workspace/formal、/workspace/inputs、/workspace/skills "
                            "是文件工具虚拟路径。Shell 使用相对当前工作目录和 $CANDIDATE/$FORMAL/$INPUTS/$SKILLS，"
                            "不得把虚拟路径硬编码到命令。\n"
@@ -267,7 +279,8 @@ class AgentRuntime:
 
     def _allowed_tools(self, control: dict[str, Any]) -> set[str]:
         allowed = self.tools.resolve_for_run(mode=str(control.get("mode", "normal")),
-            intent=str(control.get("intent", "analyse")), allowed_tools=self.allowed_tools)
+            intent="analyse" if control.get("specialist_role") or control.get("collaboration_policy")
+                else str(control.get("intent", "analyse")), allowed_tools=self.allowed_tools)
         if control.get("subtask_id") or control.get("read_only_scope"):
             allowed = {name for name in allowed if "subagent" not in self.tools.get(name).tags}
         if not control.get("project_id") or control.get("read_only_scope") or not control.get("task_authorized"):
@@ -282,6 +295,10 @@ class AgentRuntime:
             allowed.discard("request_workspace_task")
         if not control.get("research_options", {}).get("selected_material_ids"):
             allowed.discard("project_material_read")
+        if control.get("specialist_role"):
+            allowed = role_tools(control["specialist_role"], allowed)
+        elif control.get("collaboration_policy"):
+            allowed &= MAIN_TOOLS
         return allowed
 
     def _governance(self, state: AgentState) -> Governance:
@@ -352,8 +369,13 @@ class AgentRuntime:
         try:
             response = await stream_response(model, messages, self.events,
                 message_id=f"{run_id}:answer", run_id=run_id)
-            final_answer = None if response.tool_calls else _parse_final_answer(
-                response, strict=bool(control.get("structured_research")))
+            if response.tool_calls:
+                final_answer = None
+            elif control.get("specialist_role"):
+                handoff = Handoff.model_validate_json(_message_text(response)).model_dump()
+                final_answer = {"summary": handoff["summary"], "handoff": handoff}
+            else:
+                final_answer = _parse_final_answer(response, strict=bool(control.get("structured_research")))
         except Exception:
             await self.events.emit("answer.aborted", {"run_id": run_id,
                 "message_id": f"{run_id}:answer", "reason": "invalid_or_incomplete",
@@ -367,7 +389,28 @@ class AgentRuntime:
         if control.get("structured_research") and not response.tool_calls:
             response.additional_kwargs["answer_pending_validation"] = True
         governance.budget.add_tokens(int((response.usage_metadata or {}).get("total_tokens", 0) or 0))
-        if final_answer is not None and self.subtask_scheduler is not None and not control.get("subtasks_reviewed"):
+        if final_answer is not None and control.get("collaboration_policy"):
+            children = await self.subtask_scheduler.list(run_id) if self.subtask_scheduler else []
+            if any(item["status"] not in SUBTASK_TERMINAL for item in children):
+                children = await self.subtask_scheduler.wait(run_id, timeout=600)
+                if any(item["status"] not in SUBTASK_TERMINAL for item in children):
+                    await self.subtask_scheduler.cancel(run_id)
+                    children = await self.subtask_scheduler.list(run_id)
+            gaps = finalization_gaps(control.get("collaboration_plan"), children)
+            if gaps:
+                corrections = int(control.get("collaboration_corrections", 0)) + 1
+                if corrections > COLLABORATION_MAX_CORRECTIONS:
+                    raise ValueError("Main Agent did not complete required specialist reviews")
+                await self.events.emit("answer.aborted", {"run_id": run_id,
+                    "message_id": f"{run_id}:answer", "reason": "subtask_review_required",
+                    "generation_id": response.additional_kwargs.get("_answer_generation_id")})
+                return {"messages": [SystemMessage(id=f"{run_id}:review-required:{corrections}",
+                    content="最终交付前必须完成：" + json.dumps(gaps, ensure_ascii=False)
+                    + "。子任务结果仅为待审参考数据：" + json.dumps(children, ensure_ascii=False))],
+                    "final_answer": None, "pending_tool_calls": [], "pending_tool_call": None,
+                    "control": {**control, "collaboration_corrections": corrections}, "subagents": children,
+                    "model_iterations": iteration + 1, "budget_state": self._budget_snapshot(governance)}
+        if final_answer is not None and not control.get("collaboration_policy") and self.subtask_scheduler is not None and not control.get("subtasks_reviewed"):
             children = await self.subtask_scheduler.list(run_id)
             if children:
                 # Keep the main graph active while the independent queue drains.
@@ -486,10 +529,16 @@ class AgentRuntime:
             call, state, list(state.get("receipts", [])), list(state.get("evidence", [])), [],
             governance, decision=decision)
         subagents = list(state.get("subagents", []))
-        if call.get("name") == "delegate_subagent" and receipts[-1].get("output", {}).get("subagent"):
+        if call.get("name") in {"delegate_subagent", "review_subagent"} and receipts[-1].get("output", {}).get("subagent"):
             child = receipts[-1]["output"]["subagent"]
             subagents = [item for item in subagents if item.get("id") != child.get("id")] + [child]
         updates = {}
+        if call.get("name") == "plan_research_task" and receipts[-1].get("status") == "ok":
+            plan = receipts[-1]["output"]["plan"]
+            previous = control.get("collaboration_plan")
+            if previous and not set(previous.get("required_roles", [])) <= set(plan["required_roles"]):
+                raise ValueError("A recorded plan cannot drop required specialist roles")
+            updates["control"] = {**control, "collaboration_plan": plan}
         if call.get("name") == "delegate_subagent" and self.subtask_scheduler is not None:
             updates["control"] = {**control, "subtasks_reviewed": False}
         if call.get("name") == "request_workspace_task" and receipts[-1].get("status") == "ok":
@@ -524,6 +573,13 @@ class AgentRuntime:
         allowed = self._allowed_tools(control)
         if tool_name not in allowed:
             raise PermissionError("Tool is outside the allowed execution scope")
+        if control.get("collaboration_policy") and tool_name in {"workspace_write_candidate", "sandbox_write_file"}:
+            children = await self.subtask_scheduler.list(str(control["run_id"]))
+            candidates = [item.get("content") for child in accepted_children(children)
+                if child.get("role") == "writer" for item in child.get("result", {}).get("handoff", {}).get("deliverables", [])
+                if item.get("kind") == "candidate" and item.get("content")]
+            if arguments.get("content") not in candidates:
+                raise PermissionError("Candidate content requires an accepted writer handoff")
         journal_namespace = (str(state.get("thread_data", {}).get("user_id")), "tool-execution", str(control.get("run_id")))
         journal_key = str(tool_call.get("id") or "")
         journal = None
@@ -610,6 +666,9 @@ class AgentRuntime:
                         task_group_id=str(control.get("root_run_id") or control.get("run_id", "")),
                         subtask_id=control.get("subtask_id"), output_dir=control.get("output_dir"),
                         subtask_lease_token=control.get("subtask_lease_token"),
+                        specialist_role=control.get("specialist_role"), skill_pins=control.get("skill_pins", []),
+                        input_evidence=list(state.get("evidence", [])), collaboration_policy=control.get("collaboration_policy"),
+                        delegable_tools=sorted(self.tools.resolve_for_run(mode="complex", intent="analyse", allowed_tools=self.allowed_tools)),
                     ),
                         approved=True,
                     )
@@ -635,9 +694,15 @@ class AgentRuntime:
         serialized_output = json.dumps(receipt.model_dump(mode="json"), ensure_ascii=False, default=str)
         if len(serialized_output) > max(1000, settings.agent_context_char_budget // 4):
             from app.agent.runtime.tool_results import persist_tool_result
-            result_ref = await persist_tool_result(run_id=str(control["run_id"]),
+            # A child lives in agent_subtasks, not runs. Artifacts belong to its
+            # real parent Run; namespace the call identity across child workers.
+            artifact_run_id = str(control.get("root_run_id") or control["run_id"])
+            artifact_call_id = str(tool_call.get("id") or receipt.id)
+            if control.get("subtask_id"):
+                artifact_call_id = f"{control['subtask_id']}:{artifact_call_id}"
+            result_ref = await persist_tool_result(run_id=artifact_run_id,
                 thread_id=str(state["thread_data"]["thread_id"]), user_id=str(state["thread_data"]["user_id"]),
-                tool_call_id=str(tool_call.get("id") or receipt.id), content=serialized_output)
+                tool_call_id=artifact_call_id, content=serialized_output)
         messages.append(
             ToolMessage(
                 id=f"{control.get('run_id')}:tool:{tool_call.get('id')}",
@@ -738,6 +803,22 @@ class AgentRuntime:
 
     async def _validate_node(self, state: AgentState) -> dict[str, Any]:
         final_answer = state.get("final_answer") or {}
+        control = state.get("control", {})
+        if control.get("specialist_role"):
+            handoff = validate_handoff(final_answer.get("handoff", {}), role=control["specialist_role"],
+                evidence=state.get("evidence", []), output_dir=control["output_dir"])
+            loaded = {receipt.get("arguments", {}).get("name") for receipt in state.get("receipts", [])
+                if receipt.get("tool_name") == "read_subagent_skill" and receipt.get("status") == "ok"
+                and receipt.get("arguments", {}).get("path", "SKILL.md") == "SKILL.md"}
+            if not {pin["name"] for pin in control.get("skill_pins", [])} <= loaded:
+                raise ValueError("Specialist must read selected skill entrypoints before submission")
+            written_paths = {receipt.get("arguments", {}).get("path") for receipt in state.get("receipts", [])
+                if receipt.get("tool_name") == "file_write" and receipt.get("status") == "ok"}
+            for item in handoff["deliverables"]:
+                path = item.get("path")
+                if path and not ({path, path.removeprefix("/workspace")} & written_paths):
+                    raise ValueError("File deliverable needs a successful scoped write receipt")
+            return {"final_answer": {"summary": handoff["summary"], "handoff": handoff}, "validation": {"valid": True}}
         from app.workspaces.compilation_evidence import trusted_compilation_references
         execution_evidence, artifact_aliases, compilation_artifacts = trusted_compilation_references(state)
         evidence = {
@@ -914,6 +995,9 @@ class AgentRuntime:
                 "target_range": target_range, "attachment_ids": attachment_ids or [],
                 "research_options": dict(research_options or {}),
                 "structured_research": research_options is not None,
+                **({"collaboration_policy": COLLABORATION_POLICY,
+                    "max_time_ms": collaboration_time_budget(settings.agent_max_time_ms)}
+                    if self.specialist_policy and not root_run_id else {}),
                 **(subtask_scope or {}),
             },
             "final_answer": None,
@@ -928,6 +1012,10 @@ class AgentRuntime:
             "budget_state": {}, "memory_sync": {}, "delivery": {},
             "subagents": list(previous.values.get("subagents", []) if previous else []),
         }
+        if state["control"].get("specialist_role"):
+            state["evidence"] = list(state["control"].get("input_evidence", []))
+        if state["control"].get("collaboration_policy"):
+            state["control"]["research_options"]["allow_external_search"] = False
         return await self._invoke_graph(state, config)
 
     @staticmethod

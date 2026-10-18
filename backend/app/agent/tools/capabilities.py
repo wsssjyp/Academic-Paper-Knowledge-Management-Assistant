@@ -34,6 +34,11 @@ class ToolContext(BaseModel):
     subtask_id: str | None = None
     subtask_lease_token: str | None = None
     output_dir: str | None = None
+    specialist_role: str | None = None
+    skill_pins: list[dict[str, Any]] = []
+    input_evidence: list[dict[str, Any]] = []
+    collaboration_policy: str | None = None
+    delegable_tools: list[str] = []
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]

@@ -116,7 +116,10 @@ class Governance:
     ) -> Receipt:
         self.budget.tool_calls += 1
         self.budget.check()
-        self.loop_detector.record(spec.name, arguments)
+        # A bounded wait can legitimately repeat while another worker progresses.
+        # It still consumes the same Run's tool-call and wall-clock budgets.
+        if not (spec.read_only and spec.name == "wait_subagents"):
+            self.loop_detector.record(spec.name, arguments)
 
         if spec.requires_approval and not approved:
             raise PermissionError(f"approval required for tool: {spec.name}")

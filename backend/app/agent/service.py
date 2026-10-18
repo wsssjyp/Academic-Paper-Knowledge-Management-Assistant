@@ -55,6 +55,7 @@ class AgentService:
         memory_service = MemoryService(self.resources.store)
         self.runtime = AgentRuntime(
             graph_kind="main",
+            specialist_policy=True,
             tools=registry,
             checkpointer=self.resources.checkpointer,
             store=self.resources.store,
@@ -70,16 +71,17 @@ class AgentService:
         )
         from app.config import settings
         executor = SubagentExecutor(self.runtime)
+        # Research-only specialists also require durable dispatch without a sandbox.
+        from app.agent.subagents.durable import DurableSubtaskScheduler
+        async def emit(event_type, payload):
+            from app.agent.runtime.run_manager import DatabaseEventSink
+            await DatabaseEventSink(payload["parent_run_id"]).emit(event_type, payload)
+        self.subtask_scheduler = DurableSubtaskScheduler(executor.execute_persisted, emit=emit)
+        executor.scheduler = self.subtask_scheduler
+        self.runtime.subtask_scheduler = self.subtask_scheduler
         if getattr(settings, "sandbox_user_enabled", False):
             from app.agent.memory.files import register_file_tools
             register_file_tools(registry)
-            from app.agent.subagents.durable import DurableSubtaskScheduler
-            async def emit(event_type, payload):
-                from app.agent.runtime.run_manager import DatabaseEventSink
-                await DatabaseEventSink(payload["parent_run_id"]).emit(event_type, payload)
-            self.subtask_scheduler = DurableSubtaskScheduler(executor.execute_persisted, emit=emit)
-            executor.scheduler = self.subtask_scheduler
-            self.runtime.subtask_scheduler = self.subtask_scheduler
         register_subagent_tool(registry, executor)
         self.run_manager = RunManager(self.runtime)
 

@@ -6,15 +6,16 @@ always constructs SQLSubtaskRepository; no exception selects an in-memory store.
 from __future__ import annotations
 
 import asyncio
+from copy import deepcopy
 from datetime import datetime, timedelta, timezone
-from uuid import uuid4
+from uuid import NAMESPACE_URL, uuid4, uuid5
 from sqlalchemy import select
 from app.db import session_scope
 from app.models.orm import Run
 from app.models.subtask import AgentSubtask
 from app.models.workspace import WorkspaceTaskAuthorization
 from app.agent.state.definitions import (SUBTASK_MAX_PARALLEL, SUBTASK_GROUP_BUDGET_SECONDS,
-    SUBTASK_TERMINAL, require_subtask_transition, subtask_parent_action)
+    SUBTASK_MAX_REVISIONS, SUBTASK_TERMINAL, require_subtask_transition, subtask_parent_action)
 
 
 def now():
@@ -57,6 +58,70 @@ class SQLSubtaskRepository:
         async with session_scope() as session:
             return [snapshot(row) for row in (await session.scalars(select(AgentSubtask)
                 .where(AgentSubtask.parent_run_id == parent_id).order_by(AgentSubtask.created_at))).all()]
+
+    async def review(self, parent_id, task_id, decision, reason, tool_call_id):
+        """Review a terminal child and atomically enqueue a bounded revision.
+
+        The parent lock serializes reviews with dispatch, claim and completion.
+        Reviewed payloads stay immutable so original dispatch retries still match.
+        """
+        if decision not in {"accepted", "revision_requested", "blocked"}:
+            raise ValueError("Invalid subtask review decision")
+        if not tool_call_id or not reason.strip():
+            raise ValueError("Review requires a tool-call ID and reason")
+        async with session_scope() as session:
+            parent = await session.scalar(select(Run).where(Run.id == parent_id).with_for_update())
+            if parent is None or parent.status != "running":
+                raise ValueError("Parent Run is not active")
+            row = await session.scalar(select(AgentSubtask).where(
+                AgentSubtask.id == task_id, AgentSubtask.parent_run_id == parent_id)
+                .with_for_update().execution_options(populate_existing=True))
+            if row is None or row.user_id != parent.user_id:
+                raise ValueError("Subtask does not belong to this parent Run")
+            siblings = (await session.scalars(select(AgentSubtask).where(
+                AgentSubtask.parent_run_id == parent_id))).all()
+            for sibling in siblings:
+                previous = (sibling.result or {}).get("review", {})
+                if previous.get("tool_call_id") == tool_call_id:
+                    if sibling.id == task_id and previous.get("status") == decision and previous.get("reason") == reason:
+                        return snapshot(row)
+                    raise ValueError("Review identity was reused with different arguments")
+            previous = (row.result or {}).get("review", {})
+            if previous.get("status") in {"accepted", "revision_requested", "blocked"}:
+                raise ValueError("Subtask review is already final")
+            if row.status not in SUBTASK_TERMINAL:
+                raise ValueError("Only terminal subtasks can be reviewed")
+            handoff = (row.result or {}).get("handoff", {})
+            needs_input = handoff.get("status") == "needs_input"
+            if decision != "blocked" and (row.status != "completed" or needs_input):
+                raise ValueError("Unsuccessful or needs_input subtasks can only be blocked")
+            round_number = row.payload.get("revision_round", 0)
+            review = {"status": decision, "reason": reason, "round": round_number,
+                      "tool_call_id": tool_call_id}
+            if decision == "revision_requested":
+                if round_number >= SUBTASK_MAX_REVISIONS:
+                    raise ValueError("Subtask revision limit reached")
+                if row.deadline <= now() or not await self.authorized(session, row):
+                    raise ValueError("Subtask deadline or authorization expired")
+                # A revision is a new, explicitly requested task, never replay an
+                # unknown execution or reuse its checkpoint/output directory.
+                revision_id = str(uuid5(NAMESPACE_URL, f"{parent_id}:{tool_call_id}:child"))
+                if any(item.id == revision_id or item.tool_call_id == tool_call_id for item in siblings):
+                    raise ValueError("Review identity conflicts with an existing dispatch")
+                payload = deepcopy(row.payload)
+                payload.update(revision_round=round_number + 1, revision_of=row.id,
+                    review_feedback=[*payload.get("review_feedback", []), reason])
+                session.add(AgentSubtask(id=revision_id, parent_run_id=parent_id,
+                    tool_call_id=tool_call_id, user_id=row.user_id, project_id=row.project_id,
+                    thread_id=row.thread_id, status="queued", result={}, attempts=0,
+                    checkpoint_ns=f"subagent:{revision_id}",
+                    output_dir=f"/tasks/{parent_id}/{revision_id}/output", payload=payload,
+                    deadline=row.deadline))
+                review["revision_id"] = revision_id
+            row.result = {**(row.result or {}), "review": review}
+            row.updated_at = now()
+            await session.flush()
+            return snapshot(row)
 
     async def candidates(self):
         async with session_scope() as session:
@@ -165,12 +230,31 @@ class DurableSubtaskScheduler:
 
     @staticmethod
     def public(row):
-        return {key: row[key] for key in ("id", "parent_run_id", "status", "checkpoint_ns", "output_dir", "result")}
+        payload = row.get("payload") or {}
+        return {**{key: row[key] for key in ("id", "parent_run_id", "status", "checkpoint_ns", "output_dir", "result")},
+            "role": payload.get("role"), "goal": payload.get("goal", ""),
+            "skill_versions": [{key: pin.get(key) for key in ("name", "version", "sha256")}
+                               for pin in payload.get("skill_pins", [])],
+            "review": (row.get("result") or {}).get("review") or {
+                "status": "pending", "round": payload.get("revision_round", 0)}}
+
+    async def review(self, parent_id, task_id, decision, reason, tool_call_id):
+        row = await self.repository.review(parent_id, task_id, decision, reason, tool_call_id)
+        await self.event(row)
+        revision_id = (row.get("result") or {}).get("review", {}).get("revision_id")
+        if revision_id:
+            for revision in await self.repository.list(parent_id):
+                if revision["id"] == revision_id:
+                    await self.event(revision)
+                    break
+        return self.public(row)
 
     async def event(self, row):
         if self.emit:
             await self.emit("subtask.updated", {**self.public(row), "subtask_id": row["id"],
-                "task_group_id": row["parent_run_id"], "event_key": f"{row['id']}:{row['status']}:{row.get('attempts', 0)}"})
+                "task_group_id": row["parent_run_id"], "event_key":
+                    f"{row['id']}:{row['status']}:{row.get('attempts', 0)}:"
+                    f"{(row.get('result') or {}).get('review', {}).get('tool_call_id', '')}"})
 
     async def tick(self):
         for task_id in await self.repository.candidates():

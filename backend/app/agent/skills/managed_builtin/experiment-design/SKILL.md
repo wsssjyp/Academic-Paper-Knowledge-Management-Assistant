@@ -1,7 +1,8 @@
 ---
 name: experiment-design
 description: 制定可检验的研究假设、基线、对照、消融及评价方案，供用户执行。
-version: 1.0.0
+metadata:
+  version: "1.0.0"
 ---
 
 # 实验设计

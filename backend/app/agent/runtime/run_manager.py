@@ -86,7 +86,7 @@ class RunManager:
                 tools=self.runtime.tools, events=DatabaseEventSink(run_id),
                 checkpointer=self.runtime.checkpointer, store=self.runtime.store,
                 middleware=self.runtime.middleware, allowed_tools=self.runtime.allowed_tools,
-                graph_kind=self.runtime.graph_kind)
+                graph_kind=self.runtime.graph_kind, specialist_policy=getattr(self.runtime, "specialist_policy", False))
             self._runtimes[run_id].subtask_scheduler = getattr(self.runtime, "subtask_scheduler", None)
         return self._runtimes[run_id]
 

@@ -28,7 +28,7 @@
 
 子 Agent 统一返回 handoff：summary、status（ready/needs_input）、deliverables（title/kind/content/path）、evidence_ids、gaps、assumptions。父任务传入的已核验证据和本次工具证据形成有效引用集合；子 Agent 不能自行宣称其他 ID 有效。路径必须位于自身输出目录，实际写入仍由沙箱代理限制。候选可直接以内嵌文本交付，避免只读写作依赖沙箱。
 
-程序检查 schema、已知 evidence ID、路径范围、必要候选内容、needs_input 缺口、技能快照完整性及角色权限。主 Agent 审核相关性、来源支撑、完整性、逻辑；关键结论核对原数据和计算记录，需要复算则请用户运行代码。审核通过、退回或阻塞及简短理由必须记录。只有 completed 且 accepted 的结果和证据可用于下一角色或最终交付。
+程序检查 schema、已知 evidence ID、路径范围、必要候选内容、needs_input 缺口、技能快照完整性及角色权限。声明文件产物必须有成功的自身写入回执。写作保存仅接受已审核 kind=candidate 的完整文本，patch 作为修改建议，需另行生成完整候选后保存，避免将补丁当成正文。主 Agent 审核相关性、来源支撑、完整性、逻辑；关键结论核对原数据和计算记录，需要复算则请用户运行代码。审核通过、退回或阻塞及简短理由必须记录。只有 completed 且 accepted 的结果和证据可用于下一角色或最终交付。
 
 每个任务最多两轮返工，由主 Agent 提交具体问题和验收要求；返工保留原任务目标、角色、技能版本和授权，使用新执行 ID/namespace，关联原任务与轮次。缺材料直接 blocked/needs_input，不消耗返工空转。失败、取消、unknown 不合入；存在未知副作用不自动返工。主任务结束和授权失效继续传播取消。
 

@@ -14,7 +14,17 @@ ROUTE_PRIORITY = ("approval", "tools", "validate", "agent")
 
 # Child tasks never enter the main Run queue, nor recursively delegate.
 SUBTASK_MAX_PARALLEL = 2
+SUBTASK_MAX_REVISIONS = 2
 SUBTASK_GROUP_BUDGET_SECONDS = 600
+COLLABORATION_POLICY = "specialists-v1"
+COLLABORATION_MAX_CORRECTIONS = 2
+
+
+def collaboration_time_budget(base_ms: int) -> int:
+    """Allow the bounded child group to drain before spending parent review time."""
+    return base_ms + SUBTASK_GROUP_BUDGET_SECONDS * 1000
+
+
 SUBTASK_TERMINAL = frozenset({"completed", "failed", "cancelled", "timed_out", "unknown"})
 SUBTASK_TRANSITIONS = MappingProxyType({
     "queued": frozenset({"running", "cancelled", "timed_out"}),

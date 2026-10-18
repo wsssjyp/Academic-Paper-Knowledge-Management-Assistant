@@ -6,7 +6,7 @@
 {"summary":"完成摘要","status":"ready","deliverables":[{"title":"产物标题","kind":"产物类型","content":"正文或结构化角色内容","path":null}],"evidence_ids":[],"gaps":[],"assumptions":[]}
 ```
 
-status 仅为 ready 或 needs_input。needs_input 必须填写非空 gaps，说明缺失材料或决策，不空转返工。角色专用内容清晰组织在 deliverables.content 中；正文、代码或补丁可作为独立产物。资料任务涉及具体论文事实时，ready 必须有实际证据 ID；写作 ready 必须有非空候选 content 或有效 path；实验方案必须区分实测、推断与预期。
+status 仅为 ready 或 needs_input。needs_input 必须填写非空 gaps，说明缺失材料或决策，不空转返工。角色专用内容清晰组织在 deliverables.content 中；正文、代码或补丁可作为独立产物。资料任务 ready 必须有实际证据 ID；写作 ready 必须包含 kind 为 candidate 或 patch 的非空内嵌 content，可以同时提供已写入的路径；实验方案必须区分实测、推断与预期。
 
 角色入口和本文件均通过 read_subagent_skill 按需读取已固定的版本。返回完成内容、证据、局限和缺口，不返回内部推理过程。
 
