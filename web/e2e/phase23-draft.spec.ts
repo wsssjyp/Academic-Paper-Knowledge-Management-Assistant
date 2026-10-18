@@ -53,6 +53,23 @@ async function setup(page: Page) {
 }
 async function edit(page: Page, text: string) { const editor = page.getByLabel("LaTeX 代码编辑器"); await editor.click(); await page.keyboard.press("ControlOrMeta+a"); await page.keyboard.insertText(text); }
 
+test("chat compilation appears in draft without reload, preserves edits, and survives refresh", async ({ page }) => {
+  const fixture = await setup(page); await page.goto("/draft?project_id=p1");
+  await expect(page.getByLabel("LaTeX 代码编辑器")).toBeVisible();
+  await edit(page, initial.replace("Original paragraph", "Unsaved human text"));
+  const compiled = { id: "chat-run", thread_id: "t1", kind: "agent_compile", source_kind: "agent", status: "completed", done: true, delivered: true, state: {}, error: null,
+    output: { compile: { draft_revision: 0, main_file: "main.tex", output: "LaTeX completed", diagnostics: [] }, artifacts: [{ artifact_id: "chat-pdf", name: "thesis-preview.pdf", media_type: "application/pdf" }] } };
+  fixture.compilation = compiled; fixture.lastSuccessful = compiled;
+  await expect(page.getByRole("link", { name: "下载 PDF", exact: true })).toHaveAttribute("href", /chat-pdf/);
+  await expect(page.getByTitle("论文 PDF 预览")).toHaveAttribute("src", /chat-pdf/);
+  await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Unsaved human text");
+  await expect(page.getByText("预览不是最新草稿", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "保存草稿", exact: true }).click();
+  await page.reload();
+  await expect(page.getByTitle("论文 PDF 预览")).toHaveAttribute("src", /chat-pdf/);
+  await page.screenshot({ path: "test-results/chat-pdf-in-draft.png", fullPage: true });
+});
+
 test("import, edit, save before Agent task, review candidate, accept and refresh", async ({ page }) => {
   const fixture = await setup(page); await page.goto("/draft?project_id=p1");
   await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Original paragraph");

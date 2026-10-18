@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { api } from "@/lib/api";
+import Markdown from "./Markdown";
 import type { Message, RunEvent } from "@/lib/types";
 
 type Resource = { id?: string; title?: string; path?: string; kind?: string };
-type Entry = { key: string; tool: string; action: string; status: string; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; environment?: string };
+type Entry = { key: string; tool: string; action: string; status: string; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; environment?: string; summary?: string; log?: string; error?: string; time?: string };
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const str = (value: unknown) => typeof value === "string" ? value : "";
 
 function businessAction(tool: string): string {
+  if (tool === "request_additional_info") return "clarify";
+  if (tool === "request_workspace_task") return "authorize";
+  if (tool === "sandbox_execute") return "execute";
   if (/search|retriev/.test(tool)) return "retrieve";
   if (/compile/.test(tool)) return "compile";
   if (/candidate|write/.test(tool)) return "candidate";
@@ -21,20 +26,33 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
   const seen = new Set<string>();
   for (const event of [...events].sort((a, b) => a.seq - b.seq)) {
     const eventId = `${event.run_id}:${event.seq}`;
-    if (seen.has(eventId) || !(event.type.startsWith("tool.") || event.type.startsWith("workspace.compile") || event.type.startsWith("sandbox.") || event.type.startsWith("subtask.") || event.type === "workspace.candidate.created")) continue;
+    if (seen.has(eventId)) continue;
     seen.add(eventId);
     const payload = event.payload;
+    // Content accompanying calls is a public action summary. Never read provider
+    // reasoning fields, and never put final answers into the process timeline.
+    if (event.type === "model.message" && Array.isArray(payload.tool_calls) && payload.tool_calls.length) {
+      let summary = str(payload.content).trim();
+      if (summary.startsWith("{")) { try { summary = str(object(JSON.parse(summary)).summary); } catch { summary = ""; } }
+      if (summary && !summary.startsWith("{") && !summary.startsWith("```json")) calls.set(eventId, { key: eventId, tool: "行动说明", action: "plan", status: "completed", args: {}, resources: [], summary: summary.slice(0, 2000), time: event.created_at });
+      continue;
+    }
+    if (!(event.type.startsWith("tool.") || event.type.startsWith("workspace.compile") || event.type.startsWith("sandbox.") || event.type.startsWith("subtask.") || event.type === "workspace.candidate.created")) continue;
     const tool = str(payload.tool_name) || str(payload.tool) || str(payload.name) || (event.type.startsWith("sandbox.") ? "执行环境" : event.type.startsWith("subtask.") ? "异步子任务" : "研究工具");
     // Old events without IDs remain separate: matching names alone would merge distinct calls.
-    const key = `${event.run_id}:${str(payload.tool_call_id) || str(payload.compilation_id) || str(payload.subtask_id) || (event.type.startsWith("workspace.compile") ? "workspace.compile" : `event:${event.seq}`)}`;
+    const preparation = /^sandbox\.(preparing|queued|ready)$/.test(event.type);
+    const key = `${event.run_id}:${str(payload.subtask_id)}:${str(payload.tool_call_id) || str(payload.compilation_id) || (preparation ? "environment:prepare" : event.type.startsWith("workspace.compile") ? "workspace.compile" : `event:${event.seq}`)}`;
     const previous = calls.get(key);
     const output = object(payload.output);
     const rawResources = payload.resources ?? output.resources;
     const resources = (Array.isArray(rawResources) && rawResources.length) ? rawResources.map(object).map((resource) => ({ id: str(resource.id) || str(resource.paper_id), title: str(resource.title), path: str(resource.path), kind: str(resource.kind) })) : previous?.resources ?? [];
-    const status = str(payload.status) || event.status || event.type.split(".").at(-1) || "started";
+    const compile = object(output.compile);
+    const status = "exit_code" in compile ? compile.exit_code === 0 ? "completed" : compile.exit_code === null ? "unknown" : "failed" : str(payload.status) || event.status || event.type.split(".").at(-1) || "started";
     const count = payload.result_count ?? output.result_count;
     const environment = [payload.logical_sandbox_id ?? payload.logical_id, typeof payload.generation === "number" ? `generation ${payload.generation}` : undefined, payload.task_group_id, payload.subtask_id].filter((value) => typeof value === "string").join(" · ");
-    calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (event.type.startsWith("workspace.compile") ? "compile" : businessAction(tool)), status, resources, count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: object(payload.arguments ?? previous?.args), environment: environment || previous?.environment });
+    const artifacts: Resource[] = Array.isArray(output.artifacts) ? output.artifacts.map(object).map((item) => ({ id: str(item.artifact_id) || str(item.id), title: str(item.name), kind: "artifact" })) : [];
+    calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (preparation ? "environment" : event.type.startsWith("workspace.compile") ? "compile" : businessAction(tool)), status, resources: [...new Map([...resources, ...artifacts].map((item) => [`${item.kind}:${item.id}:${item.path}`, item])).values()], count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: { ...previous?.args, ...object(payload.arguments) }, environment: environment || previous?.environment,
+      summary: str(output.summary) || previous?.summary, log: str(compile.output) || str(output.output) || previous?.log, error: str(payload.error) || previous?.error, time: previous?.time || event.created_at });
   }
   // Checkpoint-only legacy history can identify a call, but does not expose its full result.
   for (const message of messages) {
@@ -48,12 +66,13 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
 }
 
 function label(entry: Entry): string {
+  if (entry.action === "plan") return "行动说明";
   if (/unknown|indeterminate/.test(entry.status)) return `${entry.tool} · 结果未知，等待协调恢复`;
   if (/queued|waiting/.test(entry.status)) return `${entry.tool} · 排队中`;
   if (/recovering/.test(entry.status)) return `${entry.tool} · 正在恢复`;
   const failed = /error|failed/.test(entry.status);
   const cancelled = /cancel/.test(entry.status);
-  const complete = /ok|success|finished|completed|cache_hit|cached/.test(entry.status);
+  const complete = /ok|success|finished|completed|cache_hit|cached|ready/.test(entry.status);
   const title = entry.resources.find((resource) => resource.title)?.title;
   const path = entry.resources.find((resource) => resource.path)?.path;
   if (cancelled) return `${entry.action === "compile" ? "编译" : "研究操作"}已取消`;
@@ -62,18 +81,27 @@ function label(entry: Entry): string {
   if (entry.action === "read") return `${complete ? "已阅读" : "正在阅读"}${title ? `《${title}》` : "研究资料"}`;
   if (entry.action === "candidate") return complete ? `候选修改已生成${path ? `：${path}` : ""}` : "正在生成候选修改";
   if (entry.action === "compile") return complete ? "PDF 已生成" : "正在编译论文";
+  if (entry.action === "clarify") return complete ? "补充信息已收到" : "正在确认任务信息";
+  if (entry.action === "authorize") return complete ? "任务范围已确认" : "正在申请任务授权";
+  if (entry.action === "environment") return complete ? "执行环境已就绪" : "正在准备执行环境";
+  if (entry.action === "execute") return complete ? "离线命令执行完成" : "正在执行离线命令";
   return `${entry.tool} · ${complete ? "已完成" : "处理中"}`;
 }
 
-export default function ResearchTimeline({ events, messages = [] }: { events: RunEvent[]; messages?: Message[] }) {
+export default function ResearchTimeline({ events, messages = [], projectId }: { events: RunEvent[]; messages?: Message[]; projectId?: string | null }) {
   const entries = timelineEntries(events, messages);
   if (!entries.length) return null;
-  return <section aria-label="研究时间线" className="my-3 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600"><h3 className="mb-2 font-medium text-slate-700">研究过程</h3><ol className="space-y-2 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key}>
+  return <section aria-label="研究时间线" className="my-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"><h3 className="font-medium text-slate-700">研究过程</h3><p className="mb-3 mt-1 text-[11px] text-slate-400">行动说明、工具调用与执行结果</p><ol className="space-y-4 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key}>
     <p>{label(entry)}{/cache_hit|cached/.test(entry.status) ? " · 缓存命中" : ""}{entry.duration !== undefined ? ` · ${(entry.duration / 1000).toFixed(1)} 秒` : ""}</p>
-    <details className="mt-1"><summary className="cursor-pointer text-slate-400">工具详情</summary><p className="mt-1 break-all">{entry.tool}</p>
+    {entry.time && <time dateTime={entry.time} className="text-[11px] text-slate-400">{new Date(entry.time).toLocaleTimeString("zh-CN", { hour12: false })}</time>}
+    {entry.summary && <div className="mt-1 text-sm"><Markdown>{entry.summary}</Markdown></div>}
+    {entry.error && <p className="mt-1 text-rose-800">{entry.error}</p>}
+    {entry.action === "compile" && entry.resources.some((item) => item.kind === "artifact") && <div className="mt-2 flex flex-wrap gap-3">{entry.resources.filter((item) => item.kind === "artifact" && item.id).map((item) => <a className="text-teal-800 underline" key={item.id} href={api.artifactDownloadUrl(item.id!)}>{item.title || "下载产物"}</a>)}{projectId && <Link className="text-teal-800 underline" href={`/draft?project_id=${encodeURIComponent(projectId)}`}>在论文草稿中预览 PDF →</Link>}</div>}
+    {entry.action !== "plan" && <details className="mt-1"><summary className="cursor-pointer text-slate-500">工具详情</summary><p className="mt-1 break-all">{entry.tool}</p>
       {entry.environment && <p className="break-all">{entry.environment}</p>}
-      {Object.entries(entry.args).filter(([name, value]) => ["query", "paper_id", "target_path", "path", "main_file", "top_k"].includes(name) && ["string", "number"].includes(typeof value)).map(([name, value]) => <p key={name} className="break-all">{name}: {String(value).slice(0, 240)}</p>)}
+      {Object.entries(entry.args).filter(([name, value]) => ["query", "paper_id", "target_path", "path", "main_file", "main_path", "command", "task_type", "top_k"].includes(name) && ["string", "number"].includes(typeof value)).map(([name, value]) => <p key={name} className="whitespace-pre-wrap break-all">{name}: {String(value).slice(0, 2000)}</p>)}
       {!!entry.resources.length && <ul className="mt-1 space-y-1">{entry.resources.map((resource, index) => <li key={`${resource.id}:${index}`}>{resource.id && resource.title && (!resource.kind || resource.kind === "paper") ? <Link className="text-teal-800 underline" href={`/library/${encodeURIComponent(resource.id)}`}>{resource.title}</Link> : resource.title || resource.path || resource.id || "研究资源"}</li>)}</ul>}
-    </details>
+      {entry.log && <details className="mt-2"><summary className="cursor-pointer">执行日志</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-900 p-3 text-slate-100">{entry.log.slice(0, 12000)}{entry.log.length > 12000 ? "\n…更多内容见下载日志" : ""}</pre></details>}
+    </details>}
   </li>)}</ol></section>;
 }

@@ -31,6 +31,7 @@ async def test_compile_pins_assets_and_exports_complete_source(monkeypatch, exit
     artifacts = {}
 
     async def artifact(context, name, data, mime, **kwargs):
+        assert kwargs["persistent"] is True
         artifacts[name] = data
         return {"artifact_id": name, "name": name, "media_type": mime}
 

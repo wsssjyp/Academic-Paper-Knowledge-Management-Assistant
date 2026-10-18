@@ -118,6 +118,7 @@ async def test_real_queue_complete_fail_and_previous_success_persist(compilation
     async with ctx.db.scope() as session:
         assert (await session.get(Thread, complete["thread_id"])).active_run_id is None
         assert await session.scalar(select(func.count()).select_from(Artifact).where(Artifact.run_id == first["id"])) == 3
+        assert not list(await session.scalars(select(Artifact).where(Artifact.run_id == first["id"], Artifact.expires_at.is_not(None))))
     ctx.proxy.exit_code = 1
     await ctx.manager.execute(second["id"])
     failed = await ctx.compiler.get(ctx.owner, ctx.project["id"], second["id"])
@@ -131,6 +132,51 @@ async def test_real_queue_complete_fail_and_previous_success_persist(compilation
     await ctx.manager.execute(first["id"])
     await ctx.manager.execute(second["id"])
     assert ctx.proxy.aexecute.await_count == 2 and ctx.manager._runtimes == {}
+
+
+@pytest.mark.asyncio
+async def test_chat_compilation_survives_final_answer_failure_and_matches_exact_attempt(compilation_context):
+    from datetime import timedelta
+    from app.models.orm import utcnow
+    from app.repositories.conversation import conversation_repository as repo
+    from app.repositories.events import event_repository
+    ctx = compilation_context
+    async with ctx.db.scope() as session:
+        thread = await repo.create_thread(session, user_id=ctx.owner, project_id=ctx.project["id"])
+        run = await repo.create_run(session, user_id=ctx.owner, thread_id=thread.id,
+            kind="async", goal="编译论文", input_scope={"project_id": ctx.project["id"]})
+        await repo.transition_run(session, run.id, RunEvent.CLAIM, user_id=ctx.owner)
+        await repo.transition_run(session, run.id, RunEvent.FAIL, user_id=ctx.owner)
+        pdf = Artifact(thread_id=thread.id, run_id=run.id, user_id=ctx.owner,
+            kind="workspace_pdf", path="/test/preserved.pdf", mime_type="application/pdf", expires_at=None)
+        session.add(pdf)
+        await session.flush()
+        receipt = {"compile": {"exit_code": 0, "draft_revision": 0},
+            "artifacts": [{"artifact_id": pdf.id, "name": "thesis-preview.pdf", "media_type": "application/pdf"}]}
+        await event_repository.append(session, run_id=run.id, event_type="tool.finished",
+            payload={"tool_name": "workspace_compile", "output": receipt})
+        run_id, pdf_id = run.id, pdf.id
+    latest = await ctx.compiler.latest(ctx.owner, ctx.project["id"])
+    assert latest["last_successful"]["id"] == run_id
+    assert latest["last_successful"]["output"] == receipt
+    assert latest["last_successful"]["status"] == "completed"
+    assert (await ctx.compiler.get(ctx.owner, ctx.project["id"], run_id))["output"] == receipt
+    async with ctx.db.scope() as session:
+        # A newer successful receipt with an unavailable/different PDF must not
+        # borrow an older attempt's PDF simply because both share a parent Run.
+        await event_repository.append(session, run_id=run_id, event_type="tool.finished",
+            payload={"tool_name": "workspace_compile", "output": {
+                "compile": {"exit_code": 0, "draft_revision": 1},
+                "artifacts": [{"artifact_id": "missing-pdf"}]}})
+    latest = await ctx.compiler.latest(ctx.owner, ctx.project["id"])
+    assert latest["latest"]["output"]["compile"]["draft_revision"] == 1
+    assert latest["last_successful"]["output"] == receipt
+    with pytest.raises(HTTPException) as error:
+        await ctx.compiler.latest("intruder", ctx.project["id"])
+    assert error.value.status_code == 404
+    async with ctx.db.scope() as session:
+        (await session.get(Artifact, pdf_id)).expires_at = utcnow() - timedelta(seconds=1)
+    assert (await ctx.compiler.latest(ctx.owner, ctx.project["id"]))["last_successful"] is None
 
 
 @pytest.mark.asyncio

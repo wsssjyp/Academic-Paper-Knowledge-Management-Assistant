@@ -45,7 +45,7 @@ async def download_artifact(
     }
     if artifact.mime_type == "text/html":
         headers["Content-Security-Policy"] = "sandbox allow-scripts"
-    filename = f"{artifact.id}.{artifact.kind}"
+    filename = path.name
     return FileResponse(
         path,
         media_type=artifact.mime_type,

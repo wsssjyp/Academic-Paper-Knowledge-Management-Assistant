@@ -54,7 +54,12 @@ claims 格式为 [{"text":"事实说明","evidence_id":"实际证据ID"}]，没�
 citations 格式为 [{"evidence_id":"实际证据ID"}]。methods、datasets、evidence_ids 均为字符串数组。
 用户提出写作、离线分析或编译需求时，使用 request_workspace_task 准备明确范围的任务。
 缺少文件、材料或修改范围时先追问；不得猜测用户授权。任务执行与接受正式正文分别确认。
-普通研究讨论和只读材料读取不需要沙箱。只把工具执行进度和对用户的说明作为可见内容。"""
+普通研究讨论和只读材料读取不需要沙箱。
+最终 summary 直接给用户结论、交付物和必要的下一步，默认简短；不要复述授权、执行命令、
+编译流程、耗时、字节数或逐条日志，这些由研究过程展示。影响结果使用的失败或限制仍须简要说明。
+调用工具时可附一句简短的公开行动说明（要做什么及目的），不输出内部思维链或隐含推理。
+需要补充信息时使用 questions 数组，每项只有一个短问题和一条具体 suggestion；
+不要将多个问题、背景和权限确认塞进一段话。执行授权继续通过独立授权卡片确认。"""
 
 WORKSPACE_PROMPT = """工作区任务只执行用户授权的目标与范围。
 输入材料位于 /workspace/inputs，正式版本位于 /workspace/formal，均只读。
@@ -384,7 +389,8 @@ class AgentRuntime:
                     "model_iterations": iteration + 1, "budget_state": self._budget_snapshot(governance)}
         await self.events.emit("model.message", {"event_key": response.id, "status": "running",
             "message_id": response.id, "iteration": iteration, "tool_calls": response.tool_calls,
-            "content": _message_text(response)})
+            # Public action summaries are separate from provider reasoning fields.
+            "content": _message_text(response) if response.tool_calls else ""})
         return {"messages": [response], "model_iterations": iteration + 1,
                 "control": {**control, "answer_generation_id": response.additional_kwargs.get("_answer_generation_id")},
                 "budget_state": self._budget_snapshot(governance), "memory": {**state.get("memory", {}), **memory_update},

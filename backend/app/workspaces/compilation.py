@@ -12,11 +12,11 @@ import zipfile
 from uuid import uuid4
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, or_, func
 
 from app.config import settings
 from app.db import session_scope
-from app.models.orm import Artifact, Run, Thread, utcnow
+from app.models.orm import Artifact, Event, Run, Thread, utcnow
 from app.repositories.conversation import conversation_repository
 from app.workspaces.service import safe_path, workspace_service
 
@@ -88,19 +88,19 @@ async def compile_snapshot(context, *, files: dict[str, str], assets: dict,
                    "diagnostics": log_diagnostics(output), "missing_facts": missing}
     artifacts = [await _artifact(context, "compile-log.json",
         json.dumps(diagnostics, ensure_ascii=False).encode(), "application/json",
-        kind="compile_log", version_id=version_id, missing_facts=missing)]
+        kind="compile_log", version_id=version_id, missing_facts=missing, persistent=True)]
     bundle = io.BytesIO()
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as archive:
         for name, data in payload.items():
             archive.writestr(name, data)
     artifacts.append(await _artifact(context, "latex-project.zip", bundle.getvalue(),
-        "application/zip", version_id=version_id, missing_facts=missing))
+        "application/zip", kind="compile_source", version_id=version_id, missing_facts=missing, persistent=True))
     if exit_code == 0:
         downloaded = (await proxy.adownload_files([f"{directory}/thesis-preview.pdf"]))[0]
         if downloaded.error or downloaded.content is None:
             raise RuntimeError("Compilation completed but the PDF could not be retrieved")
         artifacts.append(await _artifact(context, "thesis-preview.pdf", downloaded.content,
-            "application/pdf", kind="workspace_pdf", version_id=version_id, missing_facts=missing))
+            "application/pdf", kind="workspace_pdf", version_id=version_id, missing_facts=missing, persistent=True))
     for artifact in artifacts:
         artifact["draft_revision"] = draft_revision
     receipt = {"summary": "PDF 已生成。" if exit_code == 0 else "编译失败，请查看日志。",
@@ -115,6 +115,28 @@ async def compile_snapshot(context, *, files: dict[str, str], assets: dict,
 
 
 class CompilationService:
+    @staticmethod
+    def _tool_query(user_id, project_id):
+        # Persisted tool receipts remain authoritative even if the parent model's
+        # final answer failed validation. Never derive a PDF from model output.
+        return (select(Event, Run).join(Run, Event.run_id == Run.id)
+            .join(Thread, Run.thread_id == Thread.id).where(
+                Run.user_id == user_id, Thread.user_id == user_id,
+                Thread.project_id == project_id, Event.type == "tool.finished",
+                Event.payload["tool_name"].astext == "workspace_compile",
+                Event.payload["output"].has_key("compile"))
+            .order_by(Event.created_at.desc(), Event.id.desc()))
+
+    @staticmethod
+    def _tool_view(event, run):
+        from app.agent.runtime.run_manager import RunManager
+        output = event.payload["output"]
+        ok = output["compile"].get("exit_code") == 0
+        return {**RunManager._run_dict(run), "kind": "agent_compile", "source_kind": "agent",
+            "output": output, "status": "completed" if ok else "failed",
+            "done": True, "delivered": True, "error": None if ok else "编译未成功，请查看日志。",
+            "created_at": event.created_at, "updated_at": event.created_at}
+
     async def create(self, user_id, project_id, *, draft_revision, main_file, idempotency_key, thread_id=None):
         from app.workspaces.drafts import draft_service
         from app.agent.runtime.run_manager import RunManager
@@ -170,8 +192,14 @@ class CompilationService:
         await workspace_service.validate_run(user_id, project_id)
         async with session_scope() as session:
             run = await conversation_repository.get_run_for_user(session, run_id, user_id)
-            if run is None or run.kind != "compile" or run.input_json.get("project_id") != project_id:
+            if run is None or run.input_json.get("project_id") != project_id:
                 raise HTTPException(404, "Compilation not found")
+            if run.kind != "compile":
+                row = (await session.execute(self._tool_query(user_id, project_id)
+                    .where(Run.id == run_id).limit(1))).first()
+                if row is None:
+                    raise HTTPException(404, "Compilation not found")
+                return self._tool_view(*row)
             return RunManager._run_dict(run)
 
     async def latest(self, user_id, project_id):
@@ -184,9 +212,26 @@ class CompilationService:
             successful = await session.scalar(query.where(Run.status == "completed",
                 Run.output_json["compile"]["exit_code"].astext == "0",
                 select(Artifact.id).where(Artifact.run_id == Run.id,
-                    Artifact.kind == "workspace_pdf", Artifact.expires_at > utcnow()).exists()).limit(1))
-            return {"latest": RunManager._run_dict(latest) if latest else None,
-                    "last_successful": RunManager._run_dict(successful) if successful else None}
+                    Artifact.kind == "workspace_pdf",
+                    or_(Artifact.expires_at.is_(None), Artifact.expires_at > utcnow())).exists()).limit(1))
+            tools = self._tool_query(user_id, project_id)
+            tool_latest = (await session.execute(tools.limit(1))).first()
+            # Bind the available PDF to this exact attempt, not any PDF in the Run.
+            available_pdf = select(Artifact.id).where(Artifact.run_id == Run.id,
+                Artifact.user_id == user_id, Artifact.kind == "workspace_pdf",
+                or_(Artifact.expires_at.is_(None), Artifact.expires_at > utcnow()),
+                Event.payload["output"]["artifacts"].op("@>")(
+                    func.jsonb_build_array(func.jsonb_build_object("artifact_id", Artifact.id))))
+            tool_successful = (await session.execute(tools.where(
+                Event.payload["output"]["compile"]["exit_code"].astext == "0",
+                available_pdf.correlate(Run, Event).exists()).limit(1))).first()
+            def newest(deterministic, tool):
+                values = ([RunManager._run_dict(deterministic)] if deterministic else [])
+                if tool:
+                    values.append(self._tool_view(*tool))
+                return max(values, key=lambda item: item["created_at"]) if values else None
+            return {"latest": newest(latest, tool_latest),
+                    "last_successful": newest(successful, tool_successful)}
 
     async def execute(self, run, sink):
         from app.agent.sandbox import sandbox_manager

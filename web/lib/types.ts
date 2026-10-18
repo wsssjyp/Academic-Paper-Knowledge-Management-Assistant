@@ -120,6 +120,8 @@ export type RunInterrupt = {
   tool_calls?: InterruptToolCall[];
   clarification?: string;
   question?: string;
+  reason?: string;
+  questions?: Array<{ question: string; suggestion?: string }>;
 };
 
 export type Run = {

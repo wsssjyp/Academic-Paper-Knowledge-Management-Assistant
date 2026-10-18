@@ -31,6 +31,9 @@ async def request_workspace_task(args: WorkspaceTaskArgs, context: ToolContext) 
         missing = "请明确修改的行范围，或者确认修改整个目标文件。"
     if missing:
         information = interrupt({"type": "information_request", "question": missing,
+            "questions": [{"question": missing, "suggestion":
+                "填写项目中实际存在的文件相对路径，例如 main.tex，请先核对文件列表。" if not args.target_path
+                else "填写需要修改的起止行；若需要修改全文，请明确说明整个文件。"}],
             "run_id": context.run_id})
         return {"status": "needs_scope", "information": information,
             "message": "根据用户补充重新调用 request_workspace_task，明确结构化任务范围。"}

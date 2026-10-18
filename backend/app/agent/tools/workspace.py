@@ -99,7 +99,7 @@ async def _upload(args, context):
     return {"path": relative, "error": responses[0].error}
 
 
-async def _artifact(context: ToolContext, name: str, data: bytes, mime: str, *, kind="workspace", missing_facts=None, version_id=None):
+async def _artifact(context: ToolContext, name: str, data: bytes, mime: str, *, kind="workspace", missing_facts=None, version_id=None, persistent=False):
     from app.db import session_scope
     from app.repositories.artifacts import artifact_repository
     from app.models.orm import utcnow
@@ -110,7 +110,7 @@ async def _artifact(context: ToolContext, name: str, data: bytes, mime: str, *, 
     async with session_scope() as session:
         artifact = await artifact_repository.create(session, thread_id=context.thread_id, run_id=context.run_id,
             user_id=context.user_id, path=str(target), kind=kind, mime_type=mime, size_bytes=len(data),
-            expires_at=utcnow() + timedelta(seconds=settings.artifact_ttl_seconds))
+            expires_at=None if persistent else utcnow() + timedelta(seconds=settings.artifact_ttl_seconds))
         return {"artifact_id": artifact.id, "name": target.name, "media_type": mime,
             "size_bytes": len(data), "missing_facts": missing_facts or [], "version_id": version_id}
 

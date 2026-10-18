@@ -23,6 +23,7 @@ import Link from "next/link";
 import { AnswerCards, messageText } from "@/components/ChatAnswer";
 import Markdown from "@/components/Markdown";
 import ResearchTimeline from "@/components/ResearchTimeline";
+import InformationRequestForm from "@/components/InformationRequestForm";
 import WorkNotesPanel from "@/components/WorkNotesPanel";
 import SandboxPanel from "@/components/SandboxPanel";
 import type {
@@ -49,6 +50,7 @@ const workspaceOperationLabels: Record<string, string> = {
   execute_offline_commands: "执行离线分析命令",
   write_task_candidates: "生成本次任务候选修改",
   compile_and_export: "编译与导出产物",
+  write_shared_files: "写入共享文件",
 };
 
 function isRunTerminal(run: Run | null): boolean {
@@ -106,6 +108,9 @@ function interruptSignature(interrupt: RunInterrupt | undefined): string {
     tool_name: interrupt.tool_name,
     tool_call_id: interrupt.tool_call_id,
     tool_calls: getInterruptToolCalls(interrupt),
+    question: interrupt.question,
+    questions: interrupt.questions,
+    target_path: interrupt.target_path,
   });
 }
 
@@ -126,7 +131,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [historicalEvents, setHistoricalEvents] = useState<Record<string, RunEvent[]>>({});
   const [decisions, setDecisions] = useState<DecisionMap>({});
-  const [information, setInformation] = useState("");
+  const [submittedInterrupts, setSubmittedInterrupts] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const workspaceOptions: WorkspaceRunOptions = {};
   const [error, setError] = useState<string | null>(null);
@@ -167,7 +172,6 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       setRun(null);
       setEvents([]);
       setDecisions({});
-      setInformation("");
       setError("请先登录后再继续。");
       return;
     }
@@ -353,25 +357,27 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     };
     source.onopen = reread;
     source.onerror = reread;
-    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "tool.started", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
+    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
     source.addEventListener("run.terminal", () => { reread(); void loadThreads(); source.close(); });
     return () => source.close();
   }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState, onWorkspaceEvent]);
 
-  const stateInterrupt = threadState?.interrupts?.[0];
-  const interrupt = stateInterrupt?.value ?? run?.state.interrupt;
-  const interruptKind = getInterruptKind(interrupt);
+  const stateInterrupt = threadState?.active_run?.id === run?.id ? threadState?.interrupts?.[0] : undefined;
+  const interrupt = stateInterrupt?.value ?? (["interrupted", "waiting_approval", "waiting_input"].includes(run?.status ?? "") ? run?.state.interrupt : undefined);
   const pendingToolCalls = useMemo(
     () => getInterruptToolCalls(interrupt),
     [interrupt],
   );
   const currentInterruptKey = run
-    ? `${run.id}:${interruptSignature(interrupt)}`
+    ? `${run.id}:${stateInterrupt?.id ?? interrupt?.interrupt_id ?? interruptSignature(interrupt)}`
     : null;
+  const interruptKind = currentInterruptKey && !submittedInterrupts.has(currentInterruptKey) ? getInterruptKind(interrupt) : null;
+  function markInterruptSubmitted(key: string | null) {
+    if (key) setSubmittedInterrupts((current) => new Set([...current, key]));
+  }
 
   useEffect(() => {
     setDecisions({});
-    setInformation("");
   }, [currentInterruptKey]);
 
   async function createThread() {
@@ -402,7 +408,6 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     setRun(null);
     setEvents([]);
     setDecisions({});
-    setInformation("");
     setError(null);
   }
 
@@ -476,6 +481,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       });
     }
 
+    const key = currentInterruptKey;
     setBusy(true);
     try {
       setRun(
@@ -485,6 +491,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
           decisions: payloadDecisions,
         }),
       );
+      markInterruptSubmitted(key);
       setError(null);
       if (threadId) await loadState(threadId);
     } catch (decisionError) {
@@ -494,8 +501,9 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     }
   }
 
-  async function submitInformation() {
+  async function submitInformation(information: string) {
     if (!run || !information.trim()) return;
+    const key = currentInterruptKey;
     setBusy(true);
     try {
       setRun(
@@ -505,7 +513,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
           information: information.trim(),
         }),
       );
-      setInformation("");
+      markInterruptSubmitted(key);
       if (threadId) await loadState(threadId);
       setError(null);
     } catch (informationError) {
@@ -517,9 +525,11 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
 
   async function authorizeWorkspace(approved: boolean) {
     if (!run) return;
+    const key = currentInterruptKey;
     setBusy(true);
     try {
       setRun(await api.resumeRun(run.id, { ...resumeBinding(), type: "workspace_authorization", approved }));
+      markInterruptSubmitted(key);
       if (threadId) await loadState(threadId);
       setError(null);
     } catch (authorizationError) {
@@ -578,21 +588,24 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   }
 
   const streamDrafts = useMemo(() => {
-    const drafts = new Map<string, { id: string; generation: string; text: string; aborted: boolean }>();
+    const drafts = new Map<string, { id: string; generation: string; text: string; aborted: boolean; processOnly: boolean }>();
     for (const event of events) {
       if (event.payload.run_id && event.payload.run_id !== run?.id) continue;
       const { message_id, generation_id, offset, text } = event.payload;
       if (typeof message_id !== "string" || typeof generation_id !== "string") continue;
-      if (event.type === "answer.started") drafts.set(message_id, { id: message_id, generation: generation_id, text: "", aborted: false });
+      if (event.type === "answer.started") drafts.set(message_id, { id: message_id, generation: generation_id, text: "", aborted: false, processOnly: false });
       const draft = drafts.get(message_id);
       if (!draft || draft.generation !== generation_id) continue;
       if (event.type === "answer.delta" && typeof text === "string" && typeof offset === "number") {
         const length = Array.from(draft.text).length;
         if (offset <= length) draft.text += Array.from(text).slice(length - offset).join("");
       }
-      if (event.type === "answer.aborted") draft.aborted = true;
+      if (event.type === "answer.aborted") {
+        draft.aborted = true;
+        draft.processOnly = ["tool_call", "subtask_review_required"].includes(String(event.payload.reason));
+      }
     }
-    return [...drafts.values()].filter((draft) => draft.text && !messages.some((message) => message.id === draft.id && message.answer));
+    return [...drafts.values()].filter((draft) => draft.text && !draft.processOnly && !messages.some((message) => message.id === draft.id && message.answer));
   }, [events, messages, run?.id]);
 
   useEffect(() => {
@@ -639,24 +652,21 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       <div ref={messageScrollRef} onScroll={(event) => { const viewport = event.currentTarget; followMessages.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80; }} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-8" aria-label="消息记录">
         {threadId && <div className="flex flex-wrap gap-3 text-xs text-slate-500"><button onClick={() => void loadMessages(threadId, true)}>加载最新历史</button><button onClick={() => void loadState(threadId)}>刷新会话状态</button>{nextCursor && <button onClick={() => void loadMore()}>加载更多历史（固定快照）</button>}{historyUpdated && <span>有新的历史，当前分页快照已保留。</span>}</div>}
         {visibleMessages.map((message) => <article key={message.id} className={`mx-auto max-w-3xl rounded-2xl p-4 text-sm ${["human", "user"].includes(message.role) ? "ml-auto border border-teal-100 bg-teal-50" : "bg-white"}`}>
-          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageText(message)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">复制</button></div>{!["human", "user"].includes(message.role) && typeof message.metadata?.run_id === "string" && visibleMessages.find((item) => !["human", "user"].includes(item.role) && item.metadata?.run_id === message.metadata.run_id)?.id === message.id && <ResearchTimeline events={message.metadata.run_id === run?.id ? [...events.filter((event) => event.run_id === run.id), ...(historicalEvents[message.metadata.run_id] ?? [])] : historicalEvents[message.metadata.run_id] ?? []} />}<Markdown>{messageText(message)}</Markdown>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageText(message)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">复制</button></div>{!["human", "user"].includes(message.role) && typeof message.metadata?.run_id === "string" && visibleMessages.find((item) => !["human", "user"].includes(item.role) && item.metadata?.run_id === message.metadata.run_id)?.id === message.id && <ResearchTimeline projectId={fixedProjectId} events={message.metadata.run_id === run?.id ? [...events.filter((event) => event.run_id === run.id), ...(historicalEvents[message.metadata.run_id] ?? [])] : historicalEvents[message.metadata.run_id] ?? []} />}<Markdown>{messageText(message)}</Markdown>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
         </article>)}
-        {(!messages.some((message) => message.metadata?.run_id === run?.id) || !run) && <div className="mx-auto max-w-3xl"><ResearchTimeline events={events.filter((event) => !run || event.run_id === run.id)} messages={processMessages} /></div>}
+        {(!messages.some((message) => message.metadata?.run_id === run?.id) || !run) && <div className="mx-auto max-w-3xl"><ResearchTimeline projectId={fixedProjectId} events={events.filter((event) => !run || event.run_id === run.id)} messages={processMessages} /></div>}
         {streamDrafts.map((draft) => <article key={`${draft.id}:${draft.generation}`} className="mx-auto max-w-3xl rounded-xl bg-slate-50 p-4 text-sm"><p className="mb-2 text-xs text-teal-700">{draft.aborted || ["failed", "cancelled"].includes(run?.status ?? "") ? "回答未完成" : isRunTerminal(run) ? "回答未通过最终校验" : "研究助手 · 正在生成"}</p><button type="button" className="mb-2 text-xs text-slate-500" onClick={() => void navigator.clipboard.writeText(draft.text).catch(() => setError("复制失败，请手动选择文字复制。"))}>复制</button><Markdown>{draft.text}</Markdown></article>)}
         {visibleMessages.length === 0 && streamDrafts.length === 0 && <div className="mx-auto max-w-lg py-16 text-center"><Bot className="mx-auto mb-4 text-teal-700" size={30} /><h2 className="text-lg font-semibold text-slate-800">一起推进你的研究</h2><p className="mt-3 text-sm leading-7 text-slate-500">围绕论文提问、比较方法，或制定实验方案。选择项目后开始对话，研究依据和工作笔记会保留在这里。</p><p className="mt-3 text-xs text-slate-400">新建绑定论文项目的会话后提交研究任务</p></div>}
         {threadState?.queue?.length ? <section aria-label="排队请求" className="mx-auto max-w-3xl rounded-lg border bg-slate-50 p-3"><h2 className="text-xs font-semibold">排队请求（尚未进入已执行历史）</h2>{threadState.queue.map((item) => <div key={item.id} className="mt-2 flex gap-3 text-sm"><span>#{item.queue_sequence} · {item.input.goal}</span><button className="ml-auto shrink-0 text-slate-500 underline" onClick={() => void api.cancelRun(item.id).then(async () => { if (threadId) await loadState(threadId); }).catch((cause) => handleError(cause, "取消排队失败"))}>取消排队</button></div>)}</section> : null}
         {interruptKind === "workspace_authorization" ? (
           <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
             <h2 className="text-sm font-semibold text-amber-950">确认本次工作区任务</h2>
-            <p className="mt-2 text-sm">项目：{interrupt?.project_id ?? String(interrupt?.arguments?.project_id ?? "未指定")}</p>
-            <p className="mt-1 text-sm">目标文件：{interrupt?.target_path ?? String(interrupt?.arguments?.target_path ?? "未指定")}</p>
-            <p className="mt-1 text-sm">操作范围：{interrupt?.task_type ?? String(interrupt?.arguments?.task_type ?? "工作区分析与候选文件生成")}</p>
+            <p className="mt-2 text-sm">{({ compile: "编译", writing: "修改", analysis: "分析" } as Record<string, string>)[interrupt?.task_type ?? ""] ?? "处理"} {interrupt?.target_path ?? String(interrupt?.arguments?.target_path ?? "本项目文件")}</p>
             <p className="mt-1 text-sm">文本范围：{interrupt?.target_range ? `第 ${interrupt.target_range.start_line} 至 ${interrupt.target_range.end_line} 行` : "整个目标文件"}</p>
-            <p className="mt-1 text-sm">引用附件：{interrupt?.attachment_ids?.length ?? 0} 份 · 基础版本：{interrupt?.base_version_id ?? "未提供"}</p>
-            <p className="mt-1 text-sm">执行权限：{(interrupt?.operations ?? []).map((operation) => workspaceOperationLabels[operation] ?? operation).join("、") || "未提供"}</p>
-            <p className="mt-1 text-sm">固定技能版本：{interrupt?.skills?.map((skill) => `${skill.namespace}/${skill.name}（${skill.skill_id}）`).join("、") || "无"}</p>
-            <p className="mt-2 text-xs text-amber-900">授权后可执行本次任务。生成的正文修改仍需在候选面板中独立接受。</p>
-            <div className="mt-3 flex gap-2"><button type="button" className="rounded border border-amber-700 px-3 py-2 text-sm" disabled={busy} onClick={() => void authorizeWorkspace(true)}>授权本次任务</button><button type="button" className="rounded border border-slate-300 px-3 py-2 text-sm" disabled={busy} onClick={() => void authorizeWorkspace(false)}>拒绝执行</button></div>
+            {interrupt?.operations?.includes("write_shared_files") && <p className="mt-2 text-sm font-medium text-amber-950">本次任务还允许写入共享文件。</p>}
+            <p className="mt-2 text-xs text-amber-900">仅授权本次任务；正文修改仍需你单独接受。</p>
+            <details className="mt-2 text-xs text-slate-600"><summary className="cursor-pointer">查看权限与版本详情</summary><div className="mt-2 space-y-1 break-all"><p>项目：{projects.find((item) => item.id === interrupt?.project_id)?.name ?? interrupt?.project_id}</p><p>执行权限：{(interrupt?.operations ?? []).map((operation) => workspaceOperationLabels[operation] ?? operation).join("、") || "未提供"}</p><p>引用附件：{interrupt?.attachment_ids?.length ?? 0} 份</p><p>基础版本：{interrupt?.base_version_id ?? "未提供"}</p><p>固定技能：{interrupt?.skills?.map((skill) => `${skill.namespace}/${skill.name}（${skill.skill_id}）`).join("、") || "无"}</p></div></details>
+            <div className="mt-3 flex gap-2"><button type="button" className="rounded bg-amber-900 px-3 py-2 text-sm text-white disabled:opacity-50" disabled={busy} onClick={() => void authorizeWorkspace(true)}>{busy ? "正在提交…" : "授权本次任务"}</button><button type="button" className="rounded border border-slate-300 px-3 py-2 text-sm" disabled={busy} onClick={() => void authorizeWorkspace(false)}>拒绝执行</button></div>
           </div>
         ) : interruptKind === "approval" ? (
           <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
@@ -733,30 +743,8 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
               提交审批
             </button>
           </div>
-        ) : interruptKind === "information_request" ? (
-          <div className="mx-5 mb-4 rounded-lg border border-sky-200 bg-sky-50 p-4">
-            <div className="text-sm font-semibold text-sky-950">需要补充信息</div>
-            {interrupt?.clarification || interrupt?.question ? (
-              <p className="mt-2 text-sm text-sky-900">
-                {interrupt.clarification ?? interrupt.question}
-              </p>
-            ) : null}
-            <textarea
-              className="mt-3 min-h-24 w-full resize-y rounded-md border border-sky-300 bg-white px-3 py-2 text-sm outline-none focus:border-sky-600"
-              onChange={(event) => setInformation(event.target.value)}
-              placeholder="补充信息"
-              value={information}
-            />
-            <button
-              className="mt-3 inline-flex items-center gap-2 rounded-md bg-sky-800 px-3 py-2 text-xs font-medium text-white disabled:opacity-60"
-              disabled={busy || !information.trim()}
-              onClick={() => void submitInformation()}
-              type="button"
-            >
-              <Send size={15} />
-              提交补充
-            </button>
-          </div>
+        ) : interruptKind === "information_request" && interrupt ? (
+          <InformationRequestForm key={currentInterruptKey} interrupt={interrupt} busy={busy} onSubmit={submitInformation} />
         ) : null}
 
       </div>
