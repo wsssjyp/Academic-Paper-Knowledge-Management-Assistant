@@ -669,6 +669,7 @@ class AgentRuntime:
                         specialist_role=control.get("specialist_role"), skill_pins=control.get("skill_pins", []),
                         input_evidence=list(state.get("evidence", [])), collaboration_policy=control.get("collaboration_policy"),
                         delegable_tools=sorted(self.tools.resolve_for_run(mode="complex", intent="analyse", allowed_tools=self.allowed_tools)),
+                        source_subtask_ids=control.get("source_subtask_ids", []),
                     ),
                         approved=True,
                     )
@@ -682,6 +683,7 @@ class AgentRuntime:
         receipts.append(receipt.model_dump(mode="json"))
         if spec is not None and "workspace" in spec.tags:
             event_type = {"sandbox_execute": "sandbox.command.finished", "workspace_write_candidate": "workspace.candidate.created",
+                "save_reviewed_candidate": "workspace.candidate.created",
                 "workspace_compile": "workspace.compile.finished", "workspace_export": "workspace.artifact.created"}.get(tool_name)
             if event_type:
                 from app.agent.sandbox import sandbox_manager

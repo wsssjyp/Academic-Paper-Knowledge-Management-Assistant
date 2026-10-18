@@ -231,7 +231,8 @@ async def test_only_accepted_children_supply_downstream_input():
     result = await executor.run(downstream, downstream_context)
     payload = scheduler.repository.rows[result["subagent"]["id"]]["payload"]
     assert payload["input_evidence"] == [{"id": "ev-source", "snippet": "source"}]
-    assert payload["source_handoffs"] == [handoff()]
+    assert payload["source_handoffs"][0]["subtask_id"] == identifier
+    assert payload["source_handoffs"][0]["deliverables"][0]["content"] == handoff()["deliverables"][0]["content"]
 
 
 @pytest.mark.asyncio
@@ -411,3 +412,74 @@ async def test_accepted_patch_cannot_be_saved_as_full_candidate():
         "result": {"handoff": value, "review": {"status": "accepted"}}})
     with pytest.raises(PermissionError, match="accepted writer handoff"):
         await invoke(runtime)
+
+
+@pytest.mark.asyncio
+async def test_completed_output_pagination_and_child_source_scope():
+    from app.agent.subagents.executor import OutputReadArgs
+    runtime, _, scheduler, _ = setup()
+    value = handoff("writer")
+    value["deliverables"][0]["content"] = "abcdef"
+    await scheduler.repository.create({"id": "writer", "parent_run_id": "parent", "status": "completed",
+        "checkpoint_ns": "writer", "output_dir": "/tasks/parent/writer/output", "payload": {"role": "writer"},
+        "result": {"handoff": value}})
+    read = runtime.tools.get("read_subagent_output").handler
+    page = await read(OutputReadArgs(subtask_id="writer", offset=2, limit=2), context())
+    assert page["content"] == "cd" and page["next_offset"] == 4 and page["total_chars"] == 6
+    child = context().model_copy(update={"run_id": "child", "subtask_id": "child", "source_subtask_ids": ["writer"]})
+    with pytest.raises(PermissionError, match="assigned accepted"):
+        await read(OutputReadArgs(subtask_id="writer"), child)
+    await scheduler.review("parent", "writer", "accepted", "checked", "review")
+    assert (await read(OutputReadArgs(subtask_id="writer"), child))["content"] == "abcdef"
+    with pytest.raises(LookupError, match="outside this Run"):
+        await read(OutputReadArgs(subtask_id="not-in-this-run"), context())
+    unassigned = child.model_copy(update={"source_subtask_ids": []})
+    with pytest.raises(PermissionError, match="assigned accepted"):
+        await read(OutputReadArgs(subtask_id="writer"), unassigned)
+
+
+@pytest.mark.asyncio
+async def test_save_reviewed_candidate_uses_exact_stored_content_and_root_authorization():
+    from app.agent.subagents.executor import CandidateSaveArgs
+    from app.agent.tools.workspace import CandidateArgs
+    runtime, _, scheduler, _ = setup()
+    captured = {}
+    async def save(arguments, ctx):
+        captured.update(arguments.model_dump())
+        assert ctx.run_id == "parent" and ctx.task_authorized
+        return {"candidate_id": "candidate"}
+    runtime.tools.register(ToolSpec(name="workspace_write_candidate", description="save", args_schema=CandidateArgs,
+        handler=save, read_only=False, tags=("workspace",)), replace=True)
+    await scheduler.repository.create({"id": "writer", "parent_run_id": "parent", "status": "completed",
+        "checkpoint_ns": "writer", "output_dir": "/tasks/parent/writer/output", "payload": {"role": "writer"},
+        "result": {"handoff": handoff("writer")}})
+    args_ = CandidateSaveArgs(subtask_id="writer", path="main.tex")
+    handler = runtime.tools.get("save_reviewed_candidate").handler
+    with pytest.raises(PermissionError, match="authorization"):
+        await handler(args_, context())
+    authorized = context(task_authorized=True)
+    with pytest.raises(PermissionError, match="accepted writer"):
+        await handler(args_, authorized)
+    await scheduler.review("parent", "writer", "accepted", "checked", "review")
+    assert await handler(args_, authorized) == {"candidate_id": "candidate"}
+    assert captured["content"] == handoff("writer")["deliverables"][0]["content"]
+    assert captured["path"] == "main.tex"
+    child = authorized.model_copy(update={"subtask_id": "child"})
+    with pytest.raises(PermissionError, match="Only the main"):
+        await handler(args_, child)
+
+
+@pytest.mark.asyncio
+async def test_long_accepted_sources_are_projected_and_available_by_paged_tool():
+    _, executor, scheduler, _ = setup()
+    value = handoff("writer")
+    value["deliverables"][0]["content"] = "long candidate " * 500
+    await scheduler.repository.create({"id": "writer", "parent_run_id": "parent", "status": "completed",
+        "checkpoint_ns": "writer", "output_dir": "/tasks/parent/writer/output", "payload": {"role": "writer"},
+        "result": {"handoff": value, "review": {"status": "accepted"}}})
+    dispatched = await executor.run(args("experimenter", source_subtask_ids=["writer"]), context())
+    projected = scheduler.repository.rows[dispatched["subagent"]["id"]]["payload"]["source_handoffs"][0]
+    assert projected["deliverables"][0]["content"] == ""
+    assert projected["deliverables"][0]["total_chars"] == len(value["deliverables"][0]["content"])
+    assert projected["deliverables"][0]["read_with"] == "read_subagent_output"
+    assert "read_subagent_output" in scheduler.repository.rows[dispatched["subagent"]["id"]]["payload"]["allowed_tools"]

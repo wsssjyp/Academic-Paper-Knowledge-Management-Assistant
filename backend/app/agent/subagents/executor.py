@@ -61,6 +61,7 @@ class SubagentExecutor:
         if args.allowed_tools:
             allowed &= set(args.allowed_tools)
         allowed.add("read_subagent_skill")
+        allowed.add("read_subagent_output")
         rows = await self.scheduler.list(context.run_id)
         accepted = {row["id"]: row for row in accepted_children(rows)}
         if any(identifier not in accepted for identifier in args.source_subtask_ids):
@@ -80,7 +81,14 @@ class SubagentExecutor:
                 "acceptance_criteria": args.acceptance_criteria, "skill_pins": pins,
                 "allowed_tools": sorted(allowed), "may_mutate": "file_write" in allowed,
                 "input_evidence": evidence, "source_subtask_ids": args.source_subtask_ids,
-                "source_handoffs": [source.get("result", {}).get("handoff", {}) for source in sources],
+                "source_handoffs": [{"subtask_id": source["id"],
+                    **{key: value for key, value in source.get("result", {}).get("handoff", {}).items() if key != "deliverables"},
+                    "deliverables": [{**{key: value for key, value in item.items() if key != "content"},
+                        "content": item.get("content", "") if len(item.get("content", "")) <= 2000 else "",
+                        "read_with": "read_subagent_output", "deliverable_index": index,
+                        "total_chars": len(item.get("content", ""))}
+                        for index, item in enumerate(source.get("result", {}).get("handoff", {}).get("deliverables", []))]}
+                    for source in sources],
                 "research_options": {**context.research_options, "allow_external_search": False},
                 "authorization": {"task_authorized": context.task_authorized,
                     "task_type": context.task_type, "target_path": context.target_path},
@@ -181,6 +189,7 @@ class SubagentExecutor:
                 "output_dir": record["output_dir"], "task_authorized": authorized,
                 "subtask_lease_token": record["lease_token"], "specialist_role": role,
                 "skill_pins": pins, "input_evidence": payload.get("input_evidence", []),
+                "source_subtask_ids": payload.get("source_subtask_ids", []),
                 "skill_versions": payload.get("skill_versions", []),
                 "instruction_version": payload.get("instruction_version"), "shared_write_authorized": False},
             research_options=payload.get("research_options"))
@@ -261,6 +270,22 @@ class ReviewArgs(BaseModel):
     reason: str = Field(min_length=1, max_length=4000)
 
 
+class OutputReadArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    subtask_id: str = Field(min_length=1, max_length=100)
+    deliverable_index: int = Field(default=0, ge=0, le=29)
+    offset: int = Field(default=0, ge=0)
+    limit: int = Field(default=3000, ge=1, le=6000)
+
+
+class CandidateSaveArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    subtask_id: str = Field(min_length=1, max_length=100)
+    deliverable_index: int = Field(default=0, ge=0, le=29)
+    path: str = Field(min_length=1, max_length=300)
+    source_ids: list[str] = Field(default_factory=list, max_length=200)
+
+
 def register_subagent_tool(
     registry: ToolRegistry,
     executor: SubagentExecutor,
@@ -298,6 +323,59 @@ def register_subagent_tool(
     registry.register(ToolSpec(name="plan_research_task", description="Record the goal, task_kind and required specialist roles before dispatch. conversation/execution need no professional work; research/writing/experiment/mixed require their roles.",
         args_schema=TaskPlan, handler=plan, read_only=True, tags=("subagent",)))
     if executor.scheduler is not None:
+        async def output_row(identifier, context):
+            parent_id = context.root_run_id or context.run_id
+            rows = await executor.scheduler.list(parent_id)
+            row = next((item for item in rows if item["id"] == identifier), None)
+            if row is None:
+                raise LookupError("Subtask is outside this Run")
+            if context.subtask_id and (identifier not in context.source_subtask_ids or row not in accepted_children(rows)):
+                raise PermissionError("Children may read only parent-assigned accepted outputs")
+            if row["status"] != "completed":
+                raise ValueError("Subtask has no completed output")
+            return row
+
+        def deliverable(row, index):
+            items = row.get("result", {}).get("handoff", {}).get("deliverables", [])
+            if index >= len(items):
+                raise LookupError("Deliverable does not exist")
+            return items[index]
+
+        async def read_output(args, context):
+            row = await output_row(args.subtask_id, context)
+            item = deliverable(row, args.deliverable_index)
+            content = item.get("content", "")
+            end = min(len(content), args.offset + args.limit)
+            return {"subtask_id": args.subtask_id, "deliverable_index": args.deliverable_index,
+                "title": item.get("title"), "kind": item.get("kind"), "content": content[args.offset:end],
+                "offset": args.offset, "next_offset": end if end < len(content) else None,
+                "total_chars": len(content), "reference_data": True}
+
+        registry.register(ToolSpec(name="read_subagent_output", description="Read a bounded page of a completed deliverable. Main Agent may inspect pending reviews; children may read only assigned accepted source_subtask_ids.",
+            args_schema=OutputReadArgs, handler=read_output, read_only=True, idempotent=True))
+
+        async def save_candidate(args, context):
+            if context.subtask_id or context.read_only_scope:
+                raise PermissionError("Only the main Agent integrates reviewed candidates")
+            if not context.task_authorized or not context.project_id:
+                raise PermissionError("Workspace authorization is required to save a candidate")
+            row = await output_row(args.subtask_id, context)
+            if row.get("role") != "writer" or row.get("review", {}).get("status") != "accepted":
+                raise PermissionError("Candidate requires an accepted writer handoff")
+            item = deliverable(row, args.deliverable_index)
+            if item.get("kind") != "candidate" or not item.get("content"):
+                raise ValueError("Only full candidate content can be saved, not a raw patch")
+            spec = registry.get("workspace_write_candidate")
+            if spec is None:
+                raise RuntimeError("Workspace candidate tool is unavailable")
+            payload = spec.args_schema.model_validate({"path": args.path, "content": item["content"],
+                "source_ids": args.source_ids, "missing_facts": row["result"]["handoff"].get("gaps", [])})
+            return await spec.handler(payload, context)
+
+        registry.register(ToolSpec(name="save_reviewed_candidate", description="Save an accepted writer's full candidate by subtask ID/index into the authorized target file. Does not accept formal text; no copying content through the model.",
+            args_schema=CandidateSaveArgs, handler=save_candidate, read_only=False, timeout_seconds=60,
+            tags=("workspace",), retryable=False))
+
         async def query(args, context):
             rows = await executor.scheduler.list(context.run_id)
             return {"subtasks": [row for row in rows if not args.subtask_id or row["id"] == args.subtask_id]}

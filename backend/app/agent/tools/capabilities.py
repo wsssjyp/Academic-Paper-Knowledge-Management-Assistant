@@ -39,6 +39,7 @@ class ToolContext(BaseModel):
     input_evidence: list[dict[str, Any]] = []
     collaboration_policy: str | None = None
     delegable_tools: list[str] = []
+    source_subtask_ids: list[str] = []
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]

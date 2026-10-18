@@ -85,6 +85,17 @@ class ControlState(TypedDict, total=False):
     research_options: dict[str, Any]
     structured_research: bool
     max_time_ms: int
+    collaboration_policy: str
+    collaboration_plan: dict[str, Any]
+    collaboration_corrections: int
+    specialist_role: str
+    skill_pins: list[dict[str, Any]]
+    input_evidence: list[dict[str, Any]]
+    source_subtask_ids: list[str]
+    subtask_id: str
+    task_group_id: str
+    output_dir: str
+    subtask_lease_token: str
 
 
 class TodoItem(TypedDict, total=False):
