@@ -142,6 +142,7 @@ export const api = {
     ),
   listThreads: (archived = false) => request<Thread[]>(`/threads${archived ? "?archived=true" : ""}`),
   updateThread: (id: string, updates: { title?: string; archived?: boolean }) => request<Thread>(`/threads/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(updates) }),
+  deleteThread: (id: string) => request<void>(`/threads/${encodeURIComponent(id)}`, { method: "DELETE" }),
   createThread: (title: string, projectId?: string) =>
     request<Thread>("/threads", {
       method: "POST",

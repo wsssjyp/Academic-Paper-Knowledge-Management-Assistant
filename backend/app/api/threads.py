@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user
@@ -24,6 +24,17 @@ from app.schemas import (
 )
 
 router = APIRouter(prefix="/api/v2/threads", tags=["threads"])
+
+
+@router.delete("/{thread_id}", status_code=204)
+async def delete_thread(thread_id: str,
+                        session: AsyncSession = Depends(get_session),
+                        current_user: User = Depends(get_current_user)) -> Response:
+    try:
+        await conversation_repository.delete_thread(session, thread_id, user_id=current_user.id)
+    except ValueError as exc:
+        raise HTTPException(404 if str(exc) == "Thread not found" else 409, str(exc)) from exc
+    return Response(status_code=204)
 
 
 def _thread_dict(thread) -> dict:

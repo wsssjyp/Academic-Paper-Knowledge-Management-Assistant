@@ -575,6 +575,24 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     catch (cause) { handleError(cause, "更新会话失败"); }
   }
 
+  async function deleteThread() {
+    if (!currentThread?.archived_at || busy) return;
+    if (!window.confirm(`删除会话“${currentThread.title}”？删除后无法从会话列表恢复，项目材料、草稿和已生成的 PDF 会保留。${notesDirty ? "未保存的工作笔记修改将丢失。" : ""}`)) return;
+    const id = currentThread.id;
+    setBusy(true);
+    try {
+      await api.deleteThread(id);
+      if (threadIdRef.current === id) {
+        threadIdRef.current = null;
+        setThreadId(null); setMessages([]); setRun(null); setEvents([]);
+        setHistoricalEvents({}); setThreadState(null); setNotesDirty(false);
+        historyRequest.current++; stateRequest.current++;
+      }
+      await loadThreads(); setError(null);
+    } catch (cause) { handleError(cause, "删除会话失败"); }
+    finally { setBusy(false); }
+  }
+
   function toggleSelection(kind: "selected_paper_ids" | "selected_material_ids", id: string) {
     setResearchOptions((current) => ({ ...current, [kind]: current[kind].includes(id) ? current[kind].filter((item) => item !== id) : [...current[kind], id] }));
   }
@@ -646,7 +664,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     </aside>}
     <section className="flex min-w-0 flex-1 flex-col bg-white" aria-label="研究对话">
       <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-4 py-3"><div className="flex min-w-0 items-center gap-2"><button className="rounded border px-2 py-1 text-xs lg:hidden" onClick={() => { setLeftOpen(true); setRightOpen(false); }}>会话列表</button><div className="min-w-0">{embedded && <div className="mb-2 flex gap-2"><select aria-label="项目研究会话" className="max-w-40 rounded border p-1 text-xs" value={threadId ?? ""} onChange={(event) => selectThread(event.target.value)}><option value="">选择会话</option>{threads.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><button type="button" className="shrink-0 text-xs text-teal-800" onClick={() => void createThread()}>新建会话</button></div>}<h1 className="truncate font-semibold">{currentThread?.title === "Untitled thread" ? "新研究对话" : currentThread?.title ?? "研究对话"}</h1><p className="mt-0.5 truncate text-xs text-slate-400">{projects.find((project) => project.id === fixedProjectId)?.name ?? "选择项目，开始研究"}{readOnly ? " · 已归档，只读" : run && !isRunTerminal(run) ? " · 研究进行中" : ""}</p></div></div><div className="flex shrink-0 gap-2 text-xs">
-        {currentThread && <details className="relative"><summary className="cursor-pointer rounded border px-2 py-1">会话管理</summary><div className="absolute right-0 z-20 mt-2 w-36 rounded-lg border bg-white p-2 shadow-lg">{!readOnly && <button className="w-full rounded p-2 text-left hover:bg-slate-50" onClick={() => { const title = window.prompt("会话名称", currentThread.title); if (title?.trim()) void updateThread({ title: title.trim() }); }}>重命名</button>}<button className="w-full rounded p-2 text-left hover:bg-slate-50" disabled={!readOnly && (!!threadState?.active_run || !!threadState?.queue?.length)} onClick={() => void updateThread({ archived: !readOnly })}>{readOnly ? "恢复会话" : "归档会话"}</button></div></details>}
+        {currentThread && <details className="relative"><summary className="cursor-pointer rounded border px-2 py-1">会话管理</summary><div className="absolute right-0 z-20 mt-2 w-36 rounded-lg border bg-white p-2 shadow-lg">{!readOnly && <button className="w-full rounded p-2 text-left hover:bg-slate-50" onClick={() => { const title = window.prompt("会话名称", currentThread.title); if (title?.trim()) void updateThread({ title: title.trim() }); }}>重命名</button>}<button className="w-full rounded p-2 text-left hover:bg-slate-50" disabled={!readOnly && (!!threadState?.active_run || !!threadState?.queue?.length)} onClick={() => void updateThread({ archived: !readOnly })}>{readOnly ? "恢复会话" : "归档会话"}</button>{readOnly && <button type="button" disabled={busy} onClick={() => void deleteThread()} className="w-full rounded p-2 text-left text-rose-700 hover:bg-rose-50 disabled:opacity-50">删除会话</button>}</div></details>}
         <button aria-expanded={rightOpen} onClick={() => { if (rightOpen && notesDirty && !window.confirm("工作笔记尚未保存，是否收起面板？")) return; setRightOpen(!rightOpen); setLeftOpen(false); }} className="rounded border px-2 py-1">{rightOpen ? "收起资料" : "来源与材料"}</button>
       </div></header>
       <div ref={messageScrollRef} onScroll={(event) => { const viewport = event.currentTarget; followMessages.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80; }} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-8" aria-label="消息记录">

@@ -61,7 +61,8 @@ class ConversationRepository:
             raise ValueError("Project not found")
 
     async def get_thread_for_update(self, session: AsyncSession, thread_id: str) -> Thread | None:
-        result = await session.execute(select(Thread).where(Thread.id == thread_id).with_for_update().execution_options(populate_existing=True))
+        result = await session.execute(select(Thread).where(Thread.id == thread_id,
+            Thread.metadata_json["deleted_at"].astext.is_(None)).with_for_update().execution_options(populate_existing=True))
         return result.scalar_one_or_none()
 
     async def get_thread(
@@ -72,7 +73,7 @@ class ConversationRepository:
         user_id: str | None = None,
     ) -> Thread | None:
         thread = await session.get(Thread, thread_id)
-        if thread is None:
+        if thread is None or (getattr(thread, "metadata_json", None) or {}).get("deleted_at"):
             return None
         if user_id is not None and thread.user_id != user_id:
             return None
@@ -87,7 +88,8 @@ class ConversationRepository:
     ) -> list[Thread]:
         result = await session.execute(
             select(Thread)
-            .where(Thread.user_id == user_id, Thread.archived_at.is_not(None) if archived else Thread.archived_at.is_(None))
+            .where(Thread.user_id == user_id, Thread.metadata_json["deleted_at"].astext.is_(None),
+                   Thread.archived_at.is_not(None) if archived else Thread.archived_at.is_(None))
             .order_by(Thread.updated_at.desc())
         )
         return list(result.scalars().all())
@@ -112,6 +114,23 @@ class ConversationRepository:
         thread.updated_at = utcnow()
         await session.flush()
         return thread
+
+    async def delete_thread(self, session: AsyncSession, thread_id: str, *, user_id: str) -> None:
+        thread = await self.get_thread_for_update(session, thread_id)
+        if thread is None or thread.user_id != user_id:
+            raise ValueError("Thread not found")
+        if thread.archived_at is None:
+            raise ValueError("仅已归档会话可以删除")
+        runs = await self.list_runs(session, thread_id)
+        if thread.active_run_id or any(run.status not in {"completed", "failed", "cancelled"}
+                or (run.status == "completed" and run.delivery_status != "delivered") for run in runs):
+            raise ValueError("会话仍有未结束或未交付的任务，暂时无法删除")
+        # A tombstone hides all conversation APIs without cascading through Runs
+        # and deleting project compilation receipts, PDFs or workspace records.
+        now = utcnow()
+        thread.metadata_json = {**thread.metadata_json, "deleted_at": now.isoformat()}
+        thread.updated_at = now
+        await session.flush()
 
     async def add_message(
         self,
