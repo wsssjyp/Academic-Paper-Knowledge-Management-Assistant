@@ -1,13 +1,14 @@
 """Transactional operation and approval records for the internal MCP service."""
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from uuid import uuid4
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.orm import ToolOperation, ToolApproval, Run, Thread
 from app.agent.state.lifecycle import lock_run, transition_run
 from app.agent.state.definitions import RunEvent, RunTransitionConflict
-from app.mcp_tools.contracts import CONTRACT_VERSION, ToolFailure
+from app.mcp_tools.contracts import CONTRACTS, CONTRACT_VERSION, ToolFailure
 from app.mcp_tools.security import argument_hash, operation_id
 
 async def require_run(session: AsyncSession, root_id: str, *, lock: bool = False, active: bool = True) -> Run:
@@ -47,6 +48,7 @@ async def ensure_operation(session: AsyncSession, run: Run, execution_id: str,
 async def prepare_approval(root_id: str, execution_id: str, call_id: str,
                            tool_name: str, arguments: dict[str, Any]) -> None:
     from app.db import session_scope
+    arguments = CONTRACTS[tool_name].args.model_validate(arguments).model_dump()
     async with session_scope() as session:
         run = await require_run(session, root_id, lock=True)
         operation = await ensure_operation(session, run, execution_id, call_id, tool_name, arguments)
@@ -92,3 +94,24 @@ async def check_approval(session: AsyncSession, operation: ToolOperation) -> Non
         raise ToolFailure("approval_required", "Bound user approval is required")
     if approval.expires_at <= datetime.now(timezone.utc):
         raise ToolFailure("approval_expired", "Approve this operation again")
+
+
+async def claim_write(session: AsyncSession, operation: ToolOperation) -> str:
+    """Caller holds the operation row lock; commit this claim BEFORE any side effect.
+
+    executing/unknown are never reclaimed on a timeout or service restart.
+    Approval alone is not an execution lease and does not permit a second attempt.
+    """
+    if operation.status != "pending":
+        raise ToolFailure("unknown_result", "Write is already claimed or needs reconciliation")
+    await check_approval(session, operation)
+    attempt = str(uuid4())
+    operation.status = "executing"
+    operation.attempt_id = attempt
+    operation.started_at = datetime.now(timezone.utc)
+    return attempt
+
+
+def require_write_owner(operation: ToolOperation | None, attempt: str) -> None:
+    if operation is None or operation.status != "executing" or operation.attempt_id != attempt:
+        raise ToolFailure("unknown_result", "Write execution ownership changed; reconcile the operation")

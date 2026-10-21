@@ -117,10 +117,9 @@ class MCPClientManager:
                     record = await self.query_operation(context)
                     if record["status"] == "succeeded":
                         return contract.result.model_validate(record["result"]).model_dump(mode="json")
-                    if record["status"] == "failed" and record.get("error") in {"timeout", "service_unavailable"}:
-                        pass
-                    elif record["status"] not in {"pending", "not_started"}:
-                        raise MCPUnavailable("unknown_result", "Write outcome needs reconciliation")
+                    # Even pending/404 may race with an in-flight request. Only a
+                    # persisted successful outcome permits automatic recovery.
+                    raise MCPUnavailable("unknown_result", "Write outcome needs reconciliation")
                 except Exception:
                     raise MCPUnavailable("unknown_result", "Write outcome needs reconciliation before retry") from None
             if attempt == 0:

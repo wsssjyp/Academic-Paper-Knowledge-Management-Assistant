@@ -23,7 +23,9 @@ from app.mcp_tools.contracts import CONTRACTS, CONTRACT_VERSION, ToolFailure
 from app.mcp_tools.security import verify_token, operation_id, secret
 from app.models.orm import PaperRelation, ToolOperation
 from app.repositories.paper import paper_repository
-from app.repositories.tool_operations import require_run, ensure_operation, check_approval
+from app.repositories.tool_operations import (
+    require_run, ensure_operation, claim_write, require_write_owner,
+)
 
 logger = logging.getLogger(__name__)
 HANDLERS = {
@@ -60,6 +62,10 @@ async def record_failure(name: str, arguments: dict[str, Any], claims: dict[str,
     """Persist known rolled-back failures without overwriting committed outcomes."""
     try:
         contract = CONTRACTS[name]
+        # Write failures are finalized only by the owner of the durable claim.
+        # A duplicate request must never overwrite another request's outcome.
+        if not contract.read_only:
+            return
         args = contract.args.model_validate(arguments).model_dump()
         async with session_scope() as session:
             run = await require_run(session, str(claims.get("run_id", "")))
@@ -108,40 +114,81 @@ async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, A
             return checked_output(name, operation.result or {}, identifier)
         if operation.status == "rejected":
             raise ToolFailure("approval_required", "Operation was rejected")
-        if not contract.read_only:
-            await check_approval(session, operation)
         context = ToolContext(run_id=root_id, user_id=run.user_id, thread_id=run.thread_id)
-        if name == "project_material_read":
-            from app.workspaces.material_reader import read_selected_material
-            output = await asyncio.wait_for(read_selected_material(session, run, args), contract.timeout)
-        elif contract.read_only:
-            output = await asyncio.wait_for(HANDLERS[name](args, context), contract.timeout)
+        if not contract.read_only:
+            # session_scope must commit ownership before business execution starts.
+            attempt = await claim_write(session, operation)
         else:
-            from sqlalchemy.exc import IntegrityError
-            from sqlalchemy import select
-            params = {k: v for k, v in normalized.items() if k != "reason"}
-            try:
-                async with session.begin_nested():
-                    relation = await paper_repository.create_relation(session, **params,
-                        metadata={"reason": normalized.get("reason", ""), "created_by": run.user_id})
-            except IntegrityError:
-                relation = await session.scalar(select(PaperRelation).where(
-                    PaperRelation.relation_type == params["relation_type"],
-                    PaperRelation.source_type == params["source_type"],
-                    PaperRelation.source_id == params["source_id"][:200],
-                    PaperRelation.target_type == params["target_type"],
-                    PaperRelation.target_id == params["target_id"][:200]))
-                if relation is None:
-                    raise ToolFailure("business_conflict", "Relation could not be resolved") from None
-            output = {"relation": {"id": relation.id, "type": relation.relation_type,
-                       "source_type": relation.source_type, "source_id": relation.source_id,
-                       "target_type": relation.target_type, "target_id": relation.target_id}, "evidence": []}
-        output = checked_output(name, output, identifier)
-        operation.status = "succeeded"
-        operation.result = output
-        operation.business_result_id = str(output.get("relation", {}).get("id", "")) or None
-        operation.finished_at = datetime.now(timezone.utc)
+            if name == "project_material_read":
+                from app.workspaces.material_reader import read_selected_material
+                output = await asyncio.wait_for(read_selected_material(session, run, args), contract.timeout)
+            else:
+                output = await asyncio.wait_for(HANDLERS[name](args, context), contract.timeout)
+            output = checked_output(name, output, identifier)
+            operation.status = "succeeded"
+            operation.result = output
+            operation.finished_at = datetime.now(timezone.utc)
+            return output
+    return await execute_claimed_write(name, normalized, identifier, attempt, context)
+
+
+async def write_business(session, name: str, arguments: dict[str, Any], context: ToolContext) -> dict[str, Any]:
+    """Only invoked after durable execution ownership has been committed."""
+    if name != "paper_relation_create":
+        raise ToolFailure("unknown_tool", "Write handler is not registered")
+    from sqlalchemy.exc import IntegrityError
+    from sqlalchemy import select
+    params = {k: v for k, v in arguments.items() if k != "reason"}
+    try:
+        async with session.begin_nested():
+            relation = await paper_repository.create_relation(session, **params,
+                metadata={"reason": arguments.get("reason", ""), "created_by": context.user_id})
+    except IntegrityError:
+        relation = await session.scalar(select(PaperRelation).where(
+            PaperRelation.relation_type == params["relation_type"],
+            PaperRelation.source_type == params["source_type"],
+            PaperRelation.source_id == params["source_id"][:200],
+            PaperRelation.target_type == params["target_type"],
+            PaperRelation.target_id == params["target_id"][:200]))
+        if relation is None:
+            raise ToolFailure("business_conflict", "Relation could not be resolved") from None
+    return {"relation": {"id": relation.id, "type": relation.relation_type,
+            "source_type": relation.source_type, "source_id": relation.source_id,
+            "target_type": relation.target_type, "target_id": relation.target_id}, "evidence": []}
+
+
+async def execute_claimed_write(name: str, arguments: dict[str, Any], identifier: str,
+                                attempt: str, context: ToolContext) -> dict[str, Any]:
+    try:
+        async with session_scope() as session:
+            await session.execute(text("SELECT set_config('statement_timeout', :timeout, true)"),
+                                  {"timeout": str(int(CONTRACTS[name].timeout * 1000))})
+            # Preserve the global Run -> operation lock order, including cancellation.
+            run = await require_run(session, context.run_id, lock=True)
+            if run.status != "running":
+                raise ToolFailure("inactive_run", "Execution is no longer active")
+            operation = await session.get(ToolOperation, identifier, with_for_update=True)
+            require_write_owner(operation, attempt)
+            output = checked_output(name, await write_business(session, name, arguments, context), identifier)
+            operation.status = "succeeded"
+            operation.result = output
+            operation.business_result_id = str(output.get("relation", {}).get("id", "")) or None
+            operation.finished_at = datetime.now(timezone.utc)
         return output
+    except BaseException:
+        # Includes cancellation. Hard process death leaves executing persisted;
+        # both executing and unknown reject all automatic replay, without leases.
+        try:
+            async with session_scope() as session:
+                await require_run(session, context.run_id, lock=True, active=False)
+                operation = await session.get(ToolOperation, identifier, with_for_update=True)
+                if operation and operation.status == "executing" and operation.attempt_id == attempt:
+                    operation.status = "unknown"
+                    operation.error = "unknown_result"
+                    operation.finished_at = datetime.now(timezone.utc)
+        except BaseException:
+            logger.warning("Write outcome needs reconciliation operation=%s", identifier)
+        raise
 
 def create_app() -> FastAPI:
     server = Server("paper-assistant-tools", version=CONTRACT_VERSION)

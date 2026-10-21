@@ -11,7 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agent.state.definitions import (GRAPH_VERSION, RunEvent, RunTransitionFacts,
-                                        RunTransitionConflict, resolve_run_transition)
+                                        RunTransitionConflict, resolve_run_transition,
+                                        UNCERTAIN_TOOL_OPERATION_STATUSES)
 from app.models.orm import Run, Thread, ToolOperation, ToolApproval, utcnow
 from app.models.workspace import WorkspaceTaskAuthorization
 from app.repositories.events import event_repository
@@ -114,7 +115,7 @@ async def transition_run(session: AsyncSession, run_id: str, event: RunEvent | s
         queue_first=first == run.id, queue_unblocked=blocker is None,
         checkpoint_matches=checkpoint_matches, interrupt_matches=interrupt_matches,
         approvals_resolved=approvals_resolved,
-        unknown_operations=(bool((run.input_json or {}).get("task_type") or (run.state_json or {}).get("workspace_task_scope")) and observation is None) or any(op.status in {"started", "unknown", "running", "uncertain"} for op in operations)
+        unknown_operations=(bool((run.input_json or {}).get("task_type") or (run.state_json or {}).get("workspace_task_scope")) and observation is None) or any(op.status in UNCERTAIN_TOOL_OPERATION_STATUSES for op in operations)
             or bool(observation and any(status in {"started", "unknown"}
                                        for status in observation.sandbox_operation_statuses)),
         initial_input_committed=observation is None or bool(run.checkpoint_id or observation.run_id == run.id),

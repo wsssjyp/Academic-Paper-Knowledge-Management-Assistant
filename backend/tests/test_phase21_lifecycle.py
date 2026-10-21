@@ -88,6 +88,20 @@ def authority(monkeypatch, *, status="queued", active=None, first="r", blocker=N
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("status,event", [
+    ("queued", RunEvent.CLAIM), ("running", RunEvent.CONTINUE),
+    ("running", RunEvent.COMPLETE), ("running", RunEvent.REQUEUE),
+])
+async def test_durable_write_claim_blocks_run_recovery(monkeypatch, status, event):
+    session, _, run, audit = authority(monkeypatch, status=status, active="r",
+        operations=[SimpleNamespace(status="executing")])
+    with pytest.raises(RunTransitionConflict):
+        await lifecycle.transition_run(session, "r", event, user_id="u")
+    assert run.status == status
+    audit.assert_not_called()
+
+
+@pytest.mark.asyncio
 async def test_claim_writes_binding_revision_and_audit_in_same_session(monkeypatch):
     session, thread, run, audit = authority(monkeypatch)
     result = await lifecycle.transition_run(session, "r", RunEvent.CLAIM, user_id="u")

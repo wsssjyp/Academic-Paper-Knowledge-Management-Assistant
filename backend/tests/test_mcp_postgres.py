@@ -90,10 +90,14 @@ async def approve(scope, call="c"):
 
 async def test_concurrent_write_replay_and_parameter_binding(database):
     await approve(database)
-    async with asyncio.TaskGroup() as group:
-        tasks = [group.create_task(server.execute_tool("paper_relation_create", ARGS, CLAIMS, meta()))
-                 for _ in range(4)]
-    outputs = [task.result() for task in tasks]
+    results = await asyncio.gather(*(server.execute_tool("paper_relation_create", ARGS, CLAIMS, meta())
+                                    for _ in range(4)), return_exceptions=True)
+    # Requests racing the committed claim may observe executing instead of waiting
+    # for a result. Neither response permits a second business invocation.
+    outputs = [result for result in results if isinstance(result, dict)]
+    assert outputs
+    assert all(isinstance(result, dict) or
+               isinstance(result, ToolFailure) and result.code == "unknown_result" for result in results)
     assert len({output["relation"]["id"] for output in outputs}) == 1
     async with database() as session:
         assert await session.scalar(select(func.count()).select_from(PaperRelation)) == 1
@@ -134,7 +138,8 @@ async def test_rejection_expiration_and_atomic_rollback(database, monkeypatch):
         await server.execute_tool("paper_relation_create", ARGS, CLAIMS, meta("c3"))
     async with database() as session:
         assert await session.scalar(select(func.count()).select_from(PaperRelation)) == 0
-        assert (await session.get(ToolOperation, meta("c3")["operation_id"])).status == "pending"
+        operation = await session.get(ToolOperation, meta("c3")["operation_id"])
+        assert operation.status == "unknown" and operation.attempt_id
 
 async def test_cutover_persists_and_blocks_old_execution(database, monkeypatch):
     from app.config import settings
