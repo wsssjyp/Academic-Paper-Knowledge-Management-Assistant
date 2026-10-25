@@ -288,7 +288,9 @@ class WorkspaceSkillService:
 
     async def bindings(self, user_id: str, project_id: str) -> list[dict[str, Any]]:
         from app.workspaces.service import workspace_service
-        await workspace_service.snapshot(user_id, project_id)
+        # Listing skill metadata must not prepare a sandbox or validate unrelated
+        # project materials before a task has selected its actual input scope.
+        await workspace_service.validate_run(user_id, project_id)
         async with session_scope() as session:
             result = (await session.execute(select(ProjectSkillBinding).where(ProjectSkillBinding.project_id == project_id, ProjectSkillBinding.user_id == user_id))).scalars().all()
             return [{"name": value.name, "skill_id": value.skill_id, "history": value.history, "pending_operation_id": value.pending_operation_id} for value in result]

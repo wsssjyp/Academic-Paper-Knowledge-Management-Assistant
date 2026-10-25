@@ -113,6 +113,48 @@ async def test_deterministic_draft_preview_is_owned_and_revision_pinned(context)
 
 
 @pytest.mark.asyncio
+async def test_draft_compile_skips_unselected_broken_project_materials(context):
+    from app.models.workspace import WorkspaceMaterial
+    context.session.scalar.return_value = SimpleNamespace(revision=3, base_version_id='v',
+        files={'template.tex': 'Pinned'}, assets={})
+    async def scalars(query):
+        if query.column_descriptions[0]['entity'] is WorkspaceMaterial:
+            params = query.compile().params
+            if params.get('id_1') == []:
+                return []
+            return [SimpleNamespace(id='missing', filename='unselected.pdf', sha256='a' * 64)]
+        return []
+    context.session.scalars.side_effect = scalars
+    result = await context.service.snapshot('owner', 'p', draft_revision=3)
+    assert (Path(result['formal_dir']) / 'template.tex').read_text() == 'Pinned'
+
+
+@pytest.mark.asyncio
+async def test_compile_authorization_does_not_implicitly_select_all_paper_sources(context, monkeypatch):
+    from app.models.orm import Run
+    from app.models.workspace import WorkspaceTaskAuthorization, WorkspaceSource
+    from unittest.mock import Mock
+    monkeypatch.setattr(module.settings, 'sandbox_user_enabled', False)
+    run = SimpleNamespace(user_id='owner', input_json={'project_id': 'p', 'draft_revision': 3, 'draft_base_version_id': 'v'})
+    draft = SimpleNamespace(id='d3', revision=3, base_version_id='v', main_file='template.tex',
+        files={'template.tex': 'Pinned'}, assets={})
+    context.session.get.side_effect = lambda model, key: run if model is Run else None
+    context.session.scalar.return_value = draft
+    async def scoped_sources(query):
+        if query.column_descriptions[0]['entity'] is WorkspaceSource:
+            assert query.compile().params.get('id_1') == [], 'Compilation must not select unrelated project papers'
+        return []
+    context.session.scalars.side_effect = scoped_sources
+    context.session.add = Mock()
+    context.session.flush = AsyncMock()
+    context.service.sources_valid = AsyncMock()
+    context.service.log = AsyncMock()
+    result = await context.service.create_task_authorization('owner', 'p', 'r', 'compile', target_path='template.tex')
+    assert result['scope']['source_ids'] == []
+    assert result['scope']['input_manifest'] == []
+
+
+@pytest.mark.asyncio
 async def test_deterministic_compiler_prepares_its_selected_draft(monkeypatch):
     from app.workspaces import compilation
     from app.agent.sandbox import sandbox_manager

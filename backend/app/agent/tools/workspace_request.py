@@ -4,7 +4,9 @@ from __future__ import annotations
 from typing import Literal
 
 from langgraph.types import interrupt
+from langgraph.errors import GraphBubbleUp
 from pydantic import BaseModel, Field
+from fastapi import HTTPException
 
 from app.config import settings
 from app.agent.tools.capabilities import ToolContext, ToolRegistry, ToolSpec
@@ -41,6 +43,7 @@ async def request_workspace_task(args: WorkspaceTaskArgs, context: ToolContext) 
     safe_path(args.target_path, formal=True)
     from app.db import session_scope
     from app.repositories.conversation import conversation_repository
+    from app.models.workspace import WorkspaceTaskAuthorization
     scope = {"task_type": args.task_type, "target_path": args.target_path,
         "target_range": args.target_range, "attachment_ids": args.attachment_ids}
     if settings.sandbox_user_enabled:
@@ -55,14 +58,50 @@ async def request_workspace_task(args: WorkspaceTaskArgs, context: ToolContext) 
             raise PermissionError("Workspace project does not match the Run")
         previous = (run.state_json or {}).get("workspace_task_scope")
         if previous is not None and previous != scope:
-            raise ValueError("Workspace task scope is immutable; reject it and start a new request")
+            authorization = await session.get(WorkspaceTaskAuthorization, context.run_id)
+            if authorization is not None:
+                raise ValueError("Workspace task scope is immutable; reject it and start a new request")
+            # No durable authorization means preparation never granted execution.
+            # Recover an orphan marker; never mutate a real approval binding.
+            history = list((run.state_json or {}).get('workspace_scope_history', []))
+            history.append({'scope': previous, 'reason': 'preparation_without_authorization'})
+            run.state_json = {**(run.state_json or {}), 'workspace_scope_history': history[-20:]}
         await conversation_repository.update_run(session, context.run_id,
             state={**(run.state_json or {}), "workspace_task_scope": scope})
     from app.agent.middleware.workspace import WorkspaceTaskMiddleware
     state = {"thread_data": {"user_id": context.user_id, "thread_id": context.thread_id},
         "control": {"run_id": context.run_id, "project_id": context.project_id,
             "read_only_scope": False, **scope}}
-    updates = await WorkspaceTaskMiddleware().before_agent(state)
+    try:
+        if args.task_type == 'compile':
+            from app.workspaces.draft_memory import load_draft
+            async with session_scope() as session:
+                draft = await load_draft(session, context.user_id, context.project_id,
+                    run.input_json.get('draft_revision'))
+            if args.target_path not in draft['files'] or not args.target_path.lower().endswith('.tex'):
+                raise HTTPException(422, f'Compile target is not a .tex file in the pinned draft: {args.target_path}')
+        updates = await WorkspaceTaskMiddleware().before_agent(state)
+    except GraphBubbleUp:
+        raise
+    except Exception as exc:
+        # On a failed preflight, clear only the uncommitted marker and preserve
+        # audit history, so another request cannot inherit a phantom approval.
+        async with session_scope() as session:
+            run = await conversation_repository.get_run_for_update(session, context.run_id)
+            if run is not None and run.user_id == context.user_id:
+                authorization = await session.get(WorkspaceTaskAuthorization, context.run_id)
+                if authorization is None and (run.state_json or {}).get('workspace_task_scope') == scope:
+                    saved = dict(run.state_json or {})
+                    saved.pop('workspace_task_scope', None)
+                    history = list(saved.get('workspace_scope_history', []))
+                    history.append({'scope': scope, 'reason': 'preparation_failed', 'error_type': type(exc).__name__})
+                    await conversation_repository.update_run(session, context.run_id,
+                        state={**saved, 'workspace_scope_history': history[-20:]})
+        if isinstance(exc, HTTPException):
+            from app.schemas import FinalAnswer
+            return {'status': 'preparation_failed', 'runtime_updates': {'final_answer': FinalAnswer(
+                summary=f'工作区任务准备失败（{exc.status_code}）：{exc.detail}。请处理所选输入后重新发起请求。').model_dump()}}
+        raise
     return {"status": "authorized" if updates.get("control", {}).get("task_authorized") else "rejected",
         "runtime_updates": updates}
 

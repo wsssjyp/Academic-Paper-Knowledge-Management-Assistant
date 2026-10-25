@@ -394,7 +394,8 @@ class WorkspaceService:
                 version = await session.get(WorkspaceVersion, project.current_version_id)
                 if target_range["end_line"] > len(draft.files.get(target_path, "").splitlines()):
                     raise HTTPException(422, "Target range exceeds existing file")
-            scope["source_ids"] = list(await session.scalars(select(WorkspaceSource.id).where(WorkspaceSource.project_id == project_id)))
+            scope["source_ids"] = [] if task_type == 'compile' else list(await session.scalars(
+                select(WorkspaceSource.id).where(WorkspaceSource.project_id == project_id)))
             inputs = checked_dir(project_dir(user_id, project_id) / "inputs")
             task_inputs = checked_dir(project_dir(user_id, project_id) / "tasks" / run_id / "inputs")
             scope["input_manifest"] = []
@@ -543,17 +544,19 @@ class WorkspaceService:
             source_query = select(WorkspaceSource).where(WorkspaceSource.project_id == project_id)
             if run_id:
                 source_query = source_query.where(WorkspaceSource.id.in_(auth.scope.get("source_ids", [])))
+            elif draft_revision is not None:
+                source_query = source_query.where(WorkspaceSource.id.in_([]))
             sources = list(await session.scalars(source_query))
             inputs = checked_dir(base / "inputs")
             material_query = select(WorkspaceMaterial).where(WorkspaceMaterial.project_id == project_id)
-            if run_id:
+            if run_id or draft_revision is not None:
                 material_query = material_query.where(WorkspaceMaterial.id.in_([]))
             materials = await session.scalars(material_query)
             for material in materials:
                 path = inputs / (material.id + Path(material.filename).suffix.lower())
                 if path.is_symlink() or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != material.sha256:
                     raise HTTPException(409, "Material integrity failure")
-            for source in ([] if run_id else sources):
+            for source in ([] if run_id or draft_revision is not None else sources):
                 filename = source.metadata_json.get("input_filename")
                 if filename:
                     path = inputs / safe_path(filename)
