@@ -18,7 +18,7 @@ import time
 from uuid import uuid4
 
 from sqlalchemy import select, text
-from app.db import lease_engine, session_factory
+from app.db import lease_engine, session_factory, await_db_cleanup
 from app.models.sandbox import UserSandbox
 from .backend import OpenSandboxBackend
 from .manager import SandboxManager, SandboxProxy, SandboxUnavailable, _task
@@ -169,7 +169,7 @@ class PersistentSandboxManager(SandboxManager):
                 yield
             finally:
                 _held.reset(held_token)
-                await asyncio.shield(connection.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key(user_id)}))
+                await await_db_cleanup(connection.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key(user_id)}))
 
     @asynccontextmanager
     async def command_lock(self, user_id):
@@ -179,7 +179,7 @@ class PersistentSandboxManager(SandboxManager):
             try:
                 yield
             finally:
-                await asyncio.shield(connection.execute(text("SELECT pg_advisory_unlock(hashtextextended(:key, 0))"), {"key": key}))
+                await await_db_cleanup(connection.execute(text("SELECT pg_advisory_unlock(hashtextextended(:key, 0))"), {"key": key}))
 
     async def _persist(self, registry):
         async with session_factory() as session:
@@ -206,9 +206,9 @@ class PersistentSandboxManager(SandboxManager):
                     yield registry
                 finally:
                     # Reservations and unknown states survive unsuccessful RPCs.
-                    await asyncio.shield(self._persist(registry))
+                    await await_db_cleanup(self._persist(registry))
             finally:
-                await asyncio.shield(connection.execute(text("SELECT pg_advisory_unlock(hashtextextended('sandbox:user-capacity', 0))")))
+                await await_db_cleanup(connection.execute(text("SELECT pg_advisory_unlock(hashtextextended('sandbox:user-capacity', 0))")))
 
     @staticmethod
     def _fence(entry, state):

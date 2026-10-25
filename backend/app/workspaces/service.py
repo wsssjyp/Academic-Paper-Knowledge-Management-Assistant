@@ -2,7 +2,6 @@
 from __future__ import annotations
 import hashlib
 import os
-import asyncio
 from pathlib import Path, PurePosixPath
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
@@ -11,7 +10,7 @@ from typing import Any
 from fastapi import HTTPException
 from sqlalchemy import select, text
 from app.config import settings
-from app.db import session_factory, session_scope, lease_session_factory
+from app.db import session_factory, session_scope, lease_session_factory, await_db_cleanup
 from app.models.orm import Run, Paper, Upload, new_id, utcnow
 from app.models.workspace import (WorkspaceProject, WorkspaceVersion, WorkspaceMaterial,
     WorkspaceSource, WorkspaceCandidate, WorkspaceTaskAuthorization, WorkspaceOperation)
@@ -36,7 +35,7 @@ async def user_execution_lock(user_id: str):
             yield
         finally:
             _held.reset(token)
-            await asyncio.shield(session.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key(user_id)}))
+            await await_db_cleanup(session.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key(user_id)}))
 
 async def transaction_lock(session, user_id):
     if user_id not in _held.get():

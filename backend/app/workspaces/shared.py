@@ -1,7 +1,6 @@
 """User-owned persistent files, guarded by the execution lock and content CAS."""
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import os
 import uuid
@@ -12,7 +11,7 @@ from fastapi import HTTPException
 from sqlalchemy import text
 
 from app.config import settings
-from app.db import lease_session_factory
+from app.db import lease_session_factory, await_db_cleanup
 from app.workspaces.service import lock_key, safe_path
 
 
@@ -39,7 +38,7 @@ async def manual_write(user_id: str):
         try:
             yield
         finally:
-            await asyncio.shield(session.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key(user_id)}))
+            await await_db_cleanup(session.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": lock_key(user_id)}))
 
 
 def revision(data: bytes) -> str:

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+import asyncio
+from collections.abc import AsyncIterator, Awaitable
 from contextlib import asynccontextmanager
+from typing import TypeVar
 
 from sqlalchemy import text
 from sqlalchemy.pool import NullPool
@@ -42,6 +44,28 @@ session_factory = async_sessionmaker(
 # consume the bounded pool used by authorization queries and transactions.
 lease_engine = create_async_engine(POSTGRES_DSN, pool_pre_ping=True, poolclass=NullPool)
 lease_session_factory = async_sessionmaker(lease_engine, class_=AsyncSession, expire_on_commit=False)
+
+
+_T = TypeVar("_T")
+
+
+async def await_db_cleanup(operation: Awaitable[_T]) -> _T:
+    """Finish a DB cleanup operation before cancellation can close its connection.
+
+    Shield alone leaves the query running when its caller is cancelled. Drain
+    that same query even on repeated cancellation, then propagate cancellation.
+    """
+    cleanup = asyncio.ensure_future(operation)
+    cancellation = None
+    while not cleanup.done():
+        try:
+            await asyncio.shield(cleanup)
+        except asyncio.CancelledError as exc:
+            cancellation = exc
+    result = cleanup.result()
+    if cancellation is not None:
+        raise cancellation
+    return result
 
 
 async def create_schemas() -> None:
