@@ -16,7 +16,8 @@ from app.workspaces import compilation
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("exit_code", [0, 1])
-async def test_compile_pins_assets_and_exports_complete_source(monkeypatch, exit_code):
+@pytest.mark.parametrize("resource", ["figures/a.png", "SimSun/SIMSUN.TTC", "KaiTi/SIMKAI.TTF", "fonts/Latin.otf"])
+async def test_compile_pins_assets_and_exports_complete_source(monkeypatch, exit_code, resource):
     from app.agent.sandbox import sandbox_manager
     from app.agent.tools import workspace
     from app.workspaces.drafts import draft_service
@@ -38,18 +39,18 @@ async def test_compile_pins_assets_and_exports_complete_source(monkeypatch, exit
     monkeypatch.setattr(workspace, "_artifact", artifact)
     context = ToolContext(user_id="u", project_id="p", run_id="r", task_authorized=True)
     args = dict(files={"chapters/main.tex": "\\documentclass{article}", "refs.bib": "@article{x}"},
-        assets={"figures/a.png": {"sha256": digest}}, main_file="chapters/main.tex",
+        assets={resource: {"sha256": digest}}, main_file="chapters/main.tex",
         version_id="v", draft_revision=4)
     result = await compilation.compile_snapshot(context, **args)
     uploaded = proxy.aupload_files.call_args.args[0]
-    assert uploaded[2][0].endswith("/figures/a.png") and uploaded[2][1] == image
+    assert uploaded[2][0].endswith("/" + resource) and uploaded[2][1] == image
     command = proxy.aexecute.call_args.args[0]
     assert "-norc" in command and "-no-shell-escape" in command
     assert proxy.aexecute.call_args.kwargs["timeout"] == 60
     assert "./chapters/main.tex" in command
     with zipfile.ZipFile(io.BytesIO(artifacts["latex-project.zip"])) as archive:
-        assert set(archive.namelist()) == set(args["files"]) | {"figures/a.png"}
-        assert archive.read("figures/a.png") == image
+        assert set(archive.namelist()) == set(args["files"]) | {resource}
+        assert archive.read(resource) == image
     assert result["compile"]["draft_revision"] == 4
     assert result["compile"]["diagnostics"] == [{"path": "chapters/main.tex", "line": 12, "message": "Undefined control sequence"}]
     assert ("thesis-preview.pdf" in artifacts) == (exit_code == 0)

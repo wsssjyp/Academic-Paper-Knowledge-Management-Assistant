@@ -9,7 +9,8 @@ RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.l
     ca-certificates python3 python-is-python3 python3-seccomp python3-numpy python3-pandas python3-scipy python3-matplotlib \
     python3-openpyxl python3-pil python3-sklearn python3-statsmodels \
     python3-seaborn python3-fitz python3-docx \
-    texlive-xetex texlive-lang-chinese texlive-latex-extra latexmk biber \
+    texlive-xetex texlive-lang-chinese texlive-latex-extra \
+    texlive-fonts-recommended texlive-fonts-extra texlive-bibtex-extra lmodern latexmk biber \
     fonts-noto-cjk fonts-noto-core \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -g 1000 researcher && useradd -u 1000 -g 1000 -M researcher \

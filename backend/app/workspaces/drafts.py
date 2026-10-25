@@ -13,9 +13,10 @@ from app.db import session_scope
 from app.models.orm import new_id
 from app.models.workspace import WorkspaceDraft, WorkspaceDraftRevision, WorkspaceImport, WorkspaceVersion, WorkspaceCandidate, WorkspaceTaskAuthorization
 from app.workspaces.service import workspace_service, safe_path, project_dir, checked_dir, serialize
+from app.workspaces.latex_fonts import FONT_TYPES, normalize_font_references
 
 TEXT_TYPES = {'.tex', '.bib', '.cls', '.sty', '.bst', '.txt', '.md'}
-ASSET_TYPES = {'.png', '.jpg', '.jpeg', '.pdf'}
+ASSET_TYPES = {'.png', '.jpg', '.jpeg', '.pdf'} | FONT_TYPES
 MAX_ARCHIVE = 50 * 1024 * 1024
 MAX_TOTAL = 100 * 1024 * 1024
 MAX_FILES = 500
@@ -367,11 +368,13 @@ class DraftService:
                         with target.open('xb') as handle:
                             handle.write(data)
                     assets[path] = {'sha256': digest, 'size_bytes': len(data), 'media_type': mimetypes.guess_type(path)[0] or 'application/octet-stream'}
+            files, font_corrections = normalize_font_references(files, assets)
             row = WorkspaceImport(id=new_id(), project_id=project_id, files=files, assets=assets, status="pending")
             session.add(row)
             await session.flush()
             return {'import_id': row.id, 'files': [{'path': p, 'kind': 'text' if p in files else 'asset', 'size_bytes': len(d), 'overwrite': p in draft.files or p in draft.assets} for p, d in entries.items()],
-                'tex_files': [p for p in files if p.lower().endswith('.tex')], 'requires_main_file': len([p for p in files if p.lower().endswith('.tex')]) > 1}
+                'tex_files': [p for p in files if p.lower().endswith('.tex')], 'requires_main_file': len([p for p in files if p.lower().endswith('.tex')]) > 1,
+                'font_corrections': font_corrections}
 
     async def confirm_import(self, user_id, project_id, import_id, payload):
         async with session_scope() as session:

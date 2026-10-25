@@ -70,6 +70,27 @@ test("chat compilation appears in draft without reload, preserves edits, and sur
   await page.screenshot({ path: "test-results/chat-pdf-in-draft.png", fullPage: true });
 });
 
+test("template font files are selectable and filename repairs are disclosed before confirmation", async ({ page }) => {
+  await setup(page);
+  await page.route("**/draft/imports", route => route.fulfill({ json: {
+    import_id: "i1", files: [
+      { path: "template.tex", kind: "text", size_bytes: 100, overwrite: false },
+      { path: "SimSun/SIMSUN.TTC", kind: "asset", size_bytes: 1024, overwrite: false },
+    ], tex_files: ["template.tex"], requires_main_file: false,
+    font_corrections: [{ path: "template.tex", original: "SimSun.ttc", replacement: "SIMSUN.TTC" }],
+  } }));
+  await page.goto("/draft?project_id=p1");
+  const input = page.getByLabel("导入项目文件", { exact: true });
+  await expect(input).toHaveAttribute("accept", /\.ttf,\.ttc,\.otf/);
+  await input.setInputFiles({ name: "ecust_master_thesis.zip", mimeType: "application/zip", buffer: Buffer.from("fixture") });
+  const dialog = page.getByLabel("确认项目文件导入");
+  await expect(dialog).toContainText("SimSun/SIMSUN.TTC");
+  await expect(dialog).toContainText("SimSun.ttc → SIMSUN.TTC");
+  await expect(dialog.getByLabel("导入主文件")).toHaveValue("template.tex");
+  await dialog.getByRole("button", { name: "取消", exact: true }).click();
+  await expect(dialog).toBeHidden();
+});
+
 test("import, edit, save before Agent task, review candidate, accept and refresh", async ({ page }) => {
   const fixture = await setup(page); await page.goto("/draft?project_id=p1");
   await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Original paragraph");

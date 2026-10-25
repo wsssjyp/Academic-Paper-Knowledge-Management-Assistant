@@ -155,6 +155,32 @@ async def test_import_preflight_confirm_resources_and_discard(context):
 
 
 @pytest.mark.asyncio
+async def test_template_bundled_fonts_import_save_and_accept(context):
+    source = (r'\setCJKmainfont{SimSun.ttc}[AutoFakeBold=true, Path=./SimSun/, Extension=.ttc]'
+              '\n' + r'\newCJKfontfamily\kaishu{SimKai.ttf}[Path=./KaiTi/]')
+    resources = {'SimSun/SIMSUN.TTC': b'ttcf-font', 'KaiTi/SIMKAI.TTF': b'\x00\x01\x00\x00-font',
+                 'fonts/Latin.otf': b'OTTO-font'}
+    plan = await context.service.preflight('owner', 'project', [archive([
+        ('template.tex', source.encode()), ('bib_template.bib', b'@book{}'), *resources.items()])])
+    assert plan['font_corrections'] == [
+        {'path': 'template.tex', 'original': 'SimSun.ttc', 'replacement': 'SIMSUN.TTC'},
+        {'path': 'template.tex', 'original': 'SimKai.ttf', 'replacement': 'SIMKAI.TTF'}]
+    saved = await context.service.confirm_import('owner', 'project', plan['import_id'],
+        ImportConfirm(base_revision=0, main_file='template.tex'))
+    assert '{SIMSUN.TTC}' in saved['files']['template.tex']
+    assert '{SIMKAI.TTF}' in saved['files']['template.tex']
+    assert saved['main_file'] == 'template.tex'
+    for path, data in resources.items():
+        entry = saved['assets'][path]
+        assert await context.service.asset_bytes('owner', 'project', entry['sha256']) == data
+    updated = await context.service.save('owner', 'project', DraftSave(base_revision=1,
+        files=saved['files'], assets=saved['assets'], main_file='template.tex'))
+    await context.service.accept('owner', 'project', DraftAccept(
+        base_revision=updated['revision'], base_version_id='formal'))
+    assert drafts.workspace_service.new_version.call_args.kwargs['assets'] == saved['assets']
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize('entries,mode', [([('../bad.tex', b'x')], None), ([('x.tex', b'x'), ('X.tex', b'y')], None), ([('x.tex', b'x')], stat.S_IFLNK | 0o777), ([('x.exe', b'x')], None), ([('a//b.tex', b'x')], None)])
 async def test_import_rejects_unsafe_entries(context, entries, mode):
     with pytest.raises(HTTPException) as exc:
