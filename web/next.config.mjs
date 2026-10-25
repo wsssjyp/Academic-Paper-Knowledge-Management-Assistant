@@ -2,6 +2,10 @@
 const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
+  experimental: {
+    // Allow 100 MiB project imports plus multipart overhead through rewrites.
+    middlewareClientMaxBodySize: "128mb",
+  },
   async rewrites() {
     return [
       {
