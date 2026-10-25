@@ -472,7 +472,7 @@ class WorkspaceService:
     async def validate_run(self, user_id, project_id):
         return await self.get_project(user_id, project_id)
 
-    async def snapshot(self, user_id, project_id, run_id=None):
+    async def snapshot(self, user_id, project_id, run_id=None, *, draft_revision=None):
         if self.store is None or self.store_backend != "postgres":
             raise HTTPException(503, "Persistent workspace Store unavailable")
         async with session_scope() as session:
@@ -485,49 +485,61 @@ class WorkspaceService:
                 auth = await self._require(session, user_id, project_id, run_id)
                 version_id = auth.base_version_id
             base = project_dir(user_id, project_id)
-            formal = checked_dir(base / "versions" / version_id, create=False)
-            version = await session.get(WorkspaceVersion, version_id)
-            if version is None or version.project_id != project_id:
-                raise HTTPException(409, "Formal version metadata missing")
-            for filename, content in version.files.items():
-                path = formal / safe_path(filename, formal=True)
-                checked_dir(path.parent, create=False)
-                failure = ("symlink" if path.is_symlink() else "missing file" if not path.is_file()
-                    else "content differs from database snapshot" if path.read_text(encoding="utf-8") != content else None)
-                if failure:
-                    raise HTTPException(409, f"Formal version integrity failure: {filename}; {failure}; version={version.id}")
-            for filename, entry in (version.assets or {}).items():
+            from app.workspaces.drafts import draft_service
+            scope = auth.scope if run_id else {}
+            if not run_id and draft_revision is not None:
+                from app.models.workspace import WorkspaceDraftRevision
+                draft = await session.scalar(select(WorkspaceDraftRevision).where(
+                    WorkspaceDraftRevision.project_id == project_id,
+                    WorkspaceDraftRevision.revision == draft_revision))
+                if draft is None:
+                    raise HTTPException(404, "Pinned draft revision not found")
+                scope = {"draft_revision": draft.revision, "draft_files": draft.files,
+                    "draft_assets": draft.assets or {}}
+                version_id = draft.base_version_id
+            uses_draft = "draft_revision" in scope
+            if uses_draft:
+                formal = checked_dir(base / "tasks" / run_id / "draft") if run_id else checked_dir(
+                    base / "snapshots" / "draft" / str(scope["draft_revision"]))
+                files, assets = scope["draft_files"], scope.get("draft_assets", {})
+            else:
+                version = await session.get(WorkspaceVersion, version_id)
+                if version is None or version.project_id != project_id:
+                    raise HTTPException(409, "Formal version metadata missing")
+                # The database is authoritative. The historical versions/ disk
+                # cache is neither inspected nor mounted, so its loss or drift
+                # cannot block preparation. This generated view is disposable.
+                formal = checked_dir(base / "snapshots" / "formal" / version_id)
+                files, assets = version.files, version.assets or {}
+            frozen = {path: content.encode("utf-8") for path, content in files.items()}
+            for path, entry in assets.items():
+                frozen[path] = draft_service._asset_data(user_id, project_id, entry["sha256"], entry["size_bytes"])
+            for filename, data in frozen.items():
                 path = formal / safe_path(filename)
-                checked_dir(path.parent, create=False)
-                if path.is_symlink() or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
-                    raise HTTPException(409, "Formal resource integrity failure")
+                checked_dir(path.parent)
+                if path.is_symlink():
+                    raise HTTPException(409, "Symlink in workspace snapshot")
+                if path.exists() and path.read_bytes() == data:
+                    continue
+                if uses_draft and path.exists():
+                    raise HTTPException(409, "Draft snapshot integrity failure")
+                # Rebuild a missing/stale generated formal view atomically;
+                # never modify the historical version or replay a command.
+                temporary = path.with_name(".snapshot-" + new_id())
+                try:
+                    with temporary.open("xb") as handle:
+                        handle.write(data)
+                    os.replace(temporary, path)
+                finally:
+                    temporary.unlink(missing_ok=True)
             actual_files = set()
             for path in formal.rglob("*"):
                 if path.is_symlink():
-                    raise HTTPException(409, "Symlink in formal version")
+                    raise HTTPException(409, "Symlink in workspace snapshot")
                 if path.is_file():
                     actual_files.add(path.relative_to(formal).as_posix())
-            if actual_files != set(version.files) | set(version.assets or {}):
-                raise HTTPException(409, "Formal version has unexpected files")
-            if run_id and "draft_revision" in auth.scope:
-                from app.workspaces.drafts import draft_service
-                formal = checked_dir(base / "tasks" / run_id / "draft")
-                frozen = {path: content.encode("utf-8") for path, content in auth.scope["draft_files"].items()}
-                for path, entry in auth.scope.get("draft_assets", {}).items():
-                    frozen[path] = draft_service._asset_data(user_id, project_id, entry["sha256"], entry["size_bytes"])
-                for filename, data in frozen.items():
-                    path = formal / safe_path(filename)
-                    checked_dir(path.parent)
-                    if path.is_symlink():
-                        raise HTTPException(409, "Symlink in draft snapshot")
-                    if path.exists():
-                        if path.read_bytes() != data:
-                            raise HTTPException(409, "Draft snapshot integrity failure")
-                    else:
-                        with path.open("xb") as handle:
-                            handle.write(data)
-                if any(p.is_symlink() for p in formal.rglob("*")) or {p.relative_to(formal).as_posix() for p in formal.rglob("*") if p.is_file()} != set(frozen):
-                    raise HTTPException(409, "Draft snapshot has unexpected files")
+            if uses_draft and actual_files != set(frozen):
+                raise HTTPException(409, "Draft snapshot has unexpected files")
             source_query = select(WorkspaceSource).where(WorkspaceSource.project_id == project_id)
             if run_id:
                 source_query = source_query.where(WorkspaceSource.id.in_(auth.scope.get("source_ids", [])))

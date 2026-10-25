@@ -240,7 +240,8 @@ class CompilationService:
         snapshot = await draft_service.get_revision(run.user_id, run.input_json["project_id"], run.input_json["draft_revision"])
         context = ToolContext(user_id=run.user_id, project_id=run.input_json["project_id"],
             thread_id=run.thread_id, run_id=run.id, root_run_id=run.id, task_authorized=True)
-        manifest = await workspace_service.snapshot(run.user_id, context.project_id)
+        manifest = await workspace_service.snapshot(run.user_id, context.project_id,
+            draft_revision=snapshot["revision"])
         started = time.monotonic()
         identity = {"action": "compile", "tool_name": "workspace_compile",
             "tool_call_id": f"{run.id}:compile", "draft_revision": snapshot["revision"]}
