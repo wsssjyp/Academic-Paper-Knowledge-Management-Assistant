@@ -253,6 +253,9 @@ class AgentRuntime:
                         + ("论文正文的长期事实源是当前 Run 固定修订的草稿及其引用文件。工作笔记只记录章节进度、思路和待办；"
                            "讨论正文前使用 project_draft_read 读取相关文件，不得把笔记当作正文或把正文复制进笔记。"
                            "草稿存在不代表正式接受，静态结构检查不代表编译成功；历史笔记落后时以固定草稿为准。\n"
+                           "编译前先用 project_draft_read 核对固定草稿的 main_file；不得假定主文件名。"
+                           "request_workspace_task 的编译目标可以省略，由服务端绑定固定草稿已设置的主文件。"
+                           "授权后 workspace_compile 省略 main_path 即使用已授权目标；变更目标必须另开任务，不能重新授权当前 Run。\n"
                            if control.get("project_id") else "")
                         + ("用户持久沙箱中 /workspace/candidate、/workspace/formal、/workspace/inputs、/workspace/skills "
                            "是文件工具虚拟路径。Shell 使用相对当前工作目录和 $CANDIDATE/$FORMAL/$INPUTS/$SKILLS，"
@@ -583,7 +586,11 @@ class AgentRuntime:
         spec = self.tools.get(tool_name)
         control = state.get("control", {})
         allowed = self._allowed_tools(control)
-        if tool_name not in allowed:
+        scope_change_rejected = (tool_name == "request_workspace_task" and spec is not None
+            and bool(control.get("task_authorized")) and bool(control.get("task_type"))
+            and bool(control.get("project_id")) and not control.get("read_only_scope")
+            and not control.get("subtask_id") and not control.get("specialist_role"))
+        if tool_name not in allowed and not scope_change_rejected:
             raise PermissionError("Tool is outside the allowed execution scope")
         if control.get("collaboration_policy") and tool_name in {"workspace_write_candidate", "sandbox_write_file"}:
             children = await self.subtask_scheduler.list(str(control["run_id"]))
@@ -610,7 +617,16 @@ class AgentRuntime:
                 for key, value in journal.get("budget", {}).items():
                     if key in {"steps", "iterations", "tool_calls", "tokens", "cost"}:
                         setattr(governance.budget, key, max(getattr(governance.budget, key), value))
-        if cached is not None:
+        if scope_change_rejected:
+            now = datetime.now(timezone.utc)
+            receipt = Receipt(tool_name=tool_name, status="rejected", arguments=arguments,
+                output={"status": "scope_locked", "authorized_target": control.get("target_path"),
+                    "message": "当前任务授权范围已固定。编译现有授权目标可省略 main_path；如需更换目标，请结束当前任务并发起新任务。"},
+                error="Workspace authorization cannot be changed within this Run",
+                started_at=now, finished_at=now)
+            await self.events.emit("tool.rejected", {"tool_name": tool_name,
+                "tool_call_id": tool_call.get("id"), "status": receipt.status, "error": receipt.error})
+        elif cached is not None:
             receipt = cached
             from app.agent.progress import tool_progress
             await self.events.emit("tool.cache_hit", {"tool_name": tool_name,

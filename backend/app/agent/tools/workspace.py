@@ -40,7 +40,8 @@ class ExportArgs(ReadArgs):
 
 
 class CompileArgs(BaseModel):
-    main_path: str = Field(default="main.tex", min_length=1, max_length=300)
+    main_path: str | None = Field(default=None, min_length=1, max_length=300,
+        description="Omit to compile the task's authorized entry file; an explicit path must match that authorization.")
     candidate_id: str | None = Field(default=None, max_length=36)
 
 
@@ -138,6 +139,12 @@ async def _compile(args, context):
     auth = await _authorized(context)
     if auth.get("scope", {}).get("task_type") != "compile" and not auth.get("scope", {}).get("compile_requested"):
         raise PermissionError("Compilation requires an explicit user request bound to the authorized scope")
+    scope = auth.get("scope", {})
+    main_path = args.main_path or scope.get("target_path") or scope.get("main_file")
+    if not main_path:
+        raise ValueError("Authorized compilation entry file is missing")
+    if scope.get("target_path") and main_path != scope["target_path"]:
+        raise PermissionError("Compilation entry differs from the authorized target; start a new task to change scope")
     from app.workspaces.compilation import compile_snapshot
     from app.workspaces.service import workspace_service
     from app.models.workspace import WorkspaceCandidate, WorkspaceVersion
@@ -149,7 +156,6 @@ async def _compile(args, context):
     if attempts >= 3:
         raise RuntimeError("Compilation allows the initial attempt and at most two repairs")
     await agent_resources.store.aput(namespace, context.run_id, {"count": attempts + 1})
-    scope = auth.get("scope", {})
     revision = scope.get("draft_revision")
     assets = scope.get("draft_assets", {})
     base_version_id = auth["base_version_id"]
@@ -168,7 +174,7 @@ async def _compile(args, context):
             files[candidate.path] = candidate.content
             missing.extend(candidate.missing_facts)
     return await compile_snapshot(context, files=files, assets=assets,
-        main_file=args.main_path, version_id=base_version_id, draft_revision=revision,
+        main_file=main_path, version_id=base_version_id, draft_revision=revision,
         candidate_id=args.candidate_id, missing_facts=missing)
 
 
