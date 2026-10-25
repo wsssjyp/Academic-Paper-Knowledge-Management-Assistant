@@ -40,3 +40,4 @@ class DraftMerge(DraftAction):
 class ImportConfirm(DraftAction):
     main_file: str | None = None
     overwrite: bool = False
+    replace_defaults: bool = False

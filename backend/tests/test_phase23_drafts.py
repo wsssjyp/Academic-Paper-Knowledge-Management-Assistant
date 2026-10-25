@@ -155,6 +155,39 @@ async def test_import_preflight_confirm_resources_and_discard(context):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('replace_defaults', [True, False])
+async def test_uploaded_template_replaces_only_unchanged_defaults(context, replace_defaults):
+    version = await context.session.get(WorkspaceVersion, 'formal')
+    version.files = dict(drafts.TEMPLATE_FILES)
+    version.files['chapters/introduction.tex'] = 'User research content'
+    before = await context.service.get('owner', 'project')
+    plan = await context.service.preflight('owner', 'project', [archive([
+        ('template.tex', b'Uploaded template'), ('refs.bib', b'@book{}'),
+        ('figure.png', b'image')])])
+    assert 'main.tex' in plan['replaceable_defaults']
+    assert 'chapters/introduction.tex' not in plan['replaceable_defaults']
+    saved = await context.service.confirm_import('owner', 'project', plan['import_id'],
+        ImportConfirm(base_revision=0, main_file='template.tex', replace_defaults=replace_defaults))
+    assert ('main.tex' not in saved['files']) == replace_defaults
+    assert saved['files']['chapters/introduction.tex'] == 'User research content'
+    assert saved['files']['template.tex'] == 'Uploaded template'
+    assert saved['main_file'] == 'template.tex'
+    assert 'figure.png' in saved['assets']
+    assert (await context.service.get_revision('owner', 'project', 0))['files'] == before['files']
+    assert version.files == before['files']
+
+
+@pytest.mark.asyncio
+async def test_template_replacement_requires_imported_main(context):
+    plan = await context.service.preflight('owner', 'project', [archive([('refs.bib', b'@book{}')])])
+    assert plan['replaceable_defaults'] == []
+    with pytest.raises(HTTPException) as exc:
+        await context.service.confirm_import('owner', 'project', plan['import_id'],
+            ImportConfirm(base_revision=0, main_file='main.tex', replace_defaults=True))
+    assert exc.value.status_code == 422
+
+
+@pytest.mark.asyncio
 async def test_template_bundled_fonts_import_save_and_accept(context):
     source = (r'\setCJKmainfont{SimSun.ttc}[AutoFakeBold=true, Path=./SimSun/, Extension=.ttc]'
               '\n' + r'\newCJKfontfamily\kaishu{SimKai.ttf}[Path=./KaiTi/]')

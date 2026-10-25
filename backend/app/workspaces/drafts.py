@@ -14,12 +14,18 @@ from app.models.orm import new_id
 from app.models.workspace import WorkspaceDraft, WorkspaceDraftRevision, WorkspaceImport, WorkspaceVersion, WorkspaceCandidate, WorkspaceTaskAuthorization
 from app.workspaces.service import workspace_service, safe_path, project_dir, checked_dir, serialize
 from app.workspaces.latex_fonts import FONT_TYPES, normalize_font_references
+from app.workspaces.templates import TEMPLATE_FILES
 
 TEXT_TYPES = {'.tex', '.bib', '.cls', '.sty', '.bst', '.txt', '.md'}
 ASSET_TYPES = {'.png', '.jpg', '.jpeg', '.pdf'} | FONT_TYPES
 MAX_ARCHIVE = 50 * 1024 * 1024
 MAX_TOTAL = 100 * 1024 * 1024
 MAX_FILES = 500
+
+
+def replaceable_defaults(draft):
+    return sorted(path for path, content in draft.files.items()
+        if path in TEMPLATE_FILES and content == TEMPLATE_FILES[path]) if not draft.candidate_ids and not draft.conflicts else []
 
 
 def validate_files(files, assets, main_file):
@@ -374,7 +380,8 @@ class DraftService:
             await session.flush()
             return {'import_id': row.id, 'files': [{'path': p, 'kind': 'text' if p in files else 'asset', 'size_bytes': len(d), 'overwrite': p in draft.files or p in draft.assets} for p, d in entries.items()],
                 'tex_files': [p for p in files if p.lower().endswith('.tex')], 'requires_main_file': len([p for p in files if p.lower().endswith('.tex')]) > 1,
-                'font_corrections': font_corrections}
+                'font_corrections': font_corrections,
+                'replaceable_defaults': replaceable_defaults(draft) if any(p.lower().endswith('.tex') for p in files) else []}
 
     async def confirm_import(self, user_id, project_id, import_id, payload):
         async with session_scope() as session:
@@ -387,10 +394,13 @@ class DraftService:
             if batch.status != 'pending':
                 raise HTTPException(409, 'Import already confirmed')
             imported = set(batch.files) | set(batch.assets)
+            defaults = set(replaceable_defaults(old)) if payload.replace_defaults else set()
+            if payload.replace_defaults and (not payload.main_file or payload.main_file not in batch.files or not payload.main_file.lower().endswith('.tex')):
+                raise HTTPException(422, 'Select an imported main .tex file to replace the default template')
             overlap = imported & (set(old.files) | set(old.assets))
             if overlap and not payload.overwrite:
                 raise HTTPException(409, {'message': 'Confirm file overwrite', 'paths': sorted(overlap)})
-            files = {p: c for p, c in old.files.items() if p not in imported} | batch.files
+            files = {p: c for p, c in old.files.items() if p not in imported and p not in defaults} | batch.files
             assets = {p: c for p, c in old.assets.items() if p not in imported} | batch.assets
             imported_tex = [p for p in batch.files if p.lower().endswith('.tex')]
             if len(imported_tex) > 1 and not payload.main_file:
@@ -399,7 +409,8 @@ class DraftService:
             validate_files(files, assets, main)
             row = await self._append(session, head, old, files=files, assets=assets, main_file=main)
             batch.status = 'confirmed'
-            await workspace_service.log(session, project, 'draft_imported', import_id=batch.id, revision=row.revision)
+            await workspace_service.log(session, project, 'draft_imported', import_id=batch.id, revision=row.revision,
+                removed_defaults=sorted(defaults - imported))
             return self._result(row)
 
 

@@ -70,6 +70,32 @@ test("chat compilation appears in draft without reload, preserves edits, and sur
   await page.screenshot({ path: "test-results/chat-pdf-in-draft.png", fullPage: true });
 });
 
+test("uploaded template replaces default files and becomes the main file", async ({ page }) => {
+  const fixture = await setup(page);
+  await page.route("**/draft/imports", route => route.fulfill({ json: {
+    import_id: "i1", files: [{ path: "template.tex", kind: "text", size_bytes: 100, overwrite: false }],
+    tex_files: ["template.tex"], requires_main_file: false, replaceable_defaults: ["main.tex"],
+  } }));
+  await page.route("**/imports/i1/confirm", async route => {
+    const payload = route.request().postDataJSON();
+    expect(payload.replace_defaults).toBe(true);
+    expect(payload.main_file).toBe("template.tex");
+    fixture.draft = { ...fixture.draft, revision: 1, main_file: "template.tex", files: { "template.tex": "Uploaded template" } };
+    await route.fulfill({ json: fixture.draft });
+  });
+  await page.goto("/draft?project_id=p1");
+  await page.getByLabel("导入项目文件", { exact: true }).setInputFiles({ name: "template.tex", mimeType: "text/plain", buffer: Buffer.from("Uploaded template") });
+  const dialog = page.getByLabel("确认项目文件导入");
+  await expect(dialog.getByRole("checkbox", { name: "替换默认模板文件", exact: false })).toBeChecked();
+  await expect(dialog.getByLabel("导入主文件").locator('option[value="main.tex"]')).toHaveCount(0);
+  await dialog.getByRole("button", { name: "确认导入", exact: true }).click();
+  await expect(page.getByLabel("主文件", { exact: true })).toHaveValue("template.tex");
+  await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Uploaded template");
+  await expect(page.getByLabel("项目文件树").getByRole("button", { name: /main\.tex/ })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByLabel("主文件", { exact: true })).toHaveValue("template.tex");
+});
+
 test("template font files are selectable and filename repairs are disclosed before confirmation", async ({ page }) => {
   await setup(page);
   await page.route("**/draft/imports", route => route.fulfill({ json: {

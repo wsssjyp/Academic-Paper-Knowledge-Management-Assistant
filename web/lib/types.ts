@@ -251,4 +251,4 @@ export type ModelProfilesResponse = {
 
 export type DraftAsset = { sha256: string; size_bytes: number; media_type: string };
 export type ProjectDraft = { revision: number; revision_id: string; base_version_id: string | null; files: Record<string, string>; assets: Record<string, DraftAsset>; main_file: string; candidate_ids: string[]; conflicts: Array<Record<string, unknown>> };
-export type DraftImport = { import_id: string; files: Array<{ path: string; kind: string; size_bytes: number; overwrite: boolean }>; tex_files: string[]; requires_main_file: boolean; font_corrections?: Array<{ path: string; original: string; replacement: string }> };
+export type DraftImport = { replaceable_defaults?: string[]; import_id: string; files: Array<{ path: string; kind: string; size_bytes: number; overwrite: boolean }>; tex_files: string[]; requires_main_file: boolean; font_corrections?: Array<{ path: string; original: string; replacement: string }> };
