@@ -252,14 +252,22 @@ async def test_parent_graph_failure_cancels_children_before_cleanup():
 
 
 @pytest.mark.asyncio
-async def test_workspace_holder_survives_distinct_langgraph_node_contexts(monkeypatch):
+@pytest.mark.parametrize("persistent", [False, True])
+async def test_workspace_holder_survives_distinct_langgraph_node_contexts(monkeypatch, persistent):
     from contextlib import AsyncExitStack, asynccontextmanager
     from app.agent.runtime import core
     from app.agent.sandbox.manager import _task
     from app.workspaces.service import _held
     from langchain_core.messages import AIMessage
     from langgraph.checkpoint.memory import InMemorySaver
-    monkeypatch.setattr(core.settings, "sandbox_user_enabled", True)
+    monkeypatch.setattr(core.settings, "sandbox_user_enabled", persistent)
+    from unittest.mock import AsyncMock
+    from app.workspaces import service
+    session = SimpleNamespace(execute=AsyncMock())
+    @asynccontextmanager
+    async def lease():
+        yield session
+    monkeypatch.setattr(service, "lease_session_factory", lease)
     owners, tool_contexts = [], []
     @asynccontextmanager
     async def sandbox():
@@ -272,6 +280,7 @@ async def test_workspace_holder_survives_distinct_langgraph_node_contexts(monkey
             _task.reset(token)
     async def enter(state):
         runtime._workspace_stack = AsyncExitStack()
+        await runtime._workspace_stack.enter_async_context(service.user_execution_lock("u"))
         await runtime._workspace_stack.enter_async_context(sandbox())
     class Model:
         def __init__(self):
@@ -299,14 +308,61 @@ async def test_workspace_holder_survives_distinct_langgraph_node_contexts(monkey
     assert len(owners) == 2 and owners[0] is owners[1]
 
 
+    assert "u" not in _held.get()
+    assert session.execute.await_count == 2  # acquire and release, no leaked lock
+
 @pytest.mark.asyncio
-async def test_holder_revocation_interrupts_model_without_waiting_for_another_tool(monkeypatch):
+@pytest.mark.parametrize('persistent', [False, True])
+@pytest.mark.parametrize('exit_reason', ['failure', 'cancel'])
+async def test_workspace_lock_cleanup_after_partial_preparation(monkeypatch, persistent, exit_reason):
+    from contextlib import AsyncExitStack, asynccontextmanager
+    from unittest.mock import AsyncMock
+    from app.agent.runtime import core
+    from app.workspaces import service
+    monkeypatch.setattr(core.settings, 'sandbox_user_enabled', persistent)
+    session = SimpleNamespace(execute=AsyncMock())
+    @asynccontextmanager
+    async def lease():
+        yield session
+    monkeypatch.setattr(service, 'lease_session_factory', lease)
+    preparing = asyncio.Event()
+    runtime = core.AgentRuntime(model=object(), tools=ToolRegistry())
+    async def enter(state):
+        runtime._workspace_stack = AsyncExitStack()
+        await runtime._workspace_stack.enter_async_context(service.user_execution_lock('u'))
+        preparing.set()
+        if exit_reason == 'failure':
+            raise RuntimeError('preparation failed before sandbox entry')
+        await asyncio.Event().wait()
+    async def graph(value, config):
+        await runtime._prepare_workspace(value)
+        pytest.fail('No workspace tool may execute')
+    monkeypatch.setattr(runtime, '_enter_workspace', enter)
+    runtime.graph = SimpleNamespace(ainvoke=graph)
+    state = {'control': {'run_id': 'r'}, 'thread_data': {'user_id': 'u'}}
+    invocation = asyncio.create_task(runtime._invoke_graph(state, {}))
+    await asyncio.wait_for(preparing.wait(), 3)
+    if exit_reason == 'cancel':
+        invocation.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await asyncio.wait_for(invocation, 3)
+    else:
+        with pytest.raises(RuntimeError, match='preparation failed before sandbox entry'):
+            await asyncio.wait_for(invocation, 3)
+    assert session.execute.await_count == 2
+    assert 'u' not in service._held.get()
+    assert runtime._workspace_stack is None and runtime._workspace_holder is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("persistent", [False, True])
+async def test_holder_revocation_interrupts_model_without_waiting_for_another_tool(monkeypatch, persistent):
     from contextlib import AsyncExitStack, asynccontextmanager
     from app.agent.runtime import core
     from app.agent.sandbox.manager import _task
     from langchain_core.messages import AIMessage
     from langgraph.checkpoint.memory import InMemorySaver
-    monkeypatch.setattr(core.settings, "sandbox_user_enabled", True)
+    monkeypatch.setattr(core.settings, "sandbox_user_enabled", persistent)
     model_waiting, cleaned = asyncio.Event(), asyncio.Event()
     @asynccontextmanager
     async def sandbox():
@@ -346,11 +402,12 @@ async def test_holder_revocation_interrupts_model_without_waiting_for_another_to
 
 
 @pytest.mark.asyncio
-async def test_cancelling_queued_preparation_does_not_wait_for_capacity(monkeypatch):
+@pytest.mark.parametrize("persistent", [False, True])
+async def test_cancelling_queued_preparation_does_not_wait_for_capacity(monkeypatch, persistent):
     from app.agent.runtime import core
     from langchain_core.messages import AIMessage
     from langgraph.checkpoint.memory import InMemorySaver
-    monkeypatch.setattr(core.settings, "sandbox_user_enabled", True)
+    monkeypatch.setattr(core.settings, "sandbox_user_enabled", persistent)
     preparing, cleaned = asyncio.Event(), asyncio.Event()
     class Model:
         def bind_tools(self, tools):

@@ -449,9 +449,9 @@ class AgentRuntime:
                 "tool_cursor": 0, "approval_decision": None, "approval_actions": {}}
 
     async def _prepare_workspace(self, state: AgentState) -> None:
-        if not getattr(settings, "sandbox_user_enabled", False):
-            await self._enter_workspace(state)
-            return
+        # Both task-scoped and persistent sandboxes carry ContextVar tokens.
+        # Their context managers must enter and exit in the same owner task,
+        # independent of which LangGraph node requests workspace access.
         from app.agent.sandbox.manager import _task
         from app.workspaces.service import _held
         if self._workspace_holder is None:
@@ -478,8 +478,13 @@ class AgentRuntime:
             self._workspace_holder = asyncio.create_task(hold(), name=f"workspace-context-{state['control']['run_id']}")
             try:
                 await ready
-            except BaseException:
-                self._workspace_holder.cancel()
+            except BaseException as exc:
+                # A preparation error may arrive while the owner is already
+                # unwinding locks. Do not cancel that cleanup or replace the
+                # original error with CancelledError. Cancel only on caller
+                # cancellation, and never send a second cancellation signal.
+                if isinstance(exc, asyncio.CancelledError) and not self._workspace_holder.done() and not self._workspace_holder.cancelling():
+                    self._workspace_holder.cancel()
                 await asyncio.shield(asyncio.gather(self._workspace_holder, return_exceptions=True))
                 raise
         if self._workspace_holder.done():
@@ -1072,9 +1077,6 @@ class AgentRuntime:
                     self._workspace_release = None
                     self._sandbox_task_state = None
                     self._invocation_owner = None
-            elif self._workspace_stack is not None:
-                stack, self._workspace_stack = self._workspace_stack, None
-                await stack.aclose()
             self._invocation_owner = None
 
     async def resume(self, *, run_id: str, resume: Any, thread_id: str | None = None,
