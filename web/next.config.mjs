@@ -3,8 +3,8 @@ const nextConfig = {
   output: "standalone",
   reactStrictMode: true,
   experimental: {
-    // Allow 100 MiB project imports plus multipart overhead through rewrites.
-    middlewareClientMaxBodySize: "128mb",
+    // Match the Nginx upload limit; backend file/project limits apply separately.
+    middlewareClientMaxBodySize: "200mb",
   },
   async rewrites() {
     return [
