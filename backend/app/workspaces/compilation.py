@@ -42,6 +42,24 @@ def log_diagnostics(output: str) -> list[dict]:
             if (match := re.match(r"^(?:\./)?([^:\r\n]+\.(?:tex|sty|cls|bib)):(\d+):\s*(.*)$", line))]
 
 
+def asset_staging_command(directory: str, assets: dict) -> str:
+    """Copy verified assets from the task's immutable mount inside the sandbox.
+
+    Large fonts already exist in the pinned formal view. Sending them again as
+    hundreds of 32 KiB remote commands can exhaust the tool deadline.
+    """
+    script = (
+        "import hashlib,json,os,sys; from pathlib import Path\n"
+        "source=Path(os.environ['FORMAL']); destination=Path(sys.argv[1])\n"
+        "for name, expected in json.loads(sys.argv[2]).items():\n"
+        " data=(source/name).read_bytes()\n"
+        " if hashlib.sha256(data).hexdigest()!=expected['sha256']: raise ValueError('Pinned asset hash mismatch: '+name)\n"
+        " target=destination/name; target.parent.mkdir(parents=True,exist_ok=True); target.write_bytes(data)\n"
+    )
+    manifest = {safe_path(name): {"sha256": entry["sha256"]} for name, entry in assets.items()}
+    return shlex.join(["/usr/bin/python3", "-c", script, directory, json.dumps(manifest)])
+
+
 async def compile_snapshot(context, *, files: dict[str, str], assets: dict,
                            main_file: str, version_id: str, draft_revision: int | None = None,
                            candidate_id: str | None = None, missing_facts=None) -> dict:
@@ -66,24 +84,36 @@ async def compile_snapshot(context, *, files: dict[str, str], assets: dict,
         # tools and the shell both interpret this as a task-relative directory.
         directory = directory.removeprefix("/workspace/candidate/")
     proxy = sandbox_manager.proxy(context)
-    uploads = await proxy.aupload_files([(f"{directory}/{name}", data) for name, data in payload.items()])
-    if len(uploads) != len(payload) or any(item.error for item in uploads):
-        raise RuntimeError("Could not stage the pinned LaTeX revision")
     # -norc prevents imported latexmkrc execution. A fixed jobname gives nested
     # main files a stable output location. Never enable package downloads.
     command = (f"cd {shlex.quote(directory)} && latexmk -norc -xelatex "
                "-interaction=nonstopmode -halt-on-error -file-line-error "
                "-latexoption=-no-shell-escape -jobname=thesis-preview " + shlex.quote("./" + main_file))
     execution_error = None
+    phase = "staging"
     try:
-        result = await proxy.aexecute(command, timeout=60)
-        exit_code, output = result.exit_code, result.output
+        async with asyncio.timeout(150):
+            reuse_assets = settings.sandbox_user_enabled and bool(assets)
+            transfers = {name: data for name, data in payload.items() if not reuse_assets or name not in assets}
+            uploads = await proxy.aupload_files([(f"{directory}/{name}", data) for name, data in transfers.items()])
+            if len(uploads) != len(transfers) or any(item.error for item in uploads):
+                raise RuntimeError("Could not stage the pinned LaTeX revision")
+            staged = await proxy.aexecute(asset_staging_command(directory, assets), timeout=60) if reuse_assets else None
+            if staged is not None and staged.exit_code != 0:
+                exit_code, output = staged.exit_code, "Pinned resource staging failed:\n" + staged.output
+            else:
+                phase = "compiler"
+                result = await proxy.aexecute(command, timeout=60)
+                exit_code, output = result.exit_code, result.output
     except Exception as exc:
         execution_error = exc
-        exit_code, output = None, f"Compilation result is unknown ({type(exc).__name__}); reconcile before a new explicit attempt."
+        exit_code, output = None, (f"Compilation result is unknown during {phase} ({type(exc).__name__}: "
+            f"{str(exc) or ('deadline exceeded' if isinstance(exc, TimeoutError) else 'no exception message')}); "
+            "reconcile before a new explicit attempt.")
     missing = list(dict.fromkeys(missing_facts or []))
     diagnostics = {"version_id": version_id, "draft_revision": draft_revision,
                    "candidate_id": candidate_id, "main_file": main_file,
+                   "phase": phase,
                    "exit_code": exit_code, "output": output,
                    "diagnostics": log_diagnostics(output), "missing_facts": missing}
     artifacts = [await _artifact(context, "compile-log.json",

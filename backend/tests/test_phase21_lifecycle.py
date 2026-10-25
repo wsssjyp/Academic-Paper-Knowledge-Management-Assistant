@@ -252,7 +252,7 @@ def test_runtime_clone_preserves_graph_kind(monkeypatch):
     from app.agent.runtime import run_manager as module
     runtime = SimpleNamespace(model=object(), tools=object(), checkpointer=object(), store=object(),
         middleware=[], allowed_tools=None, graph_kind="main")
-    constructor = __import__("unittest.mock", fromlist=["Mock"]).Mock(return_value=object())
+    constructor = __import__("unittest.mock", fromlist=["Mock"]).Mock(return_value=SimpleNamespace())
     monkeypatch.setattr(module, "AgentRuntime", constructor)
     module.RunManager(runtime)._runtime_for("r")
     assert constructor.call_args.kwargs["graph_kind"] == "main"

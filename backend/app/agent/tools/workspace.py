@@ -186,7 +186,7 @@ def register_workspace_tools(registry: ToolRegistry) -> None:
         ("sandbox_execute", "Execute offline commands within the authorized candidate directory, at most 60 seconds.", CommandArgs, _command, False, 70),
         ("sandbox_write_file", "Write a UTF-8 task script or candidate file; no formal/input writes.", UploadArgs, _upload, False, 70),
         ("workspace_export", "Export a task artifact through the authenticated artifact endpoint.", ExportArgs, _export, False, 70),
-        ("workspace_compile", "Only when the user explicitly requests compilation: compile the pinned LaTeX snapshot with XeLaTeX and no shell escape; preserve diagnostics.", CompileArgs, _compile, False, 90),
+        ("workspace_compile", "Only when the user explicitly requests compilation: compile the pinned LaTeX snapshot with XeLaTeX and no shell escape; preserve diagnostics. Never retry an unknown outcome before reconciliation.", CompileArgs, _compile, False, 210),
     ]
     for name, description, schema, handler, read_only, timeout in specs:
         registry.register(ToolSpec(name=name, description=description, args_schema=schema, handler=handler,

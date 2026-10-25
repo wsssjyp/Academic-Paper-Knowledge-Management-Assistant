@@ -389,10 +389,6 @@ class RunManager:
                             state={**dict(run.state_json or {}), "interrupt": interrupt_payload})
                     reconciled += 1
                     continue
-                if snapshot.values.get("final_answer") is not None and not snapshot.next:
-                    await self._complete(run.id, run.thread_id, dict(snapshot.values))
-                    reconciled += 1
-                    continue
                 ambiguous = False
                 if _is_workspace_run(run):
                     namespace = ("sandbox", "operations", run.user_id, run.id)
@@ -408,6 +404,11 @@ class RunManager:
                         await conversation_repository.transition_run(session, run.id, RunEvent.INTERRUPT)
                         await conversation_repository.update_run(session, run.id,
                             error="Unknown sandbox operation requires reconciliation; no command was replayed")
+                        await conversation_repository.release_run(session, run.id)
+                    continue
+                if snapshot.values.get("final_answer") is not None and not snapshot.next:
+                    await self._complete(run.id, run.thread_id, dict(snapshot.values))
+                    reconciled += 1
                     continue
                 async with session_scope() as session:
                     await conversation_repository.transition_run(session, run.id, RunEvent.CONTINUE,
@@ -609,6 +610,14 @@ class RunManager:
                 return
             if current.status == "completed":
                 return  # Delivery retries own the existing completion ledger.
+            if _is_workspace_run(current):
+                observation = await self._observe_checkpoint(current)
+                if any(status in {"started", "unknown"} for status in observation.sandbox_operation_statuses):
+                    await conversation_repository.transition_run(session, run_id, RunEvent.INTERRUPT)
+                    await conversation_repository.update_run(session, run_id, output=output,
+                        error="Unknown sandbox operation requires reconciliation; no command was replayed")
+                    await conversation_repository.release_run(session, run_id)
+                    return
             await conversation_repository.transition_run(session, run_id, RunEvent.COMPLETE,
                 observer=self._observe_checkpoint)
             artifact_id = current.artifact_id

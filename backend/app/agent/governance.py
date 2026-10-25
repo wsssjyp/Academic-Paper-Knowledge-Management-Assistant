@@ -170,6 +170,10 @@ class Governance:
                 if isinstance(exc, GraphInterrupt):
                     raise
                 error = exc
+                if spec.name == "workspace_compile":
+                    from app.workspaces.compilation import CompilationExecutionError
+                    if isinstance(exc, CompilationExecutionError):
+                        output = exc.compilation_result
                 if attempt < retries:
                     await self.events.emit(
                         "tool.retry",
@@ -193,7 +197,9 @@ class Governance:
             status="ok" if error is None else "error",
             arguments=args_model.model_dump(),
             output=output,
-            error=str(error) if error else None,
+            error=((str(error) or (f"Tool {spec.name} timed out after {spec.timeout_seconds:g}s; "
+                   "the result may be unknown; do not automatically replay the operation"
+                   if isinstance(error, TimeoutError) else type(error).__name__)) if error else None),
             evidence_ids=evidence_ids,
             started_at=started_at,
             finished_at=finished_at,
