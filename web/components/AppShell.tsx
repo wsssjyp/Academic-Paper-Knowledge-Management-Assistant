@@ -30,9 +30,15 @@ const navigation = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
+
+  // Pathnames may differ during SSR and hydration after redirects or rewrites.
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const loadCurrentUser = useCallback(async () => {
     setAuthChecking(true);
@@ -98,9 +104,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
             {navigation.map((item) => {
               const active =
-                item.href === "/"
+                mounted && (item.href === "/"
                   ? pathname === "/"
-                  : pathname.startsWith(item.href);
+                  : pathname === item.href || pathname.startsWith(`${item.href}/`));
               const Icon = item.icon;
               return (
                 <Link
