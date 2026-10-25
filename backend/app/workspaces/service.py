@@ -95,7 +95,7 @@ class WorkspaceService:
     async def log(self, session, project, kind, **details):
         operation = WorkspaceOperation(id=new_id(), user_id=project.user_id, project_id=project.id, kind=kind, details=details)
         session.add(operation)
-        if kind in {"template", "manual_edit", "candidate_created", "candidate_accept", "candidate_accepted", "candidate_rejected", "restore"}:
+        if kind in {"template", "manual_edit", "candidate_created", "candidate_accept", "candidate_accepted", "candidate_rejected", "restore", "draft_updated", "draft_accept"}:
             from app.repositories.memory_updates import register_event
             await register_event(session, user_id=project.user_id, project_id=project.id,
                 source_event_id=f"workspace:{operation.id}", sources={"kind": kind,
@@ -492,8 +492,10 @@ class WorkspaceService:
             for filename, content in version.files.items():
                 path = formal / safe_path(filename, formal=True)
                 checked_dir(path.parent, create=False)
-                if path.is_symlink() or not path.is_file() or path.read_text(encoding="utf-8") != content:
-                    raise HTTPException(409, "Formal version integrity failure")
+                failure = ("symlink" if path.is_symlink() else "missing file" if not path.is_file()
+                    else "content differs from database snapshot" if path.read_text(encoding="utf-8") != content else None)
+                if failure:
+                    raise HTTPException(409, f"Formal version integrity failure: {filename}; {failure}; version={version.id}")
             for filename, entry in (version.assets or {}).items():
                 path = formal / safe_path(filename)
                 checked_dir(path.parent, create=False)

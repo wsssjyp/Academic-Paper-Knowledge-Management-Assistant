@@ -133,14 +133,78 @@ async def test_worker_failure_only_schedules_note_retry(monkeypatch):
 @pytest.mark.asyncio
 async def test_candidate_facts_never_infer_accepted_from_assistant_claim(monkeypatch):
     project = SimpleNamespace(name="实验", current_version_id="v1")
-    version = SimpleNamespace(id="v1", reason="template", files={"main.tex": ""}, missing_facts=[], source_ids=[])
+    version = SimpleNamespace(id="v1", reason="template", files={"main.tex": ""}, main_file=None, missing_facts=[], source_ids=[])
     candidate = SimpleNamespace(path="main.tex", status="pending", id="c1", base_version_id="v1", missing_facts=[], source_ids=[])
     monkeypatch.setattr("app.agent.memory.updates.require_project", AsyncMock(return_value=project))
-    session = SimpleNamespace(get=AsyncMock(return_value=version), scalars=AsyncMock(return_value=[candidate]))
+    from app.models.workspace import WorkspaceVersion
+    session = SimpleNamespace(get=AsyncMock(side_effect=lambda model, key: version if model is WorkspaceVersion else None), scalars=AsyncMock(return_value=[candidate]))
     patch = await NotesService()._facts_patch(session, "alice", "p1")
     assert "候选待确认" in patch["章节进展"]
     assert "候选已接受" not in patch["章节进展"]
     assert "尚未接受论文正文" in patch["章节进展"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize('kind', ['draft_updated', 'draft_accept'])
+async def test_draft_operations_register_memory_job_in_same_transaction(monkeypatch, kind):
+    from app.workspaces.service import WorkspaceService
+    register = AsyncMock()
+    monkeypatch.setattr('app.repositories.memory_updates.register_event', register)
+    session = SimpleNamespace(add=lambda row: None)
+    project = SimpleNamespace(id='p1', user_id='alice')
+    await WorkspaceService().log(session, project, kind, revision=5)
+    register.assert_awaited_once()
+    assert register.call_args.args == (session,)
+    assert register.call_args.kwargs['user_id'] == 'alice'
+    assert register.call_args.kwargs['sources']['kind'] == kind
+
+
+@pytest.mark.asyncio
+async def test_read_registers_reconciliation_for_preexisting_draft(monkeypatch):
+    project = SimpleNamespace(current_version_id='v1')
+    head = SimpleNamespace(revision=5)
+    session = SimpleNamespace(get=AsyncMock(return_value=head), scalars=AsyncMock(return_value=[]))
+    @asynccontextmanager
+    async def scope(*args):
+        yield session
+    monkeypatch.setattr('app.agent.memory.updates.session_scope', scope)
+    monkeypatch.setattr('app.agent.memory.updates.user_execution_lock', scope)
+    monkeypatch.setattr('app.agent.memory.updates.require_project', AsyncMock(return_value=project))
+    register = AsyncMock()
+    monkeypatch.setattr('app.agent.memory.updates.register_event', register)
+    service = NotesService()
+    service._ensure = AsyncMock(return_value={'revision': 1, 'content': 'old notes'})
+    await service.get('alice', 'p1')
+    first = register.call_args.kwargs['source_event_id']
+    await service.get('alice', 'p1')
+    assert register.call_args.kwargs['source_event_id'] == first
+    head.revision = 6
+    await service.get('alice', 'p1')
+    assert register.call_args.kwargs['source_event_id'] != first
+    assert register.call_args.kwargs['sources']['draft_revision'] == 6
+
+
+@pytest.mark.asyncio
+async def test_workspace_facts_include_saved_template_without_accepting_it(monkeypatch):
+    from app.models.workspace import WorkspaceVersion
+    project = SimpleNamespace(name="论文", current_version_id="v1")
+    version = SimpleNamespace(id="v1", reason="template", main_file=None,
+        files={"main.tex": "default"}, missing_facts=[], source_ids=[])
+    draft = SimpleNamespace(revision=5, base_version_id="v1", main_file="template.tex",
+        files={"template.tex": r"\documentclass{article}\begin{document}Text\end{document}"},
+        assets={"fonts/simsun.ttc": {}})
+    monkeypatch.setattr("app.agent.memory.updates.require_project", AsyncMock(return_value=project))
+    session = SimpleNamespace(get=AsyncMock(side_effect=lambda model, key: version if model is WorkspaceVersion else draft),
+        scalar=AsyncMock(return_value=draft), scalars=AsyncMock(return_value=[]))
+    patch = await NotesService()._facts_patch(session, "alice", "p1")
+    facts = patch["章节进展"]
+    assert "正式版本：v1" in facts and "正式主文件：main.tex" in facts
+    assert "当前草稿修订：5" in facts and "草稿主文件：template.tex" in facts
+    assert "包含 LaTeX 主文档基本结构" in facts and "不代表已编译" in facts
+    assert "fonts/simsun.ttc" in facts and "草稿不代表已接受" in facts
+    draft.files["template.tex"] = "% \\documentclass{article}\nOnly a section"
+    patch = await NotesService()._facts_patch(session, "alice", "p1")
+    assert "未检测到完整" in patch["章节进展"]
 
 
 @pytest.mark.asyncio

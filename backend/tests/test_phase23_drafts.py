@@ -65,6 +65,8 @@ async def test_immutable_save_stale_conflict_and_refresh(context):
     before = await ctx.service.get('owner', 'project')
     saved = await ctx.service.save('owner', 'project', DraftSave(base_revision=0, files={'main.tex': 'edited'}, main_file='main.tex'))
     assert saved['revision'] == 1
+    drafts.workspace_service.log.assert_awaited_with(ctx.session, ctx.project, 'draft_updated',
+        revision=1, base_version_id='formal', main_file='main.tex')
     assert (await ctx.service.get_revision('owner', 'project', 0))['files'] == before['files']
     assert (await ctx.service.get('owner', 'project'))['files']['main.tex'] == 'edited'
     with pytest.raises(HTTPException) as exc:

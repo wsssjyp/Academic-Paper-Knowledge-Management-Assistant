@@ -7,13 +7,14 @@ import hashlib
 import asyncio
 import json
 import logging
+import re
 from typing import Any
 from fastapi import HTTPException
 from sqlalchemy import select
 from app.db import session_scope
 from app.models.orm import Run, Event, utcnow
 from app.models.memory_updates import MemoryDocument, MemoryRevision, MemoryUpdateJob
-from app.models.workspace import WorkspaceVersion, WorkspaceCandidate
+from app.models.workspace import WorkspaceVersion, WorkspaceCandidate, WorkspaceDraft, WorkspaceDraftRevision
 from app.repositories.memory_updates import require_project, register_event, claim_jobs, fail_job
 from app.workspaces.service import user_execution_lock
 from app.agent.memory.backends import MemoryBackendRouter, memory_path
@@ -198,9 +199,31 @@ class NotesService:
     async def _facts_patch(self, session, user_id, project_id):
         project = await require_project(session, user_id, project_id)
         version = await session.get(WorkspaceVersion, project.current_version_id)
+        head = await session.get(WorkspaceDraft, project_id)
+        draft = await session.scalar(select(WorkspaceDraftRevision).where(
+            WorkspaceDraftRevision.project_id == project_id,
+            WorkspaceDraftRevision.revision == head.revision)) if head else None
         candidates = list(await session.scalars(select(WorkspaceCandidate).where(
             WorkspaceCandidate.project_id == project_id).order_by(WorkspaceCandidate.created_at)))
         lines = [f"项目：{project.name}", f"正式版本：{version.id if version else '无'}"]
+        if version:
+            formal_main = version.main_file or ('main.tex' if 'main.tex' in version.files else None)
+            lines.append(f"正式主文件：{formal_main or '未设置'}")
+        if draft:
+            lines.extend([f"当前草稿修订：{draft.revision}；基础正式版本：{draft.base_version_id}",
+                f"草稿主文件：{draft.main_file or '未设置'}（草稿不代表已接受为正式正文）"])
+            source = draft.files.get(draft.main_file) if draft.main_file else None
+            if source is not None:
+                source = re.sub(r'(?<!\\)%[^\n]*', '', source)
+                has_structure = all(re.search(pattern, source) for pattern in (
+                    r'\\documentclass\s*(?:\[[^]]*\])?\s*\{',
+                    r'\\begin\s*\{document\}', r'\\end\s*\{document\}'))
+                lines.append("草稿主文件状态：存在；" + ("包含 LaTeX 主文档基本结构" if has_structure else "未检测到完整的 LaTeX 主文档基本结构")
+                    + "；此为静态检查，不代表已编译或模板验收通过。")
+            else:
+                lines.append("草稿主文件状态：未设置或不在草稿文件清单中。")
+            lines.extend(f"- `{path}`：已保存草稿文本" for path in draft.files)
+            lines.extend(f"- `{path}`：已保存草稿资源" for path in (draft.assets or {}))
         if version:
             label = "模板初始化（尚未接受论文正文）" if version.reason == "template" else f"正式保存（{version.reason}）"
             lines.extend(f"- `{path}`：{label}" for path in version.files)
@@ -228,6 +251,16 @@ class NotesService:
         return await self._commit(user_id, project_id, 0, sections, "system", {"kind": "initialize"})
 
     async def get(self, user_id, project_id=None):
+        if project_id:
+            # Backfill missed events from older deployments without replaying work.
+            async with session_scope() as session:
+                project = await require_project(session, user_id, project_id)
+                head = await session.get(WorkspaceDraft, project_id)
+                revision = head.revision if head else 'none'
+                await register_event(session, user_id=user_id, project_id=project_id,
+                    source_event_id=f"workspace-facts:{project_id}:{project.current_version_id}:{revision}",
+                    sources={"kind": "workspace_reconciled", "version_id": project.current_version_id,
+                        "draft_revision": head.revision if head else None})
         async with user_execution_lock(user_id):
             snapshot = await self._ensure(user_id, project_id)
             async with session_scope() as session:

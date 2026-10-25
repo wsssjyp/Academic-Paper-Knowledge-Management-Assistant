@@ -119,13 +119,15 @@ class DraftService:
         if row.revision != revision:
             raise HTTPException(409, {'message': 'Draft revision changed', 'current_revision': row.revision})
 
-    async def _append(self, session, head, old, **changes):
+    async def _append(self, session, project, head, old, **changes):
         values = {key: getattr(old, key) for key in ('base_version_id', 'files', 'assets', 'main_file', 'candidate_ids', 'conflicts')}
         values.update(changes)
         row = WorkspaceDraftRevision(id=new_id(), project_id=old.project_id, revision=old.revision + 1, **values)
         session.add(row)
         head.revision = row.revision
         await session.flush()
+        await workspace_service.log(session, project, 'draft_updated', revision=row.revision,
+            base_version_id=row.base_version_id, main_file=row.main_file)
         return row
 
     async def get(self, user_id, project_id):
@@ -166,7 +168,7 @@ class DraftService:
             validate_files(payload.files, assets, payload.main_file)
             for entry in assets.values():
                 self._asset_data(user_id, project_id, entry['sha256'], entry['size_bytes'])
-            row = await self._append(session, head, old, files=payload.files, assets=assets,
+            row = await self._append(session, project, head, old, files=payload.files, assets=assets,
                 main_file=payload.main_file, candidate_ids=candidate_ids, conflicts=[])
             return self._result(row)
 
@@ -187,7 +189,7 @@ class DraftService:
                         reason='draft_discarded')
             version = await session.get(WorkspaceVersion, project.current_version_id)
             main = version.main_file or ('main.tex' if 'main.tex' in version.files else next((p for p in version.files if p.endswith('.tex')), None))
-            row = await self._append(session, head, old, files=version.files, assets=version.assets or {},
+            row = await self._append(session, project, head, old, files=version.files, assets=version.assets or {},
                 base_version_id=version.id, main_file=main, candidate_ids=[], conflicts=[])
             await workspace_service.log(session, project, 'draft_discarded', revision=row.revision)
             return self._result(row)
@@ -232,7 +234,7 @@ class DraftService:
             if main_file not in files:
                 main_file = next((p for p in files if p.endswith('.tex')), None)
             validate_files(files, assets, main_file)
-            row = await self._append(session, head, old, files=files, assets=assets,
+            row = await self._append(session, project, head, old, files=files, assets=assets,
                 main_file=main_file, base_version_id=formal.id, conflicts=conflicts)
             return self._result(row)
 
@@ -256,7 +258,7 @@ class DraftService:
             for candidate in candidates:
                 candidate.status = 'accepted'
                 await workspace_service.log(session, project, 'candidate_accepted', candidate_id=candidate.id, run_id=candidate.run_id, version_id=version.id, path=candidate.path)
-            row = await self._append(session, head, old, base_version_id=version.id, candidate_ids=[], conflicts=[])
+            row = await self._append(session, project, head, old, base_version_id=version.id, candidate_ids=[], conflicts=[])
             result = {'version_id': version.id, 'draft': self._result(row)}
         await workspace_service.sync_store(user_id, project_id)
         return result
@@ -290,7 +292,7 @@ class DraftService:
                 conflicts.append({'path': path, 'candidate_id': candidate.id, 'base': base_files.get(path, ''), 'current': current, 'incoming': candidate.content})
             else:
                 files[path] = merged
-            row = await self._append(session, head, old, files=files, conflicts=conflicts, candidate_ids=[*old.candidate_ids, candidate.id])
+            row = await self._append(session, project, head, old, files=files, conflicts=conflicts, candidate_ids=[*old.candidate_ids, candidate.id])
             return self._result(row)
 
     def _asset_data(self, user_id, project_id, digest, expected_size=None):
@@ -407,7 +409,7 @@ class DraftService:
                 raise HTTPException(422, 'Select main file for multi-tex import')
             main = payload.main_file or (imported_tex[0] if len(imported_tex) == 1 else old.main_file)
             validate_files(files, assets, main)
-            row = await self._append(session, head, old, files=files, assets=assets, main_file=main)
+            row = await self._append(session, project, head, old, files=files, assets=assets, main_file=main)
             batch.status = 'confirmed'
             await workspace_service.log(session, project, 'draft_imported', import_id=batch.id, revision=row.revision,
                 removed_defaults=sorted(defaults - imported))
