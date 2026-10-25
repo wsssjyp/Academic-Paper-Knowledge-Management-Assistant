@@ -14,11 +14,12 @@ def test_defaults_and_limits():
     with pytest.raises(ValidationError):
         RunCreate(goal="hi", research_options={"retrieval_top_k": 21})
     assert FinalAnswer(summary="answer").experiments == []
-    assert CONTRACT_VERSION == "2"
+    assert CONTRACT_VERSION == "3"
 
 @pytest.mark.asyncio
 async def test_archived_rejects_run():
     repository = ConversationRepository()
+    repository.get_thread = AsyncMock(return_value=SimpleNamespace(project_id=None))
     repository.get_thread_for_update = AsyncMock(return_value=SimpleNamespace(user_id="u", archived_at=object()))
     with pytest.raises(ValueError, match="read-only"):
         await repository.create_run(SimpleNamespace(), thread_id="t", user_id="u", goal="hello")
@@ -70,6 +71,7 @@ async def test_first_run_title_and_snapshot(manual, monkeypatch):
     thread = SimpleNamespace(user_id="u", archived_at=None, graph_version=GRAPH_VERSION,
         project_id=None, next_run_sequence=1, title="manual title" if manual else "Untitled thread",
         metadata_json={"title_manually_set": manual})
+    repository.get_thread = AsyncMock(return_value=thread)
     repository.get_thread_for_update = AsyncMock(return_value=thread)
     monkeypatch.setattr(module, "initialize_run", AsyncMock())
     from unittest.mock import Mock

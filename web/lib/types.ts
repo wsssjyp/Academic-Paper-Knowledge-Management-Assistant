@@ -172,7 +172,9 @@ export type WorkspaceRunOptions = {
   attachment_ids?: string[];
 };
 export type WorkNoteJob = { id: string; status: string; source_event_id: string; sources: Record<string, unknown>; attempts: number; error: string | null };
-export type WorkNote = { path: string; project_id: string | null; revision: number; content: string; content_hash: string; sources: Record<string, unknown>; sync_status: string; update_jobs: WorkNoteJob[]; updated_at?: string };
+export type ChapterProgress = { id: string; title: string; path: string; line: number; source_revision: number | null; observed_revision: number | null; status: string; confirmed: boolean; removed?: boolean; thinking: string; completed: string; remaining: string; next_action: string };
+export type ChapterProgressEdit = Pick<ChapterProgress, "status" | "thinking" | "completed" | "remaining" | "next_action"> & { base_revision: number; draft_revision: number | null };
+export type WorkNote = { chapters?: ChapterProgress[]; draft_reference?: { main_file?: string; draft_revision?: number | null; warnings?: string[] }; current_draft_revision?: number | null; chapters_stale?: boolean; path: string; project_id: string | null; revision: number; content: string; content_hash: string; sources: Record<string, unknown>; sync_status: string; update_jobs: WorkNoteJob[]; updated_at?: string };
 export type WorkNoteRevision = { revision: number; content: string; content_hash: string; author: string; sources: Record<string, unknown>; status: string; created_at: string };
 export type WorkspaceProject = { id: string; name: string; template_version: string; current_version_id: string | null; created_at: string };
 export type WorkspaceFile = { path: string; content: string; version_id: string | null };

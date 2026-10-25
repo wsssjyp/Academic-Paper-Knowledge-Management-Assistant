@@ -225,6 +225,7 @@ class AgentRuntime:
             "work_notes": {key: notes.get(key) for key in ("project_id", "path", "revision", "sync_status")},
             "work_notes_excerpt": str(notes.get("content", ""))[:reference_limit],
             "work_notes_are_reference_data": True,
+            "draft_memory": notes.get("draft_memory", {}),
             "workspace_facts_excerpt": json.dumps(notes.get("current_workspace_facts", {}), ensure_ascii=False)[:reference_limit // 2]}
         context = {
             "thread": state.get("thread_data", {}),
@@ -249,6 +250,10 @@ class AgentRuntime:
                         + ("最终回答 JSON Schema：" + json.dumps(FinalAnswer.model_json_schema(), ensure_ascii=False) + "\n"
                            if control.get("structured_research") and not role else "")
                         + (f"{WORKSPACE_PROMPT}\n\n" if control.get("task_type") and not role else "")
+                        + ("论文正文的长期事实源是当前 Run 固定修订的草稿及其引用文件。工作笔记只记录章节进度、思路和待办；"
+                           "讨论正文前使用 project_draft_read 读取相关文件，不得把笔记当作正文或把正文复制进笔记。"
+                           "草稿存在不代表正式接受，静态结构检查不代表编译成功；历史笔记落后时以固定草稿为准。\n"
+                           if control.get("project_id") else "")
                         + ("用户持久沙箱中 /workspace/candidate、/workspace/formal、/workspace/inputs、/workspace/skills "
                            "是文件工具虚拟路径。Shell 使用相对当前工作目录和 $CANDIDATE/$FORMAL/$INPUTS/$SKILLS，"
                            "不得把虚拟路径硬编码到命令。\n"
@@ -295,6 +300,8 @@ class AgentRuntime:
             allowed.discard("request_workspace_task")
         if not control.get("research_options", {}).get("selected_material_ids"):
             allowed.discard("project_material_read")
+        if not control.get("project_id"):
+            allowed.discard("project_draft_read")
         if control.get("specialist_role"):
             allowed = role_tools(control["specialist_role"], allowed)
         elif control.get("collaboration_policy"):

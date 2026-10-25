@@ -119,7 +119,10 @@ async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, A
             # session_scope must commit ownership before business execution starts.
             attempt = await claim_write(session, operation)
         else:
-            if name == "project_material_read":
+            if name == "project_draft_read":
+                from app.workspaces.draft_memory import read_run_draft
+                output = await asyncio.wait_for(read_run_draft(session, run, args), contract.timeout)
+            elif name == "project_material_read":
                 from app.workspaces.material_reader import read_selected_material
                 output = await asyncio.wait_for(read_selected_material(session, run, args), contract.timeout)
             else:

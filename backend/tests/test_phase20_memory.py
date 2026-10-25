@@ -200,11 +200,11 @@ async def test_workspace_facts_include_saved_template_without_accepting_it(monke
     facts = patch["章节进展"]
     assert "正式版本：v1" in facts and "正式主文件：main.tex" in facts
     assert "当前草稿修订：5" in facts and "草稿主文件：template.tex" in facts
-    assert "包含 LaTeX 主文档基本结构" in facts and "不代表已编译" in facts
-    assert "fonts/simsun.ttc" in facts and "草稿不代表已接受" in facts
+    assert "project_draft_read" in facts and "草稿不代表已接受" in facts
+    assert "Text" not in facts and "fonts/simsun.ttc" not in facts
     draft.files["template.tex"] = "% \\documentclass{article}\nOnly a section"
     patch = await NotesService()._facts_patch(session, "alice", "p1")
-    assert "未检测到完整" in patch["章节进展"]
+    assert "project_draft_read" in patch["章节进展"]
 
 
 @pytest.mark.asyncio

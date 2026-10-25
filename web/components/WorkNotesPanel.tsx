@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { WorkNote, WorkNoteRevision } from "@/lib/types";
+import ChapterProgressEditor from "./ChapterProgressEditor";
 
 const button = "rounded border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50 disabled:opacity-50";
 
@@ -14,6 +15,11 @@ export default function WorkNotesPanel({ projectId, refreshKey, onDirtyChange }:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [revisions, setRevisions] = useState<WorkNoteRevision[]>([]);
+  const [chapterEdits, setChapterEdits] = useState<Set<string>>(new Set());
+  const chapterDirty = useCallback((id: string, changed: boolean) => setChapterEdits(current => {
+    if (current.has(id) === changed) return current;
+    const next = new Set(current); if (changed) next.add(id); else next.delete(id); return next;
+  }), []);
   const dirtyRef = useRef(false);
   const projectRef = useRef(projectId);
   const refreshRequest = useRef(0);
@@ -36,12 +42,12 @@ export default function WorkNotesPanel({ projectId, refreshKey, onDirtyChange }:
     return () => window.clearInterval(timer);
   }, [refresh]);
   useEffect(() => { if (refreshKey) void refresh(); }, [refreshKey, refresh]);
-  useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
+  useEffect(() => { onDirtyChange?.(dirty || chapterEdits.size > 0); }, [dirty, chapterEdits, onDirtyChange]);
   useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => { if (dirty) event.preventDefault(); };
+    const warn = (event: BeforeUnloadEvent) => { if (dirty || chapterEdits.size) event.preventDefault(); };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, chapterEdits]);
 
   async function save() {
     setBusy(true); setError("");
@@ -58,8 +64,17 @@ export default function WorkNotesPanel({ projectId, refreshKey, onDirtyChange }:
     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">项目工作笔记</h2>
       <span className="text-xs text-slate-500">revision {note?.revision ?? "加载中"} · {note?.sync_status === "synced" ? "已同步" : "工作笔记尚未同步"}</span></div>
     <p className="mt-2 text-xs text-slate-500">保存研究思路与章节进展，正文以论文草稿为准。人工编辑优先保留；自动建议需要确认。</p>
+    {note?.draft_reference?.main_file && <p className="mt-2 text-xs text-teal-800">正文长期记忆：{note.draft_reference.main_file} 及其引用文件 · 草稿修订 {note.current_draft_revision ?? "初始版本"}</p>}
+    {note?.chapters_stale && <p role="status" className="mt-2 text-xs text-amber-800">章节笔记落后于当前草稿，正在等待同步。讨论正文以当前任务固定的草稿修订为准。</p>}
+    {note?.draft_reference?.warnings?.map((warning, index) => <p className="mt-1 text-xs text-amber-800" key={index}>{warning}</p>)}
+    {note?.chapters?.map(chapter => <ChapterProgressEditor key={`${projectId}:${chapter.id}`} chapter={chapter} noteRevision={note.revision} draftRevision={note.current_draft_revision ?? null} disabled={busy || dirty || !!note.chapters_stale} onDirtyChange={chapterDirty} onSave={async (id, payload) => {
+      const savingProject = projectId; setBusy(true); setError("");
+      try { await api.saveChapterProgress(savingProject, id, payload); if (projectRef.current === savingProject) await refresh(); }
+      catch (cause) { if (projectRef.current === savingProject) setError(cause instanceof Error ? cause.message : "章节进度保存失败，编辑已保留"); throw cause; }
+      finally { setBusy(false); }
+    }} />)}
     {note?.sync_status && note.sync_status !== "synced" && <p role="status" className="mt-2 rounded bg-amber-50 p-2 text-sm text-amber-900">工作笔记尚未同步，已生成的候选稿仍可审阅。</p>}
-    <textarea aria-label="项目工作笔记内容" className="mt-3 min-h-56 w-full rounded border border-slate-300 p-3 font-mono text-sm" value={content} disabled={busy || !note}
+    <textarea aria-label="项目工作笔记内容" className="mt-3 min-h-56 w-full rounded border border-slate-300 p-3 font-mono text-sm" value={content} disabled={busy || !note || chapterEdits.size > 0}
       onChange={(event) => { dirtyRef.current = true; setDirty(true); setContent(event.target.value); }} />
     {dirty && <p className="text-xs text-amber-900">有未保存的编辑（基础 revision {baseRevision}）。异步刷新不会覆盖编辑内容。</p>}
     {dirty && note && note.revision !== baseRevision && <p role="status" className="mt-2 text-sm text-amber-900">服务器已有更新，保存时会检查版本冲突。请核对最新历史再合并。</p>}

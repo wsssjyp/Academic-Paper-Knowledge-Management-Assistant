@@ -59,3 +59,10 @@ class MaterialReadArgs(StrictArgs):
     material_id: str = Field(min_length=1, max_length=36)
     cursor: str | None = Field(default=None, max_length=30)
     max_chars: int = Field(default=8000, ge=1, le=12000)
+
+
+class DraftReadArgs(StrictArgs):
+    path: str | None = Field(default=None, min_length=1, max_length=300,
+        description="Omit to list chapters; otherwise a relative text file in the Run-pinned draft.")
+    cursor: int = Field(default=0, ge=0, description="Outline index or text character offset returned by the previous page.")
+    max_chars: int = Field(default=8000, ge=1, le=12000)

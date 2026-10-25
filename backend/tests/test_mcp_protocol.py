@@ -60,6 +60,32 @@ async def test_real_http_discovery_call_and_evidence(monkeypatch):
         async with httpx.AsyncClient() as client:
             assert (await client.post(url + "/", json={})).status_code == 401
 
+
+@pytest.mark.asyncio
+async def test_real_http_pinned_draft_read_without_sandbox(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    run = SimpleNamespace(id='r', thread_id='t', user_id='u', status='running', mode='normal',
+        input_json={'project_id': 'p', 'draft_revision': 7})
+    draft = SimpleNamespace(revision=7, base_version_id='v', main_file='template.tex',
+        files={'template.tex': r'\documentclass{book}\begin{document}\chapter{Intro}Body\end{document}'}, assets={})
+    session = SimpleNamespace(execute=AsyncMock(), get=AsyncMock(return_value=SimpleNamespace(user_id='u')),
+        scalar=AsyncMock(return_value=draft))
+    @asynccontextmanager
+    async def scope():
+        yield session
+    monkeypatch.setattr(server_module, 'session_scope', scope)
+    monkeypatch.setattr(server_module, 'require_run', AsyncMock(return_value=run))
+    monkeypatch.setattr(server_module, 'ensure_operation', AsyncMock(side_effect=lambda *args: SimpleNamespace(status='pending')))
+    async with running_server(monkeypatch) as url:
+        manager = MCPClientManager(url)
+        assert 'project_draft_read' in await manager.discover()
+        context = ToolContext(run_id='r', user_id='u', tool_call_id='draft-call', allowed_tools=['project_draft_read'])
+        output = await manager.execute('project_draft_read', CONTRACTS['project_draft_read'].args(path='template.tex'), context)
+        assert output['draft_revision'] == 7
+        assert 'Body' in output['evidence'][0]['snippet']
+        assert output['evidence'][0]['metadata']['path'] == 'template.tex'
+
 @pytest.mark.asyncio
 async def test_real_http_error_is_not_success(monkeypatch):
     async def execute(*args):

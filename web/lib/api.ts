@@ -186,6 +186,7 @@ export const api = {
   artifactPreviewUrl: (artifactId: string) => `${API_BASE}/artifacts/${encodeURIComponent(artifactId)}`,
   listWorkspaces: () => request<WorkspaceProject[]>("/workspaces"),
   getWorkNote: (projectId?: string) => request<WorkNote>(`/memory/achievement${projectId ? `?project_id=${encodeURIComponent(projectId)}` : ""}`),
+  saveChapterProgress: (projectId: string, chapterId: string, payload: import("./types").ChapterProgressEdit) => request<{ revision: number; chapter: import("./types").ChapterProgress }>(`/memory/projects/${encodeURIComponent(projectId)}/chapters/${encodeURIComponent(chapterId)}`, { method: "PUT", body: JSON.stringify(payload) }),
   saveWorkNote: (projectId: string, baseRevision: number, content: string) => request<WorkNote>("/memory/achievement", { method: "PUT", body: JSON.stringify({ project_id: projectId, base_revision: baseRevision, content }) }),
   listWorkNoteRevisions: (projectId: string) => request<WorkNoteRevision[]>(`/memory/achievement/revisions?project_id=${encodeURIComponent(projectId)}`),
   retryWorkNoteJob: (id: string) => request<{ id: string; status: string }>(`/memory/update-jobs/${encodeURIComponent(id)}/retry`, { method: "POST" }),
