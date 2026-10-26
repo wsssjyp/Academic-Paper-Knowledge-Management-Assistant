@@ -56,7 +56,7 @@ const workspaceOperationLabels: Record<string, string> = {
 function isRunTerminal(run: Run | null): boolean {
   if (!run) return false;
   return (
-    ["failed", "cancelled"].includes(run.status) ||
+    ["failed", "cancelled", "interrupted"].includes(run.status) ||
     (run.done && run.delivered)
   );
 }

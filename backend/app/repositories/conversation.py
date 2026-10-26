@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.orm import Message, Run, Thread, User, Paper, new_id, utcnow
 from app.models.workspace import WorkspaceProject, WorkspaceMaterial, WorkspaceDraftRevision
-from app.agent.state.definitions import GRAPH_VERSION, RunEvent
+from app.agent.state.definitions import GRAPH_VERSION, RUN_TERMINAL_STATUSES, RunEvent
 from app.agent.state.lifecycle import initialize_run, transition_run, lock_run
 
 
@@ -101,7 +101,7 @@ class ConversationRepository:
             raise ValueError("Thread not found")
         if archived:
             runs = await self.list_runs(session, thread_id)
-            if thread.active_run_id or any(run.status not in {"completed", "failed", "cancelled"}
+            if thread.active_run_id or any(run.status not in RUN_TERMINAL_STATUSES
                     or (run.status == "completed" and run.delivery_status != "delivered") for run in runs):
                 raise ValueError("Conversation has active, queued or undelivered runs")
         if title is not None:
@@ -122,7 +122,7 @@ class ConversationRepository:
         if thread.archived_at is None:
             raise ValueError("仅已归档会话可以删除")
         runs = await self.list_runs(session, thread_id)
-        if thread.active_run_id or any(run.status not in {"completed", "failed", "cancelled"}
+        if thread.active_run_id or any(run.status not in RUN_TERMINAL_STATUSES
                 or (run.status == "completed" and run.delivery_status != "delivered") for run in runs):
             raise ValueError("会话仍有未结束或未交付的任务，暂时无法删除")
         # A tombstone hides all conversation APIs without cascading through Runs

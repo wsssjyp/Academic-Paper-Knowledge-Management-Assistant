@@ -11,6 +11,8 @@ from app.repositories.conversation import ConversationRepository
 @pytest.mark.asyncio
 @pytest.mark.parametrize("archived,owner,runs,active,error", [
     (True, "owner", [], None, None),
+    (True, "owner", [SimpleNamespace(status="interrupted", delivery_status="pending")], None, None),
+    (True, "owner", [SimpleNamespace(status="interrupted", delivery_status="pending")], "run", "未结束"),
     (False, "owner", [], None, "仅已归档"),
     (True, "other", [], None, "Thread not found"),
     (True, "owner", [SimpleNamespace(status="queued")], None, "未结束"),

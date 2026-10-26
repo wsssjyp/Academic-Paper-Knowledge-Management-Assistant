@@ -75,6 +75,34 @@ test("archived threads are read only and restore through owned thread endpoint",
   await expect.poll(() => restored).toEqual({ archived: false });
 });
 
+test("interrupted execution stops polling and the conversation can be archived", async ({ page }) => {
+  await setup(page);
+  let archived = false, runReads = 0;
+  await page.route("**/api/v2/threads", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(archived ? [] : [thread]) }));
+  await page.route("**/api/v2/threads/t1/runs", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify(run) }));
+  await page.route("**/api/v2/runs/r1", async (route) => {
+    runReads++;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...run, status: "interrupted", error: "Execution stopped" }) });
+  });
+  await page.route("**/api/v2/threads/t1", async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ archived: true });
+    archived = true;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify({ ...thread, archived_at: timestamp }) });
+  });
+  await page.goto("/chat");
+  await page.getByRole("textbox", { name: "研究消息", exact: true }).fill("test interruption");
+  await page.getByRole("button", { name: "发送", exact: true }).click();
+  await expect.poll(() => runReads).toBeGreaterThan(0);
+  await expect(page.getByRole("button", { name: "停止", exact: true })).toHaveCount(0);
+  await page.clock.install();
+  const stoppedReads = runReads;
+  await page.clock.fastForward(15_000);
+  expect(runReads).toBe(stoppedReads);
+  await page.getByText("会话管理", { exact: true }).click();
+  await page.getByRole("button", { name: "归档会话", exact: true }).click();
+  await expect.poll(() => archived).toBe(true);
+});
+
 test("candidate links open the conversation project in the draft workspace", async ({ page }) => {
   await setup(page);
   await page.route("**/api/v2/threads/t1/messages*", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify({ checkpoint_id: "cp1", next_cursor: null, messages: [

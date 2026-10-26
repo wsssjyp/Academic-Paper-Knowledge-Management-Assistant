@@ -14,7 +14,8 @@ pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.skipif(
     not os.environ.get("PHASE21_POSTGRES_TEST_URL"), reason="Explicit isolated PostgreSQL URL required")]
 
 
-async def test_deleted_thread_hidden_and_unrecoverable_while_project_and_pdf_remain(database):
+@pytest.mark.parametrize("event", [RunEvent.CANCEL, RunEvent.INTERRUPT])
+async def test_deleted_thread_hidden_and_unrecoverable_while_project_and_pdf_remain(database, event):
     async with database.scope() as session:
         await repo.ensure_user(session, "owner")
         project = WorkspaceProject(id=str(uuid4()), user_id="owner", name="Deletion test")
@@ -26,11 +27,18 @@ async def test_deleted_thread_hidden_and_unrecoverable_while_project_and_pdf_rem
         project.current_version_id = version.id
         thread = await repo.create_thread(session, user_id="owner", project_id=project.id)
         run = await repo.create_run(session, user_id="owner", thread_id=thread.id, goal="test")
-        await repo.transition_run(session, run.id, RunEvent.CANCEL, user_id="owner")
+        await repo.transition_run(session, run.id, event, user_id="owner")
         artifact = Artifact(thread_id=thread.id, run_id=run.id, user_id="owner", kind="workspace_pdf", path="test.pdf", expires_at=None)
         session.add(artifact)
         await session.flush()
         tid, pid, rid, aid = thread.id, project.id, run.id, artifact.id
+        await repo.update_thread(session, tid, user_id="owner", archived=True)
+    async with database.scope() as session:
+        assert (await session.get(Thread, tid)).archived_at is not None
+        assert (await session.get(Run, rid)).status == ("interrupted" if event == RunEvent.INTERRUPT else "cancelled")
+        await repo.update_thread(session, tid, user_id="owner", archived=False)
+    async with database.scope() as session:
+        assert (await session.get(Thread, tid)).archived_at is None
         await repo.update_thread(session, tid, user_id="owner", archived=True)
     with pytest.raises(ValueError, match="Thread not found"):
         async with database.scope() as session:

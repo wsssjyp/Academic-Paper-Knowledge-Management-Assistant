@@ -139,6 +139,8 @@ def history_definition(nodes: tuple[str, ...]) -> GraphDefinition:
 
 from .types import RunStatus, RunEvent, RunTransitionFacts, RunTransitionRule, RunTransitionConflict, RunAdmissionUnavailable
 
+RUN_TERMINAL_STATUSES = frozenset({"completed", "failed", "cancelled", "interrupted"})
+
 
 def _owned(f: RunTransitionFacts) -> bool:
     return f.owner_matches and f.graph_matches

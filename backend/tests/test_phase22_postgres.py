@@ -22,7 +22,7 @@ from app.agent.state.definitions import RunEvent, RunTransitionConflict
 from app.agent.tools.capabilities import ToolContext
 from app.config import settings
 from app.models.orm import Run, Thread
-from app.models.workspace import WorkspaceProject, WorkspaceMaterial
+from app.models.workspace import WorkspaceProject, WorkspaceMaterial, WorkspaceVersion
 from app.repositories.conversation import conversation_repository as repository
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.integration, pytest.mark.skipif(
@@ -36,6 +36,10 @@ async def project_thread(db):
         project = WorkspaceProject(id=str(uuid4()), user_id="owner", name="Chat acceptance")
         session.add(project)
         await session.flush()
+        version = WorkspaceVersion(project_id=project.id, reason="test", files={"main.tex": "test"}, main_file="main.tex")
+        session.add(version)
+        await session.flush()
+        project.current_version_id = version.id
         thread = await repository.create_thread(session, user_id="owner", project_id=project.id)
         return project.id, thread.id
 
