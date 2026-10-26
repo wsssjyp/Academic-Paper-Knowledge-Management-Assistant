@@ -14,6 +14,8 @@ class MemoryService:
         self.store = store
 
     async def load(self, user_id: str, thread_id: str) -> dict[str, Any]:
+        # Global reads have no thread namespace. LangGraph rejects empty labels.
+        thread_id = thread_id.strip()
         return {
             "global_profile": await self._get(
                 (user_id, "memory", "global"),
@@ -22,11 +24,11 @@ class MemoryService:
             "thread_profile": await self._get(
                 (user_id, "memory", "thread", thread_id),
                 "profile",
-            ),
+            ) if thread_id else {},
             "summary": await self._get(
                 (user_id, "memory", "thread", thread_id),
                 "summary",
-            ),
+            ) if thread_id else {},
             "suggestions": await self.list_suggestions(user_id, thread_id),
         }
 
@@ -38,6 +40,11 @@ class MemoryService:
         profile: dict[str, Any],
         scope: str = "thread",
     ) -> None:
+        if scope not in {"global", "thread"}:
+            raise ValueError("Invalid profile scope")
+        thread_id = thread_id.strip()
+        if scope == "thread" and not thread_id:
+            raise ValueError("A thread is required for a thread profile")
         namespace = (
             (user_id, "memory", "global")
             if scope == "global"
@@ -81,6 +88,8 @@ class MemoryService:
         suggestions: list[dict[str, Any]],
         scope: str = "thread",
     ) -> list[dict[str, Any]]:
+        if not thread_id.strip():
+            raise ValueError("A thread is required for research suggestions")
         namespace = (user_id, "memory", "suggestions", thread_id)
         existing = await self.store.aget(namespace, "items")
         existing_value = getattr(existing, "value", {}) if existing is not None else {}
@@ -118,6 +127,10 @@ class MemoryService:
         *,
         status: str | None = "pending",
     ) -> list[dict[str, Any]]:
+        if not thread_id.strip():
+            # Suggestions retain their existing per-thread namespaces. Do not
+            # invent a shared sentinel that can merge unrelated histories.
+            return []
         item = await self.store.aget(
             (user_id, "memory", "suggestions", thread_id),
             "items",
@@ -141,6 +154,8 @@ class MemoryService:
         suggestion_id: str,
         action: str,
     ) -> dict[str, Any] | None:
+        if not thread_id.strip():
+            raise ValueError("A thread is required for a suggestion decision")
         namespace = (user_id, "memory", "suggestions", thread_id)
         item = await self.store.aget(namespace, "items")
         value = getattr(item, "value", {}) if item is not None else {}

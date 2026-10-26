@@ -4,13 +4,16 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user
 from app.agent.memory import MemoryService
 from app.agent.service import agent_service
 from app.models.orm import User
+from app.db import get_session
+from app.repositories.conversation import conversation_repository
 
 router = APIRouter(prefix="/api/v2/profile", tags=["profile"])
 
@@ -27,31 +30,55 @@ class SuggestionDecision(BaseModel):
     thread_id: str = ""
 
 
+async def _thread_scope(
+    session: AsyncSession, user: User, thread_id: str | None, *, required: bool = False,
+) -> str:
+    value = (thread_id or "").strip()
+    if not value:
+        if required:
+            raise HTTPException(422, "请选择研究会话后再保存或处理会话画像。")
+        return ""
+    thread = await conversation_repository.get_thread(session, value, user_id=user.id)
+    if thread is None:
+        raise HTTPException(404, "研究会话不存在或不可访问。")
+    return value
+
+
+async def _memory_service() -> MemoryService:
+    try:
+        await agent_service.initialize()
+    except Exception as exc:
+        raise HTTPException(503, "研究画像存储暂不可用，请稍后重试。") from exc
+    store = agent_service.resources.store
+    if store is None:
+        raise HTTPException(503, "研究画像存储暂不可用，请稍后重试。")
+    return MemoryService(store)
+
+
 @router.get("")
 async def get_profile(
     thread_id: str | None = Query(default=None),
     current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
 ) -> dict:
-    await agent_service.initialize()
-    store = agent_service.resources.store
-    if store is None:
-        return {"global_profile": {}, "thread_profile": {}, "summary": {}}
-    return await MemoryService(store).load(current_user.id, thread_id or "")
+    thread_id = await _thread_scope(session, current_user, thread_id)
+    service = await _memory_service()
+    return await service.load(current_user.id, thread_id)
 
 
 @router.put("")
 async def update_profile(
     payload: ProfileUpdate,
     current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
 ) -> dict:
-    await agent_service.initialize()
-    store = agent_service.resources.store
-    if store is None:
-        return {"status": "unavailable"}
-    service = MemoryService(store)
+    thread_id = await _thread_scope(
+        session, current_user, payload.thread_id, required=payload.scope == "thread",
+    )
+    service = await _memory_service()
     await service.save_profile(
         user_id=current_user.id,
-        thread_id=payload.thread_id or "",
+        thread_id=thread_id,
         profile=payload.profile,
         scope=payload.scope,
     )
@@ -62,12 +89,10 @@ async def update_profile(
 async def list_suggestions(
     thread_id: str = Query(default=""),
     current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
 ) -> dict:
-    await agent_service.initialize()
-    store = agent_service.resources.store
-    if store is None:
-        return {"suggestions": []}
-    service = MemoryService(store)
+    thread_id = await _thread_scope(session, current_user, thread_id)
+    service = await _memory_service()
     suggestions = await service.list_suggestions(current_user.id, thread_id)
     return {"suggestions": suggestions}
 
@@ -77,15 +102,13 @@ async def apply_suggestion(
     suggestion_id: str,
     payload: SuggestionDecision,
     current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
 ) -> dict:
-    await agent_service.initialize()
-    store = agent_service.resources.store
-    if store is None:
-        return {"status": "unavailable"}
-    service = MemoryService(store)
+    thread_id = await _thread_scope(session, current_user, payload.thread_id, required=True)
+    service = await _memory_service()
     suggestion = await service.decide_suggestion(
         user_id=current_user.id,
-        thread_id=payload.thread_id,
+        thread_id=thread_id,
         suggestion_id=suggestion_id,
         action="apply",
     )
@@ -97,15 +120,13 @@ async def ignore_suggestion(
     suggestion_id: str,
     payload: SuggestionDecision,
     current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
 ) -> dict:
-    await agent_service.initialize()
-    store = agent_service.resources.store
-    if store is None:
-        return {"status": "unavailable"}
-    service = MemoryService(store)
+    thread_id = await _thread_scope(session, current_user, payload.thread_id, required=True)
+    service = await _memory_service()
     suggestion = await service.decide_suggestion(
         user_id=current_user.id,
-        thread_id=payload.thread_id,
+        thread_id=thread_id,
         suggestion_id=suggestion_id,
         action="ignored",
     )

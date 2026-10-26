@@ -491,6 +491,7 @@ class PaperRepository:
                 {
                     "type": relation.relation_type,
                     "source": paper_id,
+                    "source_type": "Paper",
                     "target": relation.target_id,
                     "target_type": relation.target_type,
                 }
@@ -521,6 +522,7 @@ class PaperRepository:
                         {
                             "type": relation.relation_type,
                             "source": relation.source_id,
+                            "source_type": "Method",
                             "target": relation.target_id,
                             "target_type": "Method",
                         }
@@ -538,6 +540,24 @@ class PaperRepository:
                         nodes.append({"name": relation.target_id, "type": "Method"})
                         seen_nodes.add(("Method", relation.target_id))
 
+        # Add a uniform display contract without removing the legacy fields used
+        # by business tools and older clients. Typed IDs avoid name collisions.
+        labels: dict[tuple[str, str], str] = {}
+        for node in nodes:
+            kind = str(node.get("type") or "Paper")
+            identity = str(node.get("paper_id") or node.get("name") or "")
+            label = str(node.get("title") or node.get("name") or identity)
+            node.update(id=f"{kind}:{identity}", type=kind, label=label, name=label)
+            labels[kind, identity] = label
+        for edge in edges:
+            source_kind = edge["source_type"]
+            target_kind = edge["target_type"]
+            edge.update(
+                source_id=f"{source_kind}:{edge['source']}",
+                target_id=f"{target_kind}:{edge['target']}",
+                source_label=labels.get((source_kind, edge["source"]), edge["source"]),
+                target_label=labels.get((target_kind, edge["target"]), edge["target"]),
+            )
         return {"paper": paper_to_dict(paper), "edges": edges, "nodes": nodes}
 
     async def _resolve_target(

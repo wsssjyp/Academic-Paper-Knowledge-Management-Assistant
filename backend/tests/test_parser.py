@@ -123,3 +123,48 @@ def test_parse_pdf_returns_structured_paper(tmp_path: Path) -> None:
     assert paper.chunks
     assert paper.file_hash
     assert paper.dedup_key
+
+
+def test_metadata_prevents_long_author_line_becoming_title(tmp_path: Path) -> None:
+    path = tmp_path / "metadata.pdf"
+    with fitz.open() as doc:
+        page = doc.new_page()
+        page.insert_text((72, 60), "A Short Title", fontsize=16)
+        page.insert_text((72, 100), "Alice Researcher1, Bob Scientist2, Carol Author3", fontsize=10)
+        page.insert_text((15, 150), "arXiv:2603.27993v1 [cs.CV] 30 Mar 2026", fontsize=20)
+        page.insert_text((72, 200), "Abstract", fontsize=12)
+        page.insert_text((72, 230), "A sufficiently long abstract about careful PDF metadata extraction.")
+        doc.set_metadata({"title": "A Short Title", "author": "Alice Researcher; Bob Scientist; Carol Author"})
+        doc.save(path)
+    parsed = parse_pdf(path)
+    assert parsed.title == "A Short Title"
+    assert parsed.authors == ["Alice Researcher", "Bob Scientist", "Carol Author"]
+    assert parsed.arxiv_id == "2603.27993"
+    assert parsed.year == 2026
+    assert "arXiv:" not in parsed.full_text
+
+
+def test_layout_joins_title_blocks_and_ignores_larger_watermark():
+    blocks = [
+        {"page": 1, "y0": 40, "y1": 58, "font_size": 18, "text": "Progressive Prompt-Guided Reasoning"},
+        {"page": 1, "y0": 62, "y1": 80, "font_size": 18, "text": "for Referring Image Segmentation"},
+        {"page": 1, "y0": 100, "font_size": 10, "text": "Alice Researcher1, Bob Scientist2"},
+        {"page": 1, "y0": 120, "font_size": 25, "text": "arXiv:2603.27993v1 [cs.CV] 30 Mar 2026"},
+        {"page": 1, "y0": 170, "font_size": 12, "text": "Abstract"},
+    ]
+    title = extract_title(blocks)
+    assert title == "Progressive Prompt-Guided Reasoning for Referring Image Segmentation"
+    assert extract_authors(blocks, title) == ["Alice Researcher", "Bob Scientist"]
+
+
+def test_default_document_metadata_does_not_override_layout(tmp_path: Path):
+    path = tmp_path / "document.pdf"
+    with fitz.open() as doc:
+        page = doc.new_page()
+        page.insert_text((72, 70), "Real Research Title", fontsize=18)
+        page.insert_text((72, 110), "Alice Researcher", fontsize=10)
+        doc.set_metadata({"title": "Microsoft Word - document.docx", "author": "Anonymous"})
+        doc.save(path)
+    parsed = parse_pdf(path)
+    assert parsed.title == "Real Research Title"
+    assert parsed.authors == ["Alice Researcher"]
