@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { ModelProfilesResponse } from "@/lib/types";
 
+const roleNames: Record<string, string> = { search: "检索", read: "阅读", analyse: "分析", writing: "写作", default: "默认对话", main: "主助手", researcher: "资料助手", writer: "写作助手", reviewer: "审核助手" };
+
 export default function SettingsPage() {
   const [profiles, setProfiles] = useState<ModelProfilesResponse | null>(null);
   const [result, setResult] = useState<string | null>(null);
@@ -31,8 +33,8 @@ export default function SettingsPage() {
       const response = await api.testModelProfile(role);
       setResult(
         response.ok
-          ? `${role}: ${response.model} · ${response.response ?? "ok"}`
-          : `${role}: ${response.error ?? "failed"}`,
+          ? `${roleNames[role] ?? role}: ${response.model} · ${response.response ?? "ok"}`
+          : `${roleNames[role] ?? role}: ${response.error ?? "failed"}`,
       );
       setError(null);
     } catch (testError) {
@@ -62,7 +64,7 @@ export default function SettingsPage() {
             >
               <div className="flex min-w-0 flex-1 items-center justify-between gap-5">
                 <div>
-                  <div className="text-sm font-semibold">{role}</div>
+                  <div className="text-sm font-semibold">{roleNames[role] ?? role}</div><div className="mt-1 text-xs text-slate-500">角色标识：{role}</div>
                   <div className="role-model text-xs">
                     {profile.model}
                   </div>

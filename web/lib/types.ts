@@ -23,6 +23,7 @@ export type Paper = {
   tags: {
     directions?: string[];
     proposed_methods?: string[];
+    compared_methods?: string[];
     datasets?: string[];
     result_summaries?: string[];
     innovations?: string[];
@@ -39,6 +40,8 @@ export type GraphResponse = {
     source: string;
     target: string;
     target_type: string;
+    source_label?: string;
+    target_label?: string;
   }>;
 };
 

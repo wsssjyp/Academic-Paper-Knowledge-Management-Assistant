@@ -15,10 +15,11 @@ const reviewNames: Record<string, string> = { pending: "待审核", accepted: "�
 const reviewName = (status: string) => reviewNames[status] || status;
 
 function businessAction(tool: string): string {
+  if (tool === "plan_research_task") return "planning";
   if (tool === "request_additional_info") return "clarify";
   if (tool === "request_workspace_task") return "authorize";
   if (tool === "sandbox_execute") return "execute";
-  if (/search|retriev/.test(tool)) return "retrieve";
+  if (/(^|_)(search|retrieve|retrieval)(_|$)/.test(tool)) return "retrieve";
   if (/compile/.test(tool)) return "compile";
   if (/candidate|write/.test(tool)) return "candidate";
   if (/read|paper_detail/.test(tool)) return "read";
@@ -78,9 +79,11 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
   // Checkpoint-only legacy history can identify a call, but does not expose its full result.
   for (const message of messages) {
     for (const call of message.tool_calls ?? []) {
-      if ([...calls.keys()].some((key) => key.endsWith(`:${call.id}`))) continue;
+      const runId = str(message.metadata?.run_id);
+      if ([...calls.keys()].some((key) => (!runId || key.startsWith(`${runId}:`)) && key.endsWith(`:${call.id}`))) continue;
       const result = messages.find((item) => item.tool_call_id === call.id);
-      calls.set(`history:${call.id}`, { key: `history:${call.id}`, tool: call.name, action: businessAction(call.name), status: result ? (result.status === "error" ? "error" : "finished") : "started", resources: [], args: call.args });
+      const key = `history:${runId}:${call.id}`;
+      calls.set(key, { key, tool: call.name, action: businessAction(call.name), status: result ? (result.status === "error" ? "error" : "finished") : "started", resources: [], args: call.args });
     }
   }
   return [...calls.values()];
@@ -98,6 +101,7 @@ function label(entry: Entry): string {
   const failed = /error|failed/.test(entry.status);
   const cancelled = /cancel/.test(entry.status);
   const complete = /ok|success|finished|completed|cache_hit|cached|ready/.test(entry.status);
+  if (entry.tool === "plan_research_task" || entry.action === "planning") return cancelled ? "研究任务规划已取消" : failed ? "研究任务规划失败" : complete ? "研究任务规划完成" : "正在规划研究任务";
   const title = entry.resources.find((resource) => resource.title)?.title;
   const path = entry.resources.find((resource) => resource.path)?.path;
   if (cancelled) return `${entry.action === "compile" ? "编译" : "研究操作"}已取消`;
@@ -116,7 +120,8 @@ function label(entry: Entry): string {
 export default function ResearchTimeline({ events, messages = [], projectId }: { events: RunEvent[]; messages?: Message[]; projectId?: string | null }) {
   const entries = timelineEntries(events, messages);
   if (!entries.length) return null;
-  return <section aria-label="研究时间线" className="my-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"><h3 className="font-medium text-slate-700">研究过程</h3><p className="mb-3 mt-1 text-xs text-slate-400">行动说明、工具调用与执行结果</p><ol className="space-y-4 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key} data-subtask-id={entry.action === "subtask" ? entry.subtaskId : undefined}>
+  const planningOnly = entries.every((entry) => entry.tool === "plan_research_task");
+  return <section aria-label="研究时间线" className={planningOnly ? "my-3 border-l border-slate-200 py-1 pl-3 text-xs text-slate-600" : "my-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"}><h3 className="font-medium text-slate-700">研究过程</h3>{!planningOnly && <p className="mb-3 mt-1 text-xs text-slate-400">行动说明、工具调用与执行结果</p>}<ol className="space-y-4 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key} data-subtask-id={entry.action === "subtask" ? entry.subtaskId : undefined}>
     <p>{label(entry)}{/cache_hit|cached/.test(entry.status) ? " · 缓存命中" : ""}{entry.duration !== undefined ? ` · ${(entry.duration / 1000).toFixed(1)} 秒` : ""}</p>
     {entry.action !== "subtask" && (entry.subtaskId || roleNames[entry.role ?? ""]) && <p className="text-slate-500">归属：{roleName(entry.role)}{entry.subtaskId ? ` · ${entry.subtaskId}` : ""}</p>}
     {entry.goal && <p className="mt-1 whitespace-pre-wrap">目标：{entry.goal}</p>}

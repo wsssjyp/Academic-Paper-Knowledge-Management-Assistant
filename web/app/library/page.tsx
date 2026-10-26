@@ -14,7 +14,7 @@ export default function LibraryPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const filtered = papers.filter((paper) => [paper.title, ...paper.authors, ...(paper.tags.directions ?? [])].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const filtered = papers.filter((paper) => [paper.title, ...paper.authors, ...(paper.tags.directions ?? []), ...(paper.tags.proposed_methods ?? []), ...(paper.tags.compared_methods ?? [])].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -103,7 +103,7 @@ export default function LibraryPage() {
       ) : null}
 
       <div className="library-tools">
-        <label className="library-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="搜索论文" placeholder="搜索标题、作者或研究方向" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+        <label className="library-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="搜索论文" placeholder="搜索标题、作者、方向或方法" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
         <p className="text-sm text-slate-500" aria-live="polite">{loading ? "正在加载论文…" : error && !papers.length ? "论文数量暂不可用" : query.trim() ? `${filtered.length} / ${papers.length} 篇论文` : `${papers.length} 篇索引论文`}</p>
       </div>
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white" aria-busy={loading}>
@@ -144,7 +144,7 @@ export default function LibraryPage() {
                 </td>
                 <td className="px-4 py-3">
                   <span className="rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">
-                    {paper.status}
+                    {({ ready: "已索引", indexed: "已索引", queued: "等待处理", processing: "正在解析", indexing: "正在索引", failed: "处理失败" } as Record<string, string>)[paper.status] ?? paper.status}
                   </span>
                 </td>
                 <td className="px-4 py-3">

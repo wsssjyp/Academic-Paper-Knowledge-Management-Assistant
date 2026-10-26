@@ -57,7 +57,7 @@ export default function PaperDetailPage() {
                 {paper.authors.join(", ")} {paper.year ? `· ${paper.year}` : ""}
               </p>
             </div>
-            <span className="rounded bg-slate-100 px-2 py-1 text-xs">{paper.status}</span>
+            <span className="rounded bg-slate-100 px-2 py-1 text-xs">{({ ready: "已索引", indexed: "已索引", queued: "等待处理", processing: "正在解析", indexing: "正在索引", failed: "处理失败" } as Record<string, string>)[paper.status] ?? paper.status}</span>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
             {tags.map((tag) => (
@@ -76,6 +76,7 @@ export default function PaperDetailPage() {
             </p>
           </section>
           <section className="mt-8 border-t border-slate-100 pt-6">
+            <Link className="mb-4 inline-flex text-sm font-medium text-teal-800 underline" href={`/graph?paper_id=${encodeURIComponent(paper.paper_id)}`}>查看知识图谱 →</Link>
             <div className="mb-4 flex items-center gap-2 text-sm font-semibold">
               <Network size={16} />
               关系上下文

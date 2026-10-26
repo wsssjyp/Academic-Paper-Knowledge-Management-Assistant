@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   reactStrictMode: true,
   experimental: {
     // Match the Nginx upload limit; backend file/project limits apply separately.

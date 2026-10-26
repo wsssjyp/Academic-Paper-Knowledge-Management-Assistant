@@ -6,12 +6,13 @@ import Markdown from "./Markdown";
 
 const labels: Record<string, string> = { disabled: "沙箱尚未启用", absent: "等待预热", warm: "环境已就绪", prepared: "环境已就绪", ready: "环境已就绪", queued: "等待可用环境", recovering: "正在恢复", unknown: "操作结果未知，请协调恢复", quarantined: "环境已隔离", preparing: "正在预热", idle: "环境空闲", active: "任务运行中", running: "正在执行", succeeded: "已完成", failed: "失败", cancelled: "已取消", reconciled: "协调恢复已完成" };
 
-export default function SandboxPanel({ projectId, prewarm = true }: { projectId?: string; prewarm?: boolean }) {
+export default function SandboxPanel({ projectId, prewarm = true, onStatusChange }: { projectId?: string; prewarm?: boolean; onStatusChange?: (status: SandboxStatus) => void }) {
   const [status, setStatus] = useState<SandboxStatus | null>(null), [files, setFiles] = useState<SharedFile[]>([]);
   const [instructions, setInstructions] = useState<ProjectInstructions | null>(null), [content, setContent] = useState("");
   const [preview, setPreview] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [rename, setRename] = useState<SharedFile | null>(null), [target, setTarget] = useState("");
   const [tasks, setTasks] = useState<Array<{ id: string; status: string; summary: string }>>([]);
+  useEffect(() => { if (status) onStatusChange?.(status); }, [status, onStatusChange]);
   const refresh = useCallback(async () => {
     const next = await api.sandboxStatus(); setStatus(next);
     if (next.status !== "disabled") setFiles(await api.sharedFiles());
