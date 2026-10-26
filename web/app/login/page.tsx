@@ -73,7 +73,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-[calc(100vh-58px)] max-w-3xl items-center px-5 py-10">
+    <main className="login-page mx-auto flex min-h-[calc(100vh-64px)] items-center px-5 py-10">
       <section className="w-full rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
         {checking ? (
           <div className="py-10 text-center text-sm text-slate-500">
@@ -81,13 +81,13 @@ export default function LoginPage() {
           </div>
         ) : user ? (
           <div>
-            <div className="text-lg font-semibold">已登录</div>
+            <h1 className="text-xl font-semibold">已登录</h1>
             <div className="mt-2 text-sm text-slate-600">
               {user.display_name || user.username}（{user.username}）
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               <button
-                className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white"
+                className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
                 onClick={() => router.push("/agent")}
                 type="button"
               >
@@ -116,7 +116,7 @@ export default function LoginPage() {
                 <button
                   className={`rounded px-3 py-1.5 text-sm ${
                     mode === item
-                      ? "bg-teal-50 text-teal-800"
+                      ? "bg-neutral-100 text-slate-900"
                       : "text-slate-600 hover:bg-slate-50"
                   }`}
                   key={item}
@@ -176,7 +176,7 @@ export default function LoginPage() {
                 </div>
               ) : null}
               <button
-                className="inline-flex w-fit items-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+                className="inline-flex w-fit items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
                 disabled={busy}
                 type="submit"
               >

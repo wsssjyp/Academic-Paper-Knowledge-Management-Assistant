@@ -7,8 +7,11 @@ import {
   Home,
   LogIn,
   LogOut,
+  Menu,
+  PenLine,
   Settings,
   UserRound,
+  X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -22,7 +25,7 @@ const navigation = [
   { href: "/library", label: "论文库", icon: BookOpen },
   { href: "/graph", label: "知识图谱", icon: GitBranch },
   { href: "/chat", label: "研究对话", icon: Bot },
-  { href: "/draft", label: "论文草稿", icon: BookOpen },
+  { href: "/draft", label: "论文草稿", icon: PenLine },
   { href: "/profile", label: "研究画像", icon: UserRound },
   { href: "/settings", label: "设置", icon: Settings },
 ];
@@ -34,6 +37,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   // Pathnames may differ during SSR and hydration after redirects or rewrites.
   useEffect(() => {
@@ -92,16 +107,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-5 px-5 py-3">
-          <Link className="flex shrink-0 items-center gap-2 font-semibold" href="/">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-700 text-white">
-              <BookOpen size={17} />
+    <div className="app-shell">
+      <a className="skip-link" href="#workspace-content">跳到主要内容</a>
+      <header className="app-header">
+        <div className="app-header-inner">
+          <Link className="app-wordmark" href="/">
+            <span className="app-mark" aria-hidden="true">
+              <BookOpen size={24} strokeWidth={1.6} />
             </span>
             论文助手
           </Link>
-          <nav className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
+          <nav id="main-navigation" aria-label="主导航" className={`app-navigation ${menuOpen ? "is-open" : ""}`}>
             {navigation.map((item) => {
               const active =
                 mounted && (item.href === "/"
@@ -110,11 +126,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               const Icon = item.icon;
               return (
                 <Link
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition ${
-                    active
-                      ? "bg-teal-50 text-teal-800"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                  }`}
+                  className={`app-nav-link ${active ? "is-active" : ""}`}
+                  aria-current={active ? "page" : undefined}
                   href={item.href}
                   key={item.href}
                 >
@@ -124,6 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
+          <div className="app-account">
           {user ? (
             <div className="flex shrink-0 items-center gap-2">
               <span className="hidden max-w-36 truncate text-sm text-slate-600 sm:block">
@@ -149,6 +163,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {authChecking ? "检查中" : "登录"}
             </Link>
           )}
+          <button type="button" className="app-menu-button" aria-label={menuOpen ? "关闭导航" : "打开导航"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+          </div>
         </div>
       </header>
       {!authChecking && authRequired && pathname !== "/login" ? (
@@ -164,7 +182,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       ) : null}
-      {children}
+      <div id="workspace-content" tabIndex={-1}>{children}</div>
     </div>
   );
 }

@@ -35,7 +35,7 @@ export default function PaperDetailPage() {
     : [];
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-7">
+    <main className="workspace-page paper-detail">
       <Link
         className="mb-5 inline-flex items-center gap-2 text-sm text-slate-500 hover:text-teal-700"
         href="/library"

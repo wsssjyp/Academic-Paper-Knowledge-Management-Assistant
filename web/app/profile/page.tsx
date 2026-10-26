@@ -1,6 +1,6 @@
 "use client";
 
-import { Save, UserRound } from "lucide-react";
+import { Save } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { api, isUnauthorizedError } from "@/lib/api";
@@ -99,17 +99,22 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-7">
-      <div className="mb-6 flex items-center gap-2">
-        <UserRound className="text-teal-700" size={20} />
-        <h1 className="text-xl font-semibold">研究画像</h1>
+    <main className="workspace-page">
+      <div className="page-heading">
+        <div><h1>研究画像</h1><p className="page-description">记录研究方向与实际约束，让建议更贴近你的工作。</p></div>
       </div>
+      <div className="settings-sections">
+      <section className="settings-section-info">
+        <h2 className="section-heading">研究偏好</h2>
+        <p>研究方向、方法与数据集帮助助手理解你的关注点；约束条件用于说明算力、时间与实验资源。</p>
+        <p className="text-xs">多个方向、方法或数据集使用英文逗号分隔。</p>
+      </section>
       <div className="rounded-lg border border-slate-200 bg-white p-6">
         <div className="mb-5 inline-flex rounded-md border border-slate-300 p-1">
           {(["global", "thread"] as const).map((item) => (
             <button
               className={`rounded px-3 py-1.5 text-sm ${
-                scope === item ? "bg-teal-50 text-teal-800" : "text-slate-600"
+                scope === item ? "bg-neutral-100 text-slate-900" : "text-slate-600"
               }`}
               key={item}
               onClick={() => setScope(item)}
@@ -158,13 +163,14 @@ export default function ProfilePage() {
           </div>
         ) : null}
         <button
-          className="mt-6 inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white"
+          className="mt-6 inline-flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
           onClick={() => void save()}
           type="button"
         >
           <Save size={16} />
           保存画像
         </button>
+      </div>
       </div>
       {suggestions.length ? (
         <section className="mt-5 rounded-lg border border-slate-200 bg-white p-6">
@@ -188,7 +194,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex gap-2">
                   <button
-                    className="rounded bg-teal-700 px-3 py-1.5 text-xs text-white"
+                    className="rounded bg-neutral-900 px-3 py-1.5 text-xs text-white"
                     onClick={() => void decideSuggestion(suggestion.id, "apply")}
                     type="button"
                   >

@@ -1,6 +1,6 @@
 "use client";
 
-import { GitBranch, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { FormEvent, useState } from "react";
 
 import { api } from "@/lib/api";
@@ -22,20 +22,20 @@ export default function GraphPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-7">
-      <div className="mb-6 flex items-center gap-2">
-        <GitBranch className="text-teal-700" size={20} />
-        <h1 className="text-xl font-semibold">知识图谱</h1>
+    <main className="workspace-page">
+      <div className="page-heading">
+        <div><h1>知识图谱</h1><p className="page-description">沿着一篇论文，查看研究方向、方法与它们的关系。</p></div>
       </div>
       <form className="mb-6 flex max-w-2xl gap-2" onSubmit={submit}>
         <input
+          aria-label="论文 ID"
           className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-teal-600"
           onChange={(event) => setPaperId(event.target.value)}
-          placeholder="paper_id"
+          placeholder="输入论文 ID"
           value={paperId}
         />
         <button
-          className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white"
+          className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
           type="submit"
         >
           <Search size={16} />
@@ -51,6 +51,7 @@ export default function GraphPage() {
         <section className="rounded-lg border border-slate-200 bg-white p-5">
           <h2 className="text-sm font-semibold">节点</h2>
           <div className="mt-4 space-y-2">
+            {!graph?.nodes.length && <p className="rounded-md bg-slate-50 p-4 text-sm text-slate-500">{graph ? "这篇论文暂无关联节点。" : "查询论文后，在这里查看方向与方法。"}</p>}
             {(graph?.nodes ?? []).map((node, index) => (
               <div
                 className="rounded-md border border-slate-200 px-3 py-2 text-sm"
@@ -67,6 +68,7 @@ export default function GraphPage() {
         <section className="rounded-lg border border-slate-200 bg-white p-5">
           <h2 className="text-sm font-semibold">关系</h2>
           <div className="mt-4 space-y-2">
+            {!graph?.edges.length && <p className="rounded-md bg-slate-50 p-4 text-sm text-slate-500">{graph ? "这篇论文暂无关联关系。" : "方法的提出、比较与改进关系会显示在这里。"}</p>}
             {(graph?.edges ?? []).map((edge, index) => (
               <div
                 className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs"

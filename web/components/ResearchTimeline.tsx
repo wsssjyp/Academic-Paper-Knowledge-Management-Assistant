@@ -116,14 +116,14 @@ function label(entry: Entry): string {
 export default function ResearchTimeline({ events, messages = [], projectId }: { events: RunEvent[]; messages?: Message[]; projectId?: string | null }) {
   const entries = timelineEntries(events, messages);
   if (!entries.length) return null;
-  return <section aria-label="研究时间线" className="my-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"><h3 className="font-medium text-slate-700">研究过程</h3><p className="mb-3 mt-1 text-[11px] text-slate-400">行动说明、工具调用与执行结果</p><ol className="space-y-4 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key} data-subtask-id={entry.action === "subtask" ? entry.subtaskId : undefined}>
+  return <section aria-label="研究时间线" className="my-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"><h3 className="font-medium text-slate-700">研究过程</h3><p className="mb-3 mt-1 text-xs text-slate-400">行动说明、工具调用与执行结果</p><ol className="space-y-4 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key} data-subtask-id={entry.action === "subtask" ? entry.subtaskId : undefined}>
     <p>{label(entry)}{/cache_hit|cached/.test(entry.status) ? " · 缓存命中" : ""}{entry.duration !== undefined ? ` · ${(entry.duration / 1000).toFixed(1)} 秒` : ""}</p>
     {entry.action !== "subtask" && (entry.subtaskId || roleNames[entry.role ?? ""]) && <p className="text-slate-500">归属：{roleName(entry.role)}{entry.subtaskId ? ` · ${entry.subtaskId}` : ""}</p>}
     {entry.goal && <p className="mt-1 whitespace-pre-wrap">目标：{entry.goal}</p>}
     {entry.review && <p className="mt-1" aria-label="子任务审核">{reviewName(entry.review.status)} · 第 {entry.review.round} 轮{entry.review.reason ? `：${entry.review.reason}` : ""}</p>}
     {entry.action === "subtask" && !!entry.resources.length && <ul aria-label="子任务交付物" className="mt-1 space-y-1">{entry.resources.map((item, index) => <li className="break-all" key={index}>交付物：{item.title || item.kind || "任务产物"}{item.path ? ` · ${item.path}` : ""}</li>)}</ul>}
     {!!entry.skills?.length && <p className="mt-1 text-slate-500">使用技能：{entry.skills.join("、")}</p>}
-    {entry.time && <time dateTime={entry.time} className="text-[11px] text-slate-400">{new Date(entry.time).toLocaleTimeString("zh-CN", { hour12: false })}</time>}
+    {entry.time && <time dateTime={entry.time} className="text-xs text-slate-400">{new Date(entry.time).toLocaleTimeString("zh-CN", { hour12: false })}</time>}
     {entry.summary && <div className="mt-1 text-sm"><Markdown>{entry.summary}</Markdown></div>}
     {entry.error && <p className="mt-1 text-rose-800">{entry.error}</p>}
     {entry.action === "compile" && entry.resources.some((item) => item.kind === "artifact") && <div className="mt-2 flex flex-wrap gap-3">{entry.resources.filter((item) => item.kind === "artifact" && item.id).map((item) => <a className="text-teal-800 underline" key={item.id} href={api.artifactDownloadUrl(item.id!)}>{item.title || "下载产物"}</a>)}{projectId && <Link className="text-teal-800 underline" href={`/draft?project_id=${encodeURIComponent(projectId)}`}>在论文草稿中预览 PDF →</Link>}</div>}

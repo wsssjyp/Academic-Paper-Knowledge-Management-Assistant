@@ -1,6 +1,6 @@
 "use client";
 
-import { FileUp, RefreshCw, Trash2 } from "lucide-react";
+import { FileUp, RefreshCw, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -13,6 +13,8 @@ export default function LibraryPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const filtered = papers.filter((paper) => [paper.title, ...paper.authors, ...(paper.tags.directions ?? [])].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -56,11 +58,11 @@ export default function LibraryPage() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-5 py-7">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <main className="workspace-page">
+      <div className="page-heading">
         <div>
           <h1 className="text-xl font-semibold">论文库</h1>
-          <p className="mt-1 text-sm text-slate-500">{papers.length} 篇索引论文</p>
+          <p className="page-description">你的研究依据，从每一篇论文积累。</p>
         </div>
         <div className="flex gap-2">
           <input
@@ -83,7 +85,7 @@ export default function LibraryPage() {
             刷新
           </button>
           <button
-            className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-3 py-2 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-3 py-2 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-60"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
             type="button"
@@ -100,8 +102,12 @@ export default function LibraryPage() {
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <table className="w-full border-collapse text-left text-sm">
+      <div className="library-tools">
+        <label className="library-search"><Search size={17} aria-hidden="true" /><input type="search" aria-label="搜索论文" placeholder="搜索标题、作者或研究方向" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+        <p className="text-sm text-slate-500" aria-live="polite">{loading ? "正在加载论文…" : error && !papers.length ? "论文数量暂不可用" : query.trim() ? `${filtered.length} / ${papers.length} 篇论文` : `${papers.length} 篇索引论文`}</p>
+      </div>
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white" aria-busy={loading}>
+        <table className="library-table w-full border-collapse text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
               <th className="px-4 py-3 font-medium">论文</th>
@@ -111,7 +117,7 @@ export default function LibraryPage() {
             </tr>
           </thead>
           <tbody>
-            {papers.map((paper) => (
+            {filtered.map((paper) => (
               <tr className="border-t border-slate-100" key={paper.paper_id}>
                 <td className="max-w-xl px-4 py-3">
                   <Link
@@ -120,7 +126,7 @@ export default function LibraryPage() {
                   >
                     {paper.title}
                   </Link>
-                  <div className="mt-1 truncate text-xs text-slate-500">
+                  <div className="mt-2 break-words text-xs text-slate-500">
                     {paper.authors.join(", ")} {paper.year ? `· ${paper.year}` : ""}
                   </div>
                 </td>
@@ -156,9 +162,12 @@ export default function LibraryPage() {
             ))}
           </tbody>
         </table>
-        {!loading && papers.length === 0 ? (
-          <div className="px-4 py-12 text-center text-sm text-slate-500">
-            暂无论文
+        {loading ? <div className="library-empty text-slate-500" role="status">正在加载论文…</div> : null}
+        {!loading && filtered.length === 0 ? (
+          <div className="library-empty">
+            <h2>{error ? "论文暂时无法加载" : query.trim() ? "没有找到匹配的论文" : "收下你的第一篇论文"}</h2>
+            <p>{error ? "请检查连接后刷新重试。" : query.trim() ? "试试其他标题、作者或研究方向。" : "上传 PDF，开始整理方法、数据集与研究结论。"}</p>
+            {query.trim() ? <button type="button" className="button-secondary mt-5" onClick={() => setQuery("")}>清除搜索</button> : !error && <button type="button" className="button-secondary mt-5" disabled={busy} onClick={() => inputRef.current?.click()}>选择 PDF 文件</button>}
           </div>
         ) : null}
       </div>
