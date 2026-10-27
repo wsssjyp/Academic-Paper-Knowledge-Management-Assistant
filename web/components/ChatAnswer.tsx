@@ -14,6 +14,36 @@ export function messageText(message: Message): string {
   return message.content;
 }
 
+/** Export the whole persisted answer, including the sections rendered as cards. */
+export function messageMarkdown(message: Message): string {
+  let answer = message.answer;
+  if (!answer && typeof message.content === "string" && ["assistant", "ai"].includes(message.role)) {
+    try { const parsed = JSON.parse(message.content); if (typeof parsed.summary === "string") answer = parsed; } catch { /* Plain text. */ }
+  }
+  if (!answer) return messageText(message);
+  const parts = [answer.summary];
+  for (const [index, experiment] of (answer.experiments ?? []).entries()) {
+    parts.push(`## 方案 ${index + 1} · ${experiment.title}`, experiment.objective,
+      `### 依据\n${experiment.rationale}`, `方法：${experiment.methods.join("、")}\n\n数据集：${experiment.datasets.join("、")}`,
+      `### 评估方式\n${experiment.evaluation}`, `关联证据：${experiment.evidence_ids.join("、") || "待补充"}`);
+  }
+  if (answer.claims?.length) parts.push("## 研究结论", ...answer.claims.map((claim) => JSON.stringify(claim)));
+  if (answer.citations?.length) parts.push("## 参考来源", ...answer.citations.map((citation, index) => {
+    const title = String(citation.title ?? citation.source_id ?? citation.paper_id ?? "项目材料");
+    const link = typeof citation.paper_id === "string" ? `[${title}](${new URL(`/library/${encodeURIComponent(citation.paper_id)}`, window.location.origin)})` : title;
+    return `[${String(citation.evidence_id ?? index + 1)}] ${link}${citation.location ? ` · ${typeof citation.location === "string" ? citation.location : JSON.stringify(citation.location)}` : ""}`;
+  }));
+  for (const [heading, lines] of [["风险与限制", answer.risks], ["待补充", answer.missing_facts], ["下一步", answer.next_steps]] as const) {
+    if (lines?.length) parts.push(`## ${heading}`, lines.map((line) => `- ${line}`).join("\n"));
+  }
+  for (const artifact of answer.artifacts ?? []) {
+    const id = artifact.artifact_id ?? artifact.id;
+    if (typeof id === "string") parts.push(`[下载 ${String(artifact.name ?? id)}](${new URL(api.artifactDownloadUrl(id), window.location.origin)})`);
+  }
+  if (answer.candidate_versions?.length) parts.push("候选修改：\n" + answer.candidate_versions.map((candidate) => JSON.stringify(candidate)).join("\n"));
+  return parts.join("\n\n");
+}
+
 export function AnswerCards({ answer, projectId }: { answer: FinalAnswer; projectId?: string | null }) {
   return <div className="mt-4 space-y-3">
     {answer.experiments?.map((experiment, index) => <article key={experiment.id} className="rounded-xl border border-teal-200 bg-white p-4">
@@ -26,9 +56,9 @@ export function AnswerCards({ answer, projectId }: { answer: FinalAnswer; projec
       const paperId = typeof citation.paper_id === "string" ? citation.paper_id : null;
       return <p key={String(citation.evidence_id ?? index)} className="mt-2 text-sm">[{String(citation.evidence_id ?? index + 1)}] {paperId ? <Link href={`/library/${encodeURIComponent(paperId)}`} className="text-teal-800 underline">{String(citation.title ?? citation.source_id ?? paperId)}</Link> : String(citation.title ?? citation.source_id ?? citation.evidence_id ?? "项目材料")}{citation.location ? ` · ${typeof citation.location === "string" ? citation.location : JSON.stringify(citation.location)}` : ""}</p>;
     })}</div>}
-    {!!answer.risks?.length && <div><h3 className="font-medium">风险与限制</h3><ul className="mt-1 list-inside list-disc text-slate-600">{answer.risks.map((text, i) => <li key={i}><Markdown>{text}</Markdown></li>)}</ul></div>}
+    {!!answer.risks?.length && <div><h3 className="font-medium">风险与限制</h3><Markdown>{answer.risks.map((text) => `- ${text.replace(/\n/g, "\n  ")}`).join("\n")}</Markdown></div>}
     {!!answer.missing_facts?.length && <div className="text-amber-800">待补充：<Markdown>{answer.missing_facts.join("；")}</Markdown></div>}
-    {!!answer.next_steps?.length && <div><h3 className="font-medium">下一步</h3><ol className="mt-1 list-inside list-decimal">{answer.next_steps.map((text, i) => <li key={i}><Markdown>{text}</Markdown></li>)}</ol></div>}
+    {!!answer.next_steps?.length && <div><h3 className="font-medium">下一步</h3><Markdown>{answer.next_steps.map((text, i) => `${i + 1}. ${text.replace(/\n/g, "\n   ")}`).join("\n")}</Markdown></div>}
     {answer.artifacts?.map((artifact, index) => { const id = artifact.artifact_id ?? artifact.id; return typeof id === "string" ? <a key={id} className="mr-3 inline-block text-teal-800 underline" href={api.artifactDownloadUrl(id)}>下载 {String(artifact.name ?? `产物 ${index + 1}`)}</a> : null; })}
     {!!answer.candidate_versions?.length && <Link className="block text-teal-800 underline" href={projectId ? `/draft?project_id=${encodeURIComponent(projectId)}` : "/draft"}>在论文草稿中查看并接受候选修改</Link>}
   </div>;

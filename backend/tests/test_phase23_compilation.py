@@ -140,7 +140,7 @@ async def test_idempotency_reuses_durable_run_and_rejects_different_snapshot(mon
     monkeypatch.setattr(draft_service, "get_revision", AsyncMock(return_value={"files": {"main.tex": "text"}}))
     existing = SimpleNamespace(id="existing", thread_id="thread", input_json={
         "project_id": "project", "execution_kind": "workspace_compile", "draft_revision": 3, "main_file": "main.tex"})
-    session = SimpleNamespace(scalar=AsyncMock(side_effect=[SimpleNamespace(), existing]))
+    session = SimpleNamespace(scalar=AsyncMock(side_effect=[SimpleNamespace(), existing]), execute=AsyncMock())
 
     @asynccontextmanager
     async def scope():
@@ -150,7 +150,7 @@ async def test_idempotency_reuses_durable_run_and_rejects_different_snapshot(mon
     monkeypatch.setattr(RunManager, "_run_dict", staticmethod(lambda run: {"id": run.id}))
     publish = AsyncMock(side_effect=RuntimeError("Redis unavailable"))
     monkeypatch.setattr(redis_streams, "publish", publish)
-    request = dict(draft_revision=revision, main_file="main.tex", idempotency_key="same")
+    request = dict(draft_revision=revision, main_file="main.tex", idempotency_key="same", confirmed=True)
     if conflict:
         with pytest.raises(HTTPException) as error:
             await compilation.compilation_service.create("user", "project", **request)

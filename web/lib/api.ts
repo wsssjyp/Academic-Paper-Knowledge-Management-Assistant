@@ -207,7 +207,7 @@ export const api = {
   getDraftRevision: (id: string, revision: number) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft/revisions/${revision}`),
   previewDraftImport: (id: string, files: File[]) => { const body = new FormData(); for (const file of files) body.append("files", file, file.webkitRelativePath || file.name); return request<DraftImport>(`/workspaces/${encodeURIComponent(id)}/draft/imports`, { method: "POST", body }); },
   confirmDraftImport: (id: string, importId: string, payload: { base_revision: number; main_file: string; overwrite: boolean; replace_defaults?: boolean }) => request<ProjectDraft>(`/workspaces/${encodeURIComponent(id)}/draft/imports/${encodeURIComponent(importId)}/confirm`, { method: "POST", body: JSON.stringify(payload) }),
-  createCompilation: (id: string, payload: { draft_revision: number; main_file: string; idempotency_key: string; thread_id?: string }) => request<Run>(`/workspaces/${encodeURIComponent(id)}/compilations`, { method: "POST", body: JSON.stringify(payload) }),
+  createCompilation: (id: string, payload: { draft_revision: number; main_file: string; idempotency_key: string; confirmed: true; thread_id?: string }) => request<Run>(`/workspaces/${encodeURIComponent(id)}/compilations`, { method: "POST", body: JSON.stringify(payload) }),
   latestCompilation: (id: string) => request<{ latest: Run | null; last_successful: Run | null }>(`/workspaces/${encodeURIComponent(id)}/compilations/latest`),
   getCompilation: (id: string, runId: string) => request<Run>(`/workspaces/${encodeURIComponent(id)}/compilations/${encodeURIComponent(runId)}`),
   listWorkspaceMaterials: (id: string) => request<WorkspaceMaterial[]>(`/workspaces/${encodeURIComponent(id)}/materials`),

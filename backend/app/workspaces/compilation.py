@@ -18,7 +18,7 @@ from app.config import settings
 from app.db import session_scope
 from app.models.orm import Artifact, Event, Run, Thread, utcnow
 from app.repositories.conversation import conversation_repository
-from app.workspaces.service import safe_path, workspace_service
+from app.workspaces.service import safe_path, workspace_service, transaction_lock
 
 
 class CompilationExecutionError(RuntimeError):
@@ -167,7 +167,7 @@ class CompilationService:
             "done": True, "delivered": True, "error": None if ok else "编译未成功，请查看日志。",
             "created_at": event.created_at, "updated_at": event.created_at}
 
-    async def create(self, user_id, project_id, *, draft_revision, main_file, idempotency_key, thread_id=None):
+    async def create(self, user_id, project_id, *, draft_revision, main_file, idempotency_key, thread_id=None, confirmed=False):
         from app.workspaces.drafts import draft_service
         from app.agent.runtime.run_manager import RunManager
         from app.models.workspace import WorkspaceProject
@@ -176,9 +176,14 @@ class CompilationService:
             raise HTTPException(503, "New runs are disabled during maintenance")
         if not settings.sandbox_enabled:
             raise HTTPException(503, "Sandbox execution is disabled")
+        if confirmed is not True:
+            raise HTTPException(403, "Explicit confirmation is required for this compilation")
         snapshot = await draft_service.get_revision(user_id, project_id, draft_revision)
         main_file = validate_main(snapshot["files"], main_file)
         async with session_scope() as session:
+            # Match authorization's user -> project lock order. Run admission and
+            # its exact grant commit atomically before a worker can see the Run.
+            await transaction_lock(session, user_id)
             # Serialize project-wide idempotency and implicit compile-thread creation.
             project = await session.scalar(select(WorkspaceProject).where(
                 WorkspaceProject.id == project_id, WorkspaceProject.user_id == user_id).with_for_update())
@@ -210,6 +215,9 @@ class CompilationService:
                 run = await conversation_repository.create_run(session, user_id=user_id, thread_id=thread.id,
                     goal=f"编译草稿修订 {draft_revision}", kind="compile", input_scope=scope,
                     idempotency_key=f"compile:{idempotency_key}")
+                await workspace_service.create_task_authorization(user_id, project_id, run.id,
+                    "compile", target_path=main_file, session=session)
+                await workspace_service.approve_task(user_id, run.id, True, session=session)
                 result, run_id = RunManager._run_dict(run), run.id
         try:
             await publish(settings.agent_run_stream, {"run_id": run_id})
@@ -270,8 +278,7 @@ class CompilationService:
         snapshot = await draft_service.get_revision(run.user_id, run.input_json["project_id"], run.input_json["draft_revision"])
         context = ToolContext(user_id=run.user_id, project_id=run.input_json["project_id"],
             thread_id=run.thread_id, run_id=run.id, root_run_id=run.id, task_authorized=True)
-        manifest = await workspace_service.snapshot(run.user_id, context.project_id,
-            draft_revision=snapshot["revision"])
+        manifest = await workspace_service.snapshot(run.user_id, context.project_id, run_id=run.id)
         started = time.monotonic()
         identity = {"action": "compile", "tool_name": "workspace_compile",
             "tool_call_id": f"{run.id}:compile", "draft_revision": snapshot["revision"]}

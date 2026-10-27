@@ -13,6 +13,7 @@ router = APIRouter(prefix="/api/v2/workspaces", tags=["workspaces"])
 
 
 class CompilationRequest(BaseModel):
+    confirmed: bool = Field(default=False, strict=True)
     draft_revision: int = Field(ge=0)
     main_file: str = Field(min_length=1, max_length=300)
     idempotency_key: str = Field(min_length=1, max_length=160)
@@ -21,6 +22,8 @@ class CompilationRequest(BaseModel):
 
 @router.post("/{project_id}/compilations", status_code=202)
 async def create_compilation(project_id: str, request: CompilationRequest, user: User = Depends(get_current_user)):
+    if request.confirmed is not True:
+        raise HTTPException(403, "Explicit confirmation is required for this compilation")
     if not settings.accept_new_runs:
         raise HTTPException(503, "New runs are disabled during maintenance")
     if not settings.sandbox_enabled:

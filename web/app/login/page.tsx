@@ -2,7 +2,7 @@
 
 import { LogIn, LogOut, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
 import { api } from "@/lib/api";
 import type { AuthUser } from "@/lib/types";
@@ -19,6 +19,14 @@ export default function LoginPage() {
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const pending = useRef(false);
+  function destination() {
+    const next = new URLSearchParams(window.location.search).get("next");
+    if (!next || !next.startsWith("/") || next.startsWith("//") || /[\\\r\n]/.test(next)) return "/chat";
+    const url = new URL(next, window.location.origin);
+    return url.origin === window.location.origin && url.pathname !== "/login" ? `${url.pathname}${url.search}${url.hash}` : "/chat";
+  }
 
   useEffect(() => {
     api
@@ -30,7 +38,8 @@ export default function LoginPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!username.trim() || !password) return;
+    if (pending.current || !username.trim() || !password) return;
+    pending.current = true;
 
     setBusy(true);
     setError(null);
@@ -46,13 +55,13 @@ export default function LoginPage() {
           detail: nextUser,
         }),
       );
-      router.push("/agent");
+      router.push(destination());
     } catch (submitError) {
       setError(
         submitError instanceof Error ? submitError.message : "认证失败",
       );
     } finally {
-      setBusy(false);
+      pending.current = false; setBusy(false);
     }
   }
 
@@ -88,10 +97,10 @@ export default function LoginPage() {
             <div className="mt-6 flex flex-wrap gap-2">
               <button
                 className="inline-flex items-center gap-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
-                onClick={() => router.push("/agent")}
+                onClick={() => router.push(destination())}
                 type="button"
               >
-                进入 Agent
+                进入研究对话
               </button>
               <button
                 className="inline-flex items-center gap-2 rounded-md border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
@@ -120,6 +129,7 @@ export default function LoginPage() {
                       : "text-slate-600 hover:bg-slate-50"
                   }`}
                   key={item}
+                  disabled={busy}
                   onClick={() => {
                     setMode(item);
                     setError(null);
@@ -166,12 +176,13 @@ export default function LoginPage() {
                   className="rounded-md border border-slate-300 px-3 py-2 outline-none focus:border-teal-600"
                   onChange={(event) => setPassword(event.target.value)}
                   required
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
                 />
               </label>
+              <button type="button" className="w-fit text-sm text-slate-600 underline" aria-pressed={showPassword} onClick={() => setShowPassword((current) => !current)}>{showPassword ? "隐藏密码" : "显示密码"}</button>
               {error ? (
-                <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <div role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                   {error}
                 </div>
               ) : null}
@@ -181,7 +192,7 @@ export default function LoginPage() {
                 type="submit"
               >
                 {mode === "login" ? <LogIn size={16} /> : <UserPlus size={16} />}
-                {mode === "login" ? "登录" : "注册"}
+                {busy ? (mode === "login" ? "正在登录…" : "正在注册…") : mode === "login" ? "登录" : "注册"}
               </button>
             </form>
           </>

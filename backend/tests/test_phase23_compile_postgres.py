@@ -72,7 +72,7 @@ async def compilation_context(context, monkeypatch, tmp_path):
 
 
 async def create(ctx, key, **changes):
-    request = dict(draft_revision=0, main_file="main.tex", idempotency_key=key)
+    request = dict(draft_revision=0, main_file="main.tex", idempotency_key=key, confirmed=True)
     request.update(changes)
     return await ctx.compiler.create(ctx.owner, ctx.project["id"], **request)
 

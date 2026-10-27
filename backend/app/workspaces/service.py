@@ -343,7 +343,7 @@ class WorkspaceService:
             await session.flush()
             return serialize(row)
 
-    async def create_task_authorization(self, user_id, project_id, run_id, task_type, target_path=None, attachment_ids=None, target_range=None, skill_versions=None, shared_write_authorized=False):
+    async def create_task_authorization(self, user_id, project_id, run_id, task_type, target_path=None, attachment_ids=None, target_range=None, skill_versions=None, shared_write_authorized=False, *, session=None):
         if task_type not in {"analysis", "writing", "compile"}:
             raise HTTPException(422, "Unsupported workspace task")
         if target_path:
@@ -351,7 +351,7 @@ class WorkspaceService:
         if target_range and (not target_path or set(target_range) != {"start_line", "end_line"} or
             target_range["start_line"] < 1 or target_range["end_line"] < target_range["start_line"]):
             raise HTTPException(422, "Target range requires valid start_line/end_line and target_path")
-        async with session_scope() as session:
+        async def create(session):
             project = await self.project(session, user_id, project_id, lock=True)
             run = await session.get(Run, run_id)
             if run is None or run.user_id != user_id or run.input_json.get("project_id") != project_id:
@@ -374,7 +374,7 @@ class WorkspaceService:
                 run.input_json = {**run.input_json, "draft_revision": draft.revision,
                     "draft_base_version_id": draft.base_version_id}
             scope = {"draft_revision": draft.revision, "draft_revision_id": draft.id,
-                "draft_files": draft.files, "draft_assets": draft.assets, "main_file": draft.main_file,
+                "draft_files": draft.files, "draft_assets": draft.assets, "main_file": target_path if task_type == "compile" and target_path else draft.main_file,
                 "task_type": task_type, "target_path": target_path, "attachment_ids": attachment_ids or [], "target_range": target_range,
                 "skill_versions": run.input_json.get("workspace_skill_versions", skill_versions or []), "base_version_id": draft.base_version_id}
             if settings.sandbox_user_enabled:
@@ -425,6 +425,11 @@ class WorkspaceService:
             await self.log(session, project, "task_authorization_created", run_id=run_id, scope=scope)
             await session.flush()
             return serialize(row)
+
+        if session is not None:
+            return await create(session)
+        async with session_scope() as owned_session:
+            return await create(owned_session)
 
     async def get_task_authorization(self, user_id, run_id):
         async with session_scope() as session:

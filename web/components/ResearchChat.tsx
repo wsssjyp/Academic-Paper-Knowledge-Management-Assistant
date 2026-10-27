@@ -20,12 +20,13 @@ import {
 
 import { api, isUnauthorizedError } from "@/lib/api";
 import Link from "next/link";
-import { AnswerCards, messageText } from "@/components/ChatAnswer";
+import { AnswerCards, messageText, messageMarkdown } from "@/components/ChatAnswer";
 import Markdown from "@/components/Markdown";
 import ResearchTimeline from "@/components/ResearchTimeline";
 import { researchProcessGroups } from "@/lib/research-process";
 import InformationRequestForm from "@/components/InformationRequestForm";
 import WorkNotesPanel from "@/components/WorkNotesPanel";
+import ThreadList from "@/components/ThreadList";
 import SandboxPanel from "@/components/SandboxPanel";
 import type {
   ApprovalDecision,
@@ -144,8 +145,36 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   const historyRequest = useRef(0);
   const stateRequest = useRef(0);
   const pendingRequest = useRef<{ fingerprint: string; key: string } | null>(null);
-  const draftDirty = false;
+  const [instructionsDirty, setInstructionsDirty] = useState(false);
+  const draftDirty = instructionsDirty;
   const [archived, setArchived] = useState(false);
+  const listScope = useRef({ archived, pinnedProjectId });
+  listScope.current = { archived, pinnedProjectId };
+  const [stopping, setStopping] = useState(false);
+  const [creatingThread, setCreatingThread] = useState(false);
+  const creatingThreadRef = useRef(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; undo?: { id: string; archived: boolean } } | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const goalRef = useRef(goal);
+  const previousThread = useRef<string | null>(null);
+  const initialThread = useRef<string | null>(null);
+  const initialRead = useRef(false);
+  const listRequest = useRef(0);
+  useEffect(() => { goalRef.current = goal; }, [goal]);
+  useEffect(() => {
+    const previous = previousThread.current;
+    if (previous) setDrafts((current) => ({ ...current, [previous]: goalRef.current }));
+    setGoal(threadId ? drafts[threadId] ?? "" : "");
+    previousThread.current = threadId;
+  }, [threadId]);
+  useEffect(() => {
+    if (embedded || !threadId) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("thread_id", threadId);
+    if (archived) url.searchParams.set("archived", "1"); else url.searchParams.delete("archived");
+    window.history.replaceState(null, "", url);
+  }, [threadId, embedded, archived]);
   const [projectName, setProjectName] = useState("");
   const [leftOpen, setLeftOpen] = useState(false);
   const [rightOpen, setRightOpen] = useState(false);
@@ -180,19 +209,30 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   }, []);
 
   const loadThreads = useCallback(async () => {
+    const requestId = ++listRequest.current;
+    const scope = listScope.current;
+    if (!initialRead.current) {
+      initialRead.current = true;
+      const params = new URLSearchParams(window.location.search);
+      initialThread.current = embedded ? null : params.get("thread_id");
+      if (!embedded && params.get("archived") === "1" && !archived) { setArchived(true); return; }
+    }
     try {
-      const all = await api.listThreads(archived);
-      const loaded = pinnedProjectId ? all.filter((thread) => thread.project_id === pinnedProjectId) : all;
+      const all = await api.listThreads(scope.archived);
+      if (requestId !== listRequest.current || scope.archived !== listScope.current.archived || scope.pinnedProjectId !== listScope.current.pinnedProjectId) return;
+      const loaded = scope.pinnedProjectId ? all.filter((thread) => thread.project_id === scope.pinnedProjectId) : all;
       setThreads(loaded);
+      const requested = initialThread.current;
+      initialThread.current = null;
       setThreadId((current) => {
         if (current && loaded.some((thread) => thread.id === current)) {
           return current;
         }
-        return loaded[0]?.id ?? null;
+        return loaded.find((thread) => thread.id === requested)?.id ?? loaded[0]?.id ?? null;
       });
       setError(null);
     } catch (loadError) {
-      handleError(loadError, "加载失败");
+      if (isUnauthorizedError(loadError) || (requestId === listRequest.current && scope.archived === listScope.current.archived && scope.pinnedProjectId === listScope.current.pinnedProjectId)) handleError(loadError, "加载失败");
     }
   }, [handleError, archived, pinnedProjectId]);
 
@@ -262,10 +302,14 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   }, [fixedProjectId, threadId, handleError]);
 
   useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => { if (notesDirty) event.preventDefault(); };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [notesDirty]);
+    const warn = (event: BeforeUnloadEvent) => { if (notesDirty || draftDirty) event.preventDefault(); };
+    const leave = (event: MouseEvent) => {
+      const link = (event.target as Element).closest?.("a[href]");
+      if (link && (notesDirty || draftDirty) && !window.confirm("工作笔记或项目指令尚未保存，是否离开？")) { event.preventDefault(); event.stopPropagation(); }
+    };
+    window.addEventListener("beforeunload", warn); document.addEventListener("click", leave, true);
+    return () => { window.removeEventListener("beforeunload", warn); document.removeEventListener("click", leave, true); };
+  }, [notesDirty, draftDirty]);
 
   useEffect(() => {
     if (!threadId) {
@@ -382,11 +426,14 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   }, [currentInterruptKey]);
 
   async function createThread() {
+    if (creatingThreadRef.current) return;
     if (!newProjectId) { setError("新会话必须选择固定论文项目，请先创建或选择项目。"); return; }
-    if ((draftDirty || notesDirty) && !window.confirm("正文或工作笔记尚未保存，是否切换会话？")) return;
+    if ((draftDirty || notesDirty) && !window.confirm("正文或工作笔记或项目指令尚未保存，是否切换会话？")) return;
+    creatingThreadRef.current = true; setCreatingThread(true);
     try {
       const thread = await api.createThread("Untitled thread", newProjectId);
-      setThreads((current) => [thread, ...current]);
+      setArchived(false);
+      setThreads((current) => [thread, ...current.filter((item) => !item.archived_at)]);
       threadIdRef.current = thread.id;
       setThreadId(thread.id);
       setLeftOpen(false);
@@ -396,12 +443,12 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       setError(null);
     } catch (createError) {
       handleError(createError, "创建失败");
-    }
+    } finally { creatingThreadRef.current = false; setCreatingThread(false); }
   }
 
   function selectThread(id: string) {
     if (id === threadId) return;
-    if ((draftDirty || notesDirty) && !window.confirm("正文或工作笔记尚未保存，是否切换会话？")) return;
+    if ((draftDirty || notesDirty) && !window.confirm("正文或工作笔记或项目指令尚未保存，是否切换会话？")) return;
     threadIdRef.current = id;
     setThreadId(id);
     setLeftOpen(false);
@@ -414,7 +461,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!threadId || !goal.trim() || readOnly) return;
+    if (busy || !threadId || !goal.trim() || readOnly) return;
     if (!fixedProjectId) { setError("该会话尚未绑定论文项目，请创建绑定项目的新会话。"); return; }
     if (workspaceOptions.task_type && !workspaceOptions.target_path?.trim()) {
       setError("请填写本次任务的目标文件。");
@@ -441,7 +488,8 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       pendingRequest.current = null;
       setRun((current) => created.status === "queued" && current && !isRunTerminal(current) ? current : created);
       if (created.status !== "queued") setEvents([]);
-      setGoal("");
+      setGoal((current) => current === goal ? "" : current);
+      setDrafts((current) => ({ ...current, [threadId]: "" }));
       await loadMessages(threadId);
       await loadState(threadId);
       void loadThreads();
@@ -539,13 +587,18 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   }
 
   async function cancel() {
-    if (!run) return;
+    if (!run || stopping) return;
+    const id = threadId;
+    setStopping(true);
     try {
-      setRun(await api.cancelRun(run.id));
+      const next = await api.cancelRun(run.id);
+      if (threadIdRef.current !== id) return;
+      setRun(next);
+      setNotice({ text: next.status === "cancelled" ? "任务已停止" : "停止请求已提交，正在等待任务结束。" });
       setError(null);
     } catch (cancelError) {
-      handleError(cancelError, "取消失败");
-    }
+      if (threadIdRef.current === id) handleError(cancelError, "取消失败");
+    } finally { setStopping(false); }
   }
 
   async function retry() {
@@ -569,17 +622,34 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     catch (cause) { handleError(cause, "创建项目失败"); } finally { setBusy(false); }
   }
 
-  async function updateThread(updates: { title?: string; archived?: boolean }) {
-    if (!threadId) return;
-    if (updates.archived !== undefined && notesDirty && !window.confirm("工作笔记尚未保存，是否切换会话？")) return;
-    try { await api.updateThread(threadId, updates); await loadThreads(); setError(null); }
-    catch (cause) { handleError(cause, "更新会话失败"); }
+  async function copyThread(thread: Thread) {
+    const url = new URL("/chat", window.location.origin);
+    url.searchParams.set("thread_id", thread.id);
+    if (thread.archived_at) url.searchParams.set("archived", "1");
+    try { await navigator.clipboard.writeText(url.toString()); setNotice({ text: "会话链接已复制" }); }
+    catch { setError("复制失败，请手动复制地址栏链接。"); }
   }
 
-  async function deleteThread() {
-    if (!currentThread?.archived_at || busy) return;
-    if (!window.confirm(`删除会话“${currentThread.title}”？删除后无法从会话列表恢复，项目材料、草稿和已生成的 PDF 会保留。${notesDirty ? "未保存的工作笔记修改将丢失。" : ""}`)) return;
-    const id = currentThread.id;
+  async function updateThread(updates: { title?: string; archived?: boolean }, targetId = threadId) {
+    if (!targetId || busy) return;
+    if (targetId === threadId && updates.archived !== undefined && (notesDirty || draftDirty) && !window.confirm("工作笔记或项目指令尚未保存，是否切换会话？")) return;
+    setBusy(true);
+    try {
+      if (updates.archived) {
+        const state = await api.getThreadState(targetId);
+        if (state.active_run || state.queue?.length) throw new Error("请先结束该会话的运行并处理排队请求。");
+      }
+      await api.updateThread(targetId, updates);
+      setNotice(updates.archived !== undefined ? { text: updates.archived ? "会话已归档" : "会话已恢复", undo: { id: targetId, archived: !updates.archived } } : { text: "会话名称已更新" });
+      await loadThreads(); setError(null); return true;
+    } catch (cause) { handleError(cause, "更新会话失败"); return false; }
+    finally { setBusy(false); }
+  }
+
+  async function deleteThread(target = currentThread) {
+    if (!target?.archived_at || busy) return;
+    if (!window.confirm(`删除会话“${target.title}”？删除后无法从会话列表恢复，项目材料、草稿和已生成的 PDF 会保留。${notesDirty && target.id === threadId ? "未保存的工作笔记修改将丢失。" : ""}`)) return;
+    const id = target.id;
     setBusy(true);
     try {
       await api.deleteThread(id);
@@ -657,25 +727,25 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   }, [messages, events, currentInterruptKey]);
 
   return <main className={`research-chat ${embedded ? "is-embedded" : ""} relative flex min-h-0 overflow-hidden bg-slate-50`}>
-    {(leftOpen || rightOpen) && <button aria-label="关闭抽屉遮罩" className="absolute inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => { setLeftOpen(false); if (!notesDirty || window.confirm("工作笔记尚未保存，是否收起面板？")) setRightOpen(false); }} />}
+    {(leftOpen || rightOpen) && <button aria-label="关闭抽屉遮罩" className="absolute inset-0 z-30 bg-slate-900/30 lg:hidden" onClick={() => { setLeftOpen(false); if (!(notesDirty || draftDirty) || window.confirm("工作笔记或项目指令尚未保存，是否收起面板？")) setRightOpen(false); }} />}
     {!embedded && <aside aria-label="项目与会话" className={`${leftOpen ? "flex" : "hidden"} research-sidebar absolute inset-y-0 left-0 z-40 w-72 shrink-0 flex-col border-r border-slate-200 bg-white lg:static lg:z-auto lg:flex lg:w-64`}>
       <div className="border-b p-4"><div className="flex items-center justify-between"><h2 className="font-semibold">研究会话</h2><button className="lg:hidden" aria-label="关闭会话列表" onClick={() => setLeftOpen(false)}><X size={18} /></button></div>
         <label className="mt-4 block text-xs text-slate-500">新会话的固定项目<select aria-label="新会话项目" value={newProjectId} onChange={(event) => setNewProjectId(event.target.value)} className="mt-1 w-full rounded-lg border p-2 text-sm"><option value="">选择论文项目</option>{projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>
         <details className="mt-2 text-xs text-slate-600"><summary className="cursor-pointer">创建论文项目</summary><div className="mt-2 flex gap-1"><input aria-label="新项目名称" value={projectName} onChange={(event) => setProjectName(event.target.value)} className="min-w-0 flex-1 rounded border px-2" placeholder="项目名称" /><button onClick={() => void createProject()} disabled={busy || !projectName.trim()} className="rounded border px-2 py-2">创建项目</button></div></details>
-        <button aria-label="新建会话" onClick={() => void createThread()} disabled={busy || !newProjectId} className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 py-2 text-sm text-white disabled:opacity-50"><Plus size={16} />新建会话</button>
+        <button aria-label="新建会话" onClick={() => void createThread()} disabled={busy || creatingThread || !newProjectId} className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 py-2 text-sm text-white disabled:opacity-50"><Plus size={16} />新建会话</button>
       </div>
-      <div className="flex gap-2 px-4 py-3 text-xs"><button className={!archived ? "font-semibold text-slate-900" : "text-slate-500"} onClick={() => { if (!notesDirty || window.confirm("工作笔记尚未保存，是否切换会话列表？")) setArchived(false); }}>会话</button><button className={archived ? "font-semibold text-teal-800" : "text-slate-500"} onClick={() => { if (!notesDirty || window.confirm("工作笔记尚未保存，是否切换会话列表？")) setArchived(true); }}>已归档</button></div>
-      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2">{threads.map((thread) => <button key={thread.id} onClick={() => selectThread(thread.id)} className={`w-full rounded-lg px-3 py-3 text-left text-sm ${thread.id === threadId ? "bg-neutral-200 text-slate-900" : "hover:bg-slate-50"}`}><p className="truncate font-medium">{thread.title === "Untitled thread" ? "新研究对话" : thread.title}</p><p className="mt-1 truncate text-xs text-slate-400">{projects.find((project) => project.id === thread.project_id)?.name ?? "未绑定项目"} · {new Date(thread.updated_at).toLocaleDateString()}</p></button>)}{threads.length === 0 && <p className="p-3 text-sm text-slate-400">{archived ? "没有归档会话" : "还没有研究会话"}</p>}</div>
+      <div className="flex gap-2 px-4 py-3 text-xs"><button className={!archived ? "font-semibold text-slate-900" : "text-slate-500"} onClick={() => { if (!(notesDirty || draftDirty) || window.confirm("工作笔记或项目指令尚未保存，是否切换会话列表？")) setArchived(false); }}>会话</button><button className={archived ? "font-semibold text-teal-800" : "text-slate-500"} onClick={() => { if (!(notesDirty || draftDirty) || window.confirm("工作笔记或项目指令尚未保存，是否切换会话列表？")) setArchived(true); }}>已归档</button></div>
+      <ThreadList threads={threads} projects={projects} selected={threadId} archived={archived} busy={busy} onSelect={selectThread} onUpdate={updateThread} onDelete={deleteThread} onCopy={(thread) => void copyThread(thread)} />
     </aside>}
     <section className="flex min-w-0 flex-1 flex-col bg-white" aria-label="研究对话">
-      <header className="research-header flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-4 py-3"><div className="flex min-w-0 items-center gap-2"><button className="rounded border px-2 py-1 text-xs lg:hidden" onClick={() => { setLeftOpen(true); setRightOpen(false); }}>会话列表</button><div className="min-w-0">{embedded && <div className="mb-2 flex gap-2"><select aria-label="项目研究会话" className="max-w-40 rounded border p-1 text-xs" value={threadId ?? ""} onChange={(event) => selectThread(event.target.value)}><option value="">选择会话</option>{threads.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><button type="button" className="shrink-0 text-xs text-teal-800" onClick={() => void createThread()}>新建会话</button></div>}<h1 className="truncate font-semibold">{currentThread?.title === "Untitled thread" ? "新研究对话" : currentThread?.title ?? "研究对话"}</h1><p className="mt-0.5 truncate text-xs text-slate-400">{projects.find((project) => project.id === fixedProjectId)?.name ?? "选择项目，开始研究"}{readOnly ? " · 已归档，只读" : run && !isRunTerminal(run) ? " · 研究进行中" : ""}</p></div></div><div className="flex shrink-0 gap-2 text-xs">
+      <header className="research-header flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-4 py-3"><div className="flex min-w-0 items-center gap-2">{!embedded && <button className="rounded border px-2 py-1 text-xs lg:hidden" onClick={() => { setLeftOpen(true); setRightOpen(false); }}>会话列表</button>}<div className="min-w-0">{embedded && <div className="mb-2 flex gap-2"><select aria-label="项目研究会话" className="max-w-40 rounded border p-1 text-xs" value={threadId ?? ""} onChange={(event) => selectThread(event.target.value)}><option value="">选择会话</option>{threads.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><button type="button" className="shrink-0 text-xs text-teal-800" disabled={busy || creatingThread || !newProjectId} onClick={() => void createThread()}>新建会话</button></div>}<h1 className="truncate font-semibold">{currentThread?.title === "Untitled thread" ? "新研究对话" : currentThread?.title ?? "研究对话"}</h1><p className="mt-0.5 truncate text-xs text-slate-400">{projects.find((project) => project.id === fixedProjectId)?.name ?? "选择项目，开始研究"}{readOnly ? " · 已归档，只读" : run && !isRunTerminal(run) ? " · 研究进行中" : ""}</p></div></div><div className="flex shrink-0 gap-2 text-xs">
         {currentThread && <details className="relative"><summary className="cursor-pointer rounded border px-2 py-1">会话管理</summary><div className="absolute right-0 z-20 mt-2 w-36 rounded-lg border bg-white p-2 shadow-lg">{!readOnly && <button className="w-full rounded p-2 text-left hover:bg-slate-50" onClick={() => { const title = window.prompt("会话名称", currentThread.title); if (title?.trim()) void updateThread({ title: title.trim() }); }}>重命名</button>}<button className="w-full rounded p-2 text-left hover:bg-slate-50" disabled={!readOnly && (!!threadState?.active_run || !!threadState?.queue?.length)} onClick={() => void updateThread({ archived: !readOnly })}>{readOnly ? "恢复会话" : "归档会话"}</button>{readOnly && <button type="button" disabled={busy} onClick={() => void deleteThread()} className="w-full rounded p-2 text-left text-rose-700 hover:bg-rose-50 disabled:opacity-50">删除会话</button>}</div></details>}
-        <button aria-expanded={rightOpen} onClick={() => { if (rightOpen && notesDirty && !window.confirm("工作笔记尚未保存，是否收起面板？")) return; setRightOpen(!rightOpen); setLeftOpen(false); }} className="rounded border px-2 py-1">{rightOpen ? "收起资料" : "来源与材料"}</button>
+        <button aria-expanded={rightOpen} onClick={() => { if (rightOpen && (notesDirty || draftDirty) && !window.confirm("工作笔记或项目指令尚未保存，是否收起面板？")) return; setRightOpen(!rightOpen); setLeftOpen(false); }} className="rounded border px-2 py-1">{rightOpen ? "收起资料" : "来源与材料"}</button>
       </div></header>
       <div ref={messageScrollRef} onScroll={(event) => { const viewport = event.currentTarget; followMessages.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80; }} className="research-history min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-8" aria-label="消息记录">
         {threadId && <div className="flex flex-wrap gap-3 text-xs text-slate-500"><button onClick={() => void loadMessages(threadId, true)}>加载最新历史</button><button onClick={() => void loadState(threadId)}>刷新会话状态</button>{nextCursor && <button onClick={() => void loadMore()}>加载更多历史（固定快照）</button>}{historyUpdated && <span>有新的历史，当前分页快照已保留。</span>}</div>}
         {visibleMessages.map((message) => <article key={message.id} className={`research-message mx-auto max-w-3xl p-4 text-sm ${["human", "user"].includes(message.role) ? "is-human ml-auto" : "bg-white"}`}>
-          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageText(message)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">复制</button></div>{timelineAnchors.get(messageRuns.get(message.id) ?? "") === message.id && renderTimeline(messageRuns.get(message.id)!)}<Markdown>{messageText(message)}</Markdown>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageMarkdown(message)).then(() => setCopied(message.id)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">{copied === message.id ? "已复制" : "复制"}</button></div>{timelineAnchors.get(messageRuns.get(message.id) ?? "") === message.id && renderTimeline(messageRuns.get(message.id)!)}<Markdown>{messageText(message)}</Markdown>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
         </article>)}
         {[...timelineGroups.keys()].filter((id) => !timelineAnchors.has(id)).map((id) => <div key={id} className="mx-auto w-full max-w-3xl">{renderTimeline(id)}</div>)}
         {streamDrafts.map((draft) => <article key={`${draft.id}:${draft.generation}`} className="mx-auto max-w-3xl rounded-xl bg-slate-50 p-4 text-sm"><p className="mb-2 text-xs text-teal-700">{draft.aborted || ["failed", "cancelled"].includes(run?.status ?? "") ? "回答未完成" : isRunTerminal(run) ? "回答未通过最终校验" : "研究助手 · 正在生成"}</p><button type="button" className="mb-2 text-xs text-slate-500" onClick={() => void navigator.clipboard.writeText(draft.text).catch(() => setError("复制失败，请手动选择文字复制。"))}>复制</button><Markdown>{draft.text}</Markdown></article>)}
@@ -772,20 +842,22 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
 
       </div>
       {run?.error && <p className="mx-4 mb-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">研究任务未完成：{run.error}</p>}
+      {notice && <div role="status" className="mx-4 mb-2 flex gap-3 rounded bg-slate-100 p-3 text-sm">{notice.text}{notice.undo && <button disabled={busy} type="button" className="underline" onClick={() => void updateThread({ archived: notice.undo!.archived }, notice.undo!.id)}>撤销</button>}<button type="button" aria-label="关闭操作反馈" onClick={() => setNotice(null)}>×</button></div>}
       {error && <div role="alert" className="mx-4 mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}
       <form onSubmit={submit} className="research-composer shrink-0 bg-white">
+        {!!(researchOptions.selected_paper_ids.length + researchOptions.selected_material_ids.length) && <div aria-label="本次引用资料" className="mb-2 flex flex-wrap gap-2 text-xs">{researchOptions.selected_paper_ids.map((id) => <button type="button" key={id} className="rounded bg-slate-100 px-2 py-1" onClick={() => toggleSelection("selected_paper_ids", id)}>{papers.find((paper) => paper.paper_id === id)?.title ?? id} ×</button>)}{researchOptions.selected_material_ids.map((id) => <button type="button" key={id} className="rounded bg-slate-100 px-2 py-1" onClick={() => toggleSelection("selected_material_ids", id)}>{materials.find((item) => item.id === id)?.filename ?? id} ×</button>)}</div>}
         {readOnly ? <p className="py-4 text-center text-sm text-slate-500">该会话已归档，恢复后可继续发送。</p> : <>
-          <textarea aria-label="研究消息" placeholder={threadId ? "描述研究问题，或引用材料继续讨论…" : "新建项目会话后，在这里描述研究问题…"} value={goal} onChange={(event) => setGoal(event.target.value)} disabled={!threadId} className="min-h-24 max-h-48 w-full resize-y rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-teal-600 disabled:bg-slate-50" />
+          <textarea aria-label="研究消息" placeholder={threadId ? "描述研究问题，或引用材料继续讨论…" : "新建项目会话后，在这里描述研究问题…"} value={goal} onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} onChange={(event) => setGoal(event.target.value)} disabled={!threadId} className="min-h-24 max-h-48 w-full resize-y rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-teal-600 disabled:bg-slate-50" />
           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600"><button type="button" onClick={() => { setRightTab("materials"); setRightOpen(true); setLeftOpen(false); }} className="rounded-lg border px-3 py-2">引用材料 {researchOptions.selected_paper_ids.length + researchOptions.selected_material_ids.length || ""}</button><span className="composer-scope">仅检索论文库与项目材料</span><details className="relative"><summary className="cursor-pointer">高级设置</summary><div className="absolute bottom-8 left-0 z-20 w-56 space-y-3 rounded-lg border bg-white p-4 shadow-lg"><label className="block">运行模式<select aria-label="运行模式" value={mode} onChange={(event) => setMode(event.target.value)} className="mt-1 w-full rounded border p-2"><option value="simple">简洁</option><option value="normal">标准</option><option value="complex">深入</option></select></label><label className="block">检索数量<input aria-label="检索数量" type="number" min={1} max={20} value={researchOptions.retrieval_top_k} onChange={(event) => setResearchOptions((current) => ({ ...current, retrieval_top_k: Math.max(1, Math.min(20, Number(event.target.value) || 5)) }))} className="mt-1 w-full rounded border p-2" /></label></div></details>
-            <div className="ml-auto flex gap-2">{run && !isRunTerminal(run) && <button type="button" onClick={() => void cancel()} className="rounded-lg border px-3 py-2">停止</button>}{run && ["failed", "cancelled"].includes(run.status) && <button type="button" disabled={busy} onClick={() => void retry()} className="rounded-lg border px-3 py-2"><RotateCcw size={13} className="mr-1 inline" />重试</button>}<button type="submit" disabled={busy || !threadId || !fixedProjectId || !goal.trim()} className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50"><Send size={14} />{threadState?.active_run ? "加入队列" : "发送"}</button></div>
-          </div><p className="composer-note mt-2">所选资料优先参考，仍可补充检索论文库。实验方案需结合实际条件验证。</p>
+            <div className="ml-auto flex gap-2">{run && !isRunTerminal(run) && <button type="button" disabled={stopping} onClick={() => void cancel()} className="rounded-lg border px-3 py-2">{stopping ? "正在停止…" : "停止"}</button>}{run && ["failed", "cancelled"].includes(run.status) && <button type="button" disabled={busy} onClick={() => void retry()} className="rounded-lg border px-3 py-2"><RotateCcw size={13} className="mr-1 inline" />重试</button>}<button type="submit" disabled={busy || !threadId || !fixedProjectId || !goal.trim()} className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50"><Send size={14} />{threadState?.active_run ? "加入队列" : "发送"}</button></div>
+          </div><p className="composer-note mt-2">Ctrl+Enter 发送 · Shift+Enter 换行。所选资料优先参考，仍可补充检索论文库。实验方案需结合实际条件验证。</p>
         </>}
       </form>
     </section>
     <aside aria-label="研究辅助面板" className={`${rightOpen ? "flex" : "hidden"} absolute inset-y-0 right-0 z-40 w-[min(92vw,360px)] shrink-0 flex-col border-l border-slate-200 bg-slate-50 lg:static lg:z-auto lg:w-80`}>
-      <div className="flex items-center justify-between gap-2 border-b bg-white p-3 text-sm"><div className="flex gap-3">{[["sources", "来源"], ["materials", "材料"], ["notes", "工作笔记"]].map(([id, label]) => <button key={id} onClick={() => setRightTab(id)} className={rightTab === id ? "font-semibold text-teal-800" : "text-slate-500"}>{label}</button>)}</div><button aria-label="关闭辅助面板" onClick={() => { if (!notesDirty || window.confirm("工作笔记尚未保存，是否收起面板？")) setRightOpen(false); }}><X size={16} /></button></div>
+      <div className="flex items-center justify-between gap-2 border-b bg-white p-3 text-sm"><div className="flex gap-3">{[["sources", "来源"], ["materials", "材料"], ["notes", "工作笔记"]].map(([id, label]) => <button key={id} onClick={() => setRightTab(id)} className={rightTab === id ? "font-semibold text-teal-800" : "text-slate-500"}>{label}</button>)}</div><button aria-label="关闭辅助面板" onClick={() => { if (!(notesDirty || draftDirty) || window.confirm("工作笔记或项目指令尚未保存，是否收起面板？")) setRightOpen(false); }}><X size={16} /></button></div>
       <div className="min-h-0 flex-1 overflow-y-auto p-4">
-        {!embedded && <SandboxPanel projectId={fixedProjectId || undefined} />}
+        {!embedded && <SandboxPanel projectId={fixedProjectId || undefined} onDirtyChange={setInstructionsDirty} />}
         <div className={rightTab === "sources" ? "space-y-3" : "hidden"}><h2 className="text-sm font-semibold">对话依据</h2><p className="text-xs leading-5 text-slate-500">已校验的引用随回答保存。点击来源可查看论文。</p>{messages.filter((message) => message.answer?.citations?.length).map((message) => <div key={message.id} className="rounded-lg border bg-white p-3 text-sm">{message.answer?.citations?.map((citation, index) => <p key={index} className="mb-2">{typeof citation.paper_id === "string" ? <Link className="text-teal-800 underline" href={`/library/${encodeURIComponent(citation.paper_id)}`}>{String(citation.title ?? citation.paper_id)}</Link> : String(citation.title ?? citation.source_id ?? "项目材料")}{citation.location ? <span className="block text-xs text-slate-500">{typeof citation.location === "string" ? citation.location : JSON.stringify(citation.location)}</span> : null}</p>)}</div>)}<Link href={fixedProjectId ? `/draft?project_id=${encodeURIComponent(fixedProjectId)}` : "/draft"} className="block rounded-lg border border-teal-200 bg-white p-3 text-sm text-teal-800">打开论文草稿与候选修改 →</Link></div>
         <div className={rightTab === "materials" ? "space-y-4" : "hidden"}><h2 className="text-sm font-semibold">引用资料</h2><p className="text-xs leading-5 text-slate-500">选择后用于下一条消息。项目材料仅在本项目内可用。</p><section><h3 className="mb-2 text-xs font-semibold text-slate-500">当前项目材料</h3><label className="mb-3 block cursor-pointer rounded-lg border border-dashed border-teal-300 bg-white p-3 text-center text-sm text-teal-800">上传项目材料<input aria-label="上传项目材料" type="file" disabled={!fixedProjectId || readOnly || busy} className="mt-2 block w-full text-xs" onChange={(event) => { void uploadMaterial(event.target.files?.[0]); event.target.value = ""; }} /></label>{materials.map((material) => <label key={material.id} className="mb-2 flex gap-2 rounded-lg border bg-white p-3 text-sm"><input type="checkbox" disabled={readOnly} checked={researchOptions.selected_material_ids.includes(material.id)} onChange={() => toggleSelection("selected_material_ids", material.id)} /><span className="min-w-0 break-words">{material.filename}<small className="mt-1 block text-slate-400">{Math.ceil(material.size_bytes / 1024)} KB</small></span></label>)}{materials.length === 0 && <p className="text-xs text-slate-400">暂无项目材料</p>}</section><section><h3 className="mb-2 text-xs font-semibold text-slate-500">已有论文</h3>{papers.map((paper) => <label key={paper.paper_id} className="mb-2 flex gap-2 rounded-lg border bg-white p-3 text-sm"><input type="checkbox" disabled={readOnly} checked={researchOptions.selected_paper_ids.includes(paper.paper_id)} onChange={() => toggleSelection("selected_paper_ids", paper.paper_id)} /><span>{paper.title}</span></label>)}{papers.length === 0 && <p className="text-xs text-slate-400">论文库暂无论文</p>}</section></div>
         <div className={rightTab === "notes" ? "" : "hidden"}>{fixedProjectId ? <WorkNotesPanel key={`${threadId}:${fixedProjectId}`} projectId={fixedProjectId} refreshKey={`${run?.id}:${run?.done}:${events.filter((item) => item.type.startsWith("memory.")).length}`} onDirtyChange={setNotesDirty} /> : <p className="text-sm text-slate-500">选择项目会话后查看工作笔记。</p>}</div>

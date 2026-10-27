@@ -132,10 +132,10 @@ test("import, edit, save before Agent task, review candidate, accept and refresh
   await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Agent section");
   await expect(page.locator(".cm-agent-change")).not.toHaveCount(0);
   await expect(page.locator(".cm-human-change").filter({ hasText: "Human edited" })).not.toHaveCount(0);
-  await expect(page.getByRole("button", { name: "编译 PDF", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "编译 PDF", exact: true })).toBeDisabled();
   expect(fixture.compileInput).toBeNull();
   await page.screenshot({ path: "test-results/phase23-draft-desktop.png", fullPage: true });
-  await page.getByRole("button", { name: "整体接受", exact: true }).click(); await expect(page.getByRole("status")).toContainText("所有文件已整体接受");
+  await page.getByRole("button", { name: "接受为正式版本", exact: true }).click(); await page.getByRole("dialog", { name: "审阅正式版本变更" }).getByRole("button", { name: "确认接受全部变更" }).click(); await expect(page.getByRole("status")).toContainText("所有文件已整体接受");
   expect(fixture.formal["refs.bib"]).toContain("@article"); expect(fixture.formal["main.tex"]).toContain("Agent section");
   await page.reload(); await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Human edited paragraph"); await expect(page.getByLabel("LaTeX 代码编辑器")).toContainText("Agent section");
 });
@@ -170,7 +170,7 @@ test("historical compilation failure preserves the last PDF while manual compile
   const failure = { id: "old-failure", status: "failed", done: true, error: "Missing package", output: { compile: { diagnostics: [{ path: "main.tex", line: 3, message: "Missing package" }] } } };
   await page.route("**/compilations/latest", route => route.fulfill({ json: { latest: failure, last_successful: success } }));
   await page.goto("/draft?project_id=p1");
-  await expect(page.getByRole("button", { name: "编译 PDF", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "编译 PDF", exact: true })).toBeDisabled();
   await expect(page.getByText("本次编译失败", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: "下载 PDF", exact: true })).toHaveAttribute("href", /pdf1/);
   await edit(page, initial.replace("Original paragraph", "New paragraph"));

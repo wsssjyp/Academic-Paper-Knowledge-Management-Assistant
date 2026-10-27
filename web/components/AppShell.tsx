@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { api, isUnauthorizedError } from "@/lib/api";
 import type { AuthUser } from "@/lib/types";
@@ -38,13 +38,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [authChecking, setAuthChecking] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const logoutPending = useRef(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const loginTarget = `/login?next=${encodeURIComponent(pathname)}`;
 
   useEffect(() => { setMenuOpen(false); }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") { setMenuOpen(false); menuButton.current?.focus(); }
     };
     document.addEventListener("keydown", closeOnEscape);
     return () => document.removeEventListener("keydown", closeOnEscape);
@@ -96,14 +101,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [loadCurrentUser, pathname]);
 
   async function logout() {
+    if (logoutPending.current) return;
+    logoutPending.current = true; setLoggingOut(true); setLogoutError(null);
     try {
       await api.logout();
-    } finally {
       setUser(null);
       setAuthRequired(true);
       window.dispatchEvent(new Event("paper-assistant:auth-changed"));
       router.push("/login");
-    }
+    } catch (cause) {
+      setLogoutError(`退出登录失败，服务端会话尚未确认注销，请重试。${cause instanceof Error ? cause.message : ""}`);
+    } finally { logoutPending.current = false; setLoggingOut(false); }
   }
 
   return (
@@ -145,37 +153,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
               <button
                 aria-label="退出登录"
+                disabled={loggingOut}
                 className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
                 onClick={() => void logout()}
                 title="退出登录"
                 type="button"
               >
                 <LogOut size={15} />
-                <span className="hidden sm:inline">退出</span>
+                <span className="hidden sm:inline">{loggingOut ? "退出中…" : "退出"}</span>
               </button>
             </div>
           ) : (
             <Link
               className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              href="/login"
+              href={loginTarget}
             >
               <LogIn size={15} />
               {authChecking ? "检查中" : "登录"}
             </Link>
           )}
-          <button type="button" className="app-menu-button" aria-label={menuOpen ? "关闭导航" : "打开导航"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+          <button ref={menuButton} type="button" className="app-menu-button" aria-label={menuOpen ? "关闭导航" : "打开导航"} aria-controls="main-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
           </div>
         </div>
       </header>
+      {logoutError && <div role="alert" className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-sm text-amber-900">{logoutError}<button type="button" disabled={loggingOut} className="ml-3 underline" onClick={() => void logout()}>重试退出</button></div>}
       {!authChecking && authRequired && pathname !== "/login" ? (
         <div className="border-b border-amber-200 bg-amber-50">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-2.5 text-sm text-amber-900">
             <span>登录状态已失效，请重新登录后继续。</span>
             <Link
               className="font-medium underline underline-offset-2"
-              href="/login"
+              href={loginTarget}
             >
               前往登录
             </Link>
