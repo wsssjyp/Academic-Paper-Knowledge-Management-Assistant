@@ -6,13 +6,38 @@ import Markdown from "./Markdown";
 import type { Message, RunEvent } from "@/lib/types";
 
 type Resource = { id?: string; title?: string; path?: string; kind?: string };
-type Entry = { key: string; tool: string; action: string; status: string; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; environment?: string; summary?: string; log?: string; error?: string; time?: string; role?: string; subtaskId?: string; goal?: string; review?: { status: string; reason: string; round: number }; skills?: string[] };
+type Entry = { key: string; tool: string; action: string; status: string; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; output?: unknown; environment?: string; summary?: string; log?: string; error?: string; time?: string; role?: string; subtaskId?: string; goal?: string; review?: { status: string; reason: string; round: number }; skills?: string[] };
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const str = (value: unknown) => typeof value === "string" ? value : "";
 const roleNames: Record<string, string> = { researcher: "资料 Agent", writer: "写作 Agent", experimenter: "实验 Agent" };
 const roleName = (role?: string) => roleNames[role ?? ""] || "子 Agent";
 const reviewNames: Record<string, string> = { pending: "待审核", accepted: "审核通过", revision_requested: "退回修改", blocked: "审核阻塞" };
 const reviewName = (status: string) => reviewNames[status] || status;
+const taskNames: Record<string, string> = { conversation: "交流答疑", research: "资料研究", writing: "论文写作", experiment: "实验设计", mixed: "综合研究", execution: "工作区操作" };
+const argumentNames: Record<string, string> = { goal: "任务目标", task_kind: "任务类型", required_roles: "协作角色", query: "检索内容", top_k: "检索数量", paper_id: "论文标识", target_path: "目标文件", path: "文件路径", main_file: "入口文件", main_path: "入口文件", command: "执行命令", task_type: "任务类型", steps: "执行步骤", constraints: "任务约束" };
+
+// Only public tool data belongs here, including when it comes from legacy
+// checkpoint JSON. Do not expose provider reasoning or credential fields.
+function publicData(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(publicData);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).filter(([key]) => !/reasoning|thinking|chain_of_thought|(^|_)(api_key|password|secret|token|authorization|cookie|credentials)(_|$)/i.test(key) && !key.startsWith("__")).map(([key, item]) => [key, publicData(item)]));
+  return value;
+}
+function checkpointOutput(message?: Message): unknown {
+  if (!message || typeof message.content !== "string") return undefined;
+  try {
+    const value = publicData(JSON.parse(message.content));
+    const receipt = object(value);
+    return "output" in receipt && ("tool_name" in receipt || "status" in receipt) ? receipt.output : value;
+  } catch { return message.content; }
+}
+function hasData(value: unknown): boolean {
+  return value !== undefined && value !== null && value !== "" && (typeof value !== "object" || Object.keys(value).length > 0);
+}
+function durationLabel(duration: number): string {
+  if (duration === 0) return "小于 1 毫秒";
+  return duration < 1000 ? `${Math.round(duration)} 毫秒` : `${(duration / 1000).toFixed(1)} 秒`;
+}
 
 function businessAction(tool: string): string {
   if (tool === "plan_research_task") return "planning";
@@ -29,6 +54,16 @@ function businessAction(tool: string): string {
 export function timelineEntries(events: RunEvent[], messages: Message[] = []): Entry[] {
   const calls = new Map<string, Entry>();
   const seen = new Set<string>();
+  const recoveredActions = new Map<string, Entry>();
+  const actionMessages = new Set<string>();
+  const declaredArgs = new Map<string, Record<string, unknown>>();
+  for (const event of events) {
+    if (event.type !== "model.message" || !Array.isArray(event.payload.tool_calls)) continue;
+    for (const call of event.payload.tool_calls) {
+      const item = object(call);
+      if (str(item.id)) declaredArgs.set(`${event.run_id}:${str(item.id)}`, object(publicData(item.args)));
+    }
+  }
   for (const event of [...events].sort((a, b) => a.seq - b.seq)) {
     const eventId = `${event.run_id}:${event.seq}`;
     if (seen.has(eventId)) continue;
@@ -56,16 +91,17 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
     if (event.type === "model.message" && Array.isArray(payload.tool_calls) && payload.tool_calls.length) {
       let summary = str(payload.content).trim();
       if (summary.startsWith("{")) { try { summary = str(object(JSON.parse(summary)).summary); } catch { summary = ""; } }
-      if (summary && !summary.startsWith("{") && !summary.startsWith("```json")) calls.set(eventId, { key: eventId, tool: "行动说明", action: "plan", status: "completed", args: {}, resources: [], summary: summary.slice(0, 2000), time: event.created_at });
+      if (summary && !summary.startsWith("{") && !summary.startsWith("```json")) calls.set(eventId, { key: eventId, tool: "行动说明", action: "plan", status: "completed", args: {}, resources: [], summary, time: event.created_at });
       continue;
     }
     if (!(event.type.startsWith("tool.") || event.type.startsWith("workspace.compile") || event.type.startsWith("sandbox.") || event.type.startsWith("subtask.") || event.type === "workspace.candidate.created")) continue;
-    const tool = str(payload.tool_name) || str(payload.tool) || str(payload.name) || (event.type.startsWith("sandbox.") ? "执行环境" : event.type.startsWith("subtask.") ? "异步子任务" : "研究工具");
     // Old events without IDs remain separate: matching names alone would merge distinct calls.
     const preparation = /^sandbox\.(preparing|queued|ready)$/.test(event.type);
     const key = `${event.run_id}:${str(payload.subtask_id)}:${str(payload.tool_call_id) || str(payload.compilation_id) || (preparation ? "environment:prepare" : event.type.startsWith("workspace.compile") ? "workspace.compile" : `event:${event.seq}`)}`;
     const previous = calls.get(key);
-    const output = object(payload.output);
+    const tool = str(payload.tool_name) || str(payload.tool) || str(payload.name) || previous?.tool || (event.type.startsWith("sandbox.") ? "执行环境" : "研究工具");
+    const rawOutput = publicData(payload.output);
+    const output = object(rawOutput);
     const rawResources = payload.resources ?? output.resources;
     const resources = (Array.isArray(rawResources) && rawResources.length) ? rawResources.map(object).map((resource) => ({ id: str(resource.id) || str(resource.paper_id), title: str(resource.title), path: str(resource.path), kind: str(resource.kind) })) : previous?.resources ?? [];
     const compile = object(output.compile);
@@ -73,20 +109,39 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
     const count = payload.result_count ?? output.result_count;
     const environment = [payload.logical_sandbox_id ?? payload.logical_id, typeof payload.generation === "number" ? `generation ${payload.generation}` : undefined, payload.task_group_id, payload.subtask_id].filter((value) => typeof value === "string").join(" · ");
     const artifacts: Resource[] = Array.isArray(output.artifacts) ? output.artifacts.map(object).map((item) => ({ id: str(item.artifact_id) || str(item.id), title: str(item.name), kind: "artifact" })) : [];
-    calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (preparation ? "environment" : event.type.startsWith("workspace.compile") ? "compile" : businessAction(tool)), status, resources: [...new Map([...resources, ...artifacts].map((item) => [`${item.kind}:${item.id}:${item.path}`, item])).values()], count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: { ...previous?.args, ...object(payload.arguments) }, environment: environment || previous?.environment,
+    calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (preparation ? "environment" : event.type.startsWith("workspace.compile") ? "compile" : businessAction(tool)), status, resources: [...new Map([...resources, ...artifacts].map((item) => [`${item.kind}:${item.id}:${item.path}:${item.title}`, item])).values()], count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: childEvent || previous?.subtaskId ? {} : object(publicData({ ...declaredArgs.get(`${event.run_id}:${str(payload.tool_call_id)}`), ...previous?.args, ...object(payload.arguments) })), output: childEvent || previous?.subtaskId ? undefined : hasData(rawOutput) ? rawOutput : previous?.output, environment: environment || previous?.environment,
       summary: childEvent || previous?.subtaskId ? undefined : str(output.summary) || previous?.summary, log: childEvent || previous?.subtaskId ? undefined : str(compile.output) || str(output.output) || previous?.log, error: childEvent || previous?.subtaskId ? undefined : str(payload.error) || previous?.error, time: previous?.time || event.created_at, role: str(payload.role) || previous?.role, subtaskId: subtaskId || previous?.subtaskId });
   }
-  // Checkpoint-only legacy history can identify a call, but does not expose its full result.
+  // Reconcile checkpoint data into the same call, filling gaps in older events.
   for (const message of messages) {
     for (const call of message.tool_calls ?? []) {
       const runId = str(message.metadata?.run_id);
-      if ([...calls.keys()].some((key) => (!runId || key.startsWith(`${runId}:`)) && key.endsWith(`:${call.id}`))) continue;
-      const result = messages.find((item) => item.tool_call_id === call.id);
+      const existing = [...calls.values()].find((entry) => (!runId || entry.key.startsWith(`${runId}:`)) && entry.key.endsWith(`:${call.id}`));
+      // A public action can be recovered even if the old event stream is gone.
+      const content = str(message.content).trim();
+      if (!actionMessages.has(message.id) && content && !content.startsWith("{") && !content.startsWith("```json") && !events.some((event) => event.type === "model.message" && Array.isArray(event.payload.tool_calls) && event.payload.tool_calls.some((item) => object(item).id === call.id))) {
+        const key = `history:action:${message.id}`;
+        const action = { key, tool: "行动说明", action: "plan", status: "completed", resources: [], args: {}, summary: content, time: message.created_at ?? undefined };
+        if (existing) recoveredActions.set(existing.key, action);
+        else calls.set(key, action);
+        actionMessages.add(message.id);
+      }
+      const result = messages.find((item) => item.tool_call_id === call.id && (!runId || !str(item.metadata?.run_id) || item.metadata.run_id === runId));
+      const output = checkpointOutput(result);
+      if (existing) {
+        if (!existing.subtaskId && !roleNames[existing.role ?? ""]) {
+          existing.args = object(publicData({ ...call.args, ...existing.args }));
+          if (!hasData(existing.output)) existing.output = output;
+          existing.summary ||= str(object(output).summary);
+          existing.log ||= str(object(object(output).compile).output) || str(object(output).output);
+        }
+        continue;
+      }
       const key = `history:${runId}:${call.id}`;
-      calls.set(key, { key, tool: call.name, action: businessAction(call.name), status: result ? (result.status === "error" ? "error" : "finished") : "started", resources: [], args: call.args });
+      calls.set(key, { key, tool: call.name, action: businessAction(call.name), status: result ? (result.status === "error" ? "error" : "finished") : "started", resources: [], args: object(publicData(call.args)), output, summary: str(object(output).summary) || undefined, time: message.created_at ?? undefined });
     }
   }
-  return [...calls.values()];
+  return [...calls.values()].flatMap((entry) => recoveredActions.has(entry.key) ? [recoveredActions.get(entry.key)!, entry] : [entry]);
 }
 
 function label(entry: Entry): string {
@@ -117,26 +172,49 @@ function label(entry: Entry): string {
   return `${entry.tool} · ${complete ? "已完成" : "处理中"}`;
 }
 
+function DataValue({ value }: { value: unknown }) {
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return <span className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{String(value)}</span>;
+  return <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md bg-neutral-100 p-3 text-xs [overflow-wrap:anywhere]">{JSON.stringify(value, null, 2)}</pre>;
+}
+
+function TaskPlan({ entry }: { entry: Entry }) {
+  if (entry.tool !== "plan_research_task") return null;
+  const plan = { ...entry.args, ...object(object(entry.output).plan) };
+  if (!Object.keys(plan).length) return null;
+  return <dl aria-label="研究任务规划" className="mt-2 space-y-1.5 text-sm leading-6">
+    {str(plan.goal) && <div><dt className="inline text-slate-500">任务目标：</dt><dd className="inline whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{str(plan.goal)}</dd></div>}
+    {str(plan.task_kind) && <div><dt className="inline text-slate-500">任务类型：</dt><dd className="inline">{taskNames[str(plan.task_kind)] || str(plan.task_kind)}</dd></div>}
+    {Array.isArray(plan.required_roles) && <div><dt className="inline text-slate-500">协作角色：</dt><dd className="inline">{plan.required_roles.length ? plan.required_roles.map((role) => roleName(str(role))).join("、") : "主 Agent 处理"}</dd></div>}
+  </dl>;
+}
+
 export default function ResearchTimeline({ events, messages = [], projectId }: { events: RunEvent[]; messages?: Message[]; projectId?: string | null }) {
   const entries = timelineEntries(events, messages);
   if (!entries.length) return null;
-  const planningOnly = entries.every((entry) => entry.tool === "plan_research_task");
-  return <section aria-label="研究时间线" className={planningOnly ? "my-3 border-l border-slate-200 py-1 pl-3 text-xs text-slate-600" : "my-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600"}><h3 className="font-medium text-slate-700">研究过程</h3>{!planningOnly && <p className="mb-3 mt-1 text-xs text-slate-400">行动说明、工具调用与执行结果</p>}<ol className="space-y-4 border-l border-teal-200 pl-3">{entries.map((entry) => <li key={entry.key} data-subtask-id={entry.action === "subtask" ? entry.subtaskId : undefined}>
-    <p>{label(entry)}{/cache_hit|cached/.test(entry.status) ? " · 缓存命中" : ""}{entry.duration !== undefined ? ` · ${(entry.duration / 1000).toFixed(1)} 秒` : ""}</p>
-    {entry.action !== "subtask" && (entry.subtaskId || roleNames[entry.role ?? ""]) && <p className="text-slate-500">归属：{roleName(entry.role)}{entry.subtaskId ? ` · ${entry.subtaskId}` : ""}</p>}
-    {entry.goal && <p className="mt-1 whitespace-pre-wrap">目标：{entry.goal}</p>}
-    {entry.review && <p className="mt-1" aria-label="子任务审核">{reviewName(entry.review.status)} · 第 {entry.review.round} 轮{entry.review.reason ? `：${entry.review.reason}` : ""}</p>}
-    {entry.action === "subtask" && !!entry.resources.length && <ul aria-label="子任务交付物" className="mt-1 space-y-1">{entry.resources.map((item, index) => <li className="break-all" key={index}>交付物：{item.title || item.kind || "任务产物"}{item.path ? ` · ${item.path}` : ""}</li>)}</ul>}
-    {!!entry.skills?.length && <p className="mt-1 text-slate-500">使用技能：{entry.skills.join("、")}</p>}
-    {entry.time && <time dateTime={entry.time} className="text-xs text-slate-400">{new Date(entry.time).toLocaleTimeString("zh-CN", { hour12: false })}</time>}
-    {entry.summary && <div className="mt-1 text-sm"><Markdown>{entry.summary}</Markdown></div>}
-    {entry.error && <p className="mt-1 text-rose-800">{entry.error}</p>}
-    {entry.action === "compile" && entry.resources.some((item) => item.kind === "artifact") && <div className="mt-2 flex flex-wrap gap-3">{entry.resources.filter((item) => item.kind === "artifact" && item.id).map((item) => <a className="text-teal-800 underline" key={item.id} href={api.artifactDownloadUrl(item.id!)}>{item.title || "下载产物"}</a>)}{projectId && <Link className="text-teal-800 underline" href={`/draft?project_id=${encodeURIComponent(projectId)}`}>在论文草稿中预览 PDF →</Link>}</div>}
-    {entry.action !== "plan" && entry.action !== "subtask" && <details className="mt-1"><summary className="cursor-pointer text-slate-500">工具详情</summary><p className="mt-1 break-all">{entry.tool}</p>
-      {entry.environment && <p className="break-all">{entry.environment}</p>}
-      {Object.entries(entry.args).filter(([name, value]) => ["query", "paper_id", "target_path", "path", "main_file", "main_path", "command", "task_type", "top_k"].includes(name) && ["string", "number"].includes(typeof value)).map(([name, value]) => <p key={name} className="whitespace-pre-wrap break-all">{name}: {String(value).slice(0, 2000)}</p>)}
-      {!!entry.resources.length && <ul className="mt-1 space-y-1">{entry.resources.map((resource, index) => <li key={`${resource.id}:${index}`}>{resource.id && resource.title && (!resource.kind || resource.kind === "paper") ? <Link className="text-teal-800 underline" href={`/library/${encodeURIComponent(resource.id)}`}>{resource.title}</Link> : resource.title || resource.path || resource.id || "研究资源"}</li>)}</ul>}
-      {entry.log && <details className="mt-2"><summary className="cursor-pointer">执行日志</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-900 p-3 text-slate-100">{entry.log.slice(0, 12000)}{entry.log.length > 12000 ? "\n…更多内容见下载日志" : ""}</pre></details>}
-    </details>}
-  </li>)}</ol></section>;
+  const operations = entries.filter((entry) => entry.action !== "plan");
+  return <section aria-label="研究时间线" className="my-3 min-w-0 rounded-lg border border-slate-200 bg-neutral-50 px-4 py-3 text-sm text-slate-600">
+    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><h3 className="font-medium text-slate-800">研究过程</h3><span className="text-xs text-slate-500">{operations.length ? `${operations.length} 项操作` : "行动说明"}</span></div>
+    <ol className="space-y-4 border-l border-slate-200 pl-3">{entries.map((entry) => <li className="min-w-0" key={entry.key} data-subtask-id={entry.action === "subtask" ? entry.subtaskId : undefined}>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1"><p className="font-medium text-slate-700">{label(entry)}{/cache_hit|cached/.test(entry.status) ? " · 缓存命中" : ""}</p><div className="flex flex-wrap gap-x-3 text-xs tabular-nums text-slate-500">{entry.duration !== undefined && <span>{durationLabel(entry.duration)}</span>}{entry.time && <time dateTime={entry.time}>{new Date(entry.time).toLocaleTimeString("zh-CN", { hour12: false })}</time>}</div></div>
+      {entry.action !== "subtask" && (entry.subtaskId || roleNames[entry.role ?? ""]) && <p className="mt-1 break-words text-xs text-slate-500">归属：{roleName(entry.role)}{entry.subtaskId ? ` · ${entry.subtaskId}` : ""}</p>}
+      {entry.goal && <p className="mt-1 whitespace-pre-wrap break-words">目标：{entry.goal}</p>}
+      {entry.review && <p className="mt-1" aria-label="子任务审核">{reviewName(entry.review.status)} · 第 {entry.review.round} 轮{entry.review.reason ? `：${entry.review.reason}` : ""}</p>}
+      {entry.action === "subtask" && !!entry.resources.length && <ul aria-label="子任务交付物" className="mt-1 space-y-1">{entry.resources.map((item, index) => <li className="break-all" key={index}>交付物：{item.title || item.kind || "任务产物"}{item.path ? ` · ${item.path}` : ""}</li>)}</ul>}
+      {!!entry.skills?.length && <p className="mt-1 text-slate-500">使用技能：{entry.skills.join("、")}</p>}
+      <TaskPlan entry={entry} />
+      {entry.summary && <div className="mt-2 text-sm"><Markdown>{entry.summary}</Markdown></div>}
+      {entry.error && <p className="mt-2 whitespace-pre-wrap break-words text-rose-800">{entry.error}</p>}
+      {entry.action === "compile" && entry.resources.some((item) => item.kind === "artifact") && <div className="mt-2 flex flex-wrap gap-3">{entry.resources.filter((item) => item.kind === "artifact" && item.id).map((item) => <a className="text-teal-800 underline" key={item.id} href={api.artifactDownloadUrl(item.id!)}>{item.title || "下载产物"}</a>)}{projectId && <Link className="text-teal-800 underline" href={`/draft?project_id=${encodeURIComponent(projectId)}`}>在论文草稿中预览 PDF →</Link>}</div>}
+      {entry.action !== "plan" && entry.action !== "subtask" && <details className="mt-2 text-xs"><summary className="w-fit cursor-pointer rounded py-1 text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">工具详情</summary>
+        <div className="mt-2 min-w-0 space-y-3 border-l border-slate-200 pl-3">
+          <p className="break-all">工具：<code>{entry.tool}</code></p>
+          {entry.environment && <p className="break-all">执行环境：{entry.environment}</p>}
+          {!!Object.keys(entry.args).length && <div><h4 className="mb-2 font-medium text-slate-700">调用参数</h4><dl className="space-y-2">{Object.entries(entry.args).map(([name, value]) => <div key={name} className="min-w-0"><dt className="mb-1 text-slate-500">{argumentNames[name] || name}</dt><dd><DataValue value={value} /></dd></div>)}</dl></div>}
+          {!!entry.resources.length && <div><h4 className="mb-1 font-medium text-slate-700">关联资料与产物</h4><ul className="space-y-1">{entry.resources.map((resource, index) => <li className="break-words" key={`${resource.id}:${index}`}>{resource.id && resource.title && (!resource.kind || resource.kind === "paper") ? <Link className="text-teal-800 underline" href={`/library/${encodeURIComponent(resource.id)}`}>{resource.title}</Link> : resource.title || resource.path || resource.id || "研究资源"}</li>)}</ul></div>}
+          {hasData(entry.output) ? <details><summary className="cursor-pointer py-1 font-medium text-slate-700">执行结果</summary><div className="mt-1"><DataValue value={entry.output} /></div></details> : !entry.subtaskId && <p className="text-slate-500">{/started|running|queued|waiting|retry/.test(entry.status) ? "等待工具返回执行结果。" : "此条历史未记录详细执行结果。"}</p>}
+          {entry.log && <details><summary className="cursor-pointer py-1 font-medium text-slate-700">执行日志</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md bg-neutral-900 p-3 text-neutral-100 [overflow-wrap:anywhere]">{entry.log}</pre></details>}
+        </div>
+      </details>}
+    </li>)}</ol>
+  </section>;
 }

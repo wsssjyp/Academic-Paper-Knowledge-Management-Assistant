@@ -23,6 +23,7 @@ import Link from "next/link";
 import { AnswerCards, messageText } from "@/components/ChatAnswer";
 import Markdown from "@/components/Markdown";
 import ResearchTimeline from "@/components/ResearchTimeline";
+import { researchProcessGroups } from "@/lib/research-process";
 import InformationRequestForm from "@/components/InformationRequestForm";
 import WorkNotesPanel from "@/components/WorkNotesPanel";
 import SandboxPanel from "@/components/SandboxPanel";
@@ -636,23 +637,8 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     return () => { live = false; };
   }, [messages, run?.id]);
 
-  const processMessages = messages.filter((message) => message.role === "tool" || !!message.tool_calls?.length);
   const visibleMessages = messages.filter((message) => ["human", "user"].includes(message.role) || (["assistant", "ai"].includes(message.role) && !message.tool_calls?.length && (!!message.answer || !!messageText(message).trim())));
-  const timelineGroups = new Map<string, { events: RunEvent[]; messages: Message[] }>();
-  const group = (id: string) => {
-    if (!timelineGroups.has(id)) timelineGroups.set(id, { events: [...(historicalEvents[id] ?? [])], messages: [] });
-    return timelineGroups.get(id)!;
-  };
-  for (const item of messages) {
-    const id = typeof item.metadata?.run_id === "string" ? item.metadata.run_id : "legacy";
-    if (id !== "legacy" || processMessages.includes(item)) group(id);
-  }
-  for (const item of processMessages) group(typeof item.metadata?.run_id === "string" ? item.metadata.run_id : "legacy").messages.push(item);
-  for (const event of events) group(event.run_id).events.push(event);
-  const timelineAnchors = new Map<string, string>();
-  for (const item of visibleMessages) {
-    if (!["human", "user"].includes(item.role) && typeof item.metadata?.run_id === "string" && !timelineAnchors.has(item.metadata.run_id)) timelineAnchors.set(item.metadata.run_id, item.id);
-  }
+  const { groups: timelineGroups, anchors: timelineAnchors, messageRuns } = researchProcessGroups(messages, events, historicalEvents);
   const renderTimeline = (id: string) => {
     const item = timelineGroups.get(id);
     return item ? <ResearchTimeline projectId={fixedProjectId} events={item.events} messages={item.messages} /> : null;
@@ -689,7 +675,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       <div ref={messageScrollRef} onScroll={(event) => { const viewport = event.currentTarget; followMessages.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80; }} className="research-history min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-8" aria-label="消息记录">
         {threadId && <div className="flex flex-wrap gap-3 text-xs text-slate-500"><button onClick={() => void loadMessages(threadId, true)}>加载最新历史</button><button onClick={() => void loadState(threadId)}>刷新会话状态</button>{nextCursor && <button onClick={() => void loadMore()}>加载更多历史（固定快照）</button>}{historyUpdated && <span>有新的历史，当前分页快照已保留。</span>}</div>}
         {visibleMessages.map((message) => <article key={message.id} className={`research-message mx-auto max-w-3xl p-4 text-sm ${["human", "user"].includes(message.role) ? "is-human ml-auto" : "bg-white"}`}>
-          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageText(message)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">复制</button></div>{typeof message.metadata?.run_id === "string" && timelineAnchors.get(message.metadata.run_id) === message.id && renderTimeline(message.metadata.run_id)}<Markdown>{messageText(message)}</Markdown>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-400"><span>{["human", "user"].includes(message.role) ? "你" : "研究助手"}</span><button onClick={() => void navigator.clipboard.writeText(messageText(message)).catch(() => setError("复制失败，请手动选择文字复制。"))} className="rounded px-2 py-1 hover:bg-slate-100">复制</button></div>{timelineAnchors.get(messageRuns.get(message.id) ?? "") === message.id && renderTimeline(messageRuns.get(message.id)!)}<Markdown>{messageText(message)}</Markdown>{message.answer && <AnswerCards answer={message.answer} projectId={fixedProjectId} />}
         </article>)}
         {[...timelineGroups.keys()].filter((id) => !timelineAnchors.has(id)).map((id) => <div key={id} className="mx-auto w-full max-w-3xl">{renderTimeline(id)}</div>)}
         {streamDrafts.map((draft) => <article key={`${draft.id}:${draft.generation}`} className="mx-auto max-w-3xl rounded-xl bg-slate-50 p-4 text-sm"><p className="mb-2 text-xs text-teal-700">{draft.aborted || ["failed", "cancelled"].includes(run?.status ?? "") ? "回答未完成" : isRunTerminal(run) ? "回答未通过最终校验" : "研究助手 · 正在生成"}</p><button type="button" className="mb-2 text-xs text-slate-500" onClick={() => void navigator.clipboard.writeText(draft.text).catch(() => setError("复制失败，请手动选择文字复制。"))}>复制</button><Markdown>{draft.text}</Markdown></article>)}
