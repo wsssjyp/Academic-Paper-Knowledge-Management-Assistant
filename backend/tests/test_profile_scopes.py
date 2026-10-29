@@ -19,6 +19,7 @@ def client(monkeypatch):
     app.dependency_overrides[get_session] = lambda: object()
     monkeypatch.setattr(profile.agent_service, "initialize", AsyncMock())
     monkeypatch.setattr(profile.agent_service.resources, "store", InMemoryStore())
+    monkeypatch.setattr(profile, "_authority_context", AsyncMock(return_value=(None, "off")))
     monkeypatch.setattr(profile.conversation_repository, "get_thread", AsyncMock(
         side_effect=lambda session, tid, user_id: SimpleNamespace(id=tid) if tid in {"t1", "t2"} and user_id == "owner" else None,
     ))
