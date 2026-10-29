@@ -1,0 +1,26 @@
+# Isolated infrastructure; never extends or migrates the application deployment.
+name: paper-checkpoint-cache-acceptance
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: checkpoint_cache_test
+      POSTGRES_PASSWORD: checkpoint_cache_test
+      POSTGRES_DB: checkpoint_cache_test
+    ports:
+      - "127.0.0.1:25432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U checkpoint_cache_test -d checkpoint_cache_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:26379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

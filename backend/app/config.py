@@ -82,6 +82,13 @@ class Settings(BaseSettings):
     auto_create_tables: bool = False
     enable_workers: bool = True
     redis_url: str = "redis://localhost:6379/0"
+    # Optional read cache. PostgreSQL remains authoritative on every cache hit.
+    checkpoint_cache_enabled: bool = False
+    checkpoint_cache_redis_url: str | None = None
+    checkpoint_cache_key_prefix: str = Field(default="paper-assistant:checkpoint:v1", min_length=1)
+    checkpoint_cache_ttl_seconds: int = Field(default=300, ge=1)
+    checkpoint_cache_timeout_seconds: float = Field(default=0.1, gt=0, allow_inf_nan=False)
+    checkpoint_cache_max_entry_bytes: int = Field(default=4 * 1024 * 1024, ge=1)
     chunk_max_chars: int = 8000
     chunk_overlap: int = 500
     embedding_batch_size: int = 32
