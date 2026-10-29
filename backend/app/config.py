@@ -1,6 +1,8 @@
 """Application configuration via Pydantic Settings."""
 
 from pathlib import Path
+from pydantic import Field, model_validator
+import math
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -91,6 +93,13 @@ class Settings(BaseSettings):
     mcp_internal_url: str = "http://127.0.0.1:8001/mcp"
     mcp_internal_secret: str | None = None
     mcp_result_max_bytes: int = 1024 * 1024
+    tool_argument_corrections: int = Field(default=2, ge=0, le=10)
+    service_protection_enabled: bool = False
+    # JSON map: dependency -> [tokens_per_second, burst]. Required when enabled.
+    service_protection_limits: dict[str, tuple[float, float]] = {}
+    service_circuit_threshold: int = Field(default=5, ge=1)
+    service_circuit_window_seconds: float = Field(default=30, gt=0)
+    service_circuit_cooldown_seconds: float = Field(default=15, gt=0)
     accept_new_runs: bool = True
     otel_service_name: str = "paper-assistant"
     otel_exporter_otlp_endpoint: str | None = None
@@ -126,6 +135,18 @@ class Settings(BaseSettings):
     workspace_skill_max_zip_bytes: int = 10 * 1024 * 1024
     workspace_skill_max_unpacked_bytes: int = 50 * 1024 * 1024
     workspace_skill_max_files: int = 200
+
+    @model_validator(mode="after")
+    def validate_service_protection(self):
+        if self.service_protection_enabled:
+            required = {"mcp:global", "mcp:user", "mcp:client", "mcp:recovery", "embedding",
+                "external:arxiv", "external:openalex", "external:semantic_scholar"}
+            if not required <= self.service_protection_limits.keys():
+                raise ValueError("Enabled service protection requires explicit quotas for every dependency")
+            for rate, burst in self.service_protection_limits.values():
+                if not all(math.isfinite(v) and v > 0 for v in (rate, burst)) or burst < 1:
+                    raise ValueError("Service quotas require finite positive rates and burst >= 1")
+        return self
 
     @property
     def upload_path(self) -> Path:

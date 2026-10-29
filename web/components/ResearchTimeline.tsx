@@ -6,7 +6,7 @@ import Markdown from "./Markdown";
 import type { Message, RunEvent } from "@/lib/types";
 
 type Resource = { id?: string; title?: string; path?: string; kind?: string };
-type Entry = { key: string; tool: string; action: string; status: string; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; output?: unknown; environment?: string; summary?: string; log?: string; error?: string; time?: string; role?: string; subtaskId?: string; goal?: string; review?: { status: string; reason: string; round: number }; skills?: string[] };
+type Entry = { key: string; tool: string; action: string; status: string; recovery?: string; retryAttempt?: number; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; output?: unknown; environment?: string; summary?: string; log?: string; error?: string; time?: string; role?: string; subtaskId?: string; goal?: string; review?: { status: string; reason: string; round: number }; skills?: string[] };
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const str = (value: unknown) => typeof value === "string" ? value : "";
 const roleNames: Record<string, string> = { researcher: "资料 Agent", writer: "写作 Agent", experimenter: "实验 Agent" };
@@ -65,6 +65,7 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
     }
   }
   for (const event of [...events].sort((a, b) => a.seq - b.seq)) {
+    if (event.type === "tool.attempt") continue;
     const eventId = `${event.run_id}:${event.seq}`;
     if (seen.has(eventId)) continue;
     seen.add(eventId);
@@ -120,10 +121,11 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
     const resources = (Array.isArray(rawResources) && rawResources.length) ? rawResources.map(object).map((resource) => ({ id: str(resource.id) || str(resource.paper_id), title: str(resource.title), path: str(resource.path), kind: str(resource.kind) })) : previous?.resources ?? [];
     const compile = object(output.compile);
     const status = "exit_code" in compile ? compile.exit_code === 0 ? "completed" : compile.exit_code === null ? "unknown" : "failed" : str(payload.status) || event.status || event.type.split(".").at(-1) || "started";
+    const recovery = /ok|success|finished|completed/.test(status) ? undefined : str(object(payload.error_detail).next_action) || previous?.recovery;
     const count = payload.result_count ?? output.result_count;
     const environment = [payload.logical_sandbox_id ?? payload.logical_id, typeof payload.generation === "number" ? `generation ${payload.generation}` : undefined, payload.task_group_id, payload.subtask_id].filter((value) => typeof value === "string").join(" · ");
     const artifacts: Resource[] = Array.isArray(output.artifacts) ? output.artifacts.map(object).map((item) => ({ id: str(item.artifact_id) || str(item.id), title: str(item.name), kind: "artifact" })) : [];
-    calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (preparation ? "environment" : event.type.startsWith("workspace.compile") ? "compile" : businessAction(tool)), status, resources: [...new Map([...resources, ...artifacts].map((item) => [`${item.kind}:${item.id}:${item.path}:${item.title}`, item])).values()], count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: childEvent || previous?.subtaskId ? {} : object(publicData({ ...declaredArgs.get(`${event.run_id}:${str(payload.tool_call_id)}`), ...previous?.args, ...object(payload.arguments) })), output: childEvent || previous?.subtaskId ? undefined : hasData(rawOutput) ? rawOutput : previous?.output, environment: environment || previous?.environment,
+    calls.set(key, { key, tool, action: str(payload.action) || str(payload.business_action) || previous?.action || (preparation ? "environment" : event.type.startsWith("workspace.compile") ? "compile" : businessAction(tool)), status, recovery, retryAttempt: typeof payload.attempt === "number" ? payload.attempt : previous?.retryAttempt, resources: [...new Map([...resources, ...artifacts].map((item) => [`${item.kind}:${item.id}:${item.path}:${item.title}`, item])).values()], count: typeof count === "number" ? count : previous?.count, duration: typeof payload.duration_ms === "number" ? payload.duration_ms : previous?.duration, args: childEvent || previous?.subtaskId ? {} : object(publicData({ ...declaredArgs.get(`${event.run_id}:${str(payload.tool_call_id)}`), ...previous?.args, ...object(payload.arguments) })), output: childEvent || previous?.subtaskId ? undefined : hasData(rawOutput) ? rawOutput : previous?.output, environment: environment || previous?.environment,
       summary: childEvent || previous?.subtaskId ? undefined : str(output.summary) || previous?.summary, log: childEvent || previous?.subtaskId ? undefined : str(compile.output) || str(output.output) || previous?.log, error: childEvent || previous?.subtaskId ? undefined : str(payload.error) || previous?.error, time: previous?.time || event.created_at, role: str(payload.role) || previous?.role, subtaskId: subtaskId || previous?.subtaskId });
   }
   // Reconcile checkpoint data into the same call, filling gaps in older events.
@@ -159,6 +161,10 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
 }
 
 function label(entry: Entry): string {
+  if (/retry/.test(entry.status)) return `正在重试${entry.retryAttempt ? ` · 第 ${entry.retryAttempt} 次尝试` : ""}`;
+  if (entry.recovery === "reconcile") return "执行结果待核对";
+  if (entry.recovery === "correct_arguments") return "参数待修正";
+  if (entry.recovery === "wait") return "服务暂不可用";
   if (entry.action === "context") return entry.tool;
   if (entry.action === "subtask") {
     const status = /timed_out|timeout/.test(entry.status) ? "已超时" : /unknown|indeterminate/.test(entry.status) ? "结果未知，等待核对" : /cancel/.test(entry.status) ? "已取消" : /error|failed/.test(entry.status) ? "失败" : /succeeded|completed|finished|success/.test(entry.status) ? "已完成" : /queued|waiting/.test(entry.status) ? "排队中" : "正在执行";

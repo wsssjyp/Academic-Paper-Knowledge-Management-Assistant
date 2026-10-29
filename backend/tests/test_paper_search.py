@@ -108,7 +108,8 @@ def test_external_search_aggregates_sources_and_errors() -> None:
         response = await service.search("retrieval", limit=10)
 
         assert response.sources_used == ["arxiv", "semantic_scholar"]
-        assert response.errors == {"openalex": "openalex unavailable"}
+        assert response.errors == {"openalex": "Tool execution failed"}
+        assert response.error_details["openalex"]["code"] == "internal_error"
         assert len(response.papers) == 2
 
     asyncio.run(scenario())

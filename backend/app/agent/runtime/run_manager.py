@@ -24,6 +24,9 @@ from app.repositories.artifacts import artifact_repository
 from app.repositories.conversation import conversation_repository
 from app.repositories.events import event_repository
 from app.services.redis_streams import publish
+from app.reliability.errors import classify
+from app.repositories.tool_operations import has_uncertain_writes
+from app.agent.state.definitions import require_safe_retry
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +68,7 @@ class DatabaseEventSink:
                 )
         except Exception:
             logger.exception("failed to persist run event")
-            if event_type.startswith("answer."):
+            if event_type.startswith(("answer.", "tool.")):
                 raise
         if self.downstream is not None:
             await self.downstream.emit(event_type, payload)
@@ -237,7 +240,8 @@ class RunManager:
                     await conversation_repository.transition_run(session, run_id, RunEvent.FAIL)
                     await conversation_repository.update_run(session, run_id,
                         output=getattr(exc, "compilation_result", None),
-                        error=str(exc) or type(exc).__name__)
+                        state={**(current.state_json or {}), "error_detail": classify(exc).model_dump(mode="json")},
+                        error=classify(exc).message)
             if current is not None and current.status == "failed":
                 try:
                     if run_execution_branch(current) != "workspace_compile":
@@ -319,7 +323,9 @@ class RunManager:
             run = await conversation_repository.get_run(session, run_id)
             if run is None or run.status not in {"failed", "interrupted", "cancelled"}:
                 raise ValueError("Run is not retryable")
-            if _is_workspace_run(run) or "reconciliation" in (run.error or ""):
+            require_safe_retry(await has_uncertain_writes(session, run_id) or
+                (run.state_json or {}).get("error_detail", {}).get("next_action") == "reconcile")
+            if _is_workspace_run(run):
                 raise ValueError("Resolve unknown operations and start an explicitly authorized new task")
             if (run.state_json or {}).get("mcp_cutover_requires_restart"):
                 raise ValueError("Start a new run after MCP migration")

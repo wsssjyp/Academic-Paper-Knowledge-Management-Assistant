@@ -92,7 +92,7 @@ async def test_real_http_error_is_not_success(monkeypatch):
         raise ToolFailure("forbidden", "Not authorized")
     monkeypatch.setattr(server_module, "execute_tool", execute)
     async with running_server(monkeypatch) as url:
-        with pytest.raises(ToolFailure, match="Not authorized"):
+        with pytest.raises(ToolFailure, match="not authorized"):
             await MCPClientManager(url).execute("list_papers", CONTRACTS["list_papers"].args(), ToolContext(run_id="r", user_id="u", tool_call_id="c", allowed_tools=["list_papers"]))
 
 @pytest.mark.asyncio

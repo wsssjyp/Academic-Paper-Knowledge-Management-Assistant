@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from langgraph.errors import GraphInterrupt
 
 from app.config import settings
@@ -19,6 +19,8 @@ from app.agent.tools.capabilities import ToolContext, ToolSpec
 from app.agent.events import EventSink, InMemoryEventSink
 from app.mcp_tools.contracts import MCPUnavailable
 from app.agent.progress import tool_progress
+from app.reliability.errors import ErrorDetail, ReliabilityError, classify, validation_detail
+from app.reliability.retry import call_scope, remaining, record_attempt, wait_retry
 
 
 class Receipt(BaseModel):
@@ -30,6 +32,7 @@ class Receipt(BaseModel):
     arguments: dict[str, Any] = Field(default_factory=dict)
     output: dict[str, Any] = Field(default_factory=dict)
     error: str | None = None
+    error_detail: ErrorDetail | None = None
     evidence_ids: list[str] = Field(default_factory=list)
     started_at: datetime
     finished_at: datetime
@@ -51,6 +54,8 @@ class RunBudget:
     tool_calls: int = 0
     tokens: int = 0
     cost: float = 0.0
+    validation_errors: int = 0
+    transport_attempts: int = 0
 
     def check(self) -> None:
         if self.steps > self.max_steps:
@@ -106,6 +111,22 @@ class Governance:
         self.loop_detector = LoopDetector()
         self._idempotent_results: dict[str, Receipt] = {}
 
+    async def invalid_arguments(self, spec, arguments, context, exc=None, *, invalid_json=False,
+                                counted=False) -> Receipt:
+        if not counted:
+            self.budget.tool_calls += 1
+        self.budget.check()
+        self.budget.validation_errors += 1
+        if self.budget.validation_errors > settings.tool_argument_corrections:
+            raise ReliabilityError("argument_corrections_exhausted")
+        detail = validation_detail(exc, invalid_json=invalid_json)
+        now = datetime.now(timezone.utc)
+        receipt = Receipt(tool_name=spec.name, status="error", arguments={}, error=detail.message,
+            error_detail=detail, started_at=now, finished_at=now)
+        await self.events.emit("tool.finished", {**receipt.model_dump(mode="json"),
+            "tool_call_id": context.tool_call_id, "duration_ms": 0})
+        return receipt
+
     async def execute(
         self,
         spec: ToolSpec,
@@ -116,6 +137,10 @@ class Governance:
     ) -> Receipt:
         self.budget.tool_calls += 1
         self.budget.check()
+        try:
+            args_model = spec.args_schema.model_validate(arguments)
+        except ValidationError as exc:
+            return await self.invalid_arguments(spec, arguments, context, exc, counted=True)
         # A bounded wait can legitimately repeat while another worker progresses.
         # It still consumes the same Run's tool-call and wall-clock budgets.
         if not (spec.read_only and spec.name == "wait_subagents"):
@@ -135,7 +160,6 @@ class Governance:
             )
             return cached
 
-        args_model = spec.args_schema.model_validate(arguments)
         started_at = datetime.now(timezone.utc)
         await self.events.emit(
             "tool.started",
@@ -145,46 +169,55 @@ class Governance:
         )
         error: Exception | None = None
         output: dict[str, Any] = {}
-        retries = 0 if spec.remote or not spec.retryable else self.max_retries
-        for attempt in range(retries + 1):
-            try:
-                output = await asyncio.wait_for(
-                    spec.handler(args_model, context),
-                    timeout=spec.timeout_seconds,
-                )
-                error = None
-                break
-            except asyncio.CancelledError:
-                await self.events.emit("tool.cancelled", {"tool_name": spec.name,
-                    "tool_call_id": context.tool_call_id, "status": "cancelled",
-                    "duration_ms": int((datetime.now(timezone.utc) - started_at).total_seconds() * 1000),
-                    **tool_progress(spec.name, arguments)})
-                raise
-            except Exception as exc:
-                if isinstance(exc, MCPUnavailable):
-                    await self.events.emit("tool.failed", {"tool_name": spec.name,
-                        "tool_call_id": context.tool_call_id, "status": "error",
+        retries = 0 if spec.remote or not spec.retryable or not spec.read_only else self.max_retries
+        async def on_attempt(value):
+            self.budget.transport_attempts += 1
+            if context.record_attempt:
+                await context.record_attempt(value)
+            await self.events.emit("tool.attempt", {"tool_name": spec.name,
+                "tool_call_id": context.tool_call_id, "attempt": value})
+        seconds = min(spec.timeout_seconds,
+            self.budget.max_time_ms / 1000 - (time.monotonic() - self.budget.started_at))
+        async def on_retry(payload):
+            await self.events.emit("tool.retry", {"tool_name": spec.name,
+                "tool_call_id": context.tool_call_id, "status": "retrying", **payload})
+        with call_scope(seconds, attempts=context.attempts_used, on_attempt=on_attempt, on_retry=on_retry, new_call=True):
+            for attempt in range(retries + 1):
+                try:
+                    if not spec.remote:
+                        await record_attempt()
+                    output = await asyncio.wait_for(
+                        spec.handler(args_model, context),
+                        timeout=remaining(),
+                    )
+                    error = None
+                    break
+                except asyncio.CancelledError:
+                    await self.events.emit("tool.cancelled", {"tool_name": spec.name,
+                        "tool_call_id": context.tool_call_id, "status": "cancelled",
                         "duration_ms": int((datetime.now(timezone.utc) - started_at).total_seconds() * 1000),
                         **tool_progress(spec.name, arguments)})
                     raise
-                if isinstance(exc, GraphInterrupt):
-                    raise
-                error = exc
-                if spec.name == "workspace_compile":
-                    from app.workspaces.compilation import CompilationExecutionError
-                    if isinstance(exc, CompilationExecutionError):
-                        output = exc.compilation_result
-                if attempt < retries:
-                    await self.events.emit(
-                        "tool.retry",
-                        {
-                            "tool_name": spec.name,
-                            "tool_call_id": context.tool_call_id,
-                            "attempt": attempt + 1,
-                            "error": str(exc),
-                        },
-                    )
-                    await asyncio.sleep(min(0.25 * (2**attempt), 2.0))
+                except Exception as exc:
+                    if isinstance(exc, MCPUnavailable):
+                        await self.events.emit("tool.failed", {"tool_name": spec.name,
+                            "tool_call_id": context.tool_call_id, "status": "error",
+                            "error_detail": classify(exc).model_dump(mode="json"),
+                            "duration_ms": int((datetime.now(timezone.utc) - started_at).total_seconds() * 1000),
+                            **tool_progress(spec.name, arguments)})
+                        raise
+                    if isinstance(exc, GraphInterrupt):
+                        raise
+                    error = exc
+                    if spec.name == "workspace_compile":
+                        from app.workspaces.compilation import CompilationExecutionError
+                        if isinstance(exc, CompilationExecutionError):
+                            output = exc.compilation_result
+                    detail = classify(exc)
+                    if attempt < retries and detail.retryable:
+                        await wait_retry(exc, attempt)
+                    else:
+                        break
 
         finished_at = datetime.now(timezone.utc)
         evidence_ids = [
@@ -201,9 +234,15 @@ class Governance:
                    "the result may be unknown; do not automatically replay the operation"
                    if isinstance(error, TimeoutError) else type(error).__name__)) if error else None),
             evidence_ids=evidence_ids,
+            error_detail=classify(error) if error else None,
             started_at=started_at,
             finished_at=finished_at,
         )
+        if error and not spec.read_only and (receipt.error_detail.retryable or
+                "workspace" in spec.tags and receipt.error_detail.category == "internal"):
+            receipt.error_detail = classify(ReliabilityError("unknown_result"))
+        if error and spec.name != "workspace_compile":
+            receipt.error = receipt.error_detail.message
         if spec.idempotent and error is None:
             self._idempotent_results[idempotency_key] = receipt
         await self.events.emit(

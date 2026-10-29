@@ -2,14 +2,20 @@
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import uuid4
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.orm import ToolOperation, ToolApproval, Run, Thread
 from app.agent.state.lifecycle import lock_run, transition_run
-from app.agent.state.definitions import RunEvent, RunTransitionConflict
+from app.agent.state.definitions import RunEvent, RunTransitionConflict, UNCERTAIN_TOOL_OPERATION_STATUSES
 from app.mcp_tools.contracts import CONTRACTS, CONTRACT_VERSION, ToolFailure
 from app.mcp_tools.security import argument_hash, operation_id
+
+async def has_uncertain_writes(session: AsyncSession, run_id: str) -> bool:
+    names = [name for name, contract in CONTRACTS.items() if not contract.read_only]
+    return await session.scalar(select(ToolOperation.id).where(ToolOperation.run_id == run_id,
+        ToolOperation.tool_name.in_(names),
+        ToolOperation.status.in_(UNCERTAIN_TOOL_OPERATION_STATUSES)).limit(1)) is not None
 
 async def require_run(session: AsyncSession, root_id: str, *, lock: bool = False, active: bool = True) -> Run:
     if lock:
@@ -34,6 +40,20 @@ async def ensure_operation(session: AsyncSession, run: Run, execution_id: str,
                            call_id: str, tool_name: str, arguments: dict[str, Any]) -> ToolOperation:
     identifier = operation_id(run.id, execution_id, call_id)
     digest = argument_hash(arguments)
+    if not CONTRACTS[tool_name].read_only:
+        business_arguments = {k: v for k, v in arguments.items() if k != "reason"}
+        business_digest = argument_hash(business_arguments)
+        await session.execute(text(
+            "SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
+            {"key": f"tool-write:{run.user_id}:{tool_name}:{business_digest}"})
+        blocker = await session.scalar(select(ToolOperation.id).where(
+            ToolOperation.user_id == run.user_id, ToolOperation.tool_name == tool_name,
+            ToolOperation.arguments.contains(business_arguments), ToolOperation.id != identifier,
+            ToolOperation.status.in_(UNCERTAIN_TOOL_OPERATION_STATUSES)).limit(1))
+        if blocker is not None:
+            from app.reliability.errors import detail_for
+            raise ToolFailure("unknown_result", "A matching write needs reconciliation",
+                detail=detail_for("unknown_result", operation_id=blocker))
     await session.execute(insert(ToolOperation).values(
         id=identifier, run_id=run.id, execution_id=execution_id, call_id=call_id,
         user_id=run.user_id, tool_name=tool_name, contract_version=CONTRACT_VERSION,

@@ -22,6 +22,8 @@ class ToolContext(BaseModel):
     tool_call_id: str = ""
     allowed_tools: list[str] = []
     read_only_scope: bool = False
+    attempts_used: int = 0
+    record_attempt: Any = None
     project_id: str | None = None
     task_type: str | None = None
     target_path: str | None = None

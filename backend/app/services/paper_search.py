@@ -12,6 +12,9 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.config import settings
+from app.reliability.errors import classify
+from app.reliability.retry import call_scope, remaining, record_attempt, wait_retry
+from app.reliability.guards import service_protection
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +41,8 @@ class ExternalSearchResponse(BaseModel):
     query: str
     sources_used: list[str] = Field(default_factory=list)
     source_results: dict[str, int] = Field(default_factory=dict)
+    error_details: dict[str, dict] = Field(default_factory=dict)
+    source_attempts: dict[str, int] = Field(default_factory=dict)
     errors: dict[str, str] = Field(default_factory=dict)
     papers: list[ExternalPaper] = Field(default_factory=list)
 
@@ -197,11 +202,23 @@ class ExternalPaperSearchService:
             headers={"User-Agent": "paper-assistant/1.0"},
         ) as client:
             async def _safe_search(source: str) -> list[ExternalPaper] | Exception:
-                try:
-                    return await self._search_one(client, source, query, limit)
-                except Exception as exc:
-                    logger.warning("external paper source failed: %s", source)
-                    return exc
+                with call_scope(settings.external_search_timeout_seconds * 2, new_call=True):
+                    for attempt in range(2):
+                        try:
+                            async with service_protection.protect(f"external:{source}"):
+                                async with asyncio.timeout(remaining()):
+                                    await record_attempt()
+                                    response.source_attempts[source] = response.source_attempts.get(source, 0) + 1
+                                    return await self._search_one(client, source, query, limit)
+                        except Exception as exc:
+                            if attempt == 0 and classify(exc).retryable:
+                                try:
+                                    await wait_retry(exc, attempt)
+                                    continue
+                                except Exception as waiting_error:
+                                    return waiting_error
+                            logger.warning("external paper source failed: %s code=%s", source, classify(exc).code)
+                            return exc
 
             outcomes = await asyncio.gather(
                 *[_safe_search(source) for source in selected]
@@ -209,7 +226,9 @@ class ExternalPaperSearchService:
         merged: list[ExternalPaper] = []
         for source, outcome in zip(selected, outcomes, strict=True):
             if isinstance(outcome, Exception):
-                response.errors[source] = str(outcome)
+                detail = classify(outcome)
+                response.errors[source] = detail.message
+                response.error_details[source] = detail.model_dump(mode="json")
                 response.source_results[source] = 0
                 continue
             response.sources_used.append(source)

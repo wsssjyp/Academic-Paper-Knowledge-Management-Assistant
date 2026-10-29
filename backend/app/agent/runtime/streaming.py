@@ -126,6 +126,16 @@ async def stream_response(model, messages, events, *, message_id: str, run_id: s
             if isinstance(combined.content, str):
                 pending += decoder.feed(combined.content)
         await flush()
+        if combined.invalid_tool_calls:
+            from app.reliability.errors import ReliabilityError
+            identifiers = [call.get("id") for call in [*combined.tool_calls, *combined.invalid_tool_calls]]
+            if any(not item for item in identifiers) or len(set(identifiers)) != len(identifiers):
+                raise ReliabilityError("invalid_tool_call")
+            invalid_ids = [call["id"] for call in combined.invalid_tool_calls]
+            combined.tool_calls.extend({"name": call.get("name") or "", "id": call["id"],
+                "args": {}, "type": "tool_call"} for call in combined.invalid_tool_calls)
+            combined.invalid_tool_calls = []
+            combined.additional_kwargs = {**combined.additional_kwargs, "invalid_tool_call_ids": invalid_ids}
         if combined.tool_calls:
             await events.emit("answer.aborted", {**identity, "offset": offset, "reason": "tool_call",
                 "event_key": f"{generation}:tool-call"})

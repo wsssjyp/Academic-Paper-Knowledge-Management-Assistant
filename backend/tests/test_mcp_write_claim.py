@@ -37,7 +37,7 @@ def writes(monkeypatch):
         async with mutex:
             before = deepcopy(state.operation)
             try:
-                yield SimpleNamespace(execute=AsyncMock(), get=AsyncMock(
+                yield SimpleNamespace(execute=AsyncMock(), scalar=AsyncMock(return_value=None), get=AsyncMock(
                     side_effect=lambda *a, **kw: state.operation))
             except BaseException:
                 state.operation = before

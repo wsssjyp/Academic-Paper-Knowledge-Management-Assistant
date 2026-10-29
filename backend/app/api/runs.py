@@ -15,7 +15,8 @@ from app.agent.state.definitions import RunTransitionConflict
 from app.agent.service import agent_service
 from app.auth import get_current_user
 from app.db import get_session, session_scope
-from app.models.orm import User
+from app.models.orm import User, ToolOperation
+from sqlalchemy import select
 from app.repositories.conversation import conversation_repository
 from app.repositories.events import event_repository
 from app.schemas import (
@@ -33,6 +34,7 @@ _PUBLIC_STATE_FIELDS = {
     "pending_tool_call", "pending_tool_calls", "interrupt", "interrupt_id", "interrupt_type",
     "clarification", "workspace", "subagents", "memory_sync", "delivery", "budget_state",
     "retry_count", "checkpoint_thread_id", "checkpoint_id", "graph_version", "reconcile_reason",
+    "error_detail",
 }
 _PRIVATE_FIELDS = {
     "token", "access_token", "refresh_token", "api_key", "openai_api_key", "secret",
@@ -288,6 +290,60 @@ async def retry_run(
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@router.get("/runs/{run_id}/tool-operations")
+async def list_tool_operations(run_id: str, session: AsyncSession = Depends(get_session),
+                               current_user: User = Depends(get_current_user)) -> list[dict]:
+    run = await conversation_repository.get_run_for_user(session, run_id, current_user.id)
+    if run is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    rows = list(await session.scalars(select(ToolOperation).where(ToolOperation.run_id == run_id,
+        ToolOperation.user_id == current_user.id).order_by(ToolOperation.created_at, ToolOperation.id)))
+    return [{"id": row.id, "tool_name": row.tool_name, "status": row.status,
+        "error": row.error, "business_result_id": row.business_result_id,
+        "created_at": row.created_at, "started_at": row.started_at, "finished_at": row.finished_at}
+        for row in rows]
+
+
+@router.get("/tool-operations/{operation_id}")
+async def get_tool_operation(operation_id: str, session: AsyncSession = Depends(get_session),
+                             current_user: User = Depends(get_current_user)) -> dict:
+    row = await session.scalar(select(ToolOperation).where(ToolOperation.id == operation_id,
+        ToolOperation.user_id == current_user.id))
+    if row is None:
+        raise HTTPException(status_code=404, detail="Operation not found")
+    return {"id": row.id, "tool_name": row.tool_name, "status": row.status,
+        "error": row.error, "business_result_id": row.business_result_id,
+        "created_at": row.created_at, "started_at": row.started_at, "finished_at": row.finished_at}
+
+
+@router.get("/runs/{run_id}/tool-metrics")
+async def tool_metrics(run_id: str, session: AsyncSession = Depends(get_session),
+                       current_user: User = Depends(get_current_user)) -> dict:
+    if await conversation_repository.get_run_for_user(session, run_id, current_user.id) is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    from collections import Counter
+    counts, codes, durations, cursor, source_attempts = Counter(), Counter(), [], 0, 0
+    while True:
+        events = await event_repository.list_after(session, run_id, after_seq=cursor)
+        for event in events:
+            if event.type.startswith("tool."):
+                counts[event.type] += 1
+                payload = event.payload or {}
+                code = (payload.get("error_detail") or {}).get("code")
+                if code:
+                    codes[code] += 1
+                if event.type == "tool.finished":
+                    if isinstance(payload.get("duration_ms"), (int, float)):
+                        durations.append(payload["duration_ms"])
+                    source_attempts += sum((payload.get("output", {}).get("source_attempts") or {}).values())
+        if not events or len(events) < 500:
+            break
+        cursor = events[-1].seq
+    return {"events": counts, "error_codes": codes, "transport_attempts": counts["tool.attempt"],
+        "source_attempts": source_attempts, "retries": counts["tool.retry"],
+        "completed_duration_ms": sum(durations)}
 
 
 @router.get("/runs/{run_id}/events", response_model=list[EventResponse])

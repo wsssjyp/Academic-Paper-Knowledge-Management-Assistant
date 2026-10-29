@@ -22,6 +22,8 @@ from langchain_core.messages import (
     ToolMessage,
 )
 from langgraph.types import Command, interrupt
+from pydantic import ValidationError
+from app.reliability.errors import ReliabilityError, classify, validation_detail
 
 from app.config import settings
 from app.agent.tools.capabilities import ToolContext, ToolRegistry
@@ -360,7 +362,7 @@ class AgentRuntime:
                 max_time_ms=int(control.get("max_time_ms", settings.agent_max_time_ms))))
             self._governance_by_run[run_id] = governance
         saved = state.get("budget_state", {})
-        for name in ("steps", "iterations", "tool_calls", "tokens", "cost"):
+        for name in ("steps", "iterations", "tool_calls", "tokens", "cost", "validation_errors", "transport_attempts"):
             setattr(governance.budget, name, max(getattr(governance.budget, name), saved.get(name, 0)))
         governance.budget.started_at = time.monotonic() - float(saved.get("elapsed_ms", 0)) / 1000
         governance.loop_detector._signatures = list(saved.get("signatures", []))
@@ -369,7 +371,7 @@ class AgentRuntime:
     @staticmethod
     def _budget_snapshot(governance: Governance) -> dict[str, Any]:
         budget = governance.budget
-        return {**{key: getattr(budget, key) for key in ("steps", "iterations", "tool_calls", "tokens", "cost")},
+        return {**{key: getattr(budget, key) for key in ("steps", "iterations", "tool_calls", "tokens", "cost", "validation_errors", "transport_attempts")},
                 "elapsed_ms": (time.monotonic() - budget.started_at) * 1000,
                 "signatures": list(governance.loop_detector._signatures)}
 
@@ -424,8 +426,12 @@ class AgentRuntime:
         response = None
         answer_started = time.monotonic()
         try:
-            response = await stream_response(model, messages, self.events,
-                message_id=f"{run_id}:answer", run_id=run_id)
+            seconds = governance.budget.max_time_ms / 1000 - (time.monotonic() - governance.budget.started_at)
+            if seconds <= 0:
+                raise ReliabilityError("budget_exhausted")
+            async with asyncio.timeout(seconds):
+                response = await stream_response(model, messages, self.events,
+                    message_id=f"{run_id}:answer", run_id=run_id)
             if response.tool_calls:
                 final_answer = None
             elif control.get("specialist_role"):
@@ -509,7 +515,9 @@ class AgentRuntime:
                 "control": {**control, "answer_generation_id": response.additional_kwargs.get("_answer_generation_id")},
                 "budget_state": self._budget_snapshot(governance), "memory": {**state.get("memory", {}), **memory_update},
                 "final_answer": final_answer,
-                "pending_tool_calls": list(response.tool_calls), "pending_tool_call": None,
+                "pending_tool_calls": [{**call, **({"_invalid_json": True} if call["id"] in
+                    response.additional_kwargs.get("invalid_tool_call_ids", []) else {})}
+                    for call in response.tool_calls], "pending_tool_call": None,
                 "tool_cursor": 0, "approval_decision": None, "approval_actions": {}}
 
     async def _prepare_workspace(self, state: AgentState) -> None:
@@ -670,6 +678,19 @@ class AgentRuntime:
             and not control.get("subtask_id") and not control.get("specialist_role"))
         if tool_name not in allowed and not scope_change_rejected:
             raise PermissionError("Tool is outside the allowed execution scope")
+        invalid = self._argument_error(tool_call, spec)
+        if invalid is not None:
+            receipt = await governance.invalid_arguments(spec, arguments,
+                ToolContext(tool_call_id=str(tool_call.get("id") or "")),
+                invalid if isinstance(invalid, ValidationError) else None,
+                invalid_json=bool(tool_call.get("_invalid_json")))
+            receipts.append(receipt.model_dump(mode="json"))
+            messages.append(ToolMessage(id=f"{control.get('run_id')}:tool:{tool_call.get('id')}",
+                tool_call_id=str(tool_call["id"]), name=tool_name,
+                content=json.dumps({"status": receipt.status, "output": {}, "error": receipt.error,
+                    "error_detail": receipt.error_detail.model_dump(mode="json")}, ensure_ascii=False),
+                additional_kwargs={"receipt": receipt.model_dump(mode="json"), "run_id": control.get("run_id")}))
+            return receipts, evidence, messages
         if control.get("collaboration_policy") and tool_name in {"workspace_write_candidate", "sandbox_write_file"}:
             children = await self.subtask_scheduler.list(str(control["run_id"]))
             candidates = [item.get("content") for child in accepted_children(children)
@@ -748,6 +769,21 @@ class AgentRuntime:
                 if guarded:
                     await self.store.aput(journal_namespace, journal_key,
                         {"status": "started", "tool_name": tool_name, "arguments": arguments})
+                attempt_namespace = (str(state.get("thread_data", {}).get("user_id")),
+                    "tool-attempts", str(control.get("run_id")))
+                attempts_entry = await self.store.aget(attempt_namespace, journal_key) if self.store and spec.remote else None
+                used = int(attempts_entry.value.get("attempts", 0)) if attempts_entry else 0
+                if attempts_entry:
+                    governance.budget.transport_attempts = max(governance.budget.transport_attempts,
+                        attempts_entry.value.get("transport_attempts", 0))
+                    elapsed = max((time.monotonic() - governance.budget.started_at) * 1000,
+                        attempts_entry.value.get("elapsed_ms", 0))
+                    governance.budget.started_at = time.monotonic() - elapsed / 1000
+                async def record_transport_attempt(value):
+                    if self.store and spec.remote:
+                        await self.store.aput(attempt_namespace, journal_key, {"attempts": value,
+                            "transport_attempts": governance.budget.transport_attempts,
+                            "elapsed_ms": (time.monotonic() - governance.budget.started_at) * 1000})
                 try:
                     receipt = await governance.execute(
                         spec,
@@ -761,6 +797,7 @@ class AgentRuntime:
                         thread_id=state.get("thread_data", {}).get("thread_id", ""),
                         root_run_id=str(control.get("root_run_id") or control.get("run_id", "")),
                         tool_call_id=str(tool_call.get("id") or ""),
+                        attempts_used=used, record_attempt=record_transport_attempt,
                         allowed_tools=sorted(allowed),
                         read_only_scope=bool(control.get("read_only_scope", False)),
                         project_id=control.get("project_id"), task_type=control.get("task_type"),
@@ -779,6 +816,13 @@ class AgentRuntime:
                     ),
                         approved=True,
                     )
+                    if receipt.error_detail and receipt.error_detail.next_action == "reconcile":
+                        uncertain = ReliabilityError("unknown_result")
+                        if spec.name == "workspace_compile":
+                            uncertain.compilation_result = receipt.output
+                        raise uncertain
+                    if receipt.error_detail and receipt.error_detail.category in {"permission", "contract", "internal"}:
+                        raise ReliabilityError(receipt.error_detail.code)
                     if guarded:
                         await self.store.aput(journal_namespace, journal_key, {"status": "completed",
                             "tool_name": tool_name, "arguments": arguments,
@@ -802,7 +846,8 @@ class AgentRuntime:
         # Per-call identity/timing/arguments remain in the immutable receipt.
         # Canonical body bytes can therefore deduplicate across distinct calls.
         serialized_output = json.dumps({"status": receipt.status, "output": receipt.output,
-            "error": receipt.error}, ensure_ascii=False, default=str, sort_keys=True)
+            "error": receipt.error, "error_detail": receipt.error_detail.model_dump(mode="json")
+                if receipt.error_detail else None}, ensure_ascii=False, default=str, sort_keys=True)
         if len(serialized_output) > max(1000, settings.agent_context_char_budget // 4):
             from app.agent.runtime.tool_results import persist_tool_result
             # A child lives in agent_subtasks, not runs. Artifacts belong to its
@@ -826,9 +871,25 @@ class AgentRuntime:
         )
         return receipts, evidence, messages
 
+    @staticmethod
+    def _argument_error(call, spec):
+        if spec is None:
+            return None
+        if call.get("_invalid_json"):
+            return True
+        try:
+            spec.args_schema.model_validate(call.get("args") or {})
+        except ValidationError as exc:
+            return exc
+        return None
+
+    def _needs_approval(self, call):
+        spec = self.tools.get(str(call.get("name", "")))
+        return bool(spec and spec.requires_approval and self._argument_error(call, spec) is None)
+
     async def _approval_node(self, state: AgentState) -> dict[str, Any]:
         tool_calls = [call for call in state.get("pending_tool_calls", [])
-                      if (spec := self.tools.get(str(call.get("name", "")))) is not None and spec.requires_approval]
+                      if self._needs_approval(call)]
         for call in tool_calls:
             spec = self.tools.get(str(call["name"]))
             if spec.remote:
@@ -838,7 +899,11 @@ class AgentRuntime:
                 await prepare_approval(str(control.get("root_run_id") or control["run_id"]),
                     str(control["run_id"]), str(call["id"]), str(call["name"]), args)
         if not tool_calls and state.get("pending_tool_call"):
-            tool_calls = [state["pending_tool_call"]]
+            legacy = state["pending_tool_call"]
+            if self._needs_approval(legacy):
+                tool_calls = [legacy]
+        if not tool_calls:
+            return {"approval_actions": state.get("approval_actions", {})}
         tool_call = tool_calls[0] if tool_calls else {}
         interrupt_id = ":".join(
             str(item.get("id"))
@@ -896,7 +961,7 @@ class AgentRuntime:
         return RouteFacts(
             pending_calls=bool(calls),
             unresolved_approval=any(
-                spec is not None and spec.requires_approval and str(call.get("id")) not in actions
+                spec is not None and self._needs_approval(call) and str(call.get("id")) not in actions
                 for call in calls[int(state.get("tool_cursor", 0)):]
                 for spec in [self.tools.get(str(call.get("name", "")))]
             ),

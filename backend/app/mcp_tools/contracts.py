@@ -7,7 +7,7 @@ from app.mcp_tools.arguments import (
     ChunkContextArgs, PaperIdArgs, EmptyArgs, GraphQueryArgs, RelationCreateArgs, MaterialReadArgs, DraftReadArgs,
 )
 
-CONTRACT_VERSION = "3"
+CONTRACT_VERSION = "4"
 
 class ResultBase(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -35,7 +35,11 @@ class Contract:
         return {"version": CONTRACT_VERSION, "timeout": self.timeout,
                 "read_only": self.read_only, "requires_approval": not self.read_only,
                 "visibility": self.visibility, "intents": list(self.intents),
-                "modes": list(self.modes)}
+                "modes": list(self.modes), "retry_owner": self.retry_owner}
+
+    @property
+    def retry_owner(self) -> str:
+        return "source" if self.name == "external_paper_search" else "client" if self.read_only else "none"
 
 def result_model(name: str, **fields: Any) -> type[BaseModel]:
     return create_model(name, __base__=ResultBase, **fields)
@@ -49,7 +53,7 @@ CONTRACTS = {c.name: c for c in [
     Contract("project_material_read", "Read a selected project material with source locations; independent of sandbox.", MaterialReadArgs, result_model("MaterialReadResult", material_id=(str, ...), filename=(str, ...), next_cursor=(str | None, None))),
     Contract("paper_search", "Search indexed papers with dense + BM25 retrieval.", SearchArgs, result_model("PaperSearchResult", results=ITEMS)),
     Contract("search_chunks", "Search citable paper chunks.", ChunkSearchArgs, result_model("ChunkSearchResult", chunks=ITEMS)),
-    Contract("external_paper_search", "Search arXiv, OpenAlex and Semantic Scholar.", ExternalSearchArgs, result_model("ExternalSearchResult", papers=ITEMS, sources_used=(list[str], ...), errors=(dict[str, str], ...)), timeout=45),
+    Contract("external_paper_search", "Search arXiv, OpenAlex and Semantic Scholar.", ExternalSearchArgs, result_model("ExternalSearchResult", papers=ITEMS, sources_used=(list[str], ...), errors=(dict[str, str], ...), error_details=(dict[str, dict[str, Any]], {}), partial=(bool, False), source_attempts=(dict[str, int], {})), timeout=45),
     Contract("read_chunk", "Read an exact chunk.", ChunkIdArgs, result_model("ReadChunkResult", chunk=OBJECT), visibility="intent", intents=("read", "search", "analyse")),
     Contract("get_chunk_context", "Read neighboring chunks.", ChunkContextArgs, result_model("ChunkContextResult", chunks=ITEMS), visibility="intent", intents=("read", "search", "analyse")),
     Contract("paper_read", "Read a paper and its source chunks.", PaperIdArgs, result_model("PaperReadResult", paper=OBJECT, chunks=ITEMS), visibility="intent", intents=("read", "search", "analyse")),
@@ -59,9 +63,11 @@ CONTRACTS = {c.name: c for c in [
 ]}
 
 class ToolFailure(RuntimeError):
-    def __init__(self, code: str, message: str) -> None:
+    def __init__(self, code: str, message: str, *, detail=None) -> None:
+        from app.reliability.errors import detail_for
         super().__init__(message)
         self.code = code
+        self.detail = detail or detail_for(code)
 
 class MCPUnavailable(ToolFailure):
     """Fatal infrastructure/contract failure; never turn it into model success."""

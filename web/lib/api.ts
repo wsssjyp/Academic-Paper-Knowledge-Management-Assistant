@@ -1,4 +1,5 @@
 import type {
+  ToolOperation,
   ContextStatus,
   ContextRead,
   ProjectDraft,
@@ -190,6 +191,8 @@ export const api = {
     request<Run>(`/runs/${encodeURIComponent(runId)}`),
   listRunEvents: (runId: string) =>
     request<RunEvent[]>(`/runs/${encodeURIComponent(runId)}/events`),
+  listToolOperations: (runId: string) => request<ToolOperation[]>(`/runs/${encodeURIComponent(runId)}/tool-operations`),
+  getToolOperation: (id: string) => request<ToolOperation>(`/tool-operations/${encodeURIComponent(id)}`),
   resumeRun: (runId: string, payload: ResumeRunPayload) =>
     request<Run>(`/runs/${encodeURIComponent(runId)}/resume`, {
       method: "POST",

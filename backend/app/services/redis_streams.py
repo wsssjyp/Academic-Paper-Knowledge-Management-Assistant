@@ -5,10 +5,12 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import random
 from collections.abc import Awaitable, Callable
 from typing import Any
 
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 
 from app.config import settings
 
@@ -44,20 +46,31 @@ async def consume(
 ) -> None:
     """Consume a Redis stream until the supplied stop event is set."""
     client = redis_client()
+    initialized = False
+    failures = 0
     try:
-        try:
-            await client.xgroup_create(stream, group, id="0", mkstream=True)
-        except Exception as exc:
-            if "BUSYGROUP" not in str(exc):
-                raise
         while not stop_event.is_set():
-            response = await client.xreadgroup(
-                group,
-                consumer,
-                streams={stream: ">"},
-                count=batch_size,
-                block=block_ms,
-            )
+            try:
+                if not initialized:
+                    try:
+                        await client.xgroup_create(stream, group, id="0", mkstream=True)
+                    except RedisError as exc:
+                        if "BUSYGROUP" not in str(exc):
+                            raise
+                    initialized = True
+                response = await client.xreadgroup(group, consumer, streams={stream: ">"},
+                    count=batch_size, block=block_ms)
+                failures = 0
+            except RedisError:
+                initialized = False
+                failures = min(failures + 1, 5)
+                logger.warning("Stream consumer reconnecting stream=%s", stream)
+                try:
+                    await asyncio.wait_for(stop_event.wait(), timeout=max(.05,
+                        random.uniform(0, min(5, .25 * 2 ** (failures - 1)))))
+                except TimeoutError:
+                    pass
+                continue
             if not response:
                 continue
             for _, entries in response:
@@ -74,7 +87,13 @@ async def consume(
                             message_id,
                         )
                     finally:
-                        await client.xack(stream, group, message_id)
+                        try:
+                            await client.xack(stream, group, message_id)
+                        except RedisError:
+                            # The Agent SQL queue remains authoritative; its delivery
+                            # loop republishes queued Runs after Redis reconnects.
+                            initialized = False
+                            logger.warning("Stream acknowledgement unavailable stream=%s", stream)
     finally:
         await client.aclose()
 

@@ -16,6 +16,9 @@ from pydantic import ValidationError
 from sqlalchemy import text
 
 from app.config import settings
+from app.reliability.errors import classify, detail_for, validation_detail, ReliabilityError
+from app.reliability.retry import call_scope
+from app.reliability.guards import service_protection
 from app.db import close_db, engine, session_scope
 from app.agent.tools.capabilities import ToolContext
 from app.mcp_tools import business
@@ -215,13 +218,23 @@ def create_app() -> FastAPI:
             claims = request_context.request.state.mcp_claims
             meta = request_context.meta.model_dump() if request_context.meta else {}
             timeout = CONTRACTS[name].timeout if name in CONTRACTS else 10
-            return result(await asyncio.wait_for(execute_tool(name, arguments, claims, meta), timeout))
+            budget_ms = meta.get("timeout_budget_ms")
+            if isinstance(budget_ms, (int, float)):
+                timeout = min(timeout, max(.001, budget_ms / 1000))
+            with call_scope(timeout):
+                async with service_protection.protect("mcp:server", circuit=False,
+                    buckets=[("mcp:global", "mcp:global"), ("mcp:user", f"mcp:user:{claims.get('user_id', '')}")]):
+                    return result(await asyncio.wait_for(execute_tool(name, arguments, claims, meta), timeout))
         except ToolFailure as exc:
             if exc.code not in {"forbidden", "unauthorized", "approval_required", "approval_expired", "unknown_tool", "operation_conflict"}:
                 await record_failure(name, arguments, claims, meta, exc.code)
-            return result({"error": {"code": exc.code, "message": str(exc)}}, error=True)
-        except ValidationError:
-            return result({"error": {"code": "invalid_arguments", "message": "Tool schema validation failed"}}, error=True)
+            detail = classify(exc)
+            detail.operation_id = detail.operation_id or meta.get("operation_id")
+            return result({"error": detail.model_dump(mode="json")}, error=True)
+        except ValidationError as exc:
+            return result({"error": validation_detail(exc).model_dump(mode="json")}, error=True)
+        except ReliabilityError as exc:
+            return result({"error": classify(exc).model_dump(mode="json")}, error=True)
         except ValueError:
             await record_failure(name, arguments, claims, meta, "not_found")
             return result({"error": {"code": "not_found", "message": "Requested business object is unavailable"}}, error=True)

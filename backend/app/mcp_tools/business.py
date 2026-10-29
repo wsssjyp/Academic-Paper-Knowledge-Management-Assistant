@@ -68,10 +68,16 @@ async def _external_search(
         limit=args.limit,
     )
     papers = [paper.model_dump() for paper in response.papers]
+    if response.errors and not response.sources_used:
+        from app.mcp_tools.contracts import ToolFailure
+        raise ToolFailure("service_unavailable", "All external paper sources are unavailable")
     return {
         "papers": papers,
         "sources_used": response.sources_used,
         "errors": response.errors,
+        "error_details": response.error_details,
+        "partial": bool(response.errors and response.sources_used),
+        "source_attempts": response.source_attempts,
         "evidence": [_external_evidence(paper) for paper in papers],
     }
 

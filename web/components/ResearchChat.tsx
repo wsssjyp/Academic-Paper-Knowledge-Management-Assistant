@@ -44,6 +44,7 @@ import type {
   Paper,
   ResearchOptions,
   ThreadState,
+  ToolOperation,
 } from "@/lib/types";
 
 type DecisionMap = Record<string, "approve" | "reject">;
@@ -132,6 +133,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   const [mode, setMode] = useState("normal");
   const runKind: RunKind = "async";
   const [run, setRun] = useState<Run | null>(null);
+  const [operationCheck, setOperationCheck] = useState<{ runId: string; loading: boolean; rows: ToolOperation[]; error?: string } | null>(null);
   const [events, setEvents] = useState<RunEvent[]>([]);
   const [historicalEvents, setHistoricalEvents] = useState<Record<string, RunEvent[]>>({});
   const [decisions, setDecisions] = useState<DecisionMap>({});
@@ -404,7 +406,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     };
     source.onopen = reread;
     source.onerror = reread;
-    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
+    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.retry", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
     source.addEventListener("run.terminal", () => { reread(); void loadThreads(); source.close(); });
     return () => source.close();
   }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState, onWorkspaceEvent]);
@@ -859,7 +861,23 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
         ) : null}
 
       </div>
-      {run?.error && <p className="mx-4 mb-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">研究任务未完成：{run.error}</p>}
+      {run?.error && <div className="mx-4 mb-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="status">
+        <p>{run.state?.error_detail?.next_action === "reconcile" ? "执行结果待核对，请先确认操作状态。" : "研究任务未完成：" + run.error}</p>
+        {run.state?.error_detail?.next_action === "reconcile" && <button type="button" className="mt-2 underline" disabled={operationCheck?.runId === run.id && operationCheck.loading} onClick={async () => {
+          const id = run.id;
+          setOperationCheck({ runId: id, loading: true, rows: [] });
+          try {
+            const rows = await api.listToolOperations(id);
+            const reference = run.state?.error_detail?.operation_id;
+            if (reference && !rows.some(item => item.id === reference)) rows.push(await api.getToolOperation(reference));
+            setOperationCheck({ runId: id, loading: false, rows });
+          }
+          catch { setOperationCheck({ runId: id, loading: false, rows: [], error: "操作状态暂时无法查询，请稍后再次核对。" }); }
+        }}>核对操作状态</button>}
+        {operationCheck?.runId === run.id && !operationCheck.loading && <div className="mt-2" aria-label="操作核对结果">
+          {operationCheck.error ? <p>{operationCheck.error}</p> : operationCheck.rows.length ? <ul className="space-y-1">{operationCheck.rows.map((item) => <li className="break-all" key={item.id}>{({ paper_relation_create: "创建论文关系" } as Record<string, string>)[item.tool_name] || "研究操作"} · {({ pending: "等待执行确认", executing: "执行结果待核对", unknown: "执行结果待核对", succeeded: "已确认成功", failed: "失败", rejected: "已拒绝" } as Record<string, string>)[item.status] || item.status}<span className="block text-xs">操作编号：{item.id}</span></li>)}</ul> : <p>没有已确认的操作结果，仍需核对；此查询不会重新执行任务。</p>}
+        </div>}
+      </div>}
       {notice && <div role="status" className="mx-4 mb-2 flex gap-3 rounded bg-slate-100 p-3 text-sm">{notice.text}{notice.undo && <button disabled={busy} type="button" className="underline" onClick={() => void updateThread({ archived: notice.undo!.archived }, notice.undo!.id)}>撤销</button>}<button type="button" aria-label="关闭操作反馈" onClick={() => setNotice(null)}>×</button></div>}
       {error && <div role="alert" className="mx-4 mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}
       <form onSubmit={submit} className="research-composer shrink-0 bg-white">
@@ -867,7 +885,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
         {readOnly ? <p className="py-4 text-center text-sm text-slate-500">该会话已归档，恢复后可继续发送。</p> : <>
           <textarea aria-label="研究消息" placeholder={threadId ? "描述研究问题，或引用材料继续讨论…" : "新建项目会话后，在这里描述研究问题…"} value={goal} onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} onChange={(event) => setGoal(event.target.value)} disabled={!threadId} className="min-h-24 max-h-48 w-full resize-y rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-teal-600 disabled:bg-slate-50" />
           <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600"><button type="button" onClick={() => { setRightTab("materials"); setRightOpen(true); setLeftOpen(false); }} className="rounded-lg border px-3 py-2">引用材料 {researchOptions.selected_paper_ids.length + researchOptions.selected_material_ids.length || ""}</button><span className="composer-scope">仅检索论文库与项目材料</span><details className="relative"><summary className="cursor-pointer">高级设置</summary><div className="absolute bottom-8 left-0 z-20 w-56 space-y-3 rounded-lg border bg-white p-4 shadow-lg"><label className="block">运行模式<select aria-label="运行模式" value={mode} onChange={(event) => setMode(event.target.value)} className="mt-1 w-full rounded border p-2"><option value="simple">简洁</option><option value="normal">标准</option><option value="complex">深入</option></select></label><label className="block">检索数量<input aria-label="检索数量" type="number" min={1} max={20} value={researchOptions.retrieval_top_k} onChange={(event) => setResearchOptions((current) => ({ ...current, retrieval_top_k: Math.max(1, Math.min(20, Number(event.target.value) || 5)) }))} className="mt-1 w-full rounded border p-2" /></label></div></details>
-            <div className="ml-auto flex gap-2">{run && !isRunTerminal(run) && <button type="button" disabled={stopping} onClick={() => void cancel()} className="rounded-lg border px-3 py-2">{stopping ? "正在停止…" : "停止"}</button>}{run && ["failed", "cancelled"].includes(run.status) && <button type="button" disabled={busy} onClick={() => void retry()} className="rounded-lg border px-3 py-2"><RotateCcw size={13} className="mr-1 inline" />重试</button>}<button type="submit" disabled={busy || !threadId || !fixedProjectId || !goal.trim()} className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50"><Send size={14} />{threadState?.active_run ? "加入队列" : "发送"}</button></div>
+            <div className="ml-auto flex gap-2">{run && !isRunTerminal(run) && <button type="button" disabled={stopping} onClick={() => void cancel()} className="rounded-lg border px-3 py-2">{stopping ? "正在停止…" : "停止"}</button>}{run && ["failed", "cancelled"].includes(run.status) && run.state?.error_detail?.next_action !== "reconcile" && <button type="button" disabled={busy} onClick={() => void retry()} className="rounded-lg border px-3 py-2"><RotateCcw size={13} className="mr-1 inline" />重试</button>}<button type="submit" disabled={busy || !threadId || !fixedProjectId || !goal.trim()} className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50"><Send size={14} />{threadState?.active_run ? "加入队列" : "发送"}</button></div>
           </div><p className="composer-note mt-2">Ctrl+Enter 发送 · Shift+Enter 换行。所选资料优先参考，仍可补充检索论文库。实验方案需结合实际条件验证。</p>
         </>}
       </form>

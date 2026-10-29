@@ -67,6 +67,7 @@ class VectorStore:
         self._embedding_client = AsyncOpenAI(
             api_key=settings.resolved_embedding_api_key,
             base_url=settings.resolved_embedding_base_url,
+            max_retries=0,
         )
 
     async def init_collection(self, session: AsyncSession) -> None:
@@ -177,10 +178,11 @@ class VectorStore:
         vectors: list[list[float]] = []
         for start in range(0, len(texts), EMBEDDING_BATCH_SIZE):
             batch = texts[start : start + EMBEDDING_BATCH_SIZE]
-            response = await self._embedding_client.embeddings.create(
-                model=settings.embedding_model,
-                input=batch,
-            )
+            from app.reliability.guards import service_protection
+            from app.reliability.retry import remaining
+            async with service_protection.protect("embedding"):
+                response = await self._embedding_client.embeddings.create(
+                    model=settings.embedding_model, input=batch, timeout=remaining(30))
             vectors.extend(list(item.embedding) for item in response.data)
         return vectors
 

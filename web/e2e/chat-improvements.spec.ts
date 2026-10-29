@@ -6,7 +6,7 @@ const run = { id: "r1", thread_id: "t1", status: "waiting_approval", done: false
 const authorization = { type: "workspace_authorization", task_type: "compile", target_path: "main.tex", project_id: "p1", operations: ["compile_and_export", "write_shared_files"], base_version_id: "version-private-details", skills: [] };
 const question = { type: "information_request", questions: [{ question: "使用哪个入口文件？", suggestion: "main.tex" }, { question: "摘要用于什么场景？", suggestion: "先生成候选，审阅后接受" }] };
 
-async function setup(page: Page, initial: object) {
+async function setup(page: Page, initial: object, runOverride: { status?: string; done?: boolean; delivered?: boolean; error?: string; state?: Record<string, unknown> } = {}) {
   const fixture = { interrupt: initial, interruptId: "int1", error: false, submitted: [] as Record<string, unknown>[], events: [] as object[] };
   await page.route("**/api/v2/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
@@ -15,8 +15,9 @@ async function setup(page: Page, initial: object) {
     if (path === "/api/v2/workspaces") body = [{ id: "p1", name: "论文项目" }];
     if (path === "/api/v2/threads") body = [{ id: "t1", title: "研究", project_id: "p1", metadata: {}, updated_at: date }];
     if (path.endsWith("/messages")) body = { messages: [], next_cursor: null, checkpoint_id: "cp1" };
-    if (path.endsWith("/state")) body = { checkpoint_id: "cp1", active_run: { ...run, state: { interrupt: fixture.interrupt } }, interrupts: [{ id: fixture.interruptId, value: fixture.interrupt }], queue: [], delivery: [] };
-    if (path.endsWith("/runs/r1")) body = { ...run, state: { interrupt: fixture.interrupt } };
+    if (path.endsWith("/state")) body = { checkpoint_id: "cp1", active_run: { ...run, ...runOverride, state: { ...runOverride.state, interrupt: fixture.interrupt } }, interrupts: [{ id: fixture.interruptId, value: fixture.interrupt }], queue: [], delivery: [] };
+    if (path.endsWith("/runs/r1")) body = { ...run, ...runOverride, state: { ...runOverride.state, interrupt: fixture.interrupt } };
+    if (path.endsWith("/tool-operations")) body = [{ id: "operation-1", tool_name: "paper_relation_create", status: "unknown", created_at: date }];
     if (path.endsWith("/resume")) {
       fixture.submitted.push(route.request().postDataJSON());
       if (fixture.error) { await route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ detail: "请刷新后重试" }) }); return; }
@@ -97,4 +98,37 @@ test("tool-call summary drafts are kept out of the final answer area", async ({ 
   await expect(page.getByText("正在调用编译工具的中间说明", { exact: true })).toHaveCount(1);
   await expect(page.getByLabel("研究时间线").getByText("正在调用编译工具的中间说明", { exact: true })).toBeVisible();
   await expect(page.getByText("回答未完成", { exact: true })).toHaveCount(0);
+});
+
+
+test("unknown write offers only a read-only status check and survives reload", async ({ page }) => {
+  await setup(page, {}, { status: "failed", error: "Execution outcome needs reconciliation", state: { error_detail: { version: 1, code: "unknown_result", category: "unknown_outcome", next_action: "reconcile", retryable: false } } });
+  const writes: string[] = [];
+  page.on("request", request => { if (request.method() === "POST" && /\/runs(?:\/|$)/.test(new URL(request.url()).pathname)) writes.push(request.url()); });
+  await page.goto("/chat");
+  await expect(page.getByRole("button", { name: "重试", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "核对操作状态", exact: true }).click();
+  await expect(page.getByLabel("操作核对结果")).toContainText("operation-1");
+  await expect(page.getByLabel("操作核对结果")).toContainText("执行结果待核对");
+  expect(writes).toHaveLength(0);
+  for (const width of [1440, 768, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByRole("button", { name: "核对操作状态", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.screenshot({ path: `../.taste-skill/tool-reliability/reconcile-${width}.png`, fullPage: true });
+  }
+  await page.reload();
+  await expect(page.getByRole("button", { name: "核对操作状态", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "重试", exact: true })).toHaveCount(0);
+});
+
+test("timeline restores structured argument correction and retry labels", async ({ page }) => {
+  const fixture = await setup(page, {});
+  fixture.events = [
+    { id: 1, run_id: "r1", seq: 1, type: "tool.finished", payload: { tool_name: "paper_search", tool_call_id: "invalid", status: "error", error_detail: { code: "invalid_arguments", next_action: "correct_arguments" } }, created_at: date },
+    { id: 2, run_id: "r1", seq: 2, type: "tool.retry", payload: { tool_name: "search_chunks", tool_call_id: "retry", status: "retrying", attempt: 2, error_detail: { next_action: "wait" } }, created_at: date },
+  ];
+  await page.goto("/chat");
+  await expect(page.getByLabel("研究时间线").getByText("参数待修正", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("研究时间线").getByText("正在重试 · 第 2 次尝试", { exact: true })).toBeVisible();
 });

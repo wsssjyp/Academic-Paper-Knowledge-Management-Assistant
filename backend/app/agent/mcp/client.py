@@ -3,6 +3,7 @@ import asyncio
 from contextlib import asynccontextmanager
 from datetime import timedelta
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
@@ -13,10 +14,14 @@ from app.config import settings
 from app.agent.tools.capabilities import ToolContext, ToolRegistry, ToolSpec
 from app.mcp_tools.contracts import CONTRACTS, MCPUnavailable, ToolFailure
 from app.mcp_tools.security import issue_token, operation_id, secret
+from app.reliability.errors import ErrorDetail, ReliabilityError, classify, detail_for
+from app.reliability.retry import call_scope, remaining, attempts_used, record_attempt, wait_retry
+from app.reliability.guards import service_protection
 
 class MCPClientManager:
     def __init__(self, url: str | None = None) -> None:
-        self.url = url or settings.mcp_internal_url
+        parts = urlsplit(url or settings.mcp_internal_url)
+        self.url = urlunsplit(parts._replace(path=parts.path.rstrip("/") + "/"))
 
     def validate_config(self) -> None:
         secret()
@@ -29,7 +34,7 @@ class MCPClientManager:
     async def session(self, claims: dict[str, Any], timeout: float = 10):
         token = issue_token(claims)
         async with httpx.AsyncClient(headers={"Authorization": f"Bearer {token}"},
-                                     timeout=timeout, follow_redirects=True) as http_client:
+                                     timeout=timeout, follow_redirects=False) as http_client:
             async with streamable_http_client(self.url, http_client=http_client) as (read, write, _):
                 async with ClientSession(read, write, read_timeout_seconds=timedelta(seconds=timeout)) as session:
                     initialized = await session.initialize()
@@ -78,8 +83,10 @@ class MCPClientManager:
     async def query_operation(self, context: ToolContext) -> dict[str, Any]:
         identifier = operation_id(context.root_run_id or context.run_id, context.run_id, context.tool_call_id)
         url = self.url.rsplit("/mcp", 1)[0] + f"/internal/tool-operations/{identifier}"
-        async with httpx.AsyncClient(timeout=settings.mcp_timeout_seconds) as client:
-            response = await client.get(url, headers={"Authorization": f"Bearer {issue_token(self.claims(context))}"})
+        async with asyncio.timeout(min(settings.mcp_timeout_seconds, remaining(settings.mcp_timeout_seconds))):
+            async with service_protection.protect("mcp:recovery", circuit=False):
+                async with httpx.AsyncClient(timeout=min(settings.mcp_timeout_seconds, remaining(settings.mcp_timeout_seconds))) as client:
+                    response = await client.get(url, headers={"Authorization": f"Bearer {issue_token(self.claims(context))}"})
         if response.status_code == 404:
             return {"status": "not_started"}
         response.raise_for_status()
@@ -88,42 +95,69 @@ class MCPClientManager:
     async def execute(self, name: str, args: BaseModel, context: ToolContext) -> dict[str, Any]:
         contract = CONTRACTS[name]
         identifier = operation_id(context.root_run_id or context.run_id, context.run_id, context.tool_call_id)
-        for attempt in range(2):
+        with call_scope((contract.timeout + 5) * 2):
+            return await self._execute(name, args, context, contract, identifier)
+
+    async def _recover(self, name, context, identifier, *, write):
+        try:
+            record = await self.query_operation(context)
+            if record["status"] == "succeeded":
+                return CONTRACTS[name].result.model_validate(record["result"]).model_dump(mode="json")
+        except Exception:
+            pass
+        if write:
+            detail = detail_for("unknown_result", operation_id=identifier)
+            raise MCPUnavailable("unknown_result", detail.message, detail=detail)
+        return None
+
+    async def _execute(self, name, args, context, contract, identifier):
+        if attempts_used():
+            recovered = await self._recover(name, context, identifier, write=not contract.read_only)
+            if recovered is not None:
+                return recovered
+        limit = 2 if contract.retry_owner == "client" else 1
+        while attempts_used() < limit:
             try:
-                async with self.session(self.claims(context), contract.timeout + 5) as session:
-                    response = await session.call_tool(name, args.model_dump(),
-                        meta={"operation_id": identifier, "tool_call_id": context.tool_call_id})
+                await record_attempt()
+                async with asyncio.timeout(remaining()):
+                    async with service_protection.protect("mcp:client"):
+                        async with self.session(self.claims(context), min(contract.timeout + 5, remaining())) as session:
+                            response = await session.call_tool(name, args.model_dump(),
+                                meta={"operation_id": identifier, "tool_call_id": context.tool_call_id,
+                                      "timeout_budget_ms": int(remaining() * 1000)})
                 payload = response.structuredContent
                 if response.isError:
                     error = (payload or {}).get("error", {})
                     code = error.get("code", "contract_incompatible")
-                    if code in {"service_unavailable", "timeout", "contract_incompatible"}:
-                        raise MCPUnavailable(code, error.get("message", "MCP execution failed"))
-                    raise ToolFailure(code, error.get("message", "MCP tool rejected the request"))
+                    detail = detail_for(code, operation_id=error.get("operation_id") or identifier,
+                        retry_after_ms=error.get("retry_after_ms"))
+                    if code in {"service_unavailable", "timeout", "contract_incompatible", "unknown_result",
+                                "rate_limited", "circuit_open", "service_guard_unavailable"}:
+                        raise MCPUnavailable(code, detail.message, detail=detail)
+                    raise ToolFailure(code, detail.message, detail=detail)
                 if payload is None:
                     raise MCPUnavailable("contract_incompatible", "Missing structured tool result")
                 return contract.result.model_validate(payload).model_dump(mode="json")
             except ToolFailure as exc:
                 if not isinstance(exc, MCPUnavailable):
                     raise
-                if exc.code == "contract_incompatible":
+                if exc.code in {"contract_incompatible", "unknown_result", "service_guard_unavailable"}:
                     raise
+                failure = exc
             except (ValidationError, SchemaValidationError):
                 raise MCPUnavailable("contract_incompatible", "Invalid MCP tool result") from None
-            except Exception:
-                pass
-            if not contract.read_only:
-                try:
-                    record = await self.query_operation(context)
-                    if record["status"] == "succeeded":
-                        return contract.result.model_validate(record["result"]).model_dump(mode="json")
-                    # Even pending/404 may race with an in-flight request. Only a
-                    # persisted successful outcome permits automatic recovery.
-                    raise MCPUnavailable("unknown_result", "Write outcome needs reconciliation")
-                except Exception:
-                    raise MCPUnavailable("unknown_result", "Write outcome needs reconciliation before retry") from None
-            if attempt == 0:
-                await asyncio.sleep(0.25)
+            except Exception as exc:
+                failure = exc
+            detail = classify(failure)
+            if not contract.read_only or contract.retry_owner == "source":
+                recovered = await self._recover(name, context, identifier, write=not contract.read_only)
+                if recovered is not None:
+                    return recovered
+                break
+            if not detail.retryable:
+                raise MCPUnavailable(detail.code, detail.message, detail=detail) from None
+            if attempts_used() < limit:
+                await wait_retry(failure, attempts_used() - 1)
         raise MCPUnavailable("service_unavailable", "Internal MCP service is unavailable; retry the run")
 
     async def load(self, registry: ToolRegistry) -> list[str]:

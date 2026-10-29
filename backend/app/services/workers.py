@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from uuid import uuid4
+import socket
 from contextlib import suppress
 
 from app.config import settings
@@ -19,6 +21,7 @@ class WorkerSupervisor:
         self.stop_event = asyncio.Event()
         self.tasks: list[asyncio.Task] = []
         self.run_tasks: dict[str, asyncio.Task] = {}
+        self.consumer_id = f"{socket.gethostname()}-{uuid4().hex[:12]}"
 
     async def start(self) -> None:
         if not settings.enable_workers or self.tasks:
@@ -40,7 +43,7 @@ class WorkerSupervisor:
                 consume(
                     stream=settings.paper_ingestion_stream,
                     group="paper-ingestion",
-                    consumer="ingestion-1",
+                    consumer=f"ingestion-{self.consumer_id}",
                     handler=ingestion_service.handle_stream_payload,
                     stop_event=self.stop_event,
                 ),
@@ -50,7 +53,7 @@ class WorkerSupervisor:
                 consume(
                     stream=settings.agent_run_stream,
                     group=settings.agent_run_consumer_group,
-                    consumer="agent-1",
+                    consumer=f"agent-{self.consumer_id}",
                     handler=self._handle_agent_run,
                     stop_event=self.stop_event,
                 ),

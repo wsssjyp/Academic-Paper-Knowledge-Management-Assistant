@@ -14,7 +14,7 @@ def test_defaults_and_limits():
     with pytest.raises(ValidationError):
         RunCreate(goal="hi", research_options={"retrieval_top_k": 21})
     assert FinalAnswer(summary="answer").experiments == []
-    assert CONTRACT_VERSION == "3"
+    assert CONTRACT_VERSION == "4"
 
 @pytest.mark.asyncio
 async def test_archived_rejects_run():

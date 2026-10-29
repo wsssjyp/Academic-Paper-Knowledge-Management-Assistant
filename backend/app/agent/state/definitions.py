@@ -23,6 +23,11 @@ COLLABORATION_MAX_CORRECTIONS = 2
 UNCERTAIN_TOOL_OPERATION_STATUSES = frozenset({"started", "executing", "unknown", "running", "uncertain"})
 
 
+def require_safe_retry(unknown_operations: bool) -> None:
+    if unknown_operations:
+        raise ValueError("Resolve unknown operations before retrying")
+
+
 def collaboration_time_budget(base_ms: int) -> int:
     """Allow the bounded child group to drain before spending parent review time."""
     return base_ms + SUBTASK_GROUP_BUDGET_SECONDS * 1000
