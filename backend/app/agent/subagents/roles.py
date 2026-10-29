@@ -24,6 +24,7 @@ MAIN_TOOLS = EXACT_READS | FILE_READS | frozenset({
     "workspace_write_candidate", "sandbox_write_file", "workspace_compile", "workspace_export",
     "save_reviewed_candidate",
     "paper_relation_create",
+    "memory_search", "memory_suggest",
 })
 
 

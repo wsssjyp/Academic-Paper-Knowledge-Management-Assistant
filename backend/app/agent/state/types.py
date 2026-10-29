@@ -63,6 +63,8 @@ class MemoryState(TypedDict, total=False):
     summary: str
     global_profile: dict[str, Any]
     thread_profile: dict[str, Any]
+    memory26: dict[str, Any]
+    work_notes: dict[str, Any]
 
 
 class ControlState(TypedDict, total=False):

@@ -221,7 +221,8 @@ async def test_memory_read_tool_does_not_expose_writes_or_accept_model_owner_ids
     service = SimpleNamespace(router=lambda user_id, project_id: router)
     registry = ToolRegistry()
     register_memory_tools(registry, service)
-    assert [spec.name for spec in registry.list()] == ["memory_read"]
+    assert [spec.name for spec in registry.list()] == ["memory_read", "memory_search", "memory_suggest"]
+    assert registry.get("memory_suggest").idempotent
     spec = registry.get("memory_read")
     assert spec.read_only and "user_id" not in spec.args_schema.model_fields
     args = spec.args_schema(path="/memories/projects/p1/achievement.md")

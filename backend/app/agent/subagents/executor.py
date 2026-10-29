@@ -24,6 +24,7 @@ class SubagentArgs(BaseModel):
     acceptance_criteria: list[str] = Field(default_factory=list, max_length=20)
     skill_names: list[str] = Field(default_factory=list, max_length=4)
     source_subtask_ids: list[str] = Field(default_factory=list, max_length=20)
+    memory_entry_ids: list[str] = Field(default_factory=list, max_length=12)
 
 
 class SubagentExecutor:
@@ -49,8 +50,10 @@ class SubagentExecutor:
         # Replay resolves the original immutable release, never the current catalog.
         for existing in await self.scheduler.repository.list(context.run_id):
             if existing["id"] == child_id:
+                previous_args = dict(existing["payload"].get("dispatch_args") or {})
+                previous_args.setdefault("memory_entry_ids", [])
                 if (existing.get("user_id") != context.user_id or existing.get("project_id") != context.project_id
-                        or existing["payload"].get("dispatch_args") != args.model_dump()):
+                        or previous_args != args.model_dump()):
                     raise ValueError("Subtask dispatch identity was reused with different arguments")
                 return {"subagent": self.scheduler.public(existing)}
         pins = pin_skills(args.role, args.skill_names)
@@ -72,12 +75,25 @@ class SubagentExecutor:
             evidence.extend(source.get("result", {}).get("evidence", []))
         evidence = list({str(item["id"]): item for item in evidence if item.get("id")}.values())
         child_id = str(uuid5(NAMESPACE_URL, f"{context.run_id}:{context.tool_call_id}:child"))
+        memory_references = []
+        if args.memory_entry_ids:
+            from app.db import session_scope
+            from app.models.orm import Run
+            async with session_scope() as session:
+                parent_run = await session.get(Run, context.run_id)
+                if parent_run is None or parent_run.user_id != context.user_id or parent_run.input_json.get("project_id") != context.project_id:
+                    raise PermissionError("Memory delegation parent mismatch")
+                available = {ref["id"]: ref for ref in (parent_run.state_json or {}).get("memory_selection", {}).get("references", [])}
+            if any(identifier not in available for identifier in args.memory_entry_ids):
+                raise PermissionError("Delegate only task-relevant memory selected in this Run")
+            memory_references = [available[identifier] for identifier in args.memory_entry_ids]
         child = await self.scheduler.dispatch({
             "id": child_id, "parent_run_id": context.run_id, "tool_call_id": context.tool_call_id,
             "user_id": context.user_id, "project_id": context.project_id, "thread_id": context.thread_id,
             "checkpoint_ns": f"subagent:{child_id}", "output_dir": f"/tasks/{context.run_id}/{child_id}/output",
             "status": "queued", "result": {}, "attempts": 0,
             "payload": {"role": args.role, "goal": args.goal, "context": args.context,
+                "memory_references": memory_references,
                 "acceptance_criteria": args.acceptance_criteria, "skill_pins": pins,
                 "allowed_tools": sorted(allowed), "may_mutate": "file_write" in allowed,
                 "input_evidence": evidence, "source_subtask_ids": args.source_subtask_ids,
@@ -182,7 +198,11 @@ class SubagentExecutor:
         goal = json.dumps({"goal": payload["goal"], "context": payload["context"],
             "acceptance_criteria": payload["acceptance_criteria"], "accepted_inputs": payload.get("source_handoffs", []),
             "review_feedback": payload.get("review_feedback", [])}, ensure_ascii=False)
+        from app.agent.memory.runtime import child_memory
+        inherited_memory = (await child_memory(record["user_id"], record["project_id"], payload["memory_references"])
+            if payload.get("memory_references") else {})
         result = await child.invoke(run_id=record["id"], thread_id=record["thread_id"], user_id=record["user_id"],
+            memory=inherited_memory,
             project_id=record["project_id"], goal=goal, mode="complex", root_run_id=record["parent_run_id"],
             read_only_scope=not authorized, task_type=payload.get("authorization", {}).get("task_type"),
             subtask_scope={"subtask_id": record["id"], "task_group_id": record["parent_run_id"],

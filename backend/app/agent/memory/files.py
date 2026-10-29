@@ -11,6 +11,7 @@ class WorkspaceFileRouter:
         self.context = context
         self.sandbox = sandbox if sandbox is not None else sandbox_manager.proxy(context)
         self.notes = notes if notes is not None else notes_service
+        self.governed = notes is None
 
     def memory_project(self, path):
         if path == ROOT_NOTE:
@@ -40,6 +41,30 @@ class WorkspaceFileRouter:
     async def read(self, path):
         if self.virtual(path):
             project = self.memory_project(path)
+            if self.governed:
+                from app.agent.memory.structured import structured_memory
+                bound_project = self.context.project_id
+                if bound_project and await structured_memory.mode(self.context.user_id, bound_project) == "on":
+                    if self.context.subtask_id:
+                        # A child sees only references assigned in its durable
+                        # payload, never all project memory through file_read.
+                        from app.models.subtask import AgentSubtask
+                        from app.db import session_scope
+                        async with session_scope() as session:
+                            child = await session.get(AgentSubtask, self.context.subtask_id)
+                            if child is None or child.user_id != self.context.user_id or child.project_id != bound_project:
+                                raise PermissionError("Memory child scope mismatch")
+                            refs = child.payload.get("memory_references", [])
+                        from app.agent.memory.recall import revalidate_memory
+                        entries = await revalidate_memory(self.context.user_id, bound_project, refs)
+                    else:
+                        entries = await structured_memory.candidates(self.context.user_id, bound_project)
+                    entries = [entry for entry in entries if (entry.get("scope") == "global") == (project is None)]
+                    return {"path": path, "content": "\n\n".join(
+                        f"[{entry['id']}@{entry['revision']}] {entry['content']}" for entry in entries),
+                        "revision": max((entry["revision"] for entry in entries), default=0), "reference_data": True,
+                        "references": [{"id": entry["id"], "revision": entry["revision"], "method": "file"} for entry in entries],
+                        "projection": "current_active_entries"}
             # A durable child runs in another worker while its parent owns the
             # user lease. Reading an existing committed revision must not try
             # to acquire that lease or initialize a missing document.
@@ -58,6 +83,10 @@ class WorkspaceFileRouter:
             project = self.memory_project(path)
             if base_revision is None:
                 raise ValueError("Memory writes require a base revision")
+            if self.governed and project is None and self.context.project_id:
+                from app.agent.memory.structured import structured_memory
+                if await structured_memory.mode(self.context.user_id, self.context.project_id) == "on":
+                    raise PermissionError("Global preferences require an explicit user action")
             return await self.notes.agent_edit(self.context.user_id, project,
                 base_revision=base_revision, content=content, run_id=self.context.run_id)
         response = (await self.sandbox.aupload_files([(self.physical(path), content.encode("utf-8"))]))[0]

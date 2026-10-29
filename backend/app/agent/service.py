@@ -92,6 +92,8 @@ class AgentService:
         workspace_service.bind_store(None)
         notes_service.bind_store(None)
         await self.resources.close()
+        from app.agent.memory.index import memory_index
+        await memory_index.close()
         self.runtime = None
         self.run_manager = None
 

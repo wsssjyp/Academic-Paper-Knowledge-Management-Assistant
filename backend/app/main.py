@@ -26,6 +26,7 @@ from app.api import (
     workspace_skills,
     workspace_execution,
     memory,
+    memory_entries,
     sandbox,
 )
 from app.services.workers import worker_supervisor
@@ -113,4 +114,5 @@ app.include_router(workspaces.router)
 app.include_router(workspace_skills.router)
 app.include_router(workspace_execution.router)
 app.include_router(memory.router)
+app.include_router(memory_entries.router)
 app.include_router(sandbox.router)

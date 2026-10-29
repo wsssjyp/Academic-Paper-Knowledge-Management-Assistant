@@ -61,6 +61,9 @@ class WorkerSupervisor:
                 name="agent-delivery-worker",
             ),
             asyncio.create_task(self._memory_loop(), name="memory-update-worker"),
+            asyncio.create_task(self._structured_memory_loop(), name="structured-memory-worker"),
+            asyncio.create_task(self._memory_index_loop(), name="memory-index-worker"),
+            asyncio.create_task(self._memory_maintenance_loop(), name="memory-maintenance-worker"),
             asyncio.create_task(self._subtask_loop(), name="subtask-worker"),
         ]
         logger.info("background workers started")
@@ -114,13 +117,58 @@ class WorkerSupervisor:
                         Run.status == "completed", Run.input_json["project_id"].astext.is_not(None),
                         ~select(MemoryUpdateJob.id).where(
                             MemoryUpdateJob.source_event_id == ("run:" + Run.id + ":completed")
-                        ).exists()).limit(20))).scalars().all())
+                        ).exists()).order_by(Run.created_at, Run.id).limit(20))).scalars().all())
                 for run in candidates:
                     await notes_service.reconcile_run(run.id, run.user_id, run.input_json["project_id"], run.output_json or {})
                 await notes_service.process_pending(limit=10)
             except Exception:
                 logger.exception("memory update/reconciliation loop failed")
             await asyncio.sleep(max(1.0, settings.agent_delivery_poll_seconds))
+
+    async def _structured_memory_loop(self) -> None:
+        from app.agent.memory.pipeline import process_source_jobs, register_source_event
+        from app.models.structured_memory import MemorySourceJob, MemoryProjectMode
+        from app.models.orm import Run
+        from app.db import session_scope
+        from sqlalchemy import select
+        while not self.stop_event.is_set():
+            try:
+                # Bounded recovery for messages admitted before this migration.
+                # Includes failed/cancelled Runs: their actual user input exists.
+                async with session_scope() as session:
+                    rows = list(await session.scalars(select(Run).join(MemoryProjectMode,
+                        MemoryProjectMode.project_id == Run.input_json["project_id"].astext).where(
+                        MemoryProjectMode.user_id == Run.user_id,
+                        MemoryProjectMode.mode.in_(["shadow", "on"]), Run.parent_run_id.is_(None),
+                        ~select(MemorySourceJob.id).where(MemorySourceJob.user_id == Run.user_id,
+                            MemorySourceJob.source_event_id == ("run:" + Run.id + ":user")).exists()
+                    ).order_by(Run.created_at, Run.id).limit(20)))
+                    for run in rows:
+                        await register_source_event(session, user_id=run.user_id,
+                            project_id=run.input_json["project_id"], source_event_id=f"run:{run.id}:user",
+                            source_data={"kind": "user_run", "source_id": run.id})
+                await process_source_jobs(limit=10)
+            except Exception:
+                logger.exception("structured memory extraction loop failed")
+            await asyncio.sleep(max(1.0, settings.agent_delivery_poll_seconds))
+
+    async def _memory_index_loop(self) -> None:
+        from app.agent.memory.index import process_index_jobs
+        while not self.stop_event.is_set():
+            try:
+                await process_index_jobs(limit=10)
+            except Exception:
+                logger.exception("memory indexing loop failed")
+            await asyncio.sleep(max(1.0, settings.agent_delivery_poll_seconds))
+
+    async def _memory_maintenance_loop(self) -> None:
+        from app.agent.memory.maintenance import process_maintenance
+        while not self.stop_event.is_set():
+            try:
+                await process_maintenance(limit=5)
+            except Exception:
+                logger.exception("memory housekeeping loop failed")
+            await asyncio.sleep(60)
 
     async def _subtask_loop(self) -> None:
         while not self.stop_event.is_set():

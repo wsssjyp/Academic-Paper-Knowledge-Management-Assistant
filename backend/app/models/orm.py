@@ -530,3 +530,4 @@ from app.models import workspace, workspace_skills  # noqa: E402,F401
 # Register phase 20 journals with shared metadata.
 from app.models import memory_updates as _memory_updates  # noqa: E402,F401
 from app.models import sandbox as _sandbox, subtask as _subtask  # noqa: E402,F401
+from app.models import structured_memory as _structured_memory  # noqa: E402,F401

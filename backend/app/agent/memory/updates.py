@@ -15,7 +15,7 @@ from app.models.orm import Run, Event, utcnow
 from app.models.memory_updates import MemoryDocument, MemoryRevision, MemoryUpdateJob
 from app.models.workspace import WorkspaceVersion, WorkspaceCandidate, WorkspaceDraft, WorkspaceDraftRevision
 from app.repositories.memory_updates import require_project, register_event, claim_jobs, fail_job
-from app.workspaces.service import user_execution_lock
+from app.agent.memory.pipeline import legacy_memory_lock as user_execution_lock
 from app.agent.memory.backends import MemoryBackendRouter, memory_path
 from app.workspaces.draft_memory import MEMORY_FORMAT, STATUSES, load_draft, outline
 from app.agent.memory.chapters import sync_chapters, chapter_view, chapter_text
@@ -175,6 +175,11 @@ class NotesService:
                     raise HTTPException(503, "Memory Store hash mismatch")
                 doc.revision, doc.content_hash, doc.updated_at = prepared.revision, prepared.content_hash, utcnow()
                 prepared.status = "committed"
+                if project_id and prepared.author == "human":
+                    from app.agent.memory.pipeline import register_source_event
+                    await register_source_event(session, user_id=user_id, project_id=project_id,
+                        source_event_id=f"note:{doc.id}:{prepared.revision}", source_data={
+                            "kind": "legacy_revision", "document_id": doc.id, "revision": prepared.revision})
             elif doc.revision:
                 current = await router.read(doc.path, session)
                 if current is None or digest(current) != doc.content_hash:
@@ -359,6 +364,19 @@ class NotesService:
         """Direct agent updates share the prepared revision journal and CAS."""
         if len(content) > 200000:
             raise HTTPException(422, "Note exceeds size limit")
+        if project_id:
+            from app.agent.memory.structured import structured_memory
+            if await structured_memory.mode(user_id, project_id) == "on":
+                # A model file edit proposes memory; it cannot replace the
+                # authority projection or silently promote its own claims.
+                async with session_scope() as session:
+                    run = await session.get(Run, run_id)
+                    if run is None or run.user_id != user_id or run.input_json.get("project_id") != project_id:
+                        raise HTTPException(403, "Memory proposal Run is outside this project")
+                    quote = str(run.input_json.get("goal") or "")[:4000]
+                return await structured_memory.submit(user_id, project_id,
+                    content=content[:4000], kind="suggestion", source={"kind": "user_run", "source_id": run_id, "excerpt": quote},
+                    idempotency_key="agent-note:" + run_id + ":" + digest(content))
         async with user_execution_lock(user_id):
             await self._recover(user_id, project_id)
             snapshot = await self._snapshot(user_id, project_id)
@@ -477,18 +495,25 @@ class NotesService:
             return row is not None
 
     async def _apply_job(self, job):
+        # Extraction never owns the journal lock (and the journal never owns
+        # the sandbox lease). On mode stops old automatic research appends.
+        from app.agent.memory.structured import structured_memory
+        mode = await structured_memory.mode(job.user_id, job.project_id)
+        research_patch = {}
+        latest_research = False
+        if mode != "on" and job.sources.get("kind") == "run_completed":
+            async with session_scope() as session:
+                run = await session.get(Run, job.sources.get("run_id"))
+                latest_research = bool(run and run.user_id == job.user_id
+                    and run.input_json.get("project_id") == job.project_id and run.status == "completed")
+            if latest_research:
+                research_patch = await self._extract_research_patch(job.sources.get("source_data", {}), {})
         async with user_execution_lock(job.user_id):
             snapshot = await self._ensure(job.user_id, job.project_id)
             if job.step == "project":
                 # If committed before the job step transaction, do not reapply.
                 if not await self._source_committed(job.user_id, job.project_id, job.source_event_id):
-                    research_patch = {}
-                    latest_research = False
-                    if job.sources.get("kind") == "run_completed":
-                        async with session_scope() as session:
-                            latest_research = await self._is_latest_research_source(session, job)
                     if latest_research:
-                        research_patch = await self._extract_research_patch(job.sources.get("source_data", {}), snapshot)
                         research_patch = preserve_research_entries(snapshot["sections"], research_patch)
                     async with session_scope() as session:
                         patch = await self._facts_patch(session, job.user_id, job.project_id)
@@ -560,8 +585,12 @@ class MemoryUpdateMiddleware:
         project_id = state.get("control", {}).get("project_id")
         if not user_id or not project_id:
             return {}
-        if hasattr(self.service, "process_project_pending"):
-            await self.service.process_project_pending(user_id, project_id, limit=3)
+        # Foreground reads committed state only; it never runs extraction.
+        if isinstance(self.service, NotesService):
+            from app.agent.memory.runtime import load_runtime_memory
+            structured = await load_runtime_memory(state)
+            if structured is not None:
+                return structured
         snapshot = await self.service.get(user_id, project_id)
         # Persisted human notes stay untouched; runtime also receives the actual
         # workspace revision facts when synchronization is delayed.

@@ -296,6 +296,11 @@ class ConversationRepository:
         )
         session.add(run)
         await initialize_run(session, thread, run)
+        if project_id and not parent_run_id:
+            from app.agent.memory.pipeline import register_source_event
+            await register_source_event(session, user_id=user_id, project_id=project_id,
+                source_event_id=f"run:{run.id}:user", source_data={
+                    "kind": "user_run", "source_id": run.id})
         return run
 
     async def next_queued_run(self, session: AsyncSession, thread_id: str) -> Run | None:
