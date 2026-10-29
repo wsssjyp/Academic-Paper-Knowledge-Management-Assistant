@@ -26,12 +26,13 @@ def test_main_and_subagent_complete_topology():
         after = tuple(f"after_{name}" for name in graph.middleware)
         front = ("__start__", *before, "context", "agent")
         back = ("validate", *after, "finalize", "__end__")
-        assert graph.edges == (*zip(front, front[1:]), ("approval", "tools"), *zip(back, back[1:]))
+        assert graph.edges == (*zip(front, front[1:]), ("approval", "tools"), ("context_recovery", "agent"), *zip(back, back[1:]))
         assert graph.conditional_edges == (
-            ConditionalEdge("agent", ("approval", "tools", "validate", "agent")),
+            ConditionalEdge("agent", ("context_recovery", "model")),
+            ConditionalEdge("model", ("approval", "tools", "validate", "agent")),
             ConditionalEdge("tools", ("approval", "tools", "validate", "agent")),
         )
-        assert graph.nodes == ("context", "agent", "tools", "approval", "validate", "finalize", *before, *after)
+        assert graph.nodes == ("context", "agent", "model", "context_recovery", "tools", "approval", "validate", "finalize", *before, *after)
     assert MAIN_MIDDLEWARE == ("thread_data", "workspace_task", "uploads", "memory", "memory_update", "clarification", "todo")
     assert SUBAGENT_GRAPH.middleware == ()
     assert ROUTE_PRIORITY == ("approval", "tools", "validate", "agent")

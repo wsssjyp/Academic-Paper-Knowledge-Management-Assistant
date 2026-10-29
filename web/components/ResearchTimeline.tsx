@@ -71,6 +71,20 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
     const payload = event.payload;
     const subtaskId = str(payload.subtask_id);
     const childEvent = Boolean(subtaskId || roleNames[str(payload.role)]);
+    if (["context.loaded", "context.usage", "context.prepared"].includes(event.type)) continue;
+    if (event.type.startsWith("context.")) {
+      const labels: Record<string, string> = {
+        "context.compressed": "上下文已整理", "context.committed": "上下文摘要已保存",
+        "context.skipped": "本次无需整理上下文", "context.paused": "上下文整理已暂停",
+        "context.recovery": "正在重试上下文整理", "context.read": "已回读历史原文",
+        "context.search": "已查找会话历史", "context.branch.excluded": "临时支线已移出主任务输入",
+        "context.branch.restored": "支线已重新纳入主任务上下文",
+      };
+      const reasons: Record<string, string> = { below_threshold: "尚未达到整理水位", below_trigger: "尚未达到整理水位", cooldown: "仍在整理间隔内", insufficient_reduction: "预计减量不足", insufficient_estimated_reduction: "预计减量不足", insufficient_actual_reduction: "摘要减量不足，已保留原文", no_candidates: "没有适合整理的完整历史轮次", no_complete_old_turns: "没有适合整理的完整历史轮次", "无需整理": "无需整理", summary_model_unavailable: "摘要服务暂不可用" };
+      const reason = str(payload.reason);
+      calls.set(eventId, { key: eventId, tool: labels[event.type] ?? "上下文更新", action: "context", status: str(payload.status) || event.status || "completed", resources: [], args: {}, summary: str(payload.message) || (reasons[reason] ?? (reason ? "本次整理未完成，原始历史已保留" : "")), output: publicData(payload), time: event.created_at });
+      continue;
+    }
     // Child messages and tool output can contain unreviewed draft text. Only
     // expose their attribution and structured task metadata in the timeline.
     if (event.type === "model.message" && childEvent) continue;
@@ -145,6 +159,7 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
 }
 
 function label(entry: Entry): string {
+  if (entry.action === "context") return entry.tool;
   if (entry.action === "subtask") {
     const status = /timed_out|timeout/.test(entry.status) ? "已超时" : /unknown|indeterminate/.test(entry.status) ? "结果未知，等待核对" : /cancel/.test(entry.status) ? "已取消" : /error|failed/.test(entry.status) ? "失败" : /succeeded|completed|finished|success/.test(entry.status) ? "已完成" : /queued|waiting/.test(entry.status) ? "排队中" : "正在执行";
     return `${roleName(entry.role)} · ${status}`;
@@ -205,7 +220,7 @@ export default function ResearchTimeline({ events, messages = [], projectId }: {
       {entry.summary && <div className="mt-2 text-sm"><Markdown>{entry.summary}</Markdown></div>}
       {entry.error && <p className="mt-2 whitespace-pre-wrap break-words text-rose-800">{entry.error}</p>}
       {entry.action === "compile" && entry.resources.some((item) => item.kind === "artifact") && <div className="mt-2 flex flex-wrap gap-3">{entry.resources.filter((item) => item.kind === "artifact" && item.id).map((item) => <a className="text-teal-800 underline" key={item.id} href={api.artifactDownloadUrl(item.id!)}>{item.title || "下载产物"}</a>)}{projectId && <Link className="text-teal-800 underline" href={`/draft?project_id=${encodeURIComponent(projectId)}`}>在论文草稿中预览 PDF →</Link>}</div>}
-      {entry.action !== "plan" && entry.action !== "subtask" && <details className="mt-2 text-xs"><summary className="w-fit cursor-pointer rounded py-1 text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">工具详情</summary>
+      {entry.action !== "plan" && entry.action !== "subtask" && entry.action !== "context" && <details className="mt-2 text-xs"><summary className="w-fit cursor-pointer rounded py-1 text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">工具详情</summary>
         <div className="mt-2 min-w-0 space-y-3 border-l border-slate-200 pl-3">
           <p className="break-all">工具：<code>{entry.tool}</code></p>
           {entry.environment && <p className="break-all">执行环境：{entry.environment}</p>}

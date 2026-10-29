@@ -65,6 +65,8 @@ class WorkerSupervisor:
             asyncio.create_task(self._memory_index_loop(), name="memory-index-worker"),
             asyncio.create_task(self._memory_maintenance_loop(), name="memory-maintenance-worker"),
             asyncio.create_task(self._subtask_loop(), name="subtask-worker"),
+            *([asyncio.create_task(self._context_index_loop(), name="context-history-index-worker")]
+                if settings.context_management_enabled else []),
         ]
         logger.info("background workers started")
 
@@ -114,7 +116,7 @@ class WorkerSupervisor:
                 notes_service.bind_store(agent_resources.store)
                 async with session_scope() as session:
                     candidates = list((await session.execute(select(Run).where(
-                        Run.status == "completed", Run.input_json["project_id"].astext.is_not(None),
+                        Run.status == "completed", Run.kind != "context", Run.input_json["project_id"].astext.is_not(None),
                         ~select(MemoryUpdateJob.id).where(
                             MemoryUpdateJob.source_event_id == ("run:" + Run.id + ":completed")
                         ).exists()).order_by(Run.created_at, Run.id).limit(20))).scalars().all())
@@ -139,7 +141,7 @@ class WorkerSupervisor:
                     rows = list(await session.scalars(select(Run).join(MemoryProjectMode,
                         MemoryProjectMode.project_id == Run.input_json["project_id"].astext).where(
                         MemoryProjectMode.user_id == Run.user_id,
-                        MemoryProjectMode.mode.in_(["shadow", "on"]), Run.parent_run_id.is_(None),
+                        MemoryProjectMode.mode.in_(["shadow", "on"]), Run.parent_run_id.is_(None), Run.kind != "context",
                         ~select(MemorySourceJob.id).where(MemorySourceJob.user_id == Run.user_id,
                             MemorySourceJob.source_event_id == ("run:" + Run.id + ":user")).exists()
                     ).order_by(Run.created_at, Run.id).limit(20)))
@@ -159,6 +161,15 @@ class WorkerSupervisor:
                 await process_index_jobs(limit=10)
             except Exception:
                 logger.exception("memory indexing loop failed")
+            await asyncio.sleep(max(1.0, settings.agent_delivery_poll_seconds))
+
+    async def _context_index_loop(self) -> None:
+        from app.agent.context.history import history_service
+        while not self.stop_event.is_set():
+            try:
+                await history_service.process_index_jobs(limit=10)
+            except Exception:
+                logger.exception("context history index work remains pending")
             await asyncio.sleep(max(1.0, settings.agent_delivery_poll_seconds))
 
     async def _memory_maintenance_loop(self) -> None:

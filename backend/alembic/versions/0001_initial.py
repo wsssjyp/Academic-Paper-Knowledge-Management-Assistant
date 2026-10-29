@@ -24,13 +24,10 @@ def upgrade() -> None:
     op.execute(f'CREATE SCHEMA IF NOT EXISTS "{settings.postgres_schema}"')
     op.execute(f'CREATE SCHEMA IF NOT EXISTS "{settings.langgraph_schema}"')
     bind = op.get_bind()
-    # Later migrations own these tables; current ORM metadata also includes them.
-    excluded = {"tool_operations", "tool_approvals",
-            "workspace_projects", "workspace_versions", "workspace_materials", "workspace_sources",
-            "workspace_candidates", "workspace_task_authorizations", "workspace_operations",
-            "workspace_drafts", "workspace_draft_revisions", "workspace_imports",
-            "workspace_skills", "project_skill_bindings", "skill_sync_operations",
-            "memory_documents", "memory_revisions", "memory_update_jobs"}
+    # Freeze membership as well as shape: importing a new ORM model must never
+    # create a table before the later migration that owns it runs.
+    initial_tables = {"users", "auth_sessions", "threads", "messages", "runs", "artifacts", "events",
+                      "papers", "chunks", "directions", "methods", "paper_relations", "uploads", "bm25_state"}
     future_columns = {
         "threads": {"project_id", "graph_version", "active_run_id", "next_run_sequence"},
         "runs": {"queue_sequence", "idempotency_key", "user_message_id", "checkpoint_id", "lifecycle_revision"},
@@ -39,7 +36,7 @@ def upgrade() -> None:
     # In particular the phase-20 project FK must not reference a table introduced in 0006.
     initial = MetaData()
     for source in Base.metadata.tables.values():
-        if source.name in excluded:
+        if source.name not in initial_tables:
             continue
         omitted = future_columns.get(source.name, set())
         table = Table(source.name, initial,

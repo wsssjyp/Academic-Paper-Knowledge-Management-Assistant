@@ -735,6 +735,14 @@ Qdrant 独立版本化 collection 只提供候选标识，最终回查权限、�
 本轮实施与离线验证不代表真实 PostgreSQL/Qdrant/模型及数据切换验收完成，未执行
 应用迁移、历史数据清理、普通部署或线上 A/B。阶段 18–25 的状态及结论保持原样。
 
+2026-10-29 上下文管理补充：已按
+`docs/plans/context-compression-and-history-retrieval.md` 实施独立上下文预算/摘要状态、
+历史检索与回读、临时支线和手动整理队列。集中图保留 `agent-state-v1` 及旧节点恢复身份，
+准备结果先 Checkpoint，再进入模型节点；`context_recovery` 继续同一个 Run。
+新增能力默认关闭，0018 迁移、历史回填和真实验收需独立执行，不得将离线回归视为
+真实模型、PostgreSQL、Qdrant 验收通过。实施记录：
+`docs/changes/2026-10-29-context-management.md`。阶段 18–26 状态与结论保持不变。
+
 ---
 
 # 15. 阶段任务执行模板

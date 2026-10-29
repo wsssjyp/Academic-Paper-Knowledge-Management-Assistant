@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 Role = Literal["researcher", "writer", "experimenter"]
 ROLE_LABELS = {"researcher": "资料 Agent", "writer": "写作 Agent", "experimenter": "实验 Agent"}
 EXACT_READS = frozenset({"paper_read", "read_chunk", "get_chunk_context", "project_material_read", "project_draft_read"})
-FILE_READS = frozenset({"file_read", "file_list", "memory_read", "read_subagent_output"})
+FILE_READS = frozenset({"file_read", "file_list", "memory_read", "read_subagent_output", "context_read", "context_search"})
 ROLE_TOOLS = {
     "researcher": EXACT_READS | FILE_READS | {"paper_search", "search_chunks", "list_papers", "postgres_graph_query", "file_search", "read_subagent_skill"},
     "writer": EXACT_READS | FILE_READS | {"file_write", "read_subagent_skill"},

@@ -107,7 +107,7 @@ class ToolRegistry:
         return specs
 
     def openai_tools(self, allowed: set[str] | None = None) -> list[BaseTool]:
-        return [spec.as_langchain_tool() for spec in self.list(allowed=allowed)]
+        return [spec.as_langchain_tool() for spec in sorted(self.list(allowed=allowed), key=lambda spec: spec.name)]
 
     def resolve_for_run(
         self,

@@ -54,6 +54,19 @@ class Settings(BaseSettings):
     agent_max_tokens: int = 20_000
     agent_max_cost: float = 1.0
     agent_context_char_budget: int = 16_000
+    # Context rollout is independent of memory and Run cumulative token limits.
+    context_management_enabled: bool = False
+    context_work_budget: int = 64_000
+    context_model_window: int | None = None
+    context_output_reserve: int = 8192
+    context_trigger_ratio: float = 0.75
+    context_target_ratio: float = 0.5
+    context_min_turn_interval: int = 4
+    context_min_reduction: float = 0.2
+    context_max_batches: int = 3
+    context_branch_similarity: float = 0.35
+    context_branch_confidence: float = 0.9
+    context_tokenizer_encoding: str | None = None
     memory_recent_rounds: int = 6
     memory_summary_interval: int = 4
     agent_clarification_min_chars: int = 0

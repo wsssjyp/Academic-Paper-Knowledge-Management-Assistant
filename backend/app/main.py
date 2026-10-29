@@ -28,6 +28,7 @@ from app.api import (
     memory,
     memory_entries,
     sandbox,
+    context,
 )
 from app.services.workers import worker_supervisor
 
@@ -116,3 +117,4 @@ app.include_router(workspace_execution.router)
 app.include_router(memory.router)
 app.include_router(memory_entries.router)
 app.include_router(sandbox.router)
+app.include_router(context.router)

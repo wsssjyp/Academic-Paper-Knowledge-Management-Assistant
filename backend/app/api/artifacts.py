@@ -17,6 +17,7 @@ router = APIRouter(prefix="/api/v2/artifacts", tags=["artifacts"])
 
 
 @router.get("/{artifact_id}")
+@router.get("/{artifact_id}/download", include_in_schema=False)
 async def download_artifact(
     artifact_id: str,
     download: bool = Query(default=False),
@@ -31,6 +32,10 @@ async def download_artifact(
     if artifact is None:
         raise HTTPException(status_code=404, detail="Artifact not found")
 
+    from app.repositories.conversation import conversation_repository
+    if artifact.kind == "tool_result" and await conversation_repository.get_thread(session, artifact.thread_id, user_id=current_user.id) is None:
+        raise HTTPException(status_code=404, detail="Artifact conversation not found")
+
     now = datetime.now(timezone.utc)
     if artifact.expires_at is not None and artifact.expires_at <= now:
         raise HTTPException(status_code=410, detail="Artifact expired")
@@ -40,7 +45,7 @@ async def download_artifact(
         raise HTTPException(status_code=404, detail="Artifact content not found")
 
     headers = {
-        "Cache-Control": "private, max-age=60",
+        "Cache-Control": "private, no-store" if artifact.kind == "tool_result" else "private, max-age=60",
         "X-Content-Type-Options": "nosniff",
     }
     if artifact.mime_type == "text/html":

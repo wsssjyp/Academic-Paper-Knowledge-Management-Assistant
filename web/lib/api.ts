@@ -1,4 +1,6 @@
 import type {
+  ContextStatus,
+  ContextRead,
   ProjectDraft,
   DraftImport,
   ApprovalDecision,
@@ -94,6 +96,10 @@ async function requestAuthUser(
 }
 
 export const api = {
+  contextStatus: (thread: string) => request<ContextStatus>(`/threads/${encodeURIComponent(thread)}/context`),
+  compactContext: (thread: string, key: string) => request<Run>(`/threads/${encodeURIComponent(thread)}/context/compact`, { method: "POST", body: JSON.stringify({ idempotency_key: key }) }),
+  restoreContextBranch: (thread: string, branch: string, key: string) => request<ContextStatus>(`/threads/${encodeURIComponent(thread)}/context/branches/${encodeURIComponent(branch)}/restore`, { method: "POST", body: JSON.stringify({ idempotency_key: key }) }),
+  readContext: (thread: string, reference: string, cursor?: string | null) => request<ContextRead>(`/threads/${encodeURIComponent(thread)}/context/read?${new URLSearchParams({ reference, ...(cursor ? { cursor } : {}) })}`),
   sandboxStatus: () => request<SandboxStatus>("/sandbox"),
   sandboxSubtasks: (project: string) => request<Array<{ id: string; parent_run_id: string; status: string; summary: string }>>(`/sandbox/projects/${project}/subtasks`),
   prepareSandbox: () => request<SandboxStatus>("/sandbox/prepare", { method: "POST" }),

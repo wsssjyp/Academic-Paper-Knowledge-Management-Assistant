@@ -100,7 +100,8 @@ def compile_agent_graph(*, kind: str, handlers: Mapping[str, Callable], middlewa
     def route(state: AgentState) -> str:
         return definitions.route_after_agent(facts(state))
     for edge in definition.conditional_edges:
-        builder.add_conditional_edges(edge.source, route, {target: target for target in edge.targets})
+        builder.add_conditional_edges(edge.source, definitions.route_context if edge.source == "agent" else route,
+            {target: target for target in edge.targets})
     return builder.compile(checkpointer=checkpointer, store=store, name=f"paper-assistant-{kind}")
 
 

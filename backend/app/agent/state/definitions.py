@@ -5,7 +5,7 @@ from .types import ConditionalEdge, ControlFacts, GraphDefinition, RouteFacts, C
 
 START_NODE = "__start__"
 END_NODE = "__end__"
-CORE_NODES = ("context", "agent", "tools", "approval", "validate", "finalize")
+CORE_NODES = ("context", "agent", "model", "context_recovery", "tools", "approval", "validate", "finalize")
 MAIN_MIDDLEWARE = (
     "thread_data", "workspace_task", "uploads", "memory", "memory_update",
     "clarification", "todo",
@@ -69,6 +69,16 @@ def route_after_agent(facts: RouteFacts) -> str:
     return "agent"
 
 
+def route_context(state: dict) -> str:
+    """Preparation commits before generation, including old agent checkpoints."""
+    return "context_recovery" if state.get("context_state", {}).get("recoverable_error") else "model"
+
+
+def require_context_recovery(resume: dict) -> None:
+    if resume.get("type") != "context_recovery":
+        raise ValueError("Context recovery must resume the same Run")
+
+
 def agent_control(facts: ControlFacts) -> str:
     """Stop rules precede model invocation, preserving existing behavior."""
     if facts.final_answer:
@@ -117,9 +127,10 @@ def _execution_definition(name: str, middleware: tuple[str, ...]) -> GraphDefini
     after_chain = ("validate", *after, "finalize", END_NODE)
     return GraphDefinition(
         name=name, nodes=(*CORE_NODES, *before, *after), middleware=middleware,
-        edges=(*zip(before_chain, before_chain[1:]), ("approval", "tools"),
+        edges=(*zip(before_chain, before_chain[1:]), ("approval", "tools"), ("context_recovery", "agent"),
                *zip(after_chain, after_chain[1:])),
-        conditional_edges=(ConditionalEdge("agent", ROUTE_PRIORITY),
+        conditional_edges=(ConditionalEdge("agent", ("context_recovery", "model")),
+                           ConditionalEdge("model", ROUTE_PRIORITY),
                            ConditionalEdge("tools", ROUTE_PRIORITY)),
     )
 
@@ -232,7 +243,7 @@ def resolve_run_transition(source: str | None, event: RunEvent | str,
 
 
 def interruption_event(payload: dict) -> RunEvent:
-    return RunEvent.WAIT_INPUT if payload.get("type") == "information_request" else RunEvent.WAIT_APPROVAL
+    return RunEvent.WAIT_INPUT if payload.get("type") in {"information_request", "context_recovery"} else RunEvent.WAIT_APPROVAL
 
 
 def interruption_status(payload: dict) -> str:

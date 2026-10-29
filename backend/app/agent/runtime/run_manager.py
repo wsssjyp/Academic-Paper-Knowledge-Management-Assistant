@@ -191,6 +191,7 @@ class RunManager:
                 goal=goal,
                 mode=run.mode,
                 message_id=run.user_message_id,
+                context_manual=run.kind == "context",
                 research_options=run.input_json.get("research_options"),
                 **({key: run.input_json.get(key) for key in ("project_id", "task_type", "target_path", "target_range", "attachment_ids")} if run.input_json.get("project_id") else {}),
             ))
@@ -471,6 +472,16 @@ class RunManager:
             from app.repositories.tool_operations import decide_approvals
             await decide_approvals(run_id, decisions, user_id, observer=self._observe_checkpoint,
                 expected_checkpoint_id=resume.get("checkpoint_id"), expected_interrupt_id=resume.get("interrupt_id"))
+        elif interrupt_value.get("type") == "context_recovery":
+            from app.agent.state.definitions import require_context_recovery
+            require_context_recovery(resume)
+            async with session_scope() as session:
+                locked = await conversation_repository.get_run_for_update(session, run_id)
+                if locked is None or locked.status != "waiting_for_input":
+                    raise ValueError("Run is no longer waiting for context recovery")
+                await conversation_repository.transition_run(session, run_id,
+                    resumption_event(locked.status), user_id=user_id, observer=self._observe_checkpoint,
+                    expected_checkpoint_id=resume.get("checkpoint_id"), expected_interrupt_id=resume.get("interrupt_id"))
         else:
             if resume.get("type") != "information_request" or not resume.get("information"):
                 raise ValueError("Information is required for this interruption")
@@ -673,8 +684,9 @@ class RunManager:
         )
         try:
             from app.agent.memory.updates import notes_service
-            await notes_service.reconcile_run(run_id, current.user_id,
-                result.get("control", {}).get("project_id") or current.input_json.get("project_id"), result)
+            if current.kind != "context":
+                await notes_service.reconcile_run(run_id, current.user_id,
+                    result.get("control", {}).get("project_id") or current.input_json.get("project_id"), result)
         except Exception:
             logger.exception("Work note update remains pending for %s", run_id)
         try:
@@ -758,7 +770,7 @@ class RunManager:
                 raise RuntimeError("Delivery checkpoint does not match the active run")
             answer_id = f"{run_id}:answer"
             updates = {"delivery": {"run_id": run_id, "status": "delivered", "message_id": answer_id}}
-            if not any(getattr(message, "id", None) == answer_id for message in snapshot.values.get("messages", [])):
+            if run.kind != "context" and not any(getattr(message, "id", None) == answer_id for message in snapshot.values.get("messages", [])):
                 updates["messages"] = [AIMessage(id=answer_id, content=str((run.output_json or {}).get("summary", "")),
                     additional_kwargs={"run_id": run_id, "artifact_id": run.artifact_id})]
             await runtime.graph.aupdate_state(config, updates, as_node="finalize")

@@ -48,6 +48,10 @@ class AgentService:
         notes_service.bind_store(self.resources.store)
         registry = register_internal_tools(ToolRegistry())
         register_memory_tools(registry, notes_service)
+        from app.config import settings
+        if settings.context_management_enabled:
+            from app.agent.context.tools import register_context_tools
+            register_context_tools(registry)
         await MCPClientManager().load(registry)
         workspace_service.bind_store(self.resources.store, backend=self.resources.backend)
         register_workspace_tools(registry)
@@ -94,6 +98,10 @@ class AgentService:
         await self.resources.close()
         from app.agent.memory.index import memory_index
         await memory_index.close()
+        from app.config import settings
+        if settings.context_management_enabled:
+            from app.agent.context.history import history_service
+            await history_service.vector_index.close()
         self.runtime = None
         self.run_manager = None
 

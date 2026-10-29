@@ -53,6 +53,7 @@ def build_chat_model(model_name: str | None = None) -> BaseChatModel:
             timeout=60,
             max_retries=2,
             temperature=0,
+            **({"stream_usage": True} if settings.context_management_enabled else {}),
         )
     except Exception:
         return UnavailableChatModel()

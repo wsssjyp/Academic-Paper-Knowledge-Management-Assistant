@@ -190,6 +190,8 @@ def test_fresh_database_initial_migration_does_not_create_future_columns(monkeyp
     assert "project_id" not in threads and "graph_version" not in threads
     assert "queue_sequence" not in runs and "idempotency_key" not in runs
     assert not any("CREATE TABLE" in sql and ".memory_" in sql for sql in emitted)
+    assert not any("CREATE TABLE" in sql and any(name in sql for name in
+        (".context_history_", ".structured_memory_", ".agent_subtasks", ".user_sandboxes")) for sql in emitted)
 
 
 @pytest.mark.asyncio

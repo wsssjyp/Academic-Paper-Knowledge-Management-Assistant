@@ -177,7 +177,7 @@ class Run(Base):
     lifecycle_revision: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     queue_sequence: Mapped[int] = mapped_column(BigInteger, nullable=False)
     idempotency_key: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    user_message_id: Mapped[str] = mapped_column(String(36), default=new_id, nullable=False)
+    user_message_id: Mapped[str | None] = mapped_column(String(36).evaluates_none(), default=new_id, nullable=True)
     checkpoint_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
     mode: Mapped[str] = mapped_column(String(32), default="normal")
     kind: Mapped[str] = mapped_column(String(16), default="async", index=True)
@@ -531,3 +531,4 @@ from app.models import workspace, workspace_skills  # noqa: E402,F401
 from app.models import memory_updates as _memory_updates  # noqa: E402,F401
 from app.models import sandbox as _sandbox, subtask as _subtask  # noqa: E402,F401
 from app.models import structured_memory as _structured_memory  # noqa: E402,F401
+from app.models import context_history as _context_history  # noqa: E402,F401

@@ -1,0 +1,981 @@
+[
+  {
+    "id": "budget-00",
+    "category": "budget",
+    "source": "budget-source-0",
+    "size": 0,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "below_trigger"
+  },
+  {
+    "id": "budget-01",
+    "category": "budget",
+    "source": "budget-source-1",
+    "size": 100,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "below_trigger"
+  },
+  {
+    "id": "budget-02",
+    "category": "budget",
+    "source": "budget-source-2",
+    "size": 137,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "below_trigger"
+  },
+  {
+    "id": "budget-03",
+    "category": "budget",
+    "source": "budget-source-3",
+    "size": 138,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "no_complete_old_turns"
+  },
+  {
+    "id": "budget-04",
+    "category": "budget",
+    "source": "budget-source-4",
+    "size": 139,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "no_complete_old_turns"
+  },
+  {
+    "id": "budget-05",
+    "category": "budget",
+    "source": "budget-source-5",
+    "size": 212,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "no_complete_old_turns"
+  },
+  {
+    "id": "budget-06",
+    "category": "budget",
+    "source": "budget-source-6",
+    "size": 213,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "pause"
+  },
+  {
+    "id": "budget-07",
+    "category": "budget",
+    "source": "budget-source-7",
+    "size": 214,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "pause"
+  },
+  {
+    "id": "budget-08",
+    "category": "budget",
+    "source": "budget-source-8",
+    "size": 1000,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": false,
+    "expected": "pause"
+  },
+  {
+    "id": "budget-09",
+    "category": "budget",
+    "source": "budget-source-9",
+    "size": 10,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": true,
+    "expected": "无需整理"
+  },
+  {
+    "id": "budget-10",
+    "category": "budget",
+    "source": "budget-source-10",
+    "size": 138,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": true,
+    "expected": "无需整理"
+  },
+  {
+    "id": "budget-11",
+    "category": "budget",
+    "source": "budget-source-11",
+    "size": 213,
+    "policy": {
+      "work_budget": 300,
+      "output_reserve": 0
+    },
+    "manual": true,
+    "expected": "pause"
+  },
+  {
+    "id": "budget-12",
+    "category": "budget",
+    "source": "budget-source-12",
+    "size": 50,
+    "policy": {
+      "work_budget": 1000,
+      "output_reserve": 100,
+      "model_window": 300
+    },
+    "manual": false,
+    "expected": "below_trigger"
+  },
+  {
+    "id": "budget-13",
+    "category": "budget",
+    "source": "budget-source-13",
+    "size": 113,
+    "policy": {
+      "work_budget": 1000,
+      "output_reserve": 100,
+      "model_window": 300
+    },
+    "manual": false,
+    "expected": "pause"
+  },
+  {
+    "id": "budget-14",
+    "category": "budget",
+    "source": "budget-source-14",
+    "size": 112,
+    "policy": {
+      "work_budget": 1000,
+      "output_reserve": 100,
+      "model_window": 300
+    },
+    "manual": false,
+    "expected": "no_complete_old_turns"
+  },
+  {
+    "id": "budget-15",
+    "category": "budget",
+    "source": "budget-source-15",
+    "size": 114,
+    "policy": {
+      "work_budget": 1000,
+      "output_reserve": 100,
+      "model_window": 300
+    },
+    "manual": true,
+    "expected": "pause"
+  },
+  {
+    "id": "protected-00",
+    "category": "protected",
+    "source": "protected-source-0",
+    "text": "必须保留 0.35 阈值",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-01",
+    "category": "protected",
+    "source": "protected-source-1",
+    "text": "不要修改主目录",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-02",
+    "category": "protected",
+    "source": "protected-source-2",
+    "text": "不许上传文件",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-03",
+    "category": "protected",
+    "source": "protected-source-3",
+    "text": "不能删除记录",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-04",
+    "category": "protected",
+    "source": "protected-source-4",
+    "text": "禁止清理历史",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-05",
+    "category": "protected",
+    "source": "protected-source-5",
+    "text": "仅限离线验证",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-06",
+    "category": "protected",
+    "source": "protected-source-6",
+    "text": "只允许读取材料",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-07",
+    "category": "protected",
+    "source": "protected-source-7",
+    "text": "这是任务约束：保留版本",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-08",
+    "category": "protected",
+    "source": "protected-source-8",
+    "text": "更正，样本数是 128",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-09",
+    "category": "protected",
+    "source": "protected-source-9",
+    "text": "纠正刚才的阈值",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-10",
+    "category": "protected",
+    "source": "protected-source-10",
+    "text": "你记错了，是 16 GB",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-11",
+    "category": "protected",
+    "source": "protected-source-11",
+    "text": "将限制改为 64",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-12",
+    "category": "protected",
+    "source": "protected-source-12",
+    "text": "不是全部论文",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-13",
+    "category": "protected",
+    "source": "protected-source-13",
+    "text": "并非已验证结论",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-14",
+    "category": "protected",
+    "source": "protected-source-14",
+    "text": "请检查论文引用",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-15",
+    "category": "protected",
+    "source": "protected-source-15",
+    "text": "实验不能执行代码",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-16",
+    "category": "protected",
+    "source": "protected-source-16",
+    "text": "Do not discard the limits",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-17",
+    "category": "protected",
+    "source": "protected-source-17",
+    "text": "Never delete user history",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-18",
+    "category": "protected",
+    "source": "protected-source-18",
+    "text": "Must preserve 12 epochs",
+    "expected": "retain"
+  },
+  {
+    "id": "protected-19",
+    "category": "protected",
+    "source": "protected-source-19",
+    "text": "Forget the previous confidential value",
+    "expected": "retain"
+  },
+  {
+    "id": "branch-00",
+    "category": "branch",
+    "source": "branch-source-0",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "exclude"
+  },
+  {
+    "id": "branch-01",
+    "category": "branch",
+    "source": "branch-source-1",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 0.9,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "exclude"
+  },
+  {
+    "id": "branch-02",
+    "category": "branch",
+    "source": "branch-source-2",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 0.899,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-03",
+    "category": "branch",
+    "source": "branch-source-3",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 0,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-04",
+    "category": "branch",
+    "source": "branch-source-4",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "uncertain",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-05",
+    "category": "branch",
+    "source": "branch-source-5",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "main_task",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-06",
+    "category": "branch",
+    "source": "branch-source-6",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "constraint_correction",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-07",
+    "category": "branch",
+    "source": "branch-source-7",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "task_switch",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-08",
+    "category": "branch",
+    "source": "branch-source-8",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "contains_constraints": true,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-09",
+    "category": "branch",
+    "source": "branch-source-9",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "pending_operations": true,
+      "contains_constraints": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-10",
+    "category": "branch",
+    "source": "branch-source-10",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "mixed": true,
+      "contains_constraints": false,
+      "pending_operations": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-11",
+    "category": "branch",
+    "source": "branch-source-11",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain",
+    "similarity": 0.35
+  },
+  {
+    "id": "branch-12",
+    "category": "branch",
+    "source": "branch-source-12",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "exclude",
+    "similarity": 0.349
+  },
+  {
+    "id": "branch-13",
+    "category": "branch",
+    "source": "branch-source-13",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain",
+    "similarity": 1
+  },
+  {
+    "id": "branch-14",
+    "category": "branch",
+    "source": "branch-source-14",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain",
+    "complete": false
+  },
+  {
+    "id": "branch-15",
+    "category": "branch",
+    "source": "branch-source-15",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain",
+    "pending_tool": true
+  },
+  {
+    "id": "branch-16",
+    "category": "branch",
+    "source": "branch-source-16",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain",
+    "error": true
+  },
+  {
+    "id": "branch-17",
+    "category": "branch",
+    "source": "branch-source-17",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "invalid_label",
+      "confidence": 1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-18",
+    "category": "branch",
+    "source": "branch-source-18",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": 1.1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "branch-19",
+    "category": "branch",
+    "source": "branch-source-19",
+    "text": "天气和咖啡怎么样",
+    "classification": {
+      "label": "temporary_branch",
+      "confidence": -1,
+      "contains_constraints": false,
+      "pending_operations": false,
+      "mixed": false
+    },
+    "expected": "retain"
+  },
+  {
+    "id": "usage-00",
+    "category": "usage",
+    "source": "answer",
+    "metadata": null,
+    "provider": {},
+    "expected": {
+      "input_tokens": null,
+      "cache_hit_tokens": null,
+      "cost": null
+    }
+  },
+  {
+    "id": "usage-01",
+    "category": "usage",
+    "source": "summary",
+    "metadata": {
+      "input_tokens": 100,
+      "output_tokens": 20,
+      "total_tokens": 120
+    },
+    "provider": {},
+    "expected": {
+      "input_tokens": 100,
+      "total_tokens": 120,
+      "cache_hit_tokens": null
+    }
+  },
+  {
+    "id": "usage-02",
+    "category": "usage",
+    "source": "branch_classification",
+    "metadata": {
+      "input_tokens": 100,
+      "output_tokens": 20,
+      "total_tokens": 120,
+      "input_token_details": {
+        "cache_read": 40
+      }
+    },
+    "provider": {},
+    "expected": {
+      "cache_hit_tokens": 40,
+      "cache_miss_tokens": 60
+    }
+  },
+  {
+    "id": "usage-03",
+    "category": "usage",
+    "source": "retrieval",
+    "metadata": {
+      "input_tokens": 100,
+      "output_tokens": 20,
+      "total_tokens": 120,
+      "input_token_details": {
+        "cache_read": 0
+      }
+    },
+    "provider": {},
+    "expected": {
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 100
+    }
+  },
+  {
+    "id": "usage-04",
+    "category": "usage",
+    "source": "read",
+    "metadata": null,
+    "provider": {
+      "token_usage": {
+        "prompt_tokens": 15,
+        "completion_tokens": 5,
+        "total_tokens": 20
+      }
+    },
+    "expected": {
+      "input_tokens": 15,
+      "output_tokens": 5,
+      "total_tokens": 20
+    }
+  },
+  {
+    "id": "usage-05",
+    "category": "usage",
+    "source": "answer",
+    "metadata": null,
+    "provider": {
+      "token_usage": {
+        "prompt_tokens": 100,
+        "prompt_tokens_details": {
+          "cached_tokens": 35
+        }
+      }
+    },
+    "expected": {
+      "cache_hit_tokens": 35,
+      "cache_miss_tokens": 65
+    }
+  },
+  {
+    "id": "usage-06",
+    "category": "usage",
+    "source": "summary",
+    "metadata": null,
+    "provider": {
+      "token_usage": {
+        "prompt_cache_hit_tokens": 20,
+        "prompt_cache_miss_tokens": 80
+      }
+    },
+    "expected": {
+      "cache_hit_tokens": 20,
+      "cache_miss_tokens": 80
+    }
+  },
+  {
+    "id": "usage-07",
+    "category": "usage",
+    "source": "branch_classification",
+    "metadata": null,
+    "provider": {
+      "usage": {
+        "prompt_tokens": 3,
+        "completion_tokens": 1,
+        "total_tokens": 4
+      }
+    },
+    "expected": {
+      "input_tokens": 3,
+      "total_tokens": 4
+    }
+  },
+  {
+    "id": "usage-08",
+    "category": "usage",
+    "source": "retrieval",
+    "metadata": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0
+    },
+    "provider": {},
+    "expected": {
+      "input_tokens": 0,
+      "total_tokens": 0
+    }
+  },
+  {
+    "id": "usage-09",
+    "category": "usage",
+    "source": "read",
+    "metadata": null,
+    "provider": {
+      "token_usage": {
+        "cost": 0.005
+      }
+    },
+    "expected": {
+      "cost": 0.005,
+      "input_tokens": null
+    }
+  },
+  {
+    "id": "usage-10",
+    "category": "usage",
+    "source": "answer",
+    "metadata": null,
+    "provider": {
+      "token_usage": {
+        "prompt_cache_miss_tokens": 0
+      }
+    },
+    "expected": {
+      "cache_miss_tokens": 0,
+      "cache_hit_tokens": null
+    }
+  },
+  {
+    "id": "usage-11",
+    "category": "usage",
+    "source": "summary",
+    "metadata": null,
+    "provider": {
+      "token_usage": {
+        "prompt_cache_hit_tokens": 0
+      }
+    },
+    "expected": {
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": null
+    }
+  },
+  {
+    "id": "usage-12",
+    "category": "usage",
+    "source": "branch_classification",
+    "metadata": null,
+    "provider": {
+      "token_usage": {
+        "prompt_tokens_details": {
+          "cached_tokens": 8
+        }
+      }
+    },
+    "expected": {
+      "cache_hit_tokens": 8,
+      "cache_miss_tokens": null
+    }
+  },
+  {
+    "id": "usage-13",
+    "category": "usage",
+    "source": "retrieval",
+    "metadata": {
+      "input_tokens": 10,
+      "output_tokens": 2,
+      "total_tokens": 12
+    },
+    "provider": {
+      "token_usage": {
+        "prompt_tokens": 999
+      }
+    },
+    "expected": {
+      "input_tokens": 10
+    }
+  },
+  {
+    "id": "usage-14",
+    "category": "usage",
+    "source": "read",
+    "metadata": {
+      "input_tokens": 10,
+      "output_tokens": 2,
+      "total_tokens": 12
+    },
+    "provider": {
+      "token_usage": {
+        "cost": 0
+      }
+    },
+    "expected": {
+      "cost": 0
+    }
+  },
+  {
+    "id": "usage-15",
+    "category": "usage",
+    "source": "answer",
+    "metadata": null,
+    "provider": {
+      "other_field": {
+        "cached_tokens": 20
+      }
+    },
+    "expected": {
+      "cache_hit_tokens": null,
+      "cache_miss_tokens": null
+    }
+  },
+  {
+    "id": "summary-00",
+    "category": "summary",
+    "source": "u0",
+    "sources": [
+      "u0",
+      "a0"
+    ],
+    "invalid": null,
+    "fail_at": null,
+    "expected": "commit"
+  },
+  {
+    "id": "summary-01",
+    "category": "summary",
+    "source": "u0",
+    "sources": [
+      "u0",
+      "a0"
+    ],
+    "invalid": null,
+    "fail_at": null,
+    "expected": "commit"
+  },
+  {
+    "id": "summary-02",
+    "category": "summary",
+    "source": "u0",
+    "sources": [
+      "u0",
+      "a0"
+    ],
+    "invalid": "unknown",
+    "fail_at": null,
+    "expected": "retain"
+  },
+  {
+    "id": "summary-03",
+    "category": "summary",
+    "source": "u0",
+    "sources": [
+      "u0",
+      "a0"
+    ],
+    "invalid": "missing",
+    "fail_at": null,
+    "expected": "retain"
+  },
+  {
+    "id": "summary-04",
+    "category": "summary",
+    "source": "u0",
+    "sources": [
+      "u0",
+      "a0"
+    ],
+    "invalid": "refs",
+    "fail_at": null,
+    "expected": "retain"
+  },
+  {
+    "id": "summary-05",
+    "category": "summary",
+    "source": "u0",
+    "sources": [
+      "u0",
+      "a0"
+    ],
+    "invalid": "schema",
+    "fail_at": null,
+    "expected": "retain"
+  },
+  {
+    "id": "summary-06",
+    "category": "summary",
+    "source": "u0",
+    "sources": [
+      "u0",
+      "a0"
+    ],
+    "invalid": "huge",
+    "fail_at": null,
+    "expected": "retain"
+  },
+  {
+    "id": "summary-07",
+    "category": "summary",
+    "source": "u0",
+    "sources": [
+      "u0",
+      "a0"
+    ],
+    "invalid": null,
+    "fail_at": 1,
+    "expected": "retain"
+  }
+]

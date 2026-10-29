@@ -82,12 +82,26 @@ export type ThreadState = { thread_id: string; project_id: string | null; graph_
 
 export type RunKind = "sync" | "async";
 
+export type ContextReference = string | { reference?: string; ref?: string; title?: string; message_id?: string };
+export type ContextStatus = {
+  enabled: boolean;
+  events?: RunEvent[];
+  budget?: { input_tokens?: number; budget_tokens?: number; effective_budget?: number; estimated?: boolean; [key: string]: unknown };
+  last_result?: { status?: string; reason?: string; before_tokens?: number; after_tokens?: number; [key: string]: unknown };
+  coverage?: { complete?: boolean; indexed?: number; total?: number; projected?: number; eligible?: number; keyword?: number; semantic_pending?: number; stale?: number; status?: string; degraded?: boolean; [key: string]: unknown };
+  recoverable_error?: string | { message?: string; reason?: string } | null;
+  branches?: Array<{ id: string; title?: string; message_ids?: string[]; status?: string; references?: ContextReference[] }>;
+  summary?: { version?: number; references?: ContextReference[]; sources?: ContextReference[]; [key: string]: unknown };
+};
+export type ContextRead = { content: string; reference: string; next_cursor?: string | null; source_time?: string; sha256?: string; [key: string]: unknown };
+
 export type ApprovalDecision = {
   tool_call_id: string;
   action: "approve" | "reject";
 };
 
 export type ResumeRunPayload = { interrupt_id: string; checkpoint_id: string } & (
+  | { type: "context_recovery" }
   | { type: "workspace_authorization"; approved: boolean }
   | {
       type: "approval";

@@ -28,6 +28,7 @@ import InformationRequestForm from "@/components/InformationRequestForm";
 import WorkNotesPanel from "@/components/WorkNotesPanel";
 import ThreadList from "@/components/ThreadList";
 import SandboxPanel from "@/components/SandboxPanel";
+import ContextPanel from "@/components/ContextPanel";
 import type {
   ApprovalDecision,
   InterruptToolCall,
@@ -46,7 +47,7 @@ import type {
 } from "@/lib/types";
 
 type DecisionMap = Record<string, "approve" | "reject">;
-type InterruptKind = "approval" | "information_request" | "workspace_authorization";
+type InterruptKind = "approval" | "information_request" | "workspace_authorization" | "context_recovery";
 const workspaceOperationLabels: Record<string, string> = {
   read_project_inputs: "读取项目材料",
   execute_offline_commands: "执行离线分析命令",
@@ -67,6 +68,7 @@ function getInterruptKind(
   interrupt: RunInterrupt | undefined,
 ): InterruptKind | null {
   if (!interrupt) return null;
+  if (interrupt.type === "context_recovery") return "context_recovery";
   if (interrupt.type === "workspace_authorization") return "workspace_authorization";
   if (
     interrupt.type === "information_request" ||
@@ -586,6 +588,19 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     } finally { setBusy(false); }
   }
 
+  async function recoverContext() {
+    if (!run || busy) return;
+    const key = currentInterruptKey, id = threadId;
+    setBusy(true);
+    try {
+      const next = await api.resumeRun(run.id, { ...resumeBinding(), type: "context_recovery" });
+      if (threadIdRef.current !== id) return;
+      setRun(next); markInterruptSubmitted(key); setError(null);
+      if (id) await loadState(id);
+    } catch (cause) { if (threadIdRef.current === id) handleError(cause, "上下文整理恢复失败"); }
+    finally { setBusy(false); }
+  }
+
   async function cancel() {
     if (!run || stopping) return;
     const id = threadId;
@@ -742,6 +757,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
         {currentThread && <details className="relative"><summary className="cursor-pointer rounded border px-2 py-1">会话管理</summary><div className="absolute right-0 z-20 mt-2 w-36 rounded-lg border bg-white p-2 shadow-lg">{!readOnly && <button className="w-full rounded p-2 text-left hover:bg-slate-50" onClick={() => { const title = window.prompt("会话名称", currentThread.title); if (title?.trim()) void updateThread({ title: title.trim() }); }}>重命名</button>}<button className="w-full rounded p-2 text-left hover:bg-slate-50" disabled={!readOnly && (!!threadState?.active_run || !!threadState?.queue?.length)} onClick={() => void updateThread({ archived: !readOnly })}>{readOnly ? "恢复会话" : "归档会话"}</button>{readOnly && <button type="button" disabled={busy} onClick={() => void deleteThread()} className="w-full rounded p-2 text-left text-rose-700 hover:bg-rose-50 disabled:opacity-50">删除会话</button>}</div></details>}
         <button aria-expanded={rightOpen} onClick={() => { if (rightOpen && (notesDirty || draftDirty) && !window.confirm("工作笔记或项目指令尚未保存，是否收起面板？")) return; setRightOpen(!rightOpen); setLeftOpen(false); }} className="rounded border px-2 py-1">{rightOpen ? "收起资料" : "来源与材料"}</button>
       </div></header>
+      {threadId && <ContextPanel key={threadId} threadId={threadId} disabled={readOnly || busy} paused={run?.status === "waiting_for_input" || run?.status === "waiting_for_approval"} refreshKey={`${run?.id}:${run?.updated_at}:${threadState?.checkpoint_id}:${events.filter((event) => event.type.startsWith("context.")).length}`} onQueued={(queued) => { if (threadIdRef.current !== threadId) return; setRun((current) => current && !isRunTerminal(current) ? current : queued); void loadState(threadId); }} />}
       <div ref={messageScrollRef} onScroll={(event) => { const viewport = event.currentTarget; followMessages.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 80; }} className="research-history min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 md:px-8" aria-label="消息记录">
         {threadId && <div className="flex flex-wrap gap-3 text-xs text-slate-500"><button onClick={() => void loadMessages(threadId, true)}>加载最新历史</button><button onClick={() => void loadState(threadId)}>刷新会话状态</button>{nextCursor && <button onClick={() => void loadMore()}>加载更多历史（固定快照）</button>}{historyUpdated && <span>有新的历史，当前分页快照已保留。</span>}</div>}
         {visibleMessages.map((message) => <article key={message.id} className={`research-message mx-auto max-w-3xl p-4 text-sm ${["human", "user"].includes(message.role) ? "is-human ml-auto" : "bg-white"}`}>
@@ -751,7 +767,9 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
         {streamDrafts.map((draft) => <article key={`${draft.id}:${draft.generation}`} className="mx-auto max-w-3xl rounded-xl bg-slate-50 p-4 text-sm"><p className="mb-2 text-xs text-teal-700">{draft.aborted || ["failed", "cancelled"].includes(run?.status ?? "") ? "回答未完成" : isRunTerminal(run) ? "回答未通过最终校验" : "研究助手 · 正在生成"}</p><button type="button" className="mb-2 text-xs text-slate-500" onClick={() => void navigator.clipboard.writeText(draft.text).catch(() => setError("复制失败，请手动选择文字复制。"))}>复制</button><Markdown>{draft.text}</Markdown></article>)}
         {visibleMessages.length === 0 && streamDrafts.length === 0 && <div className="research-empty"><h2>从一个研究问题开始</h2><p>读懂论文、比较方法，或为下一次实验找到方向。对话与研究依据会保留在当前项目中。</p><div className="research-prompts" aria-label="研究问题建议">{["梳理这些论文的核心方法与研究局限", "比较相关方法，找出值得验证的改进方向", "根据项目材料，拟定一份实验方案"].map((prompt) => <button type="button" key={prompt} className="research-prompt" onClick={() => { setGoal(prompt); if (!threadId && !embedded) setLeftOpen(true); }}><span>{prompt}</span><ArrowUpRight size={16} className="shrink-0" /></button>)}</div><p className="text-xs">{threadId ? "选择一个问题，补充你的研究目标后发送。" : "先选择或创建论文项目，再新建研究会话。"}</p></div>}
         {threadState?.queue?.length ? <section aria-label="排队请求" className="mx-auto max-w-3xl rounded-lg border bg-slate-50 p-3"><h2 className="text-xs font-semibold">排队请求（尚未进入已执行历史）</h2>{threadState.queue.map((item) => <div key={item.id} className="mt-2 flex gap-3 text-sm"><span>#{item.queue_sequence} · {item.input.goal}</span><button className="ml-auto shrink-0 text-slate-500 underline" onClick={() => void api.cancelRun(item.id).then(async () => { if (threadId) await loadState(threadId); }).catch((cause) => handleError(cause, "取消排队失败"))}>取消排队</button></div>)}</section> : null}
-        {interruptKind === "workspace_authorization" ? (
+        {interruptKind === "context_recovery" ? (
+          <section aria-label="上下文整理暂停" className="mx-auto max-w-3xl rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm"><h2 className="font-medium text-amber-900">上下文需要整理</h2><p className="mt-2 leading-6 text-amber-900">{interrupt?.reason || "当前输入暂时无法在预算内可靠组织，请重试上下文整理以继续当前任务。"}</p><button type="button" disabled={busy} onClick={() => void recoverContext()} className="mt-3 rounded border border-amber-300 bg-white px-3 py-2 disabled:opacity-50">重试上下文整理</button></section>
+        ) : interruptKind === "workspace_authorization" ? (
           <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
             <h2 className="text-sm font-semibold text-amber-950">确认本次工作区任务</h2>
             <p className="mt-2 text-sm">{({ compile: "编译", writing: "修改", analysis: "分析" } as Record<string, string>)[interrupt?.task_type ?? ""] ?? "处理"} {interrupt?.target_path ?? String(interrupt?.arguments?.target_path ?? "本项目文件")}</p>

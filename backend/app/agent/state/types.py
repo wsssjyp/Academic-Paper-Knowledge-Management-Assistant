@@ -108,6 +108,9 @@ class TodoItem(TypedDict, total=False):
 
 class AgentState(TypedDict, total=False):
     messages: Annotated[list[AnyMessage], add_messages]
+    context_state: dict[str, Any]
+    context_input: list[AnyMessage]
+    context_memory_update: dict[str, Any]
     thread_data: ThreadData
     todo: list[TodoItem]
     memory: MemoryState

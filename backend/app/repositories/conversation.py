@@ -129,6 +129,10 @@ class ConversationRepository:
         # and deleting project compilation receipts, PDFs or workspace records.
         now = utcnow()
         thread.metadata_json = {**thread.metadata_json, "deleted_at": now.isoformat()}
+        from app.config import settings
+        if settings.context_management_enabled:
+            from app.agent.context.history import queue_thread_deletion
+            await queue_thread_deletion(session, user_id, thread_id)
         thread.updated_at = now
         await session.flush()
 
@@ -243,7 +247,11 @@ class ConversationRepository:
             if result.scalar_one_or_none() is not None:
                 raise ValueError("Only an empty conversation can first bind a project")
             thread.project_id = project_id
-        if project_id:
+        if kind == "context" and thread.active_run_id:
+            active = await session.get(Run, thread.active_run_id)
+            if active and active.status == "waiting_for_input" and (active.state_json or {}).get("interrupt", {}).get("type") == "context_recovery":
+                raise ValueError("Resume context recovery on the active Run instead of queueing a compaction")
+        if project_id and kind != "context":
             from app.workspaces.drafts import draft_service
             revision = request_input.get("draft_revision")
             if revision is None:
@@ -276,7 +284,7 @@ class ConversationRepository:
             if found != materials:
                 raise ValueError("Selected project material not found")
         sequence = thread.next_run_sequence
-        if sequence == 1 and not (thread.metadata_json or {}).get("title_manually_set"):
+        if kind != "context" and sequence == 1 and not (thread.metadata_json or {}).get("title_manually_set"):
             thread.title = (goal.splitlines()[0].strip() or "研究对话")[:30]
         thread.next_run_sequence = sequence + 1
         thread.updated_at = utcnow()
@@ -292,11 +300,11 @@ class ConversationRepository:
             state_json={},
             queue_sequence=sequence,
             idempotency_key=idempotency_key,
-            user_message_id=new_id(),
+            user_message_id=None if kind == "context" else new_id(),
         )
         session.add(run)
         await initialize_run(session, thread, run)
-        if project_id and not parent_run_id:
+        if project_id and not parent_run_id and kind != "context":
             from app.agent.memory.pipeline import register_source_event
             await register_source_event(session, user_id=user_id, project_id=project_id,
                 source_event_id=f"run:{run.id}:user", source_data={
