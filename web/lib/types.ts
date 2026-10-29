@@ -179,6 +179,30 @@ export type ChapterProgress = { id: string; title: string; path: string; line: n
 export type ChapterProgressEdit = Pick<ChapterProgress, "status" | "thinking" | "completed" | "remaining" | "next_action"> & { base_revision: number; draft_revision: number | null };
 export type WorkNote = { chapters?: ChapterProgress[]; draft_reference?: { main_file?: string; draft_revision?: number | null; warnings?: string[] }; current_draft_revision?: number | null; chapters_stale?: boolean; path: string; project_id: string | null; revision: number; content: string; content_hash: string; sources: Record<string, unknown>; sync_status: string; update_jobs: WorkNoteJob[]; updated_at?: string };
 export type WorkNoteRevision = { revision: number; content: string; content_hash: string; author: string; sources: Record<string, unknown>; status: string; created_at: string };
+export type MemoryEntryStatus = "pending" | "active" | "superseded" | "expired" | "archived" | "forgotten" | "rejected";
+export type MemoryEntryKind = "fact" | "preference" | "decision" | "todo" | "suggestion" | "legacy_candidate";
+export type MemoryEntry = {
+  id: string; project_id: string | null; scope: "project" | "global"; kind: MemoryEntryKind;
+  content: string; fact_key: string; revision: number; status: MemoryEntryStatus; pinned: boolean;
+  source_time?: string | null; valid_from?: string | null; valid_until?: string | null;
+  supersedes_id?: string | null; superseded_by_id?: string | null; evidence_ids?: string[];
+  metadata?: { correction_quote?: string; target_revision?: number; conflict?: string; [key: string]: unknown };
+};
+export type MemoryEntryPage = { items: MemoryEntry[]; next_cursor: string | null };
+export type MemoryEvidence = { id: string; kind: string; source_id: string; content_hash: string; excerpt: string; locator?: Record<string, unknown> | string | null; source_time?: string | null };
+export type MemorySources = { items: MemoryEvidence[]; revisions: Array<{ revision: number; snapshot: MemoryEntry; created_at: string }> };
+export type MemoryEntryEdit = {
+  project_id?: string; content: string; kind: MemoryEntryKind; fact_key: string; scope?: "project" | "global";
+  global_explicit?: boolean; source: { kind: "manual"; excerpt: string }; base_revision: number;
+  idempotency_key: string; valid_until?: string | null;
+};
+export type MemoryEntryAction = "confirm" | "reject" | "pin" | "unpin" | "archive" | "forget" | "restore";
+export type MemoryMode = "off" | "shadow" | "on";
+export type MemorySyncStatus = {
+  mode: MemoryMode; extraction: { pending: number; failed: number }; index: { pending: number; failed: number };
+  degraded: boolean; watermark: string | number | Record<string, unknown> | null; constraints_overflow?: boolean; coverage_incomplete?: boolean;
+  source_jobs?: Array<{ id: string; status: string; attempts: number; error?: string | null; source_event_id: string; updated_at?: string | null }>;
+};
 export type WorkspaceProject = { id: string; name: string; template_version: string; current_version_id: string | null; created_at: string };
 export type WorkspaceFile = { path: string; content: string; version_id: string | null };
 export type WorkspaceMaterial = { id: string; filename: string; media_type?: string; sha256?: string; size_bytes: number; created_at: string };
@@ -231,7 +255,11 @@ export type ProfileResponse = {
   thread_profile: Record<string, unknown>;
   summary: Record<string, unknown>;
   suggestions: ProfileSuggestion[];
+  memory_meta?: Partial<Record<"global" | "thread", { entry_id: string | null; revision: number; mode: MemoryMode }>>;
 };
+
+export type ProfileMutation = { base_revision?: number; base_entry_id?: string | null; idempotency_key?: string };
+export type ProfileSaveResult = { status: string; memory_entry?: MemoryEntry; revision?: number; entry_id?: string | null };
 
 export type ProfileSuggestion = {
   id: string;

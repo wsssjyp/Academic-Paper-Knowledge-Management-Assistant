@@ -25,6 +25,14 @@ import type {
   WorkspaceProjectSkill,
   WorkNote,
   WorkNoteRevision,
+  MemoryEntry,
+  MemoryEntryPage,
+  MemoryEntryEdit,
+  MemoryEntryAction,
+  MemorySources,
+  MemorySyncStatus,
+  ProfileMutation,
+  ProfileSaveResult,
 } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v2";
@@ -190,6 +198,18 @@ export const api = {
   saveWorkNote: (projectId: string, baseRevision: number, content: string) => request<WorkNote>("/memory/achievement", { method: "PUT", body: JSON.stringify({ project_id: projectId, base_revision: baseRevision, content }) }),
   listWorkNoteRevisions: (projectId: string) => request<WorkNoteRevision[]>(`/memory/achievement/revisions?project_id=${encodeURIComponent(projectId)}`),
   retryWorkNoteJob: (id: string) => request<{ id: string; status: string }>(`/memory/update-jobs/${encodeURIComponent(id)}/retry`, { method: "POST" }),
+  listMemoryEntries: (projectId: string, options: { status?: string; kind?: string; cursor?: string } = {}) => {
+    const query = new URLSearchParams({ project_id: projectId, include_global: "true", limit: "50" });
+    for (const [key, value] of Object.entries(options)) if (value) query.set(key, value);
+    return request<MemoryEntryPage>(`/memory/entries?${query}`);
+  },
+  getMemoryEntry: (id: string) => request<MemoryEntry>(`/memory/entries/${encodeURIComponent(id)}`),
+  createMemoryEntry: (payload: MemoryEntryEdit) => request<MemoryEntry>("/memory/entries", { method: "POST", body: JSON.stringify(payload) }),
+  editMemoryEntry: (id: string, payload: MemoryEntryEdit) => request<MemoryEntry>(`/memory/entries/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(payload) }),
+  memoryEntrySources: (id: string) => request<MemorySources>(`/memory/entries/${encodeURIComponent(id)}/sources`),
+  memoryEntryAction: (id: string, action: MemoryEntryAction, baseRevision: number, key: string) => request<MemoryEntry>(`/memory/entries/${encodeURIComponent(id)}/${action}`, { method: "POST", body: JSON.stringify({ base_revision: baseRevision, idempotency_key: key }) }),
+  memorySyncStatus: (projectId: string) => request<MemorySyncStatus>(`/memory/projects/${encodeURIComponent(projectId)}/status`),
+  retryMemorySourceJob: (id: string, revision: number, idempotencyKey: string) => request<{ id: string; status: string }>(`/memory/source-jobs/${encodeURIComponent(id)}/retry`, { method: "POST", body: JSON.stringify({ base_revision: revision, idempotency_key: idempotencyKey }) }),
   createWorkspace: (name: string) => request<WorkspaceProject>("/workspaces", { method: "POST", body: JSON.stringify({ name }) }),
   prepareWorkspace: (id: string) => request<Record<string, unknown>>(`/workspaces/${encodeURIComponent(id)}/prepare`, { method: "POST" }),
   reconcileWorkspace: (id: string) => request<Record<string, unknown>>(`/workspaces/${encodeURIComponent(id)}/reconcile`, { method: "POST" }),
@@ -253,13 +273,15 @@ export const api = {
     profile: Record<string, unknown>,
     scope: "global" | "thread",
     threadId?: string,
+    mutation?: ProfileMutation,
   ) =>
-    request<{ status: string }>("/profile", {
+    request<ProfileSaveResult>("/profile", {
       method: "PUT",
       body: JSON.stringify({
         profile,
         scope,
         thread_id: threadId ?? null,
+        ...mutation,
       }),
     }),
   listProfileSuggestions: (threadId?: string) =>
@@ -271,23 +293,25 @@ export const api = {
   applyProfileSuggestion: (
     suggestionId: string,
     threadId?: string,
+    mutation?: ProfileMutation,
   ) =>
-    request<{ status: string }>(
+    request<ProfileSaveResult>(
       `/profile/suggestions/${encodeURIComponent(suggestionId)}/apply`,
       {
         method: "POST",
-        body: JSON.stringify({ thread_id: threadId ?? "" }),
+        body: JSON.stringify({ thread_id: threadId ?? "", ...mutation }),
       },
     ),
   ignoreProfileSuggestion: (
     suggestionId: string,
     threadId?: string,
+    mutation?: ProfileMutation,
   ) =>
-    request<{ status: string }>(
+    request<ProfileSaveResult>(
       `/profile/suggestions/${encodeURIComponent(suggestionId)}/ignore`,
       {
         method: "POST",
-        body: JSON.stringify({ thread_id: threadId ?? "" }),
+        body: JSON.stringify({ thread_id: threadId ?? "", ...mutation }),
       },
     ),
   getModelProfiles: () =>
