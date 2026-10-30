@@ -7,11 +7,15 @@ import logging
 from pathlib import Path
 from uuid import uuid4
 
+from sqlalchemy import select
+from app.models.orm import Upload, Paper
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.models.paper import ParsedPaper
-from app.services.parser import parse_pdf
+from app.services.mineru import inspect_pdf, parse_document
+from app.services.semantic_chunking import enrich_paper
 from app.services.tag_extractor import extract_tags
 from app.db import session_scope
 from app.repositories.paper import PaperRepository, paper_repository
@@ -55,10 +59,8 @@ class IngestionService:
         await asyncio.to_thread(temp_path.write_bytes, content)
         try:
             paper = await asyncio.to_thread(
-                parse_pdf,
+                inspect_pdf,
                 temp_path,
-                max_chars=settings.chunk_max_chars,
-                overlap=settings.chunk_overlap,
             )
         except Exception:
             temp_path.unlink(missing_ok=True)
@@ -83,41 +85,62 @@ class IngestionService:
             file_path=str(final_path),
             upload_id=upload_id,
         )
+        await self._papers.update_upload(session, upload_id, paper_id=paper.paper_id)
         return paper, upload_id, str(final_path)
 
+    async def recover_pending(self) -> int:
+        """Redeliver interrupted uploads; the manifest resumes known remote tasks."""
+        async with session_scope() as session:
+            rows = (await session.execute(
+                select(Upload.paper_id, Upload.id, Upload.file_path)
+                .join(Paper, Paper.paper_id == Upload.paper_id)
+                .where(Upload.status.in_(["queued", "processing"]), Paper.status != "ready")
+            )).all()
+        for paper_id, upload_id, path in rows:
+            await self.enqueue(paper_id, upload_id, path)
+        return len(rows)
+
     async def process(self, paper_id: str, upload_id: str, file_path: str) -> None:
+        """Serialize deliveries of the same source without a database transaction."""
+        from app.services.ingestion_claim import paper_claim
+        async with paper_claim(paper_id):
+            await self._process(paper_id, upload_id, file_path)
+
+    async def _process(self, paper_id: str, upload_id: str, file_path: str) -> None:
         """Extract tags, write graph relations, and index vectors."""
         path = Path(file_path)
         try:
             async with session_scope() as session:
-                await self._papers.update_upload(
-                    session,
-                    upload_id,
-                    status="processing",
-                )
-                parsed = await asyncio.to_thread(
-                    parse_pdf,
-                    path,
-                    max_chars=settings.chunk_max_chars,
-                    overlap=settings.chunk_overlap,
-                )
-                tags = await asyncio.to_thread(extract_tags, parsed)
-                parsed.tags = tags
-                paper = await self._papers.save_tags(
-                    session,
-                    paper_id,
-                    tags,
-                    status="indexing",
-                )
-                await self._papers.replace_relations(session, paper, tags)
+                # A deleted source or an already completed delivery must never
+                # recreate a paper from a stale Redis message.
+                existing = await self._papers.get(session, paper_id)
+                if existing is None or existing.status == "ready":
+                    return
+                await self._papers.update_upload(session, upload_id, status="processing")
+            parsed = await parse_document(path)
+            if parsed.paper_id != paper_id:
+                raise ValueError("original PDF identity changed after upload")
+            parsed = await enrich_paper(parsed)
+            if not parsed.chunks:
+                raise ValueError("MinerU returned no indexable paper content")
+            parsed.tags = await asyncio.to_thread(extract_tags, parsed)
+            async with session_scope() as session:
+                existing = await self._papers.get(session, paper_id)
+                if existing is None:
+                    return
+                paper = await self._papers.upsert_paper(session, parsed, status="indexing")
+                await self._papers.replace_relations(session, paper, parsed.tags)
                 await self._papers.replace_chunks(session, parsed)
+            async with session_scope() as session:
                 await self._vectors.index_paper(session, parsed)
+            async with session_scope() as session:
+                paper = await self._papers.get(session, paper_id)
+                if paper is None:
+                    return
                 paper.status = "ready"
+                paper.error = None
                 await self._papers.update_upload(
-                    session,
-                    upload_id,
-                    paper_id=paper_id,
-                    status="ready",
+                    session, upload_id, paper_id=paper_id, status="ready", error="",
                 )
         except Exception as exc:
             logger.exception("ingestion failed paper_id=%s", paper_id)

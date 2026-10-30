@@ -423,13 +423,7 @@ def extract_tags(paper: ParsedPaper) -> TagSet:
     raw_keywords = _extract_raw_keywords(paper.full_text)
 
     if not paper.chunks and paper.full_text:
-        from app.services.parser import chunk_text
-
-        paper.chunks = chunk_text(
-            paper.full_text,
-            max_chars=CHUNK_MAX_CHARS,
-            overlap=CHUNK_OVERLAP,
-        )
+        raise ValueError("paper requires structured chunks before tag extraction")
 
     if not paper.chunks and not any(
         (paper.title, paper.abstract, raw_keywords)

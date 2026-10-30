@@ -58,7 +58,14 @@ def paper_to_dict(paper: Paper) -> dict[str, Any]:
 
 def chunk_to_dict(chunk: PaperChunk) -> dict[str, Any]:
     """Serialize a chunk into the evidence representation."""
+    metadata = chunk.metadata_json or {}
+    evidence_text = chunk.content
+    if metadata.get("parsing_revision"):
+        from app.services.semantic_chunking import serialize_evidence
+        evidence_text = serialize_evidence(chunk.content, metadata)
     return {
+        **metadata,
+        "evidence_text": evidence_text,
         "chunk_id": chunk.chunk_id,
         "paper_id": chunk.paper_id,
         "chunk_index": chunk.chunk_index,
@@ -256,7 +263,7 @@ class PaperRepository:
                 else {}
             )
             chunk = PaperChunk(
-                chunk_id=f"{paper.paper_id}:c{index:04d}",
+                chunk_id=metadata.get("chunk_id") or f"{paper.paper_id}:c{index:04d}",
                 paper_id=paper.paper_id,
                 chunk_index=index,
                 content=content,

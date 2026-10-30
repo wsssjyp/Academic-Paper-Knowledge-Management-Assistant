@@ -94,6 +94,20 @@ class Settings(BaseSettings):
     checkpoint_cache_ttl_seconds: int = Field(default=300, ge=1)
     checkpoint_cache_timeout_seconds: float = Field(default=0.1, gt=0, allow_inf_nan=False)
     checkpoint_cache_max_entry_bytes: int = Field(default=4 * 1024 * 1024, ge=1)
+    # Paper-library parsing; project materials retain their existing parser.
+    pdf_preprocess_strategy: Literal["compress_then_split", "split_only"] = "compress_then_split"
+    ghostscript_executable: str = "gs"
+    ghostscript_timeout: float = Field(default=120, gt=0, allow_inf_nan=False)
+    mineru_base_url: str = "https://mineru.net"
+    mineru_max_bytes: int = Field(default=10_000_000, ge=1, le=10_000_000)
+    mineru_max_pages: int = Field(default=20, ge=1, le=20)
+    mineru_poll_interval: float = Field(default=3, gt=0, le=60, allow_inf_nan=False)
+    mineru_batch_timeout: float = Field(default=900, gt=0, allow_inf_nan=False)
+    mineru_language: str = "ch"
+    mineru_concurrency: int = Field(default=1, ge=1)
+    semantic_chunk_target_chars: int = Field(default=3000, ge=1, le=6000)
+    semantic_chunk_max_chars: int = Field(default=6000, ge=1, le=6000)
+    index_max_chars: int = Field(default=8000, ge=1000, le=8000)
     chunk_max_chars: int = 8000
     chunk_overlap: int = 500
     embedding_batch_size: int = 32
@@ -150,6 +164,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_service_protection(self):
+        if self.semantic_chunk_target_chars > self.semantic_chunk_max_chars:
+            raise ValueError("semantic chunk target cannot exceed hard limit")
+        if self.semantic_chunk_max_chars + 1000 > self.index_max_chars:
+            raise ValueError("index limit must reserve at least 1000 characters for metadata and context")
         if self.service_protection_enabled:
             required = {"mcp:global", "mcp:user", "mcp:client", "mcp:recovery", "embedding",
                 "external:arxiv", "external:openalex", "external:semantic_scholar"}

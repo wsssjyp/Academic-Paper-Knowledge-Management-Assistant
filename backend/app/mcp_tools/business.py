@@ -5,7 +5,7 @@ from app.mcp_tools.arguments import (
 )
 from app.agent.tools.capabilities import ToolContext
 from app.db import session_scope
-from app.repositories.paper import paper_repository, paper_to_dict
+from app.repositories.paper import paper_repository, paper_to_dict, chunk_to_dict
 from app.services.paper_search import external_search_service
 from app.services.vector_store import vector_store
 
@@ -31,8 +31,9 @@ def _chunk_evidence(chunk: dict[str, Any]) -> dict[str, Any]:
         "paper_id": chunk["paper_id"],
         "chunk_id": chunk["chunk_id"],
         "title": chunk.get("title", ""),
-        "snippet": chunk.get("content", "")[:4000],
+        "snippet": chunk.get("evidence_text") or chunk.get("content", ""),
         "metadata": {
+            **(chunk.get("metadata") or {}),
             "page_start": chunk.get("page_start"),
             "page_end": chunk.get("page_end"),
             "section": chunk.get("section", ""),
@@ -104,15 +105,7 @@ async def _read_chunk(args: ChunkIdArgs, context: ToolContext) -> dict[str, Any]
         chunk = await paper_repository.get_chunk(session, args.chunk_id)
         if chunk is None:
             raise ValueError(f"chunk not found: {args.chunk_id}")
-        item = {
-            "chunk_id": chunk.chunk_id,
-            "paper_id": chunk.paper_id,
-            "chunk_index": chunk.chunk_index,
-            "content": chunk.content,
-            "page_start": chunk.page_start,
-            "page_end": chunk.page_end,
-            "section": chunk.section,
-        }
+        item = chunk_to_dict(chunk)
     return {"chunk": item, "evidence": [_chunk_evidence(item)]}
 
 
@@ -126,18 +119,7 @@ async def _get_chunk_context(
             args.chunk_id,
             radius=args.radius,
         )
-    items = [
-        {
-            "chunk_id": chunk.chunk_id,
-            "paper_id": chunk.paper_id,
-            "chunk_index": chunk.chunk_index,
-            "content": chunk.content,
-            "page_start": chunk.page_start,
-            "page_end": chunk.page_end,
-            "section": chunk.section,
-        }
-        for chunk in chunks
-    ]
+    items = [chunk_to_dict(chunk) for chunk in chunks]
     return {
         "chunks": items,
         "evidence": [_chunk_evidence(item) for item in items],
@@ -155,8 +137,8 @@ async def _paper_search(
         for result in results:
             paper = await paper_repository.get(session, result["paper_id"])
             item = paper_to_dict(paper) if paper else result
-            papers.append(item)
-            evidence.append(_paper_evidence(item))
+            papers.append({**item, "matched_chunk": result})
+            evidence.append(_chunk_evidence(result))
     return {"results": papers, "evidence": evidence}
 
 
@@ -167,18 +149,8 @@ async def _paper_read(args: PaperIdArgs, context: ToolContext) -> dict[str, Any]
             raise ValueError(f"paper not found: {args.paper_id}")
         item = paper_to_dict(paper)
         chunk_items = [
-            {
-                "chunk_id": chunk.chunk_id,
-                "paper_id": chunk.paper_id,
-                "title": item["title"],
-                "content": chunk.content,
-                "page_start": chunk.page_start,
-                "page_end": chunk.page_end,
-                "section": chunk.section,
-            }
-            for chunk in (
-                await paper_repository.list_chunks(session, args.paper_id)
-            )[:20]
+            {**chunk_to_dict(chunk), "title": item["title"]}
+            for chunk in (await paper_repository.list_chunks(session, args.paper_id))[:20]
         ]
     return {
         "paper": item,

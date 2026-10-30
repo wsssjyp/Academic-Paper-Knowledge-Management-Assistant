@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import re
+from fastapi.responses import FileResponse
+from app.config import settings
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -118,3 +122,24 @@ async def get_paper_graph(
         depth=depth,
     )
 
+
+
+@router.get("/{paper_id}/assets/{asset_id}")
+async def get_paper_asset(
+    paper_id: str,
+    asset_id: str,
+    session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(get_current_user),
+) -> FileResponse:
+    """Serve persisted raster assets under the shared library login policy."""
+    if not re.fullmatch(r"[a-f0-9]{64}", paper_id):
+        raise HTTPException(status_code=404, detail="Paper asset not found")
+    if not re.fullmatch(r"[a-f0-9]{64}\.(?:png|jpg|jpeg|webp|gif)", asset_id):
+        raise HTTPException(status_code=404, detail="Paper asset not found")
+    if await paper_repository.get(session, paper_id) is None:
+        raise HTTPException(status_code=404, detail="Paper not found")
+    root = (settings.upload_path / "parsed" / paper_id / "assets").resolve()
+    path = (root / asset_id).resolve()
+    if path.parent != root or not path.is_file():
+        raise HTTPException(status_code=404, detail="Paper asset not found")
+    return FileResponse(path, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600"})

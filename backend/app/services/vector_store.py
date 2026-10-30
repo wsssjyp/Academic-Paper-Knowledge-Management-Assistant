@@ -71,6 +71,7 @@ class VectorStore:
         )
 
     async def init_collection(self, session: AsyncSession) -> None:
+        await session.commit()
         if not self._client.collection_exists(self._collection):
             dimension = settings.embedding_dim
             if dimension is None:
@@ -82,6 +83,7 @@ class VectorStore:
         chunks = self._chunk_records(paper)
         if not chunks:
             return
+        await session.commit()
         dense_vectors = await self._embed_texts(
             [chunk["text"] for chunk in chunks]
         )
@@ -94,6 +96,7 @@ class VectorStore:
             {chunk["chunk_id"]: chunk["text"] for chunk in chunks},
         )
         bm25 = await postgres_bm25_repository.load(session)
+        await session.commit()
         self._client.upsert(
             collection_name=self._collection,
             points=[
@@ -112,6 +115,7 @@ class VectorStore:
         await self._refresh_all_sparse_vectors(session)
 
     async def delete_paper(self, session: AsyncSession, paper_id: str) -> None:
+        await session.commit()
         if self._client.collection_exists(self._collection):
             points = self._scroll_points(
                 qdrant_models.Filter(
@@ -216,6 +220,7 @@ class VectorStore:
     ) -> list[dict]:
         bm25 = await postgres_bm25_repository.load(session)
         indices, values = bm25.query_sparse_vector(query)
+        await session.commit()
         if not indices:
             return []
         try:
@@ -236,6 +241,7 @@ class VectorStore:
         return [self._to_result(point) for point in result.points]
 
     async def _sync_bm25(self, session: AsyncSession) -> None:
+        await session.commit()
         points = self._scroll_points()
         document_ids = [self._point_document_id(point) for point in points]
         bm25 = await postgres_bm25_repository.load(session)
@@ -251,10 +257,12 @@ class VectorStore:
         await self._refresh_all_sparse_vectors(session)
 
     async def _refresh_all_sparse_vectors(self, session: AsyncSession) -> None:
+        await session.commit()
         points = self._scroll_points()
         if not points:
             return
         bm25 = await postgres_bm25_repository.load(session)
+        await session.commit()
         updates: list[qdrant_models.PointVectors] = []
         for point in points:
             indices, values = bm25.document_sparse_vector(self._point_text(point))
@@ -343,19 +351,7 @@ class VectorStore:
                 )
         ordered = sorted(scores.items(), key=lambda item: (-item[1], item[0]))
         return [
-            {
-                "paper_id": details[document_id].get("paper_id", ""),
-                "chunk_id": details[document_id].get("chunk_id", ""),
-                "title": details[document_id].get("title", ""),
-                "abstract": details[document_id].get("abstract", ""),
-                "content": details[document_id].get("content", ""),
-                "page_start": details[document_id].get("page_start"),
-                "page_end": details[document_id].get("page_end"),
-                "section": details[document_id].get("section", ""),
-                "tags": details[document_id].get("tags") or _empty_tags(),
-                "rank": rank,
-                "score": score,
-            }
+            {**details[document_id], "rank": rank, "score": score}
             for rank, (document_id, score) in enumerate(ordered[:k], start=1)
         ]
 
@@ -363,6 +359,8 @@ class VectorStore:
     def _to_result(point) -> dict:
         payload = point.payload or {}
         return {
+            **(payload.get("metadata") or {}),
+            **payload,
             "paper_id": str(payload.get("paper_id") or point.id),
             "chunk_id": str(payload.get("chunk_id") or ""),
             "title": str(payload.get("title", "")),
@@ -377,6 +375,8 @@ class VectorStore:
     @staticmethod
     def _chunk_payload(paper: ParsedPaper, chunk: dict) -> dict:
         return {
+            **chunk.get("metadata", {}),
+            "metadata": chunk.get("metadata", {}),
             "paper_id": paper.paper_id,
             "chunk_id": chunk["chunk_id"],
             "chunk_index": chunk["chunk_index"],
@@ -385,7 +385,8 @@ class VectorStore:
             "authors": paper.authors,
             "year": paper.year,
             "arxiv_id": paper.arxiv_id,
-            "content": chunk["text"],
+            "content": chunk["content"],
+            "evidence_text": chunk["text"],
             "text": chunk["text"],
             "page_start": chunk.get("page_start"),
             "page_end": chunk.get("page_end"),
@@ -416,11 +417,21 @@ class VectorStore:
                 if index < len(paper.chunk_metadata)
                 else {}
             )
+            chunk_id = metadata.get("chunk_id") or f"{paper.paper_id}:c{index:04d}"
+            text = content
+            if metadata.get("parsing_revision"):
+                from app.services.semantic_chunking import serialize_evidence
+                text = serialize_evidence(content, metadata)
+            if len(text) > getattr(settings, "index_max_chars", 8000):
+                raise ValueError(f"index text exceeds limit: {chunk_id}")
             records.append(
                 {
-                    "chunk_id": f"{paper.paper_id}:c{index:04d}",
+                    **metadata,
+                    "metadata": dict(metadata),
+                    "chunk_id": chunk_id,
                     "chunk_index": index,
-                    "text": content,
+                    "content": content,
+                    "text": text,
                     "page_start": metadata.get("page_start"),
                     "page_end": metadata.get("page_end"),
                     "section": metadata.get("section") or "",

@@ -37,6 +37,10 @@ class WorkerSupervisor:
                     )
         except Exception:
             logger.exception("failed to reconcile stale runs during startup")
+        try:
+            await ingestion_service.recover_pending()
+        except Exception:
+            logger.exception("failed to redeliver interrupted paper uploads")
         self.stop_event = asyncio.Event()
         self.tasks = [
             asyncio.create_task(
