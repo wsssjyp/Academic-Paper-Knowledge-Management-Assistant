@@ -68,7 +68,7 @@ class DatabaseEventSink:
                 )
         except Exception:
             logger.exception("failed to persist run event")
-            if event_type.startswith(("answer.", "tool.")):
+            if event_type.startswith(("answer.", "tool.", "intent.")):
                 raise
         if self.downstream is not None:
             await self.downstream.emit(event_type, payload)
@@ -90,6 +90,7 @@ class RunManager:
                 checkpointer=self.runtime.checkpointer, store=self.runtime.store,
                 middleware=self.runtime.middleware, allowed_tools=self.runtime.allowed_tools,
                 graph_kind=self.runtime.graph_kind, specialist_policy=getattr(self.runtime, "specialist_policy", False))
+            self._runtimes[run_id].intent_model = self.runtime.intent_model
             self._runtimes[run_id].subtask_scheduler = getattr(self.runtime, "subtask_scheduler", None)
         return self._runtimes[run_id]
 
@@ -196,6 +197,7 @@ class RunManager:
                 message_id=run.user_message_id,
                 context_manual=run.kind == "context",
                 research_options=run.input_json.get("research_options"),
+                intent_router=run.input_json.get("intent_router"),
                 **({key: run.input_json.get(key) for key in ("project_id", "task_type", "target_path", "target_range", "attachment_ids")} if run.input_json.get("project_id") else {}),
             ))
             if result.get("_workspace_cancelled"):
@@ -297,7 +299,16 @@ class RunManager:
                         return
         watcher = asyncio.create_task(watch_cancel(), name=f"cancel-watch-{run_id}")
         try:
-            return await task
+            result = await task
+            if result.get("intent_state") and result.get("control", {}).get("intent_router_mode") == "on":
+                # The graph has committed first. SQL is a convenient mirror;
+                # Checkpoint remains the authority for resume and recovery.
+                async with session_scope() as session:
+                    current = await conversation_repository.get_run_for_update(session, run_id)
+                    if current is not None:
+                        await conversation_repository.update_run(session, run_id,
+                            state={**(current.state_json or {}), "intent_state": result["intent_state"]})
+            return result
         except asyncio.CancelledError:
             async with session_scope() as session:
                 current = await conversation_repository.get_run_for_update(session, run_id)
@@ -478,13 +489,16 @@ class RunManager:
             from app.repositories.tool_operations import decide_approvals
             await decide_approvals(run_id, decisions, user_id, observer=self._observe_checkpoint,
                 expected_checkpoint_id=resume.get("checkpoint_id"), expected_interrupt_id=resume.get("interrupt_id"))
-        elif interrupt_value.get("type") == "context_recovery":
-            from app.agent.state.definitions import require_context_recovery
-            require_context_recovery(resume)
+        elif interrupt_value.get("type") in {"context_recovery", "intent_recovery"}:
+            from app.agent.state.definitions import require_context_recovery, require_intent_recovery
+            if interrupt_value["type"] == "intent_recovery":
+                require_intent_recovery(resume)
+            else:
+                require_context_recovery(resume)
             async with session_scope() as session:
                 locked = await conversation_repository.get_run_for_update(session, run_id)
                 if locked is None or locked.status != "waiting_for_input":
-                    raise ValueError("Run is no longer waiting for context recovery")
+                    raise ValueError("Run is no longer waiting for recognition/context recovery")
                 await conversation_repository.transition_run(session, run_id,
                     resumption_event(locked.status), user_id=user_id, observer=self._observe_checkpoint,
                     expected_checkpoint_id=resume.get("checkpoint_id"), expected_interrupt_id=resume.get("interrupt_id"))

@@ -64,7 +64,8 @@ async def test_enqueue_allocates_sequence_and_stable_message_without_history_wri
     run = await ConversationRepository().create_run(session, thread_id="thread", user_id="user", goal="first")
     assert run.queue_sequence == 1 and thread.next_run_sequence == 2
     assert len(run.user_message_id) == 36
-    assert run.input_json == {"goal": "first"}
+    assert run.input_json["goal"] == "first"
+    assert run.input_json["intent_router"]["mode"] in {"off", "on"}
     assert session.add.call_count == 2 and session.add.call_args_list[0].args[0] is run
     assert isinstance(session.add.call_args_list[1].args[0], Event)
     assert run.lifecycle_revision == 1
@@ -81,6 +82,32 @@ async def test_idempotent_replay_keeps_message_and_sequence():
         goal="first", idempotency_key="request")
     assert run is existing and thread.next_run_sequence == 1
     session.add.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_router_snapshot_is_fixed_on_admission_and_idempotent_replay(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "intent_router_mode", "on")
+    monkeypatch.setattr(settings, "intent_router_model", "router-test-model")
+    thread = new_thread()
+    run = await ConversationRepository().create_run(session_for(thread, results=[thread, None]),
+        thread_id="thread", user_id="user", goal="first", idempotency_key="request")
+    assert run.input_json["intent_router"]["mode"] == "on"
+    assert run.input_json["intent_router"]["model"] == "router-test-model"
+    monkeypatch.setattr(settings, "intent_router_mode", "off")
+    replay = await ConversationRepository().create_run(session_for(thread, results=[thread, run]),
+        thread_id="thread", user_id="user", goal="first", idempotency_key="request")
+    assert replay is run and replay.input_json["intent_router"]["mode"] == "on"
+
+
+@pytest.mark.asyncio
+async def test_child_admission_disables_router_even_when_global_on(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "intent_router_mode", "on")
+    thread = new_thread()
+    run = await ConversationRepository().create_run(session_for(thread, results=[thread]),
+        thread_id="thread", user_id="user", goal="child", parent_run_id="parent")
+    assert run.input_json["intent_router"]["mode"] == "off"
 
 
 @pytest.mark.asyncio

@@ -42,6 +42,9 @@ class ToolContext(BaseModel):
     collaboration_policy: str | None = None
     delegable_tools: list[str] = []
     source_subtask_ids: list[str] = []
+    intent_decision: dict[str, Any] | None = None
+    intent_revision: int | None = None
+    intent_constraints: dict[str, Any] = {}
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]

@@ -68,6 +68,8 @@ class ClarificationMiddleware:
     name = "clarification"
 
     async def before_agent(self, state: AgentState) -> dict[str, Any]:
+        if state.get("control", {}).get("intent_router_mode") == "on":
+            return {}
         messages = state.get("messages", [])
         if not messages:
             return {}

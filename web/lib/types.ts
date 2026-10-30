@@ -102,6 +102,7 @@ export type ApprovalDecision = {
 
 export type ResumeRunPayload = { interrupt_id: string; checkpoint_id: string } & (
   | { type: "context_recovery" }
+  | { type: "intent_recovery" }
   | { type: "workspace_authorization"; approved: boolean }
   | {
       type: "approval";
@@ -138,6 +139,7 @@ export type RunInterrupt = {
   clarification?: string;
   question?: string;
   reason?: string;
+  message?: string;
   questions?: Array<{ question: string; suggestion?: string }>;
 };
 

@@ -68,6 +68,8 @@ class MemoryState(TypedDict, total=False):
 
 
 class ControlState(TypedDict, total=False):
+    intent_router_mode: str
+    intent_constraints: dict[str, Any]
     run_id: str
     root_run_id: str
     read_only_scope: bool
@@ -107,6 +109,7 @@ class TodoItem(TypedDict, total=False):
 
 
 class AgentState(TypedDict, total=False):
+    intent_state: dict[str, Any]
     messages: Annotated[list[AnyMessage], add_messages]
     context_state: dict[str, Any]
     context_input: list[AnyMessage]

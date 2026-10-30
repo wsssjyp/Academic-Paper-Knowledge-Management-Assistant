@@ -238,10 +238,19 @@ class ConversationRepository:
                     request_input["draft_base_version_id"] = existing.input_json.get("draft_base_version_id")
                 if "workspace_skill_versions" in existing.input_json:
                     request_input["workspace_skill_versions"] = existing.input_json["workspace_skill_versions"]
+                if "intent_router" in existing.input_json:
+                    request_input["intent_router"] = existing.input_json["intent_router"]
                 if (existing.input_json != request_input or existing.mode != mode
                         or existing.kind != kind or existing.parent_run_id != parent_run_id):
                     raise ValueError("Idempotency key is already bound to a different request")
                 return existing
+        from app.config import settings
+        request_input["intent_router"] = {
+            "mode": settings.intent_router_mode if kind not in {"compile", "context"} and not parent_run_id else "off",
+            "model": settings.intent_router_model or settings.chat_model,
+            "timeout_seconds": settings.intent_router_timeout_seconds,
+            "input_char_budget": settings.intent_router_input_char_budget,
+        }
         if project_id and thread.project_id is None:
             result = await session.execute(select(Run.id).where(Run.thread_id == thread_id).limit(1))
             if result.scalar_one_or_none() is not None:

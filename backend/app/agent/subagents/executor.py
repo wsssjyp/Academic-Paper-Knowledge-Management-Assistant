@@ -59,6 +59,8 @@ class SubagentExecutor:
         pins = pin_skills(args.role, args.skill_names)
         candidates = set(context.delegable_tools)
         allowed = role_tools(args.role, candidates)
+        from app.agent.intent.contracts import restrict_tools
+        allowed = restrict_tools(allowed, context.intent_constraints)
         if not context.task_authorized:
             allowed -= {"file_read", "file_list", "file_search", "file_write"}
         if args.allowed_tools:
@@ -94,6 +96,8 @@ class SubagentExecutor:
             "status": "queued", "result": {}, "attempts": 0,
             "payload": {"role": args.role, "goal": args.goal, "context": args.context,
                 "memory_references": memory_references,
+                "intent_constraints": context.intent_constraints,
+                "intent_revision": context.intent_revision,
                 "acceptance_criteria": args.acceptance_criteria, "skill_pins": pins,
                 "allowed_tools": sorted(allowed), "may_mutate": "file_write" in allowed,
                 "input_evidence": evidence, "source_subtask_ids": args.source_subtask_ids,
@@ -134,6 +138,7 @@ class SubagentExecutor:
                 "checkpoint_ns": namespace, "output_dir": f"/tasks/{context.run_id}/{child_run_id}/output",
                 "status": "queued", "result": {}, "attempts": 0,
                 "payload": {"goal": args.goal, "allowed_tools": sorted(allowed),
+                    "intent_constraints": context.intent_constraints,
                     "may_mutate": bool(allowed & {"file_write", "sandbox_execute"}),
                     "research_options": dict(context.research_options),
                     "authorization": {"task_authorized": context.task_authorized,
@@ -160,6 +165,7 @@ class SubagentExecutor:
             root_run_id=context.root_run_id or context.run_id,
             read_only_scope=True,
             project_id=context.project_id,
+            subtask_scope={"intent_constraints": context.intent_constraints},
             research_options=dict(context.research_options) if context.research_options else None,
         )
         if result.get("__interrupt__"):
@@ -211,7 +217,8 @@ class SubagentExecutor:
                 "skill_pins": pins, "input_evidence": payload.get("input_evidence", []),
                 "source_subtask_ids": payload.get("source_subtask_ids", []),
                 "skill_versions": payload.get("skill_versions", []),
-                "instruction_version": payload.get("instruction_version"), "shared_write_authorized": False},
+                "instruction_version": payload.get("instruction_version"), "shared_write_authorized": False,
+                "intent_constraints": payload.get("intent_constraints", {})},
             research_options=payload.get("research_options"))
         if result.get("__interrupt__"):
             raise RuntimeError("Child needs input; return a needs_input handoff to the parent")
@@ -253,7 +260,8 @@ class SubagentExecutor:
                 "output_dir": record["output_dir"], "task_authorized": payload.get("authorization", {}).get("task_authorized", False),
                 "subtask_lease_token": record["lease_token"],
                 "skill_versions": payload.get("skill_versions", []),
-                "instruction_version": payload.get("instruction_version"), "shared_write_authorized": False},
+                "instruction_version": payload.get("instruction_version"), "shared_write_authorized": False,
+                "intent_constraints": payload.get("intent_constraints", {})},
             research_options=payload.get("research_options"))
         if result.get("__interrupt__"):
             raise RuntimeError("Read-only child interrupted; requires parent review")
@@ -338,6 +346,8 @@ def register_subagent_tool(
     async def plan(args: TaskPlan, context: ToolContext):
         if context.subtask_id or context.read_only_scope:
             raise PermissionError("Only the main Agent plans the user task")
+        from app.agent.intent.contracts import validate_plan
+        validate_plan(args.model_dump(), context.intent_decision)
         return {"plan": args.model_dump()}
 
     registry.register(ToolSpec(name="plan_research_task", description="Record the goal, task_kind and required specialist roles before dispatch. conversation/execution need no professional work; research/writing/experiment/mixed require their roles.",

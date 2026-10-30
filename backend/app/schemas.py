@@ -157,7 +157,7 @@ class ApprovalDecision(BaseModel):
 class ResumeRunRequest(BaseModel):
     interrupt_id: str | None = Field(default=None, min_length=1, max_length=200)
     checkpoint_id: str | None = Field(default=None, min_length=1, max_length=200)
-    type: Literal["approval", "information_request", "workspace_authorization", "context_recovery"] = "approval"
+    type: Literal["approval", "information_request", "workspace_authorization", "context_recovery", "intent_recovery"] = "approval"
     decisions: list[ApprovalDecision] = Field(default_factory=list, max_length=20)
     information: str | None = Field(default=None, max_length=100_000)
     approved: bool | None = None

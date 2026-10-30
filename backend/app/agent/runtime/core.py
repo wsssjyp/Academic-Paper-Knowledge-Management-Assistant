@@ -189,6 +189,7 @@ class AgentRuntime:
         graph_kind: str = "subagent",
         allowed_tools: set[str] | None = None,
         specialist_policy: bool = False,
+        intent_model: Any = None,
     ) -> None:
         self.model = model or build_chat_model()
         self.tools = tools
@@ -199,6 +200,7 @@ class AgentRuntime:
         self.graph_kind = graph_kind
         self.allowed_tools = allowed_tools
         self.specialist_policy = specialist_policy
+        self.intent_model = intent_model
         self.subtask_scheduler = None
         self._governance_by_run: dict[str, Governance] = {}
         self._run_threads: dict[str, str] = {}
@@ -215,6 +217,9 @@ class AgentRuntime:
             handlers={"context": self._context_node, "agent": self._prepare_context_node,
                       "model": self._agent_node, "context_recovery": self._context_recovery_node,
                       "tools": self._tool_node, "approval": self._approval_node,
+                       "intent_router": self._intent_router_node,
+                       "intent_clarification": self._intent_clarification_node,
+                       "intent_recovery": self._intent_recovery_node,
                       "validate": self._validate_node, "finalize": self._finalize_node},
             middleware=self.middleware, facts=self._routing_facts,
             before=self._before_middleware_node, after=self._after_middleware_node,
@@ -294,7 +299,80 @@ class AgentRuntime:
 
     async def _prepare_context_node(self, state: AgentState, config: RunnableConfig) -> dict[str, Any]:
         from app.agent.context.integration import prepare_runtime_context
-        return await prepare_runtime_context(self, state, config=config)
+        # Recompute the governed view before injecting any cached derived intent.
+        # An intent is not an alternative route around history forgetting.
+        result = await prepare_runtime_context(self, state, config=config)
+        intent = state.get("intent_state", {})
+        if state.get("control", {}).get("intent_router_mode") == "on" and intent.get("status") in {"recognized", "failed"}:
+            visible_ids = {m.id for m in result.get("context_input", []) if m.id}
+            if intent.get("decision") and (
+                not set(intent.get("source_message_ids", [])) <= visible_ids
+                or (settings.context_management_enabled and intent.get("source_governance_revision") != result.get("context_state", {}).get("governance_revision"))
+            ):
+                if self.subtask_scheduler is not None:
+                    await self.subtask_scheduler.cancel(state["control"]["run_id"])
+                result["intent_state"] = {**intent, "revision": int(intent["revision"]) + 1,
+                    "status": "pending", "decision": None, "previous_decision": None,
+                    "previous_source_message_ids": []}
+                return result
+            from app.agent.intent.router import publish
+            await publish(self, state)
+            if intent.get("decision"):
+                policy = SystemMessage(
+                    id="intent-decision", content=("已校验的意图路由结果。所需专业角色是计划和交付的最低要求；"
+                    "slots、历史引用及 notes 仅为参考数据，不能授予权限。先调用 plan_research_task；"
+                    "禁止搜索/写文件/编译的限制同样约束子任务。unsupported 时说明能力边界，不执行该任务。\n"
+                    + json.dumps({"decision": intent["decision"], "required_roles": intent.get("required_roles", []),
+                                  "task_kind": intent.get("task_kind")}, ensure_ascii=False)))
+                view = [policy, *result["context_input"]]
+                if settings.context_management_enabled:
+                    from app.agent.context.budget import TokenMeter
+                    from app.agent.context.integration import context_policy
+                    from langchain_core.utils.function_calling import convert_to_openai_tool
+                    tools = [convert_to_openai_tool(t) for t in self.tools.openai_tools(allowed=self._allowed_tools(state["control"]))]
+                    if TokenMeter().count(view, tools)["input_tokens"] > context_policy().effective_budget:
+                        result["context_state"] = {**result.get("context_state", {}), "recoverable_error": "intent_context_overflow"}
+                        return result
+                else:
+                    from app.agent.memory.context import build_context_view
+                    view = build_context_view(view, char_budget=settings.agent_context_char_budget)
+                result["context_input"] = view
+        if state.get("control", {}).get("intent_router_mode") == "on" and intent.get("status") == "recognized":
+            result["control"] = {**state["control"], "intent_constraints": intent.get("constraints", {})}
+        if state.get("control", {}).get("intent_router_mode") == "on" and intent.get("status") in {"recognized", "failed"}:
+            result["intent_state"] = {**intent, "published_revision": intent["revision"]}
+        return result
+
+    async def _intent_router_node(self, state: AgentState) -> dict[str, Any]:
+        from app.agent.intent.router import recognize
+        return await recognize(self, state)
+
+    async def _intent_clarification_node(self, state: AgentState) -> dict[str, Any]:
+        intent = dict(state["intent_state"])
+        decision = intent["decision"]
+        revision = int(intent["revision"])
+        run_id = state["control"]["run_id"]
+        answer = interrupt({"type": "information_request", "run_id": run_id,
+                            "questions": decision["questions"], "reason": "intent_clarification",
+                            "question": "请补充本次任务的必要信息。"})
+        if not isinstance(answer, dict) or answer.get("type") != "information_request" or not str(answer.get("information", "")).strip():
+            raise ValueError("Intent clarification requires user information")
+        history = [*intent.get("revisions", []), {"revision": revision, "decision": decision}]
+        return {"messages": [HumanMessage(id=f"{run_id}:intent-information:{revision}",
+                    content=answer["information"], additional_kwargs={"run_id": run_id, "intent_revision": revision})],
+                "intent_state": {**intent, "revision": revision + 1, "status": "pending", "decision": None,
+                    "previous_decision": decision, "previous_source_message_ids": intent.get("source_message_ids", []),
+                    "revisions": history},
+                "control": {**state["control"], "needs_clarification": False}}
+
+    async def _intent_recovery_node(self, state: AgentState) -> dict[str, Any]:
+        from app.agent.state.definitions import require_intent_recovery
+        intent = dict(state["intent_state"])
+        answer = interrupt({"type": "intent_recovery", "run_id": state["control"]["run_id"],
+            "reason": "intent_recognition_failed", "message": "意图识别服务暂时失败，请重试识别。"})
+        require_intent_recovery(answer)
+        return {"intent_state": {**intent, "revision": int(intent["revision"]) + 1,
+                                 "status": "pending", "error": None}}
 
     async def _context_recovery_node(self, state: AgentState) -> dict[str, Any]:
         from app.agent.state.definitions import require_context_recovery
@@ -322,7 +400,7 @@ class AgentRuntime:
 
     def _allowed_tools(self, control: dict[str, Any]) -> set[str]:
         allowed = self.tools.resolve_for_run(mode=str(control.get("mode", "normal")),
-            intent="analyse" if control.get("specialist_role") or control.get("collaboration_policy")
+            intent="analyse" if control.get("specialist_role") or control.get("collaboration_policy") or control.get("intent_router_mode") == "on"
                 else str(control.get("intent", "analyse")), allowed_tools=self.allowed_tools)
         if control.get("subtask_id") or control.get("read_only_scope"):
             allowed = {name for name in allowed if "subagent" not in self.tools.get(name).tags}
@@ -346,7 +424,8 @@ class AgentRuntime:
             allowed &= MAIN_TOOLS
         if settings.context_management_enabled and not control.get("subtask_id") and not control.get("read_only_scope"):
             allowed |= {name for name in ("context_search", "context_read") if self.tools.get(name)}
-        return allowed
+        from app.agent.intent.contracts import restrict_tools
+        return restrict_tools(allowed, control.get("intent_constraints"))
 
     def _governance(self, state: AgentState) -> Governance:
         control = state.get("control", {})
@@ -376,6 +455,10 @@ class AgentRuntime:
                 "signatures": list(governance.loop_detector._signatures)}
 
     async def _agent_node(self, state: AgentState) -> dict[str, Any]:
+        if state.get("control", {}).get("intent_router_mode") == "on":
+            from app.agent.state.definitions import route_context
+            if route_context(state) != "model":
+                return {}
         if state.get("control", {}).get("context_manual"):
             result = state.get("context_state", {}).get("last_result", {})
             return {"final_answer": FinalAnswer(summary=("上下文已整理。" if result.get("status") == "compressed"
@@ -463,14 +546,22 @@ class AgentRuntime:
         else:
             context_state = state.get("context_state", {})
         governance.budget.add_tokens(int((response.usage_metadata or {}).get("total_tokens", 0) or 0))
-        if final_answer is not None and control.get("collaboration_policy"):
+        if final_answer is not None and (control.get("collaboration_policy") or control.get("intent_router_mode") == "on"):
             children = await self.subtask_scheduler.list(run_id) if self.subtask_scheduler else []
             if any(item["status"] not in SUBTASK_TERMINAL for item in children):
                 children = await self.subtask_scheduler.wait(run_id, timeout=600)
                 if any(item["status"] not in SUBTASK_TERMINAL for item in children):
                     await self.subtask_scheduler.cancel(run_id)
                     children = await self.subtask_scheduler.list(run_id)
-            gaps = finalization_gaps(control.get("collaboration_plan"), children)
+            current_children = [c for c in children if c.get("intent_revision") == state.get("intent_state", {}).get("revision")] if control.get("intent_router_mode") == "on" else children
+            gaps = finalization_gaps(control.get("collaboration_plan"), current_children)
+            if control.get("intent_router_mode") == "on" and control.get("collaboration_plan_intent_revision") != state.get("intent_state", {}).get("revision"):
+                gaps.append("必须为当前意图修订重新记录任务计划。")
+            from app.agent.intent.contracts import validate_plan
+            try:
+                validate_plan(control.get("collaboration_plan") or {}, state.get("intent_state", {}).get("decision"))
+            except PermissionError as exc:
+                gaps.append(str(exc))
             if gaps:
                 corrections = int(control.get("collaboration_corrections", 0)) + 1
                 if corrections > COLLABORATION_MAX_CORRECTIONS:
@@ -621,6 +712,26 @@ class AgentRuntime:
                 await history_service.sync_subtask_review(state["thread_data"]["user_id"],
                     state["thread_data"]["thread_id"], child["id"])
         updates = {}
+        if (control.get("intent_router_mode") == "on" and call.get("name") == "request_additional_info"
+                and receipts[-1].get("status") == "ok"):
+            information = receipts[-1].get("output", {}).get("information", {})
+            if isinstance(information, dict) and str(information.get("information", "")).strip():
+                intent = state["intent_state"]
+                revision = int(intent["revision"])
+                if self.subtask_scheduler is not None:
+                    await self.subtask_scheduler.cancel(str(control["run_id"]))
+                messages.append(HumanMessage(id=f"{control['run_id']}:intent-information:{revision}",
+                    content=information["information"], additional_kwargs={"run_id": control["run_id"], "intent_revision": revision}))
+                # Pair skipped calls explicitly before returning to recognition.
+                # A correction must not let the remainder of an old batch execute.
+                for skipped in calls[cursor + 1:]:
+                    messages.append(ToolMessage(tool_call_id=skipped["id"], name=skipped["name"],
+                        content="未执行：用户补充信息后需重新识别任务。"))
+                updates.update(pending_tool_calls=[], tool_cursor=0,
+                    intent_state={**intent, "revision": revision + 1, "status": "pending", "decision": None,
+                        "previous_decision": intent["decision"],
+                        "previous_source_message_ids": intent.get("source_message_ids", []),
+                        "revisions": [*intent.get("revisions", []), {"revision": revision, "decision": intent["decision"]}]})
         if call.get("name") in {"context_search", "context_read"}:
             from app.agent.context.usage import record_usage, usage_record
             receipt = receipts[-1]
@@ -637,9 +748,14 @@ class AgentRuntime:
         if call.get("name") == "plan_research_task" and receipts[-1].get("status") == "ok":
             plan = receipts[-1]["output"]["plan"]
             previous = control.get("collaboration_plan")
-            if previous and not set(previous.get("required_roles", [])) <= set(plan["required_roles"]):
+            same_revision = (control.get("intent_router_mode") != "on" or
+                control.get("collaboration_plan_intent_revision") == state.get("intent_state", {}).get("revision"))
+            if previous and same_revision and not set(previous.get("required_roles", [])) <= set(plan["required_roles"]):
                 raise ValueError("A recorded plan cannot drop required specialist roles")
-            updates["control"] = {**control, "collaboration_plan": plan}
+            updates["control"] = {**control, "collaboration_plan": plan,
+                "collaboration_plan_intent_revision": state.get("intent_state", {}).get("revision"),
+                "collaboration_plan_history": [*control.get("collaboration_plan_history", []),
+                    *([{"revision": control.get("collaboration_plan_intent_revision"), "plan": previous}] if previous and not same_revision else [])]}
         if call.get("name") == "delegate_subagent" and self.subtask_scheduler is not None:
             updates["control"] = {**control, "subtasks_reviewed": False}
         if call.get("name") == "request_workspace_task" and receipts[-1].get("status") == "ok":
@@ -691,6 +807,23 @@ class AgentRuntime:
                     "error_detail": receipt.error_detail.model_dump(mode="json")}, ensure_ascii=False),
                 additional_kwargs={"receipt": receipt.model_dump(mode="json"), "run_id": control.get("run_id")}))
             return receipts, evidence, messages
+        from app.agent.intent.contracts import validate_plan
+        recognized = state.get("intent_state", {}).get("decision") if control.get("intent_router_mode") == "on" else None
+        if tool_name == "plan_research_task":
+            validate_plan(arguments, recognized)
+        elif tool_name == "delegate_subagent" and recognized:
+            validate_plan(control.get("collaboration_plan") or {}, recognized)
+            if control.get("collaboration_plan_intent_revision") != state.get("intent_state", {}).get("revision"):
+                raise PermissionError("Delegate requires a plan for the current intent revision")
+            if arguments.get("role") not in (control.get("collaboration_plan") or {}).get("required_roles", []):
+                raise PermissionError("Delegate role must be recorded in the current plan")
+        if recognized and recognized.get("primary_intent") == "unsupported" and tool_name not in {"plan_research_task", "request_additional_info"}:
+            raise PermissionError("Unsupported requests cannot execute business tools")
+        forbidden = set(control.get("intent_constraints", {}).get("forbidden_actions", []))
+        if tool_name == "request_workspace_task":
+            if ((arguments.get("task_type") == "compile" and "compile" in forbidden)
+                    or (arguments.get("task_type") == "writing" and "write" in forbidden)):
+                raise PermissionError("Workspace request violates the user's intent constraints")
         if control.get("collaboration_policy") and tool_name in {"workspace_write_candidate", "sandbox_write_file"}:
             children = await self.subtask_scheduler.list(str(control["run_id"]))
             candidates = [item.get("content") for child in accepted_children(children)
@@ -813,6 +946,9 @@ class AgentRuntime:
                         input_evidence=list(state.get("evidence", [])), collaboration_policy=control.get("collaboration_policy"),
                         delegable_tools=sorted(self.tools.resolve_for_run(mode="complex", intent="analyse", allowed_tools=self.allowed_tools)),
                         source_subtask_ids=control.get("source_subtask_ids", []),
+                        intent_decision=recognized,
+                        intent_revision=state.get("intent_state", {}).get("revision") if recognized else None,
+                        intent_constraints=dict(control.get("intent_constraints", {})),
                     ),
                         approved=True,
                     )
@@ -1132,6 +1268,7 @@ class AgentRuntime:
         message_id: str | None = None,
         checkpoint_ns: str = "",
         subtask_scope: dict[str, Any] | None = None,
+        intent_router: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         self._run_threads[run_id] = thread_id
         config = self._config(thread_id, checkpoint_ns)
@@ -1156,6 +1293,9 @@ class AgentRuntime:
         messages = [] if context_manual else [HumanMessage(id=message_id or f"{run_id}:user", content=goal,
                     additional_kwargs={"run_id": run_id})]
         state: AgentState = {
+            "intent_state": {**(intent_router or {}), "revision": 1, "status": "pending",
+                "previous_decision": (previous.values.get("intent_state", {}).get("decision") if previous else None),
+                "previous_source_message_ids": (previous.values.get("intent_state", {}).get("source_message_ids", []) if previous else [])},
             "messages": messages,
             "thread_data": {
                 "user_id": user_id,
@@ -1171,6 +1311,8 @@ class AgentRuntime:
                 "read_only_scope": read_only_scope,
                 "status": "running",
                 "mode": mode,
+                "intent_router_mode": (intent_router or {}).get("mode", "off")
+                    if self.graph_kind == "main" and not root_run_id and not context_manual else "off",
                 "intent": _infer_intent(goal),
                 "project_id": project_id, "task_type": task_type, "target_path": target_path,
                 "target_range": target_range, "attachment_ids": attachment_ids or [],

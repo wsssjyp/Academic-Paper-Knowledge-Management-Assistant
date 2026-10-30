@@ -1,6 +1,7 @@
 """Application configuration via Pydantic Settings."""
 
 from pathlib import Path
+from typing import Literal
 from pydantic import Field, model_validator
 import math
 
@@ -56,6 +57,10 @@ class Settings(BaseSettings):
     agent_max_tokens: int = 20_000
     agent_max_cost: float = 1.0
     agent_context_char_budget: int = 16_000
+    intent_router_mode: Literal["off", "on"] = "off"
+    intent_router_model: str | None = None
+    intent_router_timeout_seconds: float = Field(default=20, gt=0, le=120, allow_inf_nan=False)
+    intent_router_input_char_budget: int = Field(default=16_000, ge=2000, le=64_000)
     # Context rollout is independent of memory and Run cumulative token limits.
     context_management_enabled: bool = False
     context_work_budget: int = 64_000

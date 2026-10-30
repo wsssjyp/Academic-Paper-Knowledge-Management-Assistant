@@ -58,3 +58,14 @@ def build_chat_model(model_name: str | None = None) -> BaseChatModel:
     except Exception:
         return UnavailableChatModel()
 
+
+def build_router_model(model_name: str | None = None) -> BaseChatModel:
+    """A separate client prevents provider retries from escaping the Run budget."""
+    if not settings.resolved_chat_api_key:
+        return UnavailableChatModel()
+    from langchain_openai import ChatOpenAI
+    return ChatOpenAI(model=model_name or settings.chat_model,
+        api_key=settings.resolved_chat_api_key, base_url=settings.chat_base_url,
+        timeout=settings.intent_router_timeout_seconds, max_retries=0, temperature=0,
+        max_tokens=4096, extra_body={"response_format": {"type": "json_object"}})
+

@@ -48,7 +48,7 @@ import type {
 } from "@/lib/types";
 
 type DecisionMap = Record<string, "approve" | "reject">;
-type InterruptKind = "approval" | "information_request" | "workspace_authorization" | "context_recovery";
+type InterruptKind = "approval" | "information_request" | "workspace_authorization" | "context_recovery" | "intent_recovery";
 const workspaceOperationLabels: Record<string, string> = {
   read_project_inputs: "读取项目材料",
   execute_offline_commands: "执行离线分析命令",
@@ -70,6 +70,7 @@ function getInterruptKind(
 ): InterruptKind | null {
   if (!interrupt) return null;
   if (interrupt.type === "context_recovery") return "context_recovery";
+  if (interrupt.type === "intent_recovery") return "intent_recovery";
   if (interrupt.type === "workspace_authorization") return "workspace_authorization";
   if (
     interrupt.type === "information_request" ||
@@ -406,7 +407,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     };
     source.onopen = reread;
     source.onerror = reread;
-    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.retry", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
+    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "intent.recognized", "intent.clarification_required", "intent.failed", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.retry", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
     source.addEventListener("run.terminal", () => { reread(); void loadThreads(); source.close(); });
     return () => source.close();
   }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState, onWorkspaceEvent]);
@@ -603,6 +604,19 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     finally { setBusy(false); }
   }
 
+  async function recoverIntent() {
+    if (!run || busy) return;
+    const key = currentInterruptKey, id = threadId;
+    setBusy(true);
+    try {
+      const next = await api.resumeRun(run.id, { ...resumeBinding(), type: "intent_recovery" });
+      if (threadIdRef.current !== id) return;
+      setRun(next); markInterruptSubmitted(key); setError(null);
+      if (id) await loadState(id);
+    } catch (cause) { if (threadIdRef.current === id) handleError(cause, "意图识别重试失败"); }
+    finally { setBusy(false); }
+  }
+
   async function cancel() {
     if (!run || stopping) return;
     const id = threadId;
@@ -769,7 +783,9 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
         {streamDrafts.map((draft) => <article key={`${draft.id}:${draft.generation}`} className="mx-auto max-w-3xl rounded-xl bg-slate-50 p-4 text-sm"><p className="mb-2 text-xs text-teal-700">{draft.aborted || ["failed", "cancelled"].includes(run?.status ?? "") ? "回答未完成" : isRunTerminal(run) ? "回答未通过最终校验" : "研究助手 · 正在生成"}</p><button type="button" className="mb-2 text-xs text-slate-500" onClick={() => void navigator.clipboard.writeText(draft.text).catch(() => setError("复制失败，请手动选择文字复制。"))}>复制</button><Markdown>{draft.text}</Markdown></article>)}
         {visibleMessages.length === 0 && streamDrafts.length === 0 && <div className="research-empty"><h2>从一个研究问题开始</h2><p>读懂论文、比较方法，或为下一次实验找到方向。对话与研究依据会保留在当前项目中。</p><div className="research-prompts" aria-label="研究问题建议">{["梳理这些论文的核心方法与研究局限", "比较相关方法，找出值得验证的改进方向", "根据项目材料，拟定一份实验方案"].map((prompt) => <button type="button" key={prompt} className="research-prompt" onClick={() => { setGoal(prompt); if (!threadId && !embedded) setLeftOpen(true); }}><span>{prompt}</span><ArrowUpRight size={16} className="shrink-0" /></button>)}</div><p className="text-xs">{threadId ? "选择一个问题，补充你的研究目标后发送。" : "先选择或创建论文项目，再新建研究会话。"}</p></div>}
         {threadState?.queue?.length ? <section aria-label="排队请求" className="mx-auto max-w-3xl rounded-lg border bg-slate-50 p-3"><h2 className="text-xs font-semibold">排队请求（尚未进入已执行历史）</h2>{threadState.queue.map((item) => <div key={item.id} className="mt-2 flex gap-3 text-sm"><span>#{item.queue_sequence} · {item.input.goal}</span><button className="ml-auto shrink-0 text-slate-500 underline" onClick={() => void api.cancelRun(item.id).then(async () => { if (threadId) await loadState(threadId); }).catch((cause) => handleError(cause, "取消排队失败"))}>取消排队</button></div>)}</section> : null}
-        {interruptKind === "context_recovery" ? (
+        {interruptKind === "intent_recovery" ? (
+          <section aria-label="意图识别暂停" className="mx-auto w-full max-w-3xl rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm"><h2 className="font-medium text-amber-900">意图识别暂时失败</h2><p className="mt-2 leading-6 text-amber-900">{interrupt?.message || "意图识别服务暂时失败，请重试识别。"}</p><button type="button" disabled={busy || readOnly} onClick={() => void recoverIntent()} className="mt-3 rounded border border-amber-300 bg-white px-3 py-2 disabled:opacity-50">{busy ? "正在重试识别…" : "重试识别"}</button></section>
+        ) : interruptKind === "context_recovery" ? (
           <section aria-label="上下文整理暂停" className="mx-auto max-w-3xl rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm"><h2 className="font-medium text-amber-900">上下文需要整理</h2><p className="mt-2 leading-6 text-amber-900">{interrupt?.reason || "当前输入暂时无法在预算内可靠组织，请重试上下文整理以继续当前任务。"}</p><button type="button" disabled={busy} onClick={() => void recoverContext()} className="mt-3 rounded border border-amber-300 bg-white px-3 py-2 disabled:opacity-50">重试上下文整理</button></section>
         ) : interruptKind === "workspace_authorization" ? (
           <div className="mx-5 mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4">

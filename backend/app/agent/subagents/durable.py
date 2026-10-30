@@ -233,6 +233,7 @@ class DurableSubtaskScheduler:
         payload = row.get("payload") or {}
         return {**{key: row[key] for key in ("id", "parent_run_id", "status", "checkpoint_ns", "output_dir", "result")},
             "role": payload.get("role"), "goal": payload.get("goal", ""),
+            "intent_revision": payload.get("intent_revision"),
             "skill_versions": [{key: pin.get(key) for key in ("name", "version", "sha256")}
                                for pin in payload.get("skill_pins", [])],
             "review": (row.get("result") or {}).get("review") or {

@@ -6,7 +6,7 @@ import Markdown from "./Markdown";
 import type { Message, RunEvent } from "@/lib/types";
 
 type Resource = { id?: string; title?: string; path?: string; kind?: string };
-type Entry = { key: string; tool: string; action: string; status: string; recovery?: string; retryAttempt?: number; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; output?: unknown; environment?: string; summary?: string; log?: string; error?: string; time?: string; role?: string; subtaskId?: string; goal?: string; review?: { status: string; reason: string; round: number }; skills?: string[] };
+type Entry = { key: string; tool: string; action: string; status: string; recovery?: string; retryAttempt?: number; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; output?: unknown; environment?: string; summary?: string; log?: string; error?: string; time?: string; role?: string; subtaskId?: string; goal?: string; review?: { status: string; reason: string; round: number }; skills?: string[]; intent?: { taskKind: string; actions: string[]; roles: string[]; missingSlots: string[]; questions: string[] } };
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const str = (value: unknown) => typeof value === "string" ? value : "";
 const roleNames: Record<string, string> = { researcher: "资料 Agent", writer: "写作 Agent", experimenter: "实验 Agent" };
@@ -14,6 +14,8 @@ const roleName = (role?: string) => roleNames[role ?? ""] || "子 Agent";
 const reviewNames: Record<string, string> = { pending: "待审核", accepted: "审核通过", revision_requested: "退回修改", blocked: "审核阻塞" };
 const reviewName = (status: string) => reviewNames[status] || status;
 const taskNames: Record<string, string> = { conversation: "交流答疑", research: "资料研究", writing: "论文写作", experiment: "实验设计", mixed: "综合研究", execution: "工作区操作" };
+const intentNames: Record<string, string> = { answer_question: "交流答疑", retrieve_sources: "资料检索", read_sources: "阅读资料", analyze_sources: "资料分析", draft_text: "论文写作", revise_text: "正文修改", design_experiment: "实验设计", interpret_results: "结果解读", workspace_analyze: "离线分析", compile_document: "论文编译", unsupported: "暂不支持" };
+const slotNames: Record<string, string> = { source: "来源", sources: "来源", source_refs: "来源", target_path: "目标文件", target_range: "修改范围", query: "检索主题", main_file: "编译目标", main_path: "编译目标", topic: "研究主题" };
 const argumentNames: Record<string, string> = { goal: "任务目标", task_kind: "任务类型", required_roles: "协作角色", query: "检索内容", top_k: "检索数量", paper_id: "论文标识", target_path: "目标文件", path: "文件路径", main_file: "入口文件", main_path: "入口文件", command: "执行命令", task_type: "任务类型", steps: "执行步骤", constraints: "任务约束" };
 
 // Only public tool data belongs here, including when it comes from legacy
@@ -70,6 +72,18 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
     if (seen.has(eventId)) continue;
     seen.add(eventId);
     const payload = event.payload;
+    if (["intent.recognized", "intent.clarification_required", "intent.failed"].includes(event.type)) {
+      const labels: Record<string, string> = { "intent.recognized": "任务意图已识别", "intent.clarification_required": "任务信息待补充", "intent.failed": "意图识别暂时失败" };
+      const revision = typeof payload.revision === "number" ? payload.revision : undefined;
+      // Live and historical copies may have different transport sequence IDs.
+      const key = revision !== undefined ? `${event.run_id}:intent:${revision}:${event.type}` : `${event.run_id}:intent:${str(payload.event_key) || event.event_key || event.seq}`;
+      const actions = Array.isArray(payload.tasks) ? payload.tasks.map(object).map((task) => intentNames[str(task.intent)]).filter(Boolean) : [];
+      const roles = Array.isArray(payload.required_roles) ? payload.required_roles.map(str).filter((role) => role in roleNames) : [];
+      const missingSlots = Array.isArray(payload.missing_slots) ? payload.missing_slots.map(str).filter(Boolean).map((slot) => slotNames[slot] || "必要任务信息") : [];
+      const questions = Array.isArray(payload.questions) ? payload.questions.map(object).map((question) => str(question.question)).filter(Boolean) : [];
+      calls.set(key, { key, tool: labels[event.type], action: "intent", status: event.type === "intent.failed" ? "failed" : event.type === "intent.clarification_required" ? "waiting_for_input" : "completed", resources: [], args: {}, summary: event.type === "intent.failed" ? "意图识别服务暂时失败，请重试识别。" : str(payload.message), time: event.created_at, intent: { taskKind: taskNames[str(payload.task_kind)] || "", actions, roles, missingSlots: [...new Set(missingSlots)], questions } });
+      continue;
+    }
     const subtaskId = str(payload.subtask_id);
     const childEvent = Boolean(subtaskId || roleNames[str(payload.role)]);
     if (["context.loaded", "context.usage", "context.prepared"].includes(event.type)) continue;
@@ -161,6 +175,7 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
 }
 
 function label(entry: Entry): string {
+  if (entry.action === "intent") return entry.tool;
   if (/retry/.test(entry.status)) return `正在重试${entry.retryAttempt ? ` · 第 ${entry.retryAttempt} 次尝试` : ""}`;
   if (entry.recovery === "reconcile") return "执行结果待核对";
   if (entry.recovery === "correct_arguments") return "参数待修正";
@@ -223,10 +238,17 @@ export default function ResearchTimeline({ events, messages = [], projectId }: {
       {entry.action === "subtask" && !!entry.resources.length && <ul aria-label="子任务交付物" className="mt-1 space-y-1">{entry.resources.map((item, index) => <li className="break-all" key={index}>交付物：{item.title || item.kind || "任务产物"}{item.path ? ` · ${item.path}` : ""}</li>)}</ul>}
       {!!entry.skills?.length && <p className="mt-1 text-slate-500">使用技能：{entry.skills.join("、")}</p>}
       <TaskPlan entry={entry} />
+      {entry.intent && <dl aria-label="任务意图" className="mt-2 space-y-1.5 text-sm leading-6">
+        {entry.intent.taskKind && <div><dt className="inline text-slate-500">任务类型：</dt><dd className="inline">{entry.intent.taskKind}</dd></div>}
+        {!!entry.intent.actions.length && <div><dt className="inline text-slate-500">任务动作：</dt><dd className="inline break-words">{entry.intent.actions.join(" → ")}</dd></div>}
+        {!!entry.intent.roles.length && <div><dt className="inline text-slate-500">协作角色：</dt><dd className="inline">{entry.intent.roles.map(roleName).join("、")}</dd></div>}
+        {!!entry.intent.missingSlots.length && <div><dt className="inline text-slate-500">待补信息：</dt><dd className="inline">{entry.intent.missingSlots.join("、")}</dd></div>}
+        {!!entry.intent.questions.length && <div><dt className="text-slate-500">需要确认：</dt><dd><ul className="space-y-1">{entry.intent.questions.map((question, index) => <li className="break-words [overflow-wrap:anywhere]" key={index}>{question}</li>)}</ul></dd></div>}
+      </dl>}
       {entry.summary && <div className="mt-2 text-sm"><Markdown>{entry.summary}</Markdown></div>}
       {entry.error && <p className="mt-2 whitespace-pre-wrap break-words text-rose-800">{entry.error}</p>}
       {entry.action === "compile" && entry.resources.some((item) => item.kind === "artifact") && <div className="mt-2 flex flex-wrap gap-3">{entry.resources.filter((item) => item.kind === "artifact" && item.id).map((item) => <a className="text-teal-800 underline" key={item.id} href={api.artifactDownloadUrl(item.id!)}>{item.title || "下载产物"}</a>)}{projectId && <Link className="text-teal-800 underline" href={`/draft?project_id=${encodeURIComponent(projectId)}`}>在论文草稿中预览 PDF →</Link>}</div>}
-      {entry.action !== "plan" && entry.action !== "subtask" && entry.action !== "context" && <details className="mt-2 text-xs"><summary className="w-fit cursor-pointer rounded py-1 text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">工具详情</summary>
+      {entry.action !== "plan" && entry.action !== "subtask" && entry.action !== "context" && entry.action !== "intent" && <details className="mt-2 text-xs"><summary className="w-fit cursor-pointer rounded py-1 text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">工具详情</summary>
         <div className="mt-2 min-w-0 space-y-3 border-l border-slate-200 pl-3">
           <p className="break-all">工具：<code>{entry.tool}</code></p>
           {entry.environment && <p className="break-all">执行环境：{entry.environment}</p>}
