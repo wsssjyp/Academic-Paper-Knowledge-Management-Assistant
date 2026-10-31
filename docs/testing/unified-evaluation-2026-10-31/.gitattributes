@@ -1,0 +1,2 @@
+# Keep recorded evidence byte-for-byte so SHA-256 survives checkout.
+* -text

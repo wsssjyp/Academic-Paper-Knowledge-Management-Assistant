@@ -1,0 +1,90 @@
+{
+  "config": {
+    "argv": [
+      "D:\\nodejs\\node.exe",
+      "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-evaluation-2026-10-31\\frontend-app\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-evaluation-2026-10-31\\frontend-playwright.config.cjs"
+    ],
+    "configFile": "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-evaluation-2026-10-31\\frontend-playwright.config.cjs",
+    "rootDir": "D:/pycharm/projects/论文助手/docs/testing/unified-evaluation-2026-10-31/frontend-app/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 600000,
+    "grep": {},
+    "grepInvert": {},
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/pycharm/projects/论文助手/docs/testing/unified-evaluation-2026-10-31/frontend-artifacts/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "",
+        "name": "",
+        "testDir": "D:/pycharm/projects/论文助手/docs/testing/unified-evaluation-2026-10-31/frontend-app/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "intent-recognition.spec.ts",
+          "context-management.spec.ts",
+          "research-process.spec.ts",
+          "phase23-chat.spec.ts",
+          "phase23-draft.spec.ts",
+          "phase26-memory.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json",
+        {
+          "outputFile": "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-evaluation-2026-10-31\\frontend-playwright.json"
+        }
+      ],
+      [
+        "line",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node \"D:\\\\pycharm\\\\projects\\\\\\u8bba\\u6587\\u52a9\\u624b\\\\docs\\\\testing\\\\unified-evaluation-2026-10-31\\\\frontend-app\\\\node_modules\\\\next\\\\dist\\\\bin\\\\next\" dev -H 127.0.0.1 -p 28580",
+      "cwd": "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-evaluation-2026-10-31\\frontend-app",
+      "url": "http://127.0.0.1:28580",
+      "reuseExistingServer": false,
+      "timeout": 180000
+    }
+  },
+  "suites": [],
+  "errors": [
+    {
+      "message": "Error: Process from config.webServer was not able to start. Exit code: 1",
+      "stack": "Error: Process from config.webServer was not able to start. Exit code: 1"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-10-31T15:02:31.120Z",
+    "duration": 318.04100000000017,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

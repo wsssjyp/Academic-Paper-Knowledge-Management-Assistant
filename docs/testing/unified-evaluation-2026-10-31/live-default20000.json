@@ -1,0 +1,2357 @@
+{
+  "started_at": "2026-10-31T22:56:19.686415+08:00",
+  "profile": "default20000",
+  "scope": "real synthetic-user HTTP, PG16, MCP, model, embedding, Qdrant; no application data",
+  "checks": [
+    {
+      "name": "conversation_1:idempotency",
+      "passed": true
+    },
+    {
+      "name": "conversation_1:completed_delivered",
+      "passed": true,
+      "status": "completed",
+      "seconds": 5.968,
+      "intent_revisions": [
+        1
+      ],
+      "total_tokens": null
+    },
+    {
+      "name": "conversation_2:idempotency",
+      "passed": true
+    },
+    {
+      "name": "conversation_2:completed_delivered",
+      "passed": true,
+      "status": "completed",
+      "seconds": 6.766,
+      "intent_revisions": [
+        1
+      ],
+      "total_tokens": null
+    },
+    {
+      "name": "research:idempotency",
+      "passed": true
+    },
+    {
+      "name": "research:completed_delivered",
+      "passed": false,
+      "status": "failed",
+      "seconds": 9.14,
+      "intent_revisions": [
+        1
+      ],
+      "total_tokens": null
+    }
+  ],
+  "runs": [
+    {
+      "name": "conversation_1",
+      "thread_id": "f66deae6-e7ab-4054-83a7-1f6bf7a3135d",
+      "elapsed_seconds": 5.968,
+      "run": {
+        "id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+        "thread_id": "f66deae6-e7ab-4054-83a7-1f6bf7a3135d",
+        "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+        "status": "completed",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "delivered",
+        "queue_sequence": 1,
+        "user_message_id": "c7a63915-bc67-4c84-be3f-bc77e9955e4a",
+        "checkpoint_id": "1f1d53b3-ef8e-64c8-8019-13a50ecbc979",
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": true,
+        "delivered": true,
+        "input": {
+          "goal": "你好，只用一句话说明可以提供哪些论文研究帮助。",
+          "task_type": null,
+          "project_id": "efd254e1-1427-4100-93a2-795eacc13cde",
+          "target_path": null,
+          "target_range": null,
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "attachment_ids": [],
+          "draft_revision": 0,
+          "research_options": {
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "allow_external_search": false,
+            "selected_material_ids": []
+          },
+          "draft_base_version_id": "170c57a1-61b7-498a-baa0-953e1f205d0d"
+        },
+        "output": {
+          "risks": [],
+          "claims": [],
+          "summary": "我可以提供论文内部资料检索与证据梳理、章节写作候选稿、实验方案设计与数据解读、草稿核对与编译准备等帮助，所有结论均基于项目材料和内部论文库并标注来源。",
+          "artifacts": [],
+          "citations": [],
+          "next_steps": [],
+          "experiments": [],
+          "missing_facts": [],
+          "candidate_versions": []
+        },
+        "state": {
+          "validation": {
+            "valid": true,
+            "evidence_count": 0,
+            "invalid_citations": []
+          },
+          "memory_sync": {
+            "job_id": "51fe8ca6-6580-4a66-933c-dfd2444df032",
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "status": "pending",
+            "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+            "project_id": "efd254e1-1427-4100-93a2-795eacc13cde",
+            "source_event_id": "run:565c78c5-f574-4532-b3c5-a520645f6ac8:completed"
+          },
+          "checkpoint_thread_id": "f66deae6-e7ab-4054-83a7-1f6bf7a3135d"
+        },
+        "error": null,
+        "created_at": "2026-10-31T14:56:20.396261Z",
+        "updated_at": "2026-10-31T14:56:26.163760Z",
+        "done_at": "2026-10-31T14:56:26.079791Z",
+        "delivered_at": "2026-10-31T14:56:26.162611Z"
+      },
+      "events": [
+        {
+          "id": 12,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 1,
+          "type": "run.lifecycle",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:lifecycle:1",
+          "parent_id": null,
+          "status": "queued",
+          "payload": {
+            "trigger": "create",
+            "revision": 1,
+            "new_status": "queued",
+            "old_status": null
+          },
+          "created_at": "2026-10-31T14:56:20.404921Z"
+        },
+        {
+          "id": 13,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 2,
+          "type": "run.lifecycle",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:lifecycle:2",
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "trigger": "claim",
+            "revision": 2,
+            "new_status": "running",
+            "old_status": "queued"
+          },
+          "created_at": "2026-10-31T14:56:20.538027Z"
+        },
+        {
+          "id": 14,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 3,
+          "type": "context.loaded",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "thread": {
+              "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+              "thread_id": "f66deae6-e7ab-4054-83a7-1f6bf7a3135d"
+            }
+          },
+          "created_at": "2026-10-31T14:56:20.788416Z"
+        },
+        {
+          "id": 15,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 4,
+          "type": "context.skipped",
+          "event_key": "context:565c78c5-f574-4532-b3c5-a520645f6ac8:4b257190315aaba005dd",
+          "parent_id": null,
+          "status": "skipped",
+          "payload": {
+            "budget": {
+              "method": "utf8_upper_estimate",
+              "estimated": true,
+              "calibration": 1.0,
+              "work_budget": 64000,
+              "input_tokens": 23639,
+              "model_window": null,
+              "target_tokens": 32000,
+              "output_reserve": 8192,
+              "trigger_tokens": 48000,
+              "effective_budget": 64000
+            },
+            "reason": "below_trigger",
+            "status": "skipped",
+            "event_key": "context:565c78c5-f574-4532-b3c5-a520645f6ac8:4b257190315aaba005dd",
+            "last_result": {
+              "manual": false,
+              "reason": "below_trigger",
+              "status": "skipped",
+              "after_tokens": 23639,
+              "before_tokens": 23639,
+              "summary_version": 0
+            },
+            "preparation_ms": 3,
+            "recoverable_error": null
+          },
+          "created_at": "2026-10-31T14:56:21.064350Z"
+        },
+        {
+          "id": 16,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 5,
+          "type": "intent.recognized",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:intent:1:intent.recognized",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "error": null,
+            "model": "deepseek-v4-flash",
+            "tasks": [
+              {
+                "id": "t1",
+                "intent": "answer_question",
+                "depends_on": []
+              }
+            ],
+            "usage": [
+              {
+                "cost": null,
+                "calls": 1,
+                "category": "intent_recognition",
+                "elapsed_ms": 1984.299,
+                "input_tokens": 5493,
+                "total_tokens": 5708,
+                "output_tokens": 215,
+                "estimated_input": null,
+                "cache_hit_tokens": 5120,
+                "cache_miss_tokens": 373
+              }
+            ],
+            "status": "completed",
+            "message": "已识别本次研究任务。",
+            "revision": 1,
+            "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:intent:1:intent.recognized",
+            "questions": [],
+            "task_kind": "conversation",
+            "elapsed_ms": 2103,
+            "missing_slots": [],
+            "prompt_version": "intent-router-v1",
+            "required_roles": []
+          },
+          "created_at": "2026-10-31T14:56:23.329136Z"
+        },
+        {
+          "id": 17,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 6,
+          "type": "answer.started",
+          "event_key": "232bbc80-29db-45da-9514-e0c5f966f113:started",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "event_key": "232bbc80-29db-45da-9514-e0c5f966f113:started",
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "generation_id": "232bbc80-29db-45da-9514-e0c5f966f113"
+          },
+          "created_at": "2026-10-31T14:56:23.455852Z"
+        },
+        {
+          "id": 18,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 7,
+          "type": "answer.aborted",
+          "event_key": "232bbc80-29db-45da-9514-e0c5f966f113:tool-call",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "reason": "tool_call",
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "event_key": "232bbc80-29db-45da-9514-e0c5f966f113:tool-call",
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "generation_id": "232bbc80-29db-45da-9514-e0c5f966f113"
+          },
+          "created_at": "2026-10-31T14:56:24.620726Z"
+        },
+        {
+          "id": 19,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 8,
+          "type": "context.usage",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "usage": {
+              "answer": {
+                "cost": null,
+                "last": {
+                  "cost": null,
+                  "calls": 1,
+                  "category": "answer",
+                  "elapsed_ms": 1176.197,
+                  "input_tokens": 6711,
+                  "total_tokens": 6843,
+                  "output_tokens": 132,
+                  "estimated_input": null,
+                  "cache_hit_tokens": 0,
+                  "cache_miss_tokens": 6711
+                },
+                "calls": 1,
+                "elapsed_ms": 1176.197,
+                "input_tokens": 6711,
+                "total_tokens": 6843,
+                "output_tokens": 132,
+                "cache_hit_tokens": 0,
+                "cache_miss_tokens": 6711,
+                "known_total_tokens": 6843
+              }
+            },
+            "purpose": "answer"
+          },
+          "created_at": "2026-10-31T14:56:24.631807Z"
+        },
+        {
+          "id": 20,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 9,
+          "type": "model.message",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:model:0",
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "status": "running",
+            "content": "",
+            "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:model:0",
+            "iteration": 0,
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:model:0",
+            "tool_calls": [
+              {
+                "id": "call_00_u94nvgpIchkCsSe2NXz82443",
+                "args": {
+                  "goal": "用一句话向用户说明可提供的论文研究帮助范围，不需要检索或写作。",
+                  "task_kind": "conversation",
+                  "required_roles": []
+                },
+                "name": "plan_research_task",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "created_at": "2026-10-31T14:56:24.646439Z"
+        },
+        {
+          "id": 21,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 10,
+          "type": "tool.started",
+          "event_key": null,
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "action": "tool",
+            "status": "running",
+            "arguments": {
+              "goal": "用一句话向用户说明可提供的论文研究帮助范围，不需要检索或写作。",
+              "task_kind": "conversation",
+              "required_roles": []
+            },
+            "resources": [],
+            "tool_name": "plan_research_task",
+            "tool_call_id": "call_00_u94nvgpIchkCsSe2NXz82443"
+          },
+          "created_at": "2026-10-31T14:56:24.662515Z"
+        },
+        {
+          "id": 22,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 11,
+          "type": "tool.attempt",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "attempt": 1,
+            "tool_name": "plan_research_task",
+            "tool_call_id": "call_00_u94nvgpIchkCsSe2NXz82443"
+          },
+          "created_at": "2026-10-31T14:56:24.674124Z"
+        },
+        {
+          "id": 23,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 12,
+          "type": "tool.finished",
+          "event_key": null,
+          "parent_id": null,
+          "status": "ok",
+          "payload": {
+            "id": "69ad20fb-575f-4478-af78-ce0815cd6fde",
+            "error": null,
+            "action": "tool",
+            "output": {
+              "plan": {
+                "goal": "用一句话向用户说明可提供的论文研究帮助范围，不需要检索或写作。",
+                "task_kind": "conversation",
+                "required_roles": []
+              }
+            },
+            "status": "ok",
+            "arguments": {
+              "goal": "用一句话向用户说明可提供的论文研究帮助范围，不需要检索或写作。",
+              "task_kind": "conversation",
+              "required_roles": []
+            },
+            "resources": [],
+            "tool_name": "plan_research_task",
+            "started_at": "2026-10-31T14:56:24.654575Z",
+            "duration_ms": 23,
+            "finished_at": "2026-10-31T14:56:24.677870Z",
+            "error_detail": null,
+            "evidence_ids": [],
+            "tool_call_id": "call_00_u94nvgpIchkCsSe2NXz82443"
+          },
+          "created_at": "2026-10-31T14:56:24.683785Z"
+        },
+        {
+          "id": 24,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 13,
+          "type": "answer.started",
+          "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:started",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:started",
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b"
+          },
+          "created_at": "2026-10-31T14:56:24.976695Z"
+        },
+        {
+          "id": 25,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 14,
+          "type": "answer.delta",
+          "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:0",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "我可以",
+            "offset": 0,
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:0",
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b"
+          },
+          "created_at": "2026-10-31T14:56:25.512300Z"
+        },
+        {
+          "id": 26,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 15,
+          "type": "answer.delta",
+          "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:3",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "提供论文内部资料检索与证据梳理、章节写作候选稿、实验方案设计与",
+            "offset": 3,
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:3",
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b"
+          },
+          "created_at": "2026-10-31T14:56:25.622296Z"
+        },
+        {
+          "id": 27,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 16,
+          "type": "answer.delta",
+          "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:34",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "数据解读、草稿核对与编译准备等帮助，所有结论",
+            "offset": 34,
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:34",
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b"
+          },
+          "created_at": "2026-10-31T14:56:25.741099Z"
+        },
+        {
+          "id": 28,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 17,
+          "type": "answer.delta",
+          "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:56",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "均基于项目材料和内部论文库并标注来源。",
+            "offset": 56,
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "event_key": "270b5014-6b26-461c-8446-7fa1d49ca97b:56",
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b"
+          },
+          "created_at": "2026-10-31T14:56:25.863345Z"
+        },
+        {
+          "id": 29,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 18,
+          "type": "context.usage",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "usage": {
+              "answer": {
+                "cost": null,
+                "last": {
+                  "cost": null,
+                  "calls": 1,
+                  "category": "answer",
+                  "elapsed_ms": 903.725,
+                  "input_tokens": 6917,
+                  "total_tokens": 6974,
+                  "output_tokens": 57,
+                  "estimated_input": null,
+                  "cache_hit_tokens": 4352,
+                  "cache_miss_tokens": 2565
+                },
+                "calls": 2,
+                "elapsed_ms": 2079.922,
+                "input_tokens": 13628,
+                "total_tokens": 13817,
+                "output_tokens": 189,
+                "cache_hit_tokens": 4352,
+                "cache_miss_tokens": 9276,
+                "known_total_tokens": 13817
+              }
+            },
+            "purpose": "answer"
+          },
+          "created_at": "2026-10-31T14:56:25.874622Z"
+        },
+        {
+          "id": 30,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 19,
+          "type": "model.message",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "status": "running",
+            "content": "",
+            "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "iteration": 1,
+            "message_id": "565c78c5-f574-4532-b3c5-a520645f6ac8:answer",
+            "tool_calls": []
+          },
+          "created_at": "2026-10-31T14:56:25.889006Z"
+        },
+        {
+          "id": 31,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 20,
+          "type": "answer.validated",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:validation",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "valid": true,
+            "status": "completed",
+            "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:validation",
+            "evidence_count": 0,
+            "invalid_citations": []
+          },
+          "created_at": "2026-10-31T14:56:25.900806Z"
+        },
+        {
+          "id": 32,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 21,
+          "type": "run.completed",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:completed",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "status": "completed",
+            "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:completed",
+            "final_answer": {
+              "risks": [],
+              "claims": [],
+              "summary": "我可以提供论文内部资料检索与证据梳理、章节写作候选稿、实验方案设计与数据解读、草稿核对与编译准备等帮助，所有结论均基于项目材料和内部论文库并标注来源。",
+              "artifacts": [],
+              "citations": [],
+              "next_steps": [],
+              "experiments": [],
+              "missing_facts": [],
+              "candidate_versions": []
+            }
+          },
+          "created_at": "2026-10-31T14:56:26.000121Z"
+        },
+        {
+          "id": 33,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 22,
+          "type": "run.lifecycle",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:lifecycle:3",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "trigger": "complete",
+            "revision": 3,
+            "new_status": "completed",
+            "old_status": "running"
+          },
+          "created_at": "2026-10-31T14:56:26.078239Z"
+        },
+        {
+          "id": 34,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 23,
+          "type": "run.done",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:done",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "status": "completed",
+            "delivered": false,
+            "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:done",
+            "artifact_id": null
+          },
+          "created_at": "2026-10-31T14:56:26.092213Z"
+        },
+        {
+          "id": 35,
+          "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+          "seq": 24,
+          "type": "run.delivered",
+          "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:delivered",
+          "parent_id": null,
+          "status": "delivered",
+          "payload": {
+            "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+            "status": "delivered",
+            "event_key": "565c78c5-f574-4532-b3c5-a520645f6ac8:delivered"
+          },
+          "created_at": "2026-10-31T14:56:26.187483Z"
+        }
+      ],
+      "sse_arrivals": [
+        {
+          "seq": 1,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 187.0
+        },
+        {
+          "seq": 2,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 703.0
+        },
+        {
+          "seq": 3,
+          "type": "context.loaded",
+          "generation_id": null,
+          "elapsed_ms": 703.0
+        },
+        {
+          "seq": 4,
+          "type": "context.skipped",
+          "generation_id": null,
+          "elapsed_ms": 1203.0
+        },
+        {
+          "seq": 5,
+          "type": "intent.recognized",
+          "generation_id": null,
+          "elapsed_ms": 3250.0
+        },
+        {
+          "seq": 6,
+          "type": "answer.started",
+          "generation_id": "232bbc80-29db-45da-9514-e0c5f966f113",
+          "elapsed_ms": 3250.0
+        },
+        {
+          "seq": 7,
+          "type": "answer.aborted",
+          "generation_id": "232bbc80-29db-45da-9514-e0c5f966f113",
+          "elapsed_ms": 4281.0
+        },
+        {
+          "seq": 8,
+          "type": "context.usage",
+          "generation_id": null,
+          "elapsed_ms": 4281.0
+        },
+        {
+          "seq": 9,
+          "type": "model.message",
+          "generation_id": null,
+          "elapsed_ms": 4796.0
+        },
+        {
+          "seq": 10,
+          "type": "tool.started",
+          "generation_id": null,
+          "elapsed_ms": 4796.0
+        },
+        {
+          "seq": 11,
+          "type": "tool.attempt",
+          "generation_id": null,
+          "elapsed_ms": 4796.0
+        },
+        {
+          "seq": 12,
+          "type": "tool.finished",
+          "generation_id": null,
+          "elapsed_ms": 4796.0
+        },
+        {
+          "seq": 13,
+          "type": "answer.started",
+          "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b",
+          "elapsed_ms": 4796.0
+        },
+        {
+          "seq": 14,
+          "type": "answer.delta",
+          "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b",
+          "elapsed_ms": 5296.0
+        },
+        {
+          "seq": 15,
+          "type": "answer.delta",
+          "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b",
+          "elapsed_ms": 5296.0
+        },
+        {
+          "seq": 16,
+          "type": "answer.delta",
+          "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b",
+          "elapsed_ms": 5812.0
+        },
+        {
+          "seq": 17,
+          "type": "answer.delta",
+          "generation_id": "270b5014-6b26-461c-8446-7fa1d49ca97b",
+          "elapsed_ms": 5812.0
+        },
+        {
+          "seq": 18,
+          "type": "context.usage",
+          "generation_id": null,
+          "elapsed_ms": 5812.0
+        },
+        {
+          "seq": 19,
+          "type": "model.message",
+          "generation_id": null,
+          "elapsed_ms": 5812.0
+        },
+        {
+          "seq": 20,
+          "type": "answer.validated",
+          "generation_id": null,
+          "elapsed_ms": 5812.0
+        },
+        {
+          "seq": 21,
+          "type": "run.completed",
+          "generation_id": null,
+          "elapsed_ms": 5812.0
+        },
+        {
+          "seq": 22,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 5812.0
+        },
+        {
+          "seq": 23,
+          "type": "run.done",
+          "generation_id": null,
+          "elapsed_ms": 5812.0
+        }
+      ],
+      "first_final_delta_ms": 5296.0,
+      "intent_revisions": [
+        1
+      ],
+      "goal": "你好，只用一句话说明可以提供哪些论文研究帮助。"
+    },
+    {
+      "name": "conversation_2",
+      "thread_id": "ebf82075-3cf3-42fb-ab7a-63cc82e360e7",
+      "elapsed_seconds": 6.766,
+      "run": {
+        "id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+        "thread_id": "ebf82075-3cf3-42fb-ab7a-63cc82e360e7",
+        "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+        "status": "completed",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "delivered",
+        "queue_sequence": 1,
+        "user_message_id": "ac941c77-7c7f-4a7e-b2cd-48f8fba35970",
+        "checkpoint_id": "1f1d53b4-33b3-6045-8019-1c3e9af939f0",
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": true,
+        "delivered": true,
+        "input": {
+          "goal": "只用一句中文解释什么是消融实验，无需文献分析。",
+          "task_type": null,
+          "project_id": "efd254e1-1427-4100-93a2-795eacc13cde",
+          "target_path": null,
+          "target_range": null,
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "attachment_ids": [],
+          "draft_revision": 0,
+          "research_options": {
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "allow_external_search": false,
+            "selected_material_ids": []
+          },
+          "draft_base_version_id": "170c57a1-61b7-498a-baa0-953e1f205d0d"
+        },
+        "output": {
+          "risks": [],
+          "claims": [],
+          "summary": "消融实验是指：在已训练好的模型中依次去掉或替换某个模块、特征或设计，在其他条件保持不变的前提下对比性能变化，从而判断该部分起了多大作用；它通常用来检验各组件对模型或方法的实际贡献。",
+          "artifacts": [],
+          "citations": [],
+          "next_steps": [],
+          "experiments": [],
+          "missing_facts": [],
+          "candidate_versions": []
+        },
+        "state": {
+          "validation": {
+            "valid": true,
+            "evidence_count": 0,
+            "invalid_citations": []
+          },
+          "memory_sync": {
+            "job_id": "ff0372c4-59f5-460d-a755-7e4c9750a0c7",
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "status": "pending",
+            "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+            "project_id": "efd254e1-1427-4100-93a2-795eacc13cde",
+            "source_event_id": "run:f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:completed"
+          },
+          "checkpoint_thread_id": "ebf82075-3cf3-42fb-ab7a-63cc82e360e7"
+        },
+        "error": null,
+        "created_at": "2026-10-31T14:56:26.739716Z",
+        "updated_at": "2026-10-31T14:56:33.304044Z",
+        "done_at": "2026-10-31T14:56:33.233351Z",
+        "delivered_at": "2026-10-31T14:56:33.303542Z"
+      },
+      "events": [
+        {
+          "id": 36,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 1,
+          "type": "run.lifecycle",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:lifecycle:1",
+          "parent_id": null,
+          "status": "queued",
+          "payload": {
+            "trigger": "create",
+            "revision": 1,
+            "new_status": "queued",
+            "old_status": null
+          },
+          "created_at": "2026-10-31T14:56:26.747503Z"
+        },
+        {
+          "id": 37,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 2,
+          "type": "run.lifecycle",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:lifecycle:2",
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "trigger": "claim",
+            "revision": 2,
+            "new_status": "running",
+            "old_status": "queued"
+          },
+          "created_at": "2026-10-31T14:56:26.867086Z"
+        },
+        {
+          "id": 38,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 3,
+          "type": "context.loaded",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "thread": {
+              "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+              "thread_id": "ebf82075-3cf3-42fb-ab7a-63cc82e360e7"
+            }
+          },
+          "created_at": "2026-10-31T14:56:26.995073Z"
+        },
+        {
+          "id": 39,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 4,
+          "type": "context.skipped",
+          "event_key": "context:f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:4b257190315aaba005dd",
+          "parent_id": null,
+          "status": "skipped",
+          "payload": {
+            "budget": {
+              "method": "utf8_upper_estimate",
+              "estimated": true,
+              "calibration": 1.0,
+              "work_budget": 64000,
+              "input_tokens": 23639,
+              "model_window": null,
+              "target_tokens": 32000,
+              "output_reserve": 8192,
+              "trigger_tokens": 48000,
+              "effective_budget": 64000
+            },
+            "reason": "below_trigger",
+            "status": "skipped",
+            "event_key": "context:f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:4b257190315aaba005dd",
+            "last_result": {
+              "manual": false,
+              "reason": "below_trigger",
+              "status": "skipped",
+              "after_tokens": 23639,
+              "before_tokens": 23639,
+              "summary_version": 0
+            },
+            "preparation_ms": 2,
+            "recoverable_error": null
+          },
+          "created_at": "2026-10-31T14:56:27.111443Z"
+        },
+        {
+          "id": 40,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 5,
+          "type": "intent.recognized",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:intent:1:intent.recognized",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "error": null,
+            "model": "deepseek-v4-flash",
+            "tasks": [
+              {
+                "id": "t1",
+                "intent": "answer_question",
+                "depends_on": []
+              }
+            ],
+            "usage": [
+              {
+                "cost": null,
+                "calls": 1,
+                "category": "intent_recognition",
+                "elapsed_ms": 1871.394,
+                "input_tokens": 5499,
+                "total_tokens": 5726,
+                "output_tokens": 227,
+                "estimated_input": null,
+                "cache_hit_tokens": 5120,
+                "cache_miss_tokens": 379
+              }
+            ],
+            "status": "completed",
+            "message": "已识别本次研究任务。",
+            "revision": 1,
+            "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:intent:1:intent.recognized",
+            "questions": [],
+            "task_kind": "conversation",
+            "elapsed_ms": 1896,
+            "missing_slots": [],
+            "prompt_version": "intent-router-v1",
+            "required_roles": []
+          },
+          "created_at": "2026-10-31T14:56:29.120249Z"
+        },
+        {
+          "id": 41,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 6,
+          "type": "answer.started",
+          "event_key": "950dff2f-efb6-46b2-87c8-7c4ba291ebca:started",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "event_key": "950dff2f-efb6-46b2-87c8-7c4ba291ebca:started",
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "generation_id": "950dff2f-efb6-46b2-87c8-7c4ba291ebca"
+          },
+          "created_at": "2026-10-31T14:56:29.292538Z"
+        },
+        {
+          "id": 43,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 7,
+          "type": "answer.aborted",
+          "event_key": "950dff2f-efb6-46b2-87c8-7c4ba291ebca:tool-call",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "reason": "tool_call",
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "event_key": "950dff2f-efb6-46b2-87c8-7c4ba291ebca:tool-call",
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "generation_id": "950dff2f-efb6-46b2-87c8-7c4ba291ebca"
+          },
+          "created_at": "2026-10-31T14:56:31.471738Z"
+        },
+        {
+          "id": 44,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 8,
+          "type": "context.usage",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "usage": {
+              "answer": {
+                "cost": null,
+                "last": {
+                  "cost": null,
+                  "calls": 1,
+                  "category": "answer",
+                  "elapsed_ms": 2189.299,
+                  "input_tokens": 6463,
+                  "total_tokens": 6639,
+                  "output_tokens": 176,
+                  "estimated_input": null,
+                  "cache_hit_tokens": 0,
+                  "cache_miss_tokens": 6463
+                },
+                "calls": 1,
+                "elapsed_ms": 2189.299,
+                "input_tokens": 6463,
+                "total_tokens": 6639,
+                "output_tokens": 176,
+                "cache_hit_tokens": 0,
+                "cache_miss_tokens": 6463,
+                "known_total_tokens": 6639
+              }
+            },
+            "purpose": "answer"
+          },
+          "created_at": "2026-10-31T14:56:31.480055Z"
+        },
+        {
+          "id": 45,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 9,
+          "type": "model.message",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:model:0",
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "status": "running",
+            "content": "",
+            "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:model:0",
+            "iteration": 0,
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:model:0",
+            "tool_calls": [
+              {
+                "id": "call_00_duCaAkr2doqzgs23L76H6536",
+                "args": {
+                  "goal": "用一句中文解释什么是消融实验，仅做概念说明，不检索文献、不写文件。",
+                  "task_kind": "conversation",
+                  "required_roles": []
+                },
+                "name": "plan_research_task",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "created_at": "2026-10-31T14:56:31.489653Z"
+        },
+        {
+          "id": 46,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 10,
+          "type": "tool.started",
+          "event_key": null,
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "action": "tool",
+            "status": "running",
+            "arguments": {
+              "goal": "用一句中文解释什么是消融实验，仅做概念说明，不检索文献、不写文件。",
+              "task_kind": "conversation",
+              "required_roles": []
+            },
+            "resources": [],
+            "tool_name": "plan_research_task",
+            "tool_call_id": "call_00_duCaAkr2doqzgs23L76H6536"
+          },
+          "created_at": "2026-10-31T14:56:31.501967Z"
+        },
+        {
+          "id": 47,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 11,
+          "type": "tool.attempt",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "attempt": 1,
+            "tool_name": "plan_research_task",
+            "tool_call_id": "call_00_duCaAkr2doqzgs23L76H6536"
+          },
+          "created_at": "2026-10-31T14:56:31.510583Z"
+        },
+        {
+          "id": 48,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 12,
+          "type": "tool.finished",
+          "event_key": null,
+          "parent_id": null,
+          "status": "ok",
+          "payload": {
+            "id": "6fb0fc8a-4a3d-4d95-92ed-5725423abce3",
+            "error": null,
+            "action": "tool",
+            "output": {
+              "plan": {
+                "goal": "用一句中文解释什么是消融实验，仅做概念说明，不检索文献、不写文件。",
+                "task_kind": "conversation",
+                "required_roles": []
+              }
+            },
+            "status": "ok",
+            "arguments": {
+              "goal": "用一句中文解释什么是消融实验，仅做概念说明，不检索文献、不写文件。",
+              "task_kind": "conversation",
+              "required_roles": []
+            },
+            "resources": [],
+            "tool_name": "plan_research_task",
+            "started_at": "2026-10-31T14:56:31.497011Z",
+            "duration_ms": 17,
+            "finished_at": "2026-10-31T14:56:31.514838Z",
+            "error_detail": null,
+            "evidence_ids": [],
+            "tool_call_id": "call_00_duCaAkr2doqzgs23L76H6536"
+          },
+          "created_at": "2026-10-31T14:56:31.519878Z"
+        },
+        {
+          "id": 49,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 13,
+          "type": "answer.started",
+          "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:started",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:started",
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688"
+          },
+          "created_at": "2026-10-31T14:56:31.801602Z"
+        },
+        {
+          "id": 50,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 14,
+          "type": "answer.delta",
+          "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:0",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "消",
+            "offset": 0,
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:0",
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688"
+          },
+          "created_at": "2026-10-31T14:56:32.550817Z"
+        },
+        {
+          "id": 51,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 15,
+          "type": "answer.delta",
+          "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:1",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "融实验是指：在已训练好的模型中依次去掉或替换某个",
+            "offset": 1,
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:1",
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688"
+          },
+          "created_at": "2026-10-31T14:56:32.665245Z"
+        },
+        {
+          "id": 52,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 16,
+          "type": "answer.delta",
+          "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:25",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "模块、特征或设计，在其他条件保持不变的前提下",
+            "offset": 25,
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:25",
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688"
+          },
+          "created_at": "2026-10-31T14:56:32.802951Z"
+        },
+        {
+          "id": 53,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 17,
+          "type": "answer.delta",
+          "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:47",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "对比性能变化，从而判断该部分起了多大作用；它通常用来检验各组件对模型",
+            "offset": 47,
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:47",
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688"
+          },
+          "created_at": "2026-10-31T14:56:32.925466Z"
+        },
+        {
+          "id": 54,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 18,
+          "type": "answer.delta",
+          "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:81",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "text": "或方法的实际贡献。",
+            "offset": 81,
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "event_key": "9d701c4b-7a5d-4f34-bea8-d27d798c8688:81",
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688"
+          },
+          "created_at": "2026-10-31T14:56:33.022047Z"
+        },
+        {
+          "id": 55,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 19,
+          "type": "context.usage",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "usage": {
+              "answer": {
+                "cost": null,
+                "last": {
+                  "cost": null,
+                  "calls": 1,
+                  "category": "answer",
+                  "elapsed_ms": 1232.286,
+                  "input_tokens": 6718,
+                  "total_tokens": 6784,
+                  "output_tokens": 66,
+                  "estimated_input": null,
+                  "cache_hit_tokens": 4096,
+                  "cache_miss_tokens": 2622
+                },
+                "calls": 2,
+                "elapsed_ms": 3421.585,
+                "input_tokens": 13181,
+                "total_tokens": 13423,
+                "output_tokens": 242,
+                "cache_hit_tokens": 4096,
+                "cache_miss_tokens": 9085,
+                "known_total_tokens": 13423
+              }
+            },
+            "purpose": "answer"
+          },
+          "created_at": "2026-10-31T14:56:33.031139Z"
+        },
+        {
+          "id": 56,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 20,
+          "type": "model.message",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "status": "running",
+            "content": "",
+            "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "iteration": 1,
+            "message_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:answer",
+            "tool_calls": []
+          },
+          "created_at": "2026-10-31T14:56:33.045314Z"
+        },
+        {
+          "id": 57,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 21,
+          "type": "answer.validated",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:validation",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "valid": true,
+            "status": "completed",
+            "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:validation",
+            "evidence_count": 0,
+            "invalid_citations": []
+          },
+          "created_at": "2026-10-31T14:56:33.056403Z"
+        },
+        {
+          "id": 58,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 22,
+          "type": "run.completed",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:completed",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "status": "completed",
+            "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:completed",
+            "final_answer": {
+              "risks": [],
+              "claims": [],
+              "summary": "消融实验是指：在已训练好的模型中依次去掉或替换某个模块、特征或设计，在其他条件保持不变的前提下对比性能变化，从而判断该部分起了多大作用；它通常用来检验各组件对模型或方法的实际贡献。",
+              "artifacts": [],
+              "citations": [],
+              "next_steps": [],
+              "experiments": [],
+              "missing_facts": [],
+              "candidate_versions": []
+            }
+          },
+          "created_at": "2026-10-31T14:56:33.155512Z"
+        },
+        {
+          "id": 59,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 23,
+          "type": "run.lifecycle",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:lifecycle:3",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "trigger": "complete",
+            "revision": 3,
+            "new_status": "completed",
+            "old_status": "running"
+          },
+          "created_at": "2026-10-31T14:56:33.231944Z"
+        },
+        {
+          "id": 60,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 24,
+          "type": "run.done",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:done",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "status": "completed",
+            "delivered": false,
+            "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:done",
+            "artifact_id": null
+          },
+          "created_at": "2026-10-31T14:56:33.245477Z"
+        },
+        {
+          "id": 61,
+          "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+          "seq": 25,
+          "type": "run.delivered",
+          "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:delivered",
+          "parent_id": null,
+          "status": "delivered",
+          "payload": {
+            "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+            "status": "delivered",
+            "event_key": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0:delivered"
+          },
+          "created_at": "2026-10-31T14:56:33.321454Z"
+        }
+      ],
+      "sse_arrivals": [
+        {
+          "seq": 1,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 141.0
+        },
+        {
+          "seq": 2,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 656.0
+        },
+        {
+          "seq": 3,
+          "type": "context.loaded",
+          "generation_id": null,
+          "elapsed_ms": 656.0
+        },
+        {
+          "seq": 4,
+          "type": "context.skipped",
+          "generation_id": null,
+          "elapsed_ms": 656.0
+        },
+        {
+          "seq": 5,
+          "type": "intent.recognized",
+          "generation_id": null,
+          "elapsed_ms": 2687.0
+        },
+        {
+          "seq": 6,
+          "type": "answer.started",
+          "generation_id": "950dff2f-efb6-46b2-87c8-7c4ba291ebca",
+          "elapsed_ms": 2687.0
+        },
+        {
+          "seq": 7,
+          "type": "answer.aborted",
+          "generation_id": "950dff2f-efb6-46b2-87c8-7c4ba291ebca",
+          "elapsed_ms": 5234.0
+        },
+        {
+          "seq": 8,
+          "type": "context.usage",
+          "generation_id": null,
+          "elapsed_ms": 5234.0
+        },
+        {
+          "seq": 9,
+          "type": "model.message",
+          "generation_id": null,
+          "elapsed_ms": 5234.0
+        },
+        {
+          "seq": 10,
+          "type": "tool.started",
+          "generation_id": null,
+          "elapsed_ms": 5234.0
+        },
+        {
+          "seq": 11,
+          "type": "tool.attempt",
+          "generation_id": null,
+          "elapsed_ms": 5234.0
+        },
+        {
+          "seq": 12,
+          "type": "tool.finished",
+          "generation_id": null,
+          "elapsed_ms": 5234.0
+        },
+        {
+          "seq": 13,
+          "type": "answer.started",
+          "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688",
+          "elapsed_ms": 5234.0
+        },
+        {
+          "seq": 14,
+          "type": "answer.delta",
+          "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688",
+          "elapsed_ms": 6234.0
+        },
+        {
+          "seq": 15,
+          "type": "answer.delta",
+          "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688",
+          "elapsed_ms": 6234.0
+        },
+        {
+          "seq": 16,
+          "type": "answer.delta",
+          "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688",
+          "elapsed_ms": 6234.0
+        },
+        {
+          "seq": 17,
+          "type": "answer.delta",
+          "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688",
+          "elapsed_ms": 6234.0
+        },
+        {
+          "seq": 18,
+          "type": "answer.delta",
+          "generation_id": "9d701c4b-7a5d-4f34-bea8-d27d798c8688",
+          "elapsed_ms": 6750.0
+        },
+        {
+          "seq": 19,
+          "type": "context.usage",
+          "generation_id": null,
+          "elapsed_ms": 6750.0
+        },
+        {
+          "seq": 20,
+          "type": "model.message",
+          "generation_id": null,
+          "elapsed_ms": 6750.0
+        },
+        {
+          "seq": 21,
+          "type": "answer.validated",
+          "generation_id": null,
+          "elapsed_ms": 6750.0
+        },
+        {
+          "seq": 22,
+          "type": "run.completed",
+          "generation_id": null,
+          "elapsed_ms": 6750.0
+        },
+        {
+          "seq": 23,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 6750.0
+        },
+        {
+          "seq": 24,
+          "type": "run.done",
+          "generation_id": null,
+          "elapsed_ms": 6750.0
+        },
+        {
+          "seq": 25,
+          "type": "run.delivered",
+          "generation_id": null,
+          "elapsed_ms": 6750.0
+        }
+      ],
+      "first_final_delta_ms": 6234.0,
+      "intent_revisions": [
+        1
+      ],
+      "goal": "只用一句中文解释什么是消融实验，无需文献分析。"
+    },
+    {
+      "name": "research",
+      "thread_id": "a9d5da77-e007-4980-85ed-de4cecd1115d",
+      "elapsed_seconds": 9.14,
+      "run": {
+        "id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+        "thread_id": "a9d5da77-e007-4980-85ed-de4cecd1115d",
+        "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+        "status": "failed",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "pending",
+        "queue_sequence": 1,
+        "user_message_id": "5b0e3c36-2690-4c22-a1d9-b4ecf141d8dc",
+        "checkpoint_id": null,
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": false,
+        "delivered": false,
+        "input": {
+          "goal": "阅读所选合成材料，只简短列出基线准确率、移除模块X的准确率和未报告信息。只读，不检索、不写文件。",
+          "task_type": null,
+          "project_id": "efd254e1-1427-4100-93a2-795eacc13cde",
+          "target_path": null,
+          "target_range": null,
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "attachment_ids": [],
+          "draft_revision": 0,
+          "research_options": {
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "allow_external_search": false,
+            "selected_material_ids": [
+              "f752bdf2-7082-4ca8-b321-fa8aa7d872dd"
+            ]
+          },
+          "draft_base_version_id": "170c57a1-61b7-498a-baa0-953e1f205d0d"
+        },
+        "output": null,
+        "state": {
+          "error_detail": {
+            "code": "internal_error",
+            "attempt": 0,
+            "message": "Tool execution failed",
+            "outcome": "failed",
+            "version": 1,
+            "category": "internal",
+            "retryable": false,
+            "next_action": "stop",
+            "field_issues": [],
+            "operation_id": null,
+            "retry_after_ms": null
+          },
+          "checkpoint_thread_id": "a9d5da77-e007-4980-85ed-de4cecd1115d"
+        },
+        "error": "Tool execution failed",
+        "created_at": "2026-10-31T14:56:33.545966Z",
+        "updated_at": "2026-10-31T14:56:42.427733Z",
+        "done_at": null,
+        "delivered_at": null
+      },
+      "events": [
+        {
+          "id": 62,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 1,
+          "type": "run.lifecycle",
+          "event_key": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:lifecycle:1",
+          "parent_id": null,
+          "status": "queued",
+          "payload": {
+            "trigger": "create",
+            "revision": 1,
+            "new_status": "queued",
+            "old_status": null
+          },
+          "created_at": "2026-10-31T14:56:33.554092Z"
+        },
+        {
+          "id": 63,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 2,
+          "type": "run.lifecycle",
+          "event_key": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:lifecycle:2",
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "trigger": "claim",
+            "revision": 2,
+            "new_status": "running",
+            "old_status": "queued"
+          },
+          "created_at": "2026-10-31T14:56:33.678727Z"
+        },
+        {
+          "id": 64,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 3,
+          "type": "context.loaded",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "thread": {
+              "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+              "thread_id": "a9d5da77-e007-4980-85ed-de4cecd1115d"
+            }
+          },
+          "created_at": "2026-10-31T14:56:33.826242Z"
+        },
+        {
+          "id": 65,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 4,
+          "type": "context.skipped",
+          "event_key": "context:a843f32d-01de-446d-a9ab-c4c78bdb2e17:e9fe641e5a974b201931",
+          "parent_id": null,
+          "status": "skipped",
+          "payload": {
+            "budget": {
+              "method": "utf8_upper_estimate",
+              "estimated": true,
+              "calibration": 1.0,
+              "work_budget": 64000,
+              "input_tokens": 24205,
+              "model_window": null,
+              "target_tokens": 32000,
+              "output_reserve": 8192,
+              "trigger_tokens": 48000,
+              "effective_budget": 64000
+            },
+            "reason": "below_trigger",
+            "status": "skipped",
+            "event_key": "context:a843f32d-01de-446d-a9ab-c4c78bdb2e17:e9fe641e5a974b201931",
+            "last_result": {
+              "manual": false,
+              "reason": "below_trigger",
+              "status": "skipped",
+              "after_tokens": 24205,
+              "before_tokens": 24205,
+              "summary_version": 0
+            },
+            "preparation_ms": 2,
+            "recoverable_error": null
+          },
+          "created_at": "2026-10-31T14:56:34.264244Z"
+        },
+        {
+          "id": 66,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 5,
+          "type": "intent.recognized",
+          "event_key": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:intent:1:intent.recognized",
+          "parent_id": null,
+          "status": "completed",
+          "payload": {
+            "error": null,
+            "model": "deepseek-v4-flash",
+            "tasks": [
+              {
+                "id": "read-selected-material",
+                "intent": "read_sources",
+                "depends_on": []
+              }
+            ],
+            "usage": [
+              {
+                "cost": null,
+                "calls": 1,
+                "category": "intent_recognition",
+                "elapsed_ms": 1917.227,
+                "input_tokens": 5593,
+                "total_tokens": 5842,
+                "output_tokens": 249,
+                "estimated_input": null,
+                "cache_hit_tokens": 5120,
+                "cache_miss_tokens": 473
+              }
+            ],
+            "status": "completed",
+            "message": "已识别本次研究任务。",
+            "revision": 1,
+            "event_key": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:intent:1:intent.recognized",
+            "questions": [],
+            "task_kind": "research",
+            "elapsed_ms": 1940,
+            "missing_slots": [],
+            "prompt_version": "intent-router-v1",
+            "required_roles": [
+              "researcher"
+            ]
+          },
+          "created_at": "2026-10-31T14:56:36.317563Z"
+        },
+        {
+          "id": 67,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 6,
+          "type": "answer.started",
+          "event_key": "32d9324c-96d4-472a-9adf-3befcd52cc98:started",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+            "event_key": "32d9324c-96d4-472a-9adf-3befcd52cc98:started",
+            "message_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:answer",
+            "generation_id": "32d9324c-96d4-472a-9adf-3befcd52cc98"
+          },
+          "created_at": "2026-10-31T14:56:36.476443Z"
+        },
+        {
+          "id": 68,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 7,
+          "type": "answer.aborted",
+          "event_key": "32d9324c-96d4-472a-9adf-3befcd52cc98:tool-call",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "reason": "tool_call",
+            "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+            "event_key": "32d9324c-96d4-472a-9adf-3befcd52cc98:tool-call",
+            "message_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:answer",
+            "generation_id": "32d9324c-96d4-472a-9adf-3befcd52cc98"
+          },
+          "created_at": "2026-10-31T14:56:38.315490Z"
+        },
+        {
+          "id": 69,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 8,
+          "type": "context.usage",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "usage": {
+              "answer": {
+                "cost": null,
+                "last": {
+                  "cost": null,
+                  "calls": 1,
+                  "category": "answer",
+                  "elapsed_ms": 1852.195,
+                  "input_tokens": 6591,
+                  "total_tokens": 6812,
+                  "output_tokens": 221,
+                  "estimated_input": null,
+                  "cache_hit_tokens": 0,
+                  "cache_miss_tokens": 6591
+                },
+                "calls": 1,
+                "elapsed_ms": 1852.195,
+                "input_tokens": 6591,
+                "total_tokens": 6812,
+                "output_tokens": 221,
+                "cache_hit_tokens": 0,
+                "cache_miss_tokens": 6591,
+                "known_total_tokens": 6812
+              }
+            },
+            "purpose": "answer"
+          },
+          "created_at": "2026-10-31T14:56:38.325145Z"
+        },
+        {
+          "id": 70,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 9,
+          "type": "model.message",
+          "event_key": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:model:0",
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "status": "running",
+            "content": "                                   ",
+            "event_key": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:model:0",
+            "iteration": 0,
+            "message_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:model:0",
+            "tool_calls": [
+              {
+                "id": "call_00_ET_h9HZv0dRqFKOwFJemDFm5648",
+                "args": {
+                  "goal": "仅阅读已选合成材料 f752bdf2-7082-4ca8-b321-fa8aa7d872dd，简短列出基线准确率、移除模块X后的准确率，以及材料未报告的信息；不检索外部来源、不写文件。",
+                  "task_kind": "research",
+                  "required_roles": [
+                    "researcher"
+                  ]
+                },
+                "name": "plan_research_task",
+                "type": "tool_call"
+              },
+              {
+                "id": "call_01_ET_IJS205S67sGZCZLv2jHP8363",
+                "args": {
+                  "max_chars": 6000,
+                  "material_id": "f752bdf2-7082-4ca8-b321-fa8aa7d872dd"
+                },
+                "name": "project_material_read",
+                "type": "tool_call"
+              }
+            ]
+          },
+          "created_at": "2026-10-31T14:56:38.334371Z"
+        },
+        {
+          "id": 71,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 10,
+          "type": "tool.started",
+          "event_key": null,
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "action": "tool",
+            "status": "running",
+            "arguments": {
+              "goal": "仅阅读已选合成材料 f752bdf2-7082-4ca8-b321-fa8aa7d872dd，简短列出基线准确率、移除模块X后的准确率，以及材料未报告的信息；不检索外部来源、不写文件。",
+              "task_kind": "research",
+              "required_roles": [
+                "researcher"
+              ]
+            },
+            "resources": [],
+            "tool_name": "plan_research_task",
+            "tool_call_id": "call_00_ET_h9HZv0dRqFKOwFJemDFm5648"
+          },
+          "created_at": "2026-10-31T14:56:38.348576Z"
+        },
+        {
+          "id": 72,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 11,
+          "type": "tool.attempt",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "attempt": 1,
+            "tool_name": "plan_research_task",
+            "tool_call_id": "call_00_ET_h9HZv0dRqFKOwFJemDFm5648"
+          },
+          "created_at": "2026-10-31T14:56:38.357188Z"
+        },
+        {
+          "id": 73,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 12,
+          "type": "tool.finished",
+          "event_key": null,
+          "parent_id": null,
+          "status": "ok",
+          "payload": {
+            "id": "3d67ac5e-ee1d-4f43-b1b8-90c45df84594",
+            "error": null,
+            "action": "tool",
+            "output": {
+              "plan": {
+                "goal": "仅阅读已选合成材料 f752bdf2-7082-4ca8-b321-fa8aa7d872dd，简短列出基线准确率、移除模块X后的准确率，以及材料未报告的信息；不检索外部来源、不写文件。",
+                "task_kind": "research",
+                "required_roles": [
+                  "researcher"
+                ]
+              }
+            },
+            "status": "ok",
+            "arguments": {
+              "goal": "仅阅读已选合成材料 f752bdf2-7082-4ca8-b321-fa8aa7d872dd，简短列出基线准确率、移除模块X后的准确率，以及材料未报告的信息；不检索外部来源、不写文件。",
+              "task_kind": "research",
+              "required_roles": [
+                "researcher"
+              ]
+            },
+            "resources": [],
+            "tool_name": "plan_research_task",
+            "started_at": "2026-10-31T14:56:38.341813Z",
+            "duration_ms": 24,
+            "finished_at": "2026-10-31T14:56:38.365992Z",
+            "error_detail": null,
+            "evidence_ids": [],
+            "tool_call_id": "call_00_ET_h9HZv0dRqFKOwFJemDFm5648"
+          },
+          "created_at": "2026-10-31T14:56:38.371098Z"
+        },
+        {
+          "id": 74,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 13,
+          "type": "tool.started",
+          "event_key": null,
+          "parent_id": null,
+          "status": "running",
+          "payload": {
+            "action": "read",
+            "status": "running",
+            "arguments": {
+              "cursor": null,
+              "max_chars": 6000,
+              "material_id": "f752bdf2-7082-4ca8-b321-fa8aa7d872dd"
+            },
+            "resources": [],
+            "tool_name": "project_material_read",
+            "tool_call_id": "call_01_ET_IJS205S67sGZCZLv2jHP8363"
+          },
+          "created_at": "2026-10-31T14:56:38.390359Z"
+        },
+        {
+          "id": 75,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 14,
+          "type": "tool.attempt",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "attempt": 1,
+            "tool_name": "project_material_read",
+            "tool_call_id": "call_01_ET_IJS205S67sGZCZLv2jHP8363"
+          },
+          "created_at": "2026-10-31T14:56:38.402017Z"
+        },
+        {
+          "id": 76,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 15,
+          "type": "tool.finished",
+          "event_key": null,
+          "parent_id": null,
+          "status": "ok",
+          "payload": {
+            "id": "6912cbe2-e3ca-4f1d-b497-cf3dc6c3b81e",
+            "error": null,
+            "action": "read",
+            "output": {
+              "evidence": [
+                {
+                  "id": "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:0",
+                  "type": "project_material",
+                  "title": "synthetic-ablation.txt",
+                  "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+                  "metadata": {
+                    "offset": 0,
+                    "location": {
+                      "line": 1
+                    },
+                    "material_id": "f752bdf2-7082-4ca8-b321-fa8aa7d872dd"
+                  }
+                },
+                {
+                  "id": "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:20",
+                  "type": "project_material",
+                  "title": "synthetic-ablation.txt",
+                  "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+                  "metadata": {
+                    "offset": 0,
+                    "location": {
+                      "line": 2
+                    },
+                    "material_id": "f752bdf2-7082-4ca8-b321-fa8aa7d872dd"
+                  }
+                },
+                {
+                  "id": "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:68",
+                  "type": "project_material",
+                  "title": "synthetic-ablation.txt",
+                  "snippet": "未报告样本量、随机种子和误差范围。\n",
+                  "metadata": {
+                    "offset": 0,
+                    "location": {
+                      "line": 3
+                    },
+                    "material_id": "f752bdf2-7082-4ca8-b321-fa8aa7d872dd"
+                  }
+                }
+              ],
+              "filename": "synthetic-ablation.txt",
+              "material_id": "f752bdf2-7082-4ca8-b321-fa8aa7d872dd",
+              "next_cursor": null,
+              "operation_id": "ef721000-2ae2-55cc-93a6-b607fa472a19"
+            },
+            "status": "ok",
+            "arguments": {
+              "cursor": null,
+              "max_chars": 6000,
+              "material_id": "f752bdf2-7082-4ca8-b321-fa8aa7d872dd"
+            },
+            "resources": [
+              {
+                "id": "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:0",
+                "kind": "resource",
+                "path": null,
+                "title": "synthetic-ablation.txt"
+              },
+              {
+                "id": "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:20",
+                "kind": "resource",
+                "path": null,
+                "title": "synthetic-ablation.txt"
+              },
+              {
+                "id": "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:68",
+                "kind": "resource",
+                "path": null,
+                "title": "synthetic-ablation.txt"
+              },
+              {
+                "id": "f752bdf2-7082-4ca8-b321-fa8aa7d872dd",
+                "kind": "material",
+                "path": null,
+                "title": "synthetic-ablation.txt"
+              }
+            ],
+            "tool_name": "project_material_read",
+            "started_at": "2026-10-31T14:56:38.384989Z",
+            "duration_ms": 227,
+            "finished_at": "2026-10-31T14:56:38.612440Z",
+            "error_detail": null,
+            "evidence_ids": [
+              "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:0",
+              "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:20",
+              "material:f752bdf2-7082-4ca8-b321-fa8aa7d872dd:68"
+            ],
+            "tool_call_id": "call_01_ET_IJS205S67sGZCZLv2jHP8363"
+          },
+          "created_at": "2026-10-31T14:56:38.617700Z"
+        },
+        {
+          "id": 77,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 16,
+          "type": "answer.started",
+          "event_key": "edfb49c2-dc7f-4e97-a71a-0f07a5310b17:started",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+            "event_key": "edfb49c2-dc7f-4e97-a71a-0f07a5310b17:started",
+            "message_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:answer",
+            "generation_id": "edfb49c2-dc7f-4e97-a71a-0f07a5310b17"
+          },
+          "created_at": "2026-10-31T14:56:38.954859Z"
+        },
+        {
+          "id": 79,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 17,
+          "type": "answer.aborted",
+          "event_key": "edfb49c2-dc7f-4e97-a71a-0f07a5310b17:tool-call",
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "offset": 0,
+            "reason": "tool_call",
+            "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+            "event_key": "edfb49c2-dc7f-4e97-a71a-0f07a5310b17:tool-call",
+            "message_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:answer",
+            "generation_id": "edfb49c2-dc7f-4e97-a71a-0f07a5310b17"
+          },
+          "created_at": "2026-10-31T14:56:42.323089Z"
+        },
+        {
+          "id": 80,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 18,
+          "type": "context.usage",
+          "event_key": null,
+          "parent_id": null,
+          "status": null,
+          "payload": {
+            "usage": {
+              "answer": {
+                "cost": null,
+                "last": {
+                  "cost": null,
+                  "calls": 1,
+                  "category": "answer",
+                  "elapsed_ms": 3380.174,
+                  "input_tokens": 7368,
+                  "total_tokens": 7842,
+                  "output_tokens": 474,
+                  "estimated_input": null,
+                  "cache_hit_tokens": 4224,
+                  "cache_miss_tokens": 3144
+                },
+                "calls": 2,
+                "elapsed_ms": 5232.369,
+                "input_tokens": 13959,
+                "total_tokens": 14654,
+                "output_tokens": 695,
+                "cache_hit_tokens": 4224,
+                "cache_miss_tokens": 9735,
+                "known_total_tokens": 14654
+              }
+            },
+            "purpose": "answer"
+          },
+          "created_at": "2026-10-31T14:56:42.332253Z"
+        },
+        {
+          "id": 81,
+          "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+          "seq": 19,
+          "type": "run.lifecycle",
+          "event_key": "a843f32d-01de-446d-a9ab-c4c78bdb2e17:lifecycle:3",
+          "parent_id": null,
+          "status": "failed",
+          "payload": {
+            "trigger": "fail",
+            "revision": 3,
+            "new_status": "failed",
+            "old_status": "running"
+          },
+          "created_at": "2026-10-31T14:56:42.425672Z"
+        }
+      ],
+      "sse_arrivals": [
+        {
+          "seq": 1,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 172.0
+        },
+        {
+          "seq": 2,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 172.0
+        },
+        {
+          "seq": 3,
+          "type": "context.loaded",
+          "generation_id": null,
+          "elapsed_ms": 687.0
+        },
+        {
+          "seq": 4,
+          "type": "context.skipped",
+          "generation_id": null,
+          "elapsed_ms": 1203.0
+        },
+        {
+          "seq": 5,
+          "type": "intent.recognized",
+          "generation_id": null,
+          "elapsed_ms": 2875.0
+        },
+        {
+          "seq": 6,
+          "type": "answer.started",
+          "generation_id": "32d9324c-96d4-472a-9adf-3befcd52cc98",
+          "elapsed_ms": 3390.0
+        },
+        {
+          "seq": 7,
+          "type": "answer.aborted",
+          "generation_id": "32d9324c-96d4-472a-9adf-3befcd52cc98",
+          "elapsed_ms": 4937.0
+        },
+        {
+          "seq": 8,
+          "type": "context.usage",
+          "generation_id": null,
+          "elapsed_ms": 4937.0
+        },
+        {
+          "seq": 9,
+          "type": "model.message",
+          "generation_id": null,
+          "elapsed_ms": 4937.0
+        },
+        {
+          "seq": 10,
+          "type": "tool.started",
+          "generation_id": null,
+          "elapsed_ms": 4937.0
+        },
+        {
+          "seq": 11,
+          "type": "tool.attempt",
+          "generation_id": null,
+          "elapsed_ms": 4937.0
+        },
+        {
+          "seq": 12,
+          "type": "tool.finished",
+          "generation_id": null,
+          "elapsed_ms": 4937.0
+        },
+        {
+          "seq": 13,
+          "type": "tool.started",
+          "generation_id": null,
+          "elapsed_ms": 4937.0
+        },
+        {
+          "seq": 14,
+          "type": "tool.attempt",
+          "generation_id": null,
+          "elapsed_ms": 4937.0
+        },
+        {
+          "seq": 15,
+          "type": "tool.finished",
+          "generation_id": null,
+          "elapsed_ms": 5453.0
+        },
+        {
+          "seq": 16,
+          "type": "answer.started",
+          "generation_id": "edfb49c2-dc7f-4e97-a71a-0f07a5310b17",
+          "elapsed_ms": 5453.0
+        },
+        {
+          "seq": 17,
+          "type": "answer.aborted",
+          "generation_id": "edfb49c2-dc7f-4e97-a71a-0f07a5310b17",
+          "elapsed_ms": 9015.0
+        },
+        {
+          "seq": 18,
+          "type": "context.usage",
+          "generation_id": null,
+          "elapsed_ms": 9015.0
+        },
+        {
+          "seq": 19,
+          "type": "run.lifecycle",
+          "generation_id": null,
+          "elapsed_ms": 9015.0
+        }
+      ],
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "goal": "阅读所选合成材料，只简短列出基线准确率、移除模块X的准确率和未报告信息。只读，不检索、不写文件。"
+    }
+  ],
+  "samples_are_small": true,
+  "money_cost": null,
+  "user_id": "97ce19be-985b-45f5-bc08-5bee5f2c4ae7",
+  "project_id": "efd254e1-1427-4100-93a2-795eacc13cde",
+  "finished_at": "2026-10-31T22:56:42.676753+08:00"
+}

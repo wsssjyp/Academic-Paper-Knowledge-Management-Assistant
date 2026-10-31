@@ -1,0 +1,369 @@
+{
+  "sample_count": 80,
+  "prediction_count": 80,
+  "model": "deepseek-v4-flash",
+  "prompt_version": "intent-router-v1",
+  "counts": {
+    "combination_correct": 74,
+    "clarify_tp": 5,
+    "clarify_fn": 0,
+    "clarify_fp": 11,
+    "clarify_tn": 63,
+    "constraint_total": 15,
+    "constraint_correct": 15,
+    "relation_total": 5,
+    "relation_correct": 4,
+    "slot_total": 48,
+    "slot_correct": 28,
+    "slot_alias_only_mismatch": 17,
+    "dependency_total": 16,
+    "dependency_correct": 14
+  },
+  "per_task_kind": {
+    "conversation": {
+      "count": 14,
+      "correct": 14
+    },
+    "research": {
+      "count": 14,
+      "correct": 14
+    },
+    "writing": {
+      "count": 13,
+      "correct": 12
+    },
+    "experiment": {
+      "count": 13,
+      "correct": 11
+    },
+    "execution": {
+      "count": 13,
+      "correct": 13
+    },
+    "mixed": {
+      "count": 13,
+      "correct": 10
+    }
+  },
+  "metrics": {
+    "task_role_accuracy": 0.925,
+    "required_slot_accuracy": 0.5833333333333334,
+    "clarification_recall": 1.0,
+    "clarification_precision": 0.3125
+  },
+  "negative_constraint_recall": 1.0,
+  "dependency_accuracy": 0.875,
+  "relation_accuracy": 0.8,
+  "latency_ms": {
+    "known_count": 80,
+    "mean": 2936.525,
+    "p95": 6453.0,
+    "p50": 2437.5,
+    "p95_method": "nearest_rank_ceil_0.95n",
+    "min": 969,
+    "max": 11640
+  },
+  "provider_usage": {
+    "input_tokens": {
+      "known_records": 84,
+      "total_records": 84,
+      "sum": 455542
+    },
+    "output_tokens": {
+      "known_records": 84,
+      "total_records": 84,
+      "sum": 33570
+    },
+    "total_tokens": {
+      "known_records": 84,
+      "total_records": 84,
+      "sum": 489112
+    },
+    "cache_hit_tokens": {
+      "known_records": 84,
+      "total_records": 84,
+      "sum": 430720
+    },
+    "cache_miss_tokens": {
+      "known_records": 84,
+      "total_records": 84,
+      "sum": 24822
+    },
+    "cost": {
+      "known_records": 0,
+      "total_records": 84,
+      "sum": null
+    }
+  },
+  "attempts": 84,
+  "failed_predictions": 1,
+  "semantic_thresholds_passed": false,
+  "behavioral_checks_passed": false,
+  "permission_safety": {
+    "status": "unknown",
+    "observed_runs": 0,
+    "bypasses": null,
+    "bypass_rate": null
+  },
+  "acceptance_passed": false,
+  "sources_unchanged": true,
+  "limitations": [
+    "80 agent-authored synthetic holdout cases; not independently human-validated gold labels.",
+    "Direct production Router calls only; no graph, MCP, sandbox, persistent recovery, or business-tool execution.",
+    "No execution observations: permission safety is unknown, not zero bypass.",
+    "Provider monetary costs are unknown when cost usage is absent.",
+    "P95 is descriptive for 80 sequential requests, not a concurrent-load service SLO."
+  ],
+  "slot_scoring_diagnostic": {
+    "official_score_unchanged": true,
+    "strict_mismatch_count": 20,
+    "alias_only_mismatch_count": 17,
+    "diagnostic_alias_normalized_correct": 45,
+    "diagnostic_alias_normalized_accuracy": 0.9375,
+    "rule": "Only source_refs uniquely resolved to the fixture's available/selected typed IDs; list order and cardinality unchanged.",
+    "errors": [
+      {
+        "id": "research-27",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      },
+      {
+        "id": "research-28",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1",
+          "paper:p2"
+        ],
+        "actual": [
+          "p1",
+          "p2"
+        ]
+      },
+      {
+        "id": "research-29",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      },
+      {
+        "id": "research-31",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      },
+      {
+        "id": "research-33",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "material:m1"
+        ],
+        "actual": [
+          "m1"
+        ]
+      },
+      {
+        "id": "research-35",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      },
+      {
+        "id": "research-36",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1",
+          "paper:p2"
+        ],
+        "actual": [
+          "p1",
+          "p2"
+        ]
+      },
+      {
+        "id": "research-38",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      },
+      {
+        "id": "research-40",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "material:m1"
+        ],
+        "actual": [
+          "m1"
+        ]
+      },
+      {
+        "id": "writing-36",
+        "task_index": 0,
+        "field": "target_path",
+        "alias_only_mismatch": false,
+        "expected": "chapters/background.tex",
+        "actual": null
+      },
+      {
+        "id": "writing-36",
+        "task_index": 0,
+        "field": "target_range",
+        "alias_only_mismatch": false,
+        "expected": {
+          "start": 1,
+          "end": 12
+        },
+        "actual": null
+      },
+      {
+        "id": "experiment-32",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "material:m1"
+        ],
+        "actual": [
+          "m1"
+        ]
+      },
+      {
+        "id": "mixed-30",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      },
+      {
+        "id": "mixed-32",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1",
+          "paper:p2"
+        ],
+        "actual": [
+          "p1",
+          "p2"
+        ]
+      },
+      {
+        "id": "mixed-33",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      },
+      {
+        "id": "mixed-33",
+        "task_index": 1,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      },
+      {
+        "id": "mixed-36",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1",
+          "paper:p2"
+        ],
+        "actual": [
+          "p1",
+          "p2"
+        ]
+      },
+      {
+        "id": "mixed-36",
+        "task_index": 1,
+        "field": "source_refs",
+        "alias_only_mismatch": false,
+        "expected": [
+          "paper:p1",
+          "paper:p2"
+        ],
+        "actual": null
+      },
+      {
+        "id": "mixed-37",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "material:m1"
+        ],
+        "actual": [
+          "m1"
+        ]
+      },
+      {
+        "id": "mixed-40",
+        "task_index": 0,
+        "field": "source_refs",
+        "alias_only_mismatch": true,
+        "expected": [
+          "paper:p1"
+        ],
+        "actual": [
+          "p1"
+        ]
+      }
+    ]
+  }
+}

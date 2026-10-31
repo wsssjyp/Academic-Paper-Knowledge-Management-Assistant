@@ -1,0 +1,22 @@
+[WebServer] node:internal/modules/cjs/loader:1520
+[WebServer]   throw err;
+[WebServer]   ^
+[WebServer] 
+[WebServer] Error: Cannot find module 'D:\pycharm\projects\u8bba\u6587\u52a9\u624b\docs\testing\unified-evaluation-2026-10-31\frontend-app\node_modules\next\dist\bin\next'
+[WebServer]     at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)
+[WebServer]     at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)
+[WebServer]     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)
+[WebServer]     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)
+[WebServer]     at Module._load (node:internal/modules/cjs/loader:1294:5)
+[WebServer]     at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+[WebServer]     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+[WebServer]     at node:internal/main/run_main_module:33:47 {
+[WebServer]   code: 'MODULE_NOT_FOUND',
+[WebServer]   requireStack: []
+[WebServer] }
+
+[WebServer] 
+[WebServer] Node.js v24.18.0
+
+Error: Process from config.webServer was not able to start. Exit code: 1
+

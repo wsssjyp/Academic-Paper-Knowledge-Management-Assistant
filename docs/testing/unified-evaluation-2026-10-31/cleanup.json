@@ -1,0 +1,25 @@
+{
+  "observed_at": "2026-10-31T23:19:12.499373+08:00",
+  "project": "paper-unified-evaluation-20261031",
+  "remaining_project_containers": [],
+  "retained_test_volumes": [
+    "paper-unified-evaluation-20261031_files",
+    "paper-unified-evaluation-20261031_sandbox_control",
+    "paper-unified-evaluation-20261031_smoke_pg",
+    "paper-unified-evaluation-20261031_smoke_qdrant"
+  ],
+  "compose_down_without_volume_deletion": true,
+  "sandbox_own_user_recycled": true,
+  "frontend": {
+    "temporary_copy_removed": false,
+    "temporary_copy": "D:/pycharm/projects/论文助手/docs/testing/unified-evaluation-2026-10-31/frontend-app",
+    "dependency_junction": "D:/pycharm/projects/论文助手/docs/testing/unified-evaluation-2026-10-31/frontend-app/node_modules",
+    "dependency_junction_target": "D:/pycharm/projects/论文助手/web/node_modules",
+    "port_28580_listening_after_test": false,
+    "cleanup_attempt": "PowerShell verified the intended absolute target and junction target in command text, then intended to remove the junction without recursion before deleting only the temporary source tree.",
+    "cleanup_result": "The entire command was rejected before execution by automatic tool policy: blocked by policy. No deletion was performed and no alternative bypass was attempted.",
+    "artifacts_preserved": "Results, logs, JSON reports and copied screenshots are outside the temporary source copy in frontend* files and frontend-artifacts.",
+    "handoff": "Parent was given the exact temporary path and junction warning for explicit subsequent handling. Do not recursively traverse the dependency junction."
+  },
+  "application_data_changed": false
+}
