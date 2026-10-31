@@ -1,0 +1,49 @@
+# Isolated MCP/backend acceptance; requires the dedicated test dependencies.
+name: paper-mcp-acceptance
+services:
+  migration:
+    image: paper-assistant-mcp-acceptance:local
+    build:
+      context: ../backend
+    command: ["python", "-m", "alembic", "upgrade", "head"]
+    environment:
+      POSTGRES_URL: postgresql+asyncpg://paper:paper@host.docker.internal:15432/mcp_acceptance
+  mcp-tools:
+    image: paper-assistant-mcp-acceptance:local
+    command: ["python", "-m", "uvicorn", "app.mcp_tools.server:app", "--host", "0.0.0.0", "--port", "8001"]
+    env_file:
+      - ../backend/.env
+    environment:
+      POSTGRES_URL: postgresql+asyncpg://paper:paper@host.docker.internal:15432/mcp_acceptance
+      QDRANT_URL: http://host.docker.internal:16333
+      QDRANT_API_KEY: ""
+      QDRANT_COLLECTION: mcp_acceptance
+      MCP_INTERNAL_SECRET: ${MCP_INTERNAL_SECRET:?Test secret required}
+    ports: ["127.0.0.1:18001:8001"]
+    depends_on:
+      migration:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health/ready', timeout=5)"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+  backend:
+    image: paper-assistant-mcp-acceptance:local
+    env_file:
+      - ../backend/.env
+    environment:
+      POSTGRES_URL: postgresql+asyncpg://paper:paper@host.docker.internal:15432/mcp_acceptance
+      QDRANT_URL: http://host.docker.internal:16333
+      QDRANT_API_KEY: ""
+      QDRANT_COLLECTION: mcp_acceptance
+      REDIS_URL: redis://host.docker.internal:16379/0
+      MCP_INTERNAL_URL: http://mcp-tools:8001/mcp
+      MCP_INTERNAL_SECRET: ${MCP_INTERNAL_SECRET:?Test secret required}
+      ENABLE_WORKERS: "false"
+      ACCEPT_NEW_RUNS: "false"
+    ports: ["127.0.0.1:18000:8000"]
+    depends_on:
+      mcp-tools:
+        condition: service_healthy
+

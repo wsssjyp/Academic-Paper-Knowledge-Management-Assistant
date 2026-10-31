@@ -1,0 +1,34 @@
+# Dedicated local acceptance only; never touches application volumes or data.
+name: paper-phase22-acceptance
+services:
+  postgres_phase22:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: phase21_test
+      POSTGRES_PASSWORD: phase21_test
+      POSTGRES_DB: phase21_test
+    ports:
+      - "127.0.0.1:25432:5432"
+    volumes:
+      - phase22_test_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U phase21_test -d phase21_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  redis_phase22:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:26379:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  qdrant_phase22:
+    image: qdrant/qdrant:v1.13.2
+    ports:
+      - "127.0.0.1:26333:6333"
+volumes:
+  phase22_test_postgres:

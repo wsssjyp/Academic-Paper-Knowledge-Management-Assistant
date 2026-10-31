@@ -1,0 +1,30 @@
+# Optional overlay after verified backup/copy and real sandbox acceptance.
+# Existing named volume remains mounted at /data/workspaces for rollback.
+services:
+  backend:
+    environment:
+      SANDBOX_ENABLED: ${SANDBOX_ENABLED:-false}
+      SANDBOX_USER_ENABLED: ${SANDBOX_USER_ENABLED:-false}
+      SANDBOX_API_URL: http://sandbox-server:8090
+      SANDBOX_API_KEY: ${SANDBOX_API_KEY:?Set sandbox control-plane key}
+      SANDBOX_USE_SERVER_PROXY: "true"
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-paper-assistant-sandbox:23}
+      SANDBOX_STORAGE_ROOT: ${SANDBOX_STORAGE_ROOT:?Set shared absolute Linux path}
+      WORKSPACE_STORAGE_DIR: ${SANDBOX_STORAGE_ROOT}/projects
+    volumes:
+      - type: bind
+        source: ${SANDBOX_STORAGE_ROOT}
+        target: ${SANDBOX_STORAGE_ROOT}
+    networks: [default, sandbox_control_net]
+  mcp-tools:
+    environment:
+      WORKSPACE_STORAGE_DIR: ${SANDBOX_STORAGE_ROOT}/projects
+    volumes:
+      - type: bind
+        source: ${SANDBOX_STORAGE_ROOT}
+        target: ${SANDBOX_STORAGE_ROOT}
+        read_only: true
+networks:
+  sandbox_control_net:
+    external: true
+    name: paper-sandbox-control

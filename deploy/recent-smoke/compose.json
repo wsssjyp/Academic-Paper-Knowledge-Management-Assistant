@@ -1,0 +1,240 @@
+{
+  "name": "paper-recent-smoke-20261031",
+  "services": {
+    "postgres": {
+      "image": "postgres:16-alpine",
+      "environment": {
+        "POSTGRES_USER": "smoke",
+        "POSTGRES_PASSWORD": "smoke-only",
+        "POSTGRES_DB": "recent_smoke"
+      },
+      "volumes": [
+        "smoke_pg:/var/lib/postgresql/data"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -U smoke -d recent_smoke"
+        ],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 20
+      }
+    },
+    "redis": {
+      "image": "redis:7-alpine"
+    },
+    "qdrant": {
+      "image": "qdrant/qdrant:v1.13.2",
+      "volumes": [
+        "smoke_qdrant:/qdrant/storage"
+      ]
+    },
+    "bootstrap": {
+      "image": "paper-assistant-recent-smoke:20261031",
+      "environment": {
+        "PYTHONPATH": "/app",
+        "POSTGRES_URL": "postgresql+asyncpg://smoke:smoke-only@postgres:5432/recent_smoke",
+        "REDIS_URL": "redis://redis:6379/0",
+        "QDRANT_URL": "http://qdrant:6333",
+        "QDRANT_API_KEY": "",
+        "QDRANT_COLLECTION": "recent_smoke_papers",
+        "CHAT_API_KEY": "${SMOKE_CHAT_API_KEY}",
+        "CHAT_BASE_URL": "${SMOKE_CHAT_BASE_URL}",
+        "CHAT_MODEL": "${SMOKE_CHAT_MODEL}",
+        "OPENAI_API_KEY": "",
+        "EMBEDDING_API_KEY": "${SMOKE_EMBEDDING_API_KEY}",
+        "EMBEDDING_BASE_URL": "${SMOKE_EMBEDDING_BASE_URL}",
+        "EMBEDDING_MODEL": "${SMOKE_EMBEDDING_MODEL}",
+        "MCP_INTERNAL_URL": "http://mcp-tools:8001/mcp",
+        "MCP_INTERNAL_SECRET": "recent-smoke-isolated-local-test-secret-20261031",
+        "INTENT_ROUTER_MODE": "on",
+        "CONTEXT_MANAGEMENT_ENABLED": "true",
+        "CHECKPOINT_CACHE_ENABLED": "false",
+        "SANDBOX_ENABLED": "false",
+        "SANDBOX_USER_ENABLED": "false",
+        "ALLOW_ANONYMOUS_DEFAULT_USER": "false",
+        "WORKSPACE_STORAGE_DIR": "/data/workspaces",
+        "SANDBOX_STORAGE_ROOT": "/data/sandbox",
+        "UPLOAD_DIR": "/data/uploads",
+        "ARTIFACT_DIR": "/data/artifacts",
+        "ENABLE_WORKERS": "true",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": ""
+      },
+      "command": [
+        "python",
+        "/smoke/bootstrap.py"
+      ],
+      "volumes": [
+        "../../backend/app:/app/app:ro",
+        "../../backend/alembic:/app/alembic:ro",
+        "../../backend/alembic.ini:/app/alembic.ini:ro",
+        "./:/smoke:ro",
+        "smoke_files:/data"
+      ],
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy"
+        },
+        "qdrant": {
+          "condition": "service_started"
+        }
+      },
+      "build": {
+        "context": "."
+      }
+    },
+    "mcp": {
+      "image": "paper-assistant-recent-smoke:20261031",
+      "environment": {
+        "PYTHONPATH": "/app",
+        "POSTGRES_URL": "postgresql+asyncpg://smoke:smoke-only@postgres:5432/recent_smoke",
+        "REDIS_URL": "redis://redis:6379/0",
+        "QDRANT_URL": "http://qdrant:6333",
+        "QDRANT_API_KEY": "",
+        "QDRANT_COLLECTION": "recent_smoke_papers",
+        "CHAT_API_KEY": "${SMOKE_CHAT_API_KEY}",
+        "CHAT_BASE_URL": "${SMOKE_CHAT_BASE_URL}",
+        "CHAT_MODEL": "${SMOKE_CHAT_MODEL}",
+        "OPENAI_API_KEY": "",
+        "EMBEDDING_API_KEY": "${SMOKE_EMBEDDING_API_KEY}",
+        "EMBEDDING_BASE_URL": "${SMOKE_EMBEDDING_BASE_URL}",
+        "EMBEDDING_MODEL": "${SMOKE_EMBEDDING_MODEL}",
+        "MCP_INTERNAL_URL": "http://mcp-tools:8001/mcp",
+        "MCP_INTERNAL_SECRET": "recent-smoke-isolated-local-test-secret-20261031",
+        "INTENT_ROUTER_MODE": "on",
+        "CONTEXT_MANAGEMENT_ENABLED": "true",
+        "CHECKPOINT_CACHE_ENABLED": "false",
+        "SANDBOX_ENABLED": "false",
+        "SANDBOX_USER_ENABLED": "false",
+        "ALLOW_ANONYMOUS_DEFAULT_USER": "false",
+        "WORKSPACE_STORAGE_DIR": "/data/workspaces",
+        "SANDBOX_STORAGE_ROOT": "/data/sandbox",
+        "UPLOAD_DIR": "/data/uploads",
+        "ARTIFACT_DIR": "/data/artifacts",
+        "ENABLE_WORKERS": "true",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": ""
+      },
+      "command": [
+        "python",
+        "-m",
+        "uvicorn",
+        "app.mcp_tools.server:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8001"
+      ],
+      "volumes": [
+        "../../backend/app:/app/app:ro",
+        "../../backend/alembic:/app/alembic:ro",
+        "../../backend/alembic.ini:/app/alembic.ini:ro",
+        "./:/smoke:ro",
+        "smoke_files:/data"
+      ],
+      "depends_on": {
+        "bootstrap": {
+          "condition": "service_completed_successfully"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health/ready',timeout=3)"
+        ],
+        "interval": "3s",
+        "timeout": "5s",
+        "retries": 20
+      },
+      "build": {
+        "context": "."
+      },
+      "networks": {
+        "default": {
+          "aliases": [
+            "mcp-tools"
+          ]
+        }
+      }
+    },
+    "api": {
+      "image": "paper-assistant-recent-smoke:20261031",
+      "environment": {
+        "PYTHONPATH": "/app",
+        "POSTGRES_URL": "postgresql+asyncpg://smoke:smoke-only@postgres:5432/recent_smoke",
+        "REDIS_URL": "redis://redis:6379/0",
+        "QDRANT_URL": "http://qdrant:6333",
+        "QDRANT_API_KEY": "",
+        "QDRANT_COLLECTION": "recent_smoke_papers",
+        "CHAT_API_KEY": "${SMOKE_CHAT_API_KEY}",
+        "CHAT_BASE_URL": "${SMOKE_CHAT_BASE_URL}",
+        "CHAT_MODEL": "${SMOKE_CHAT_MODEL}",
+        "OPENAI_API_KEY": "",
+        "EMBEDDING_API_KEY": "${SMOKE_EMBEDDING_API_KEY}",
+        "EMBEDDING_BASE_URL": "${SMOKE_EMBEDDING_BASE_URL}",
+        "EMBEDDING_MODEL": "${SMOKE_EMBEDDING_MODEL}",
+        "MCP_INTERNAL_URL": "http://mcp-tools:8001/mcp",
+        "MCP_INTERNAL_SECRET": "recent-smoke-isolated-local-test-secret-20261031",
+        "INTENT_ROUTER_MODE": "on",
+        "CONTEXT_MANAGEMENT_ENABLED": "true",
+        "CHECKPOINT_CACHE_ENABLED": "false",
+        "SANDBOX_ENABLED": "false",
+        "SANDBOX_USER_ENABLED": "false",
+        "ALLOW_ANONYMOUS_DEFAULT_USER": "false",
+        "WORKSPACE_STORAGE_DIR": "/data/workspaces",
+        "SANDBOX_STORAGE_ROOT": "/data/sandbox",
+        "UPLOAD_DIR": "/data/uploads",
+        "ARTIFACT_DIR": "/data/artifacts",
+        "ENABLE_WORKERS": "true",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "",
+        "AGENT_MAX_TOKENS": "${SMOKE_AGENT_MAX_TOKENS:-20000}"
+      },
+      "command": [
+        "python",
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ],
+      "volumes": [
+        "../../backend/app:/app/app:ro",
+        "../../backend/alembic:/app/alembic:ro",
+        "../../backend/alembic.ini:/app/alembic.ini:ro",
+        "./:/smoke:ro",
+        "smoke_files:/data"
+      ],
+      "depends_on": {
+        "mcp": {
+          "condition": "service_healthy"
+        }
+      },
+      "ports": [
+        "127.0.0.1:28480:8000"
+      ],
+      "build": {
+        "context": "."
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/health',timeout=5)"
+        ],
+        "interval": "5s",
+        "timeout": "8s",
+        "retries": 12
+      }
+    }
+  },
+  "volumes": {
+    "smoke_files": {},
+    "smoke_pg": {},
+    "smoke_qdrant": {}
+  }
+}

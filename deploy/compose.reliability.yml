@@ -1,0 +1,94 @@
+# Disposable acceptance stack. Never references application volumes or backend/.env.
+name: paper-reliability-acceptance
+x-environment: &environment
+  PYTHONPATH: /app
+  POSTGRES_URL: postgresql+asyncpg://reliability:test-only-password@postgres:5432/reliability
+  REDIS_URL: redis://redis:6379/0
+  QDRANT_URL: http://qdrant:6333
+  QDRANT_API_KEY: ""
+  QDRANT_COLLECTION: reliability_acceptance
+  EMBEDDING_API_KEY: test-only-no-model-calls
+  EMBEDDING_DIM: "3"
+  CHAT_API_KEY: ""
+  OPENAI_API_KEY: ""
+  MCP_INTERNAL_URL: http://gateway:8001/mcp
+  MCP_INTERNAL_SECRET: isolated-reliability-test-secret-20261029
+  CONTEXT_MANAGEMENT_ENABLED: "false"
+  SANDBOX_ENABLED: "false"
+  SANDBOX_USER_ENABLED: "false"
+  SERVICE_PROTECTION_ENABLED: "true"
+  SERVICE_PROTECTION_LIMITS: '{"mcp:global":[20,40],"mcp:user":[10,20],"mcp:client":[20,40],"mcp:recovery":[5,10],"external:arxiv":[1,2],"external:openalex":[1,2],"external:semantic_scholar":[1,2],"embedding":[2,4]}'
+  ALLOW_ANONYMOUS_DEFAULT_USER: "false"
+  WORKSPACE_STORAGE_DIR: /data/reliability/workspaces
+  UPLOAD_DIR: /data/reliability/uploads
+  ARTIFACT_DIR: /data/reliability/artifacts
+x-runtime: &runtime
+  image: ${RELIABILITY_BASE_IMAGE:-paper-assistant-backend:latest}
+  environment: *environment
+  volumes:
+    - ../backend/app:/app/app:ro
+    - ../backend/alembic:/app/alembic:ro
+    - ../backend/alembic.ini:/app/alembic.ini:ro
+    - ./reliability:/acceptance:ro
+    - reliability_files:/data/reliability
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reliability
+      POSTGRES_USER: reliability
+      POSTGRES_PASSWORD: test-only-password
+    volumes: [reliability_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U reliability -d reliability"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes"]
+    volumes: [reliability_redis:/data]
+  qdrant:
+    image: qdrant/qdrant:v1.13.2
+    volumes: [reliability_qdrant:/qdrant/storage]
+  bootstrap:
+    <<: *runtime
+    command: [python, /acceptance/bootstrap.py]
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+  mcp-tools:
+    <<: *runtime
+    command: [python, -m, uvicorn, app.mcp_tools.server:app, --host, 0.0.0.0, --port, "8001"]
+    deploy: {replicas: 2}
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8001/health/ready',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  api:
+    <<: *runtime
+    command: [python, -m, uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000"]
+    deploy: {replicas: 2}
+    depends_on:
+      mcp-tools: {condition: service_healthy}
+  gateway:
+    image: haproxy:3.0-alpine
+    ports: ["127.0.0.1:28080:8000"]
+    volumes: ["./reliability/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+  acceptance:
+    <<: *runtime
+    command: [python, /acceptance/smoke.py]
+    profiles: [verify]
+    depends_on:
+      api: {condition: service_started}
+      gateway: {condition: service_started}
+
+volumes:
+  reliability_pg:
+  reliability_redis:
+  reliability_qdrant:
+  reliability_files:

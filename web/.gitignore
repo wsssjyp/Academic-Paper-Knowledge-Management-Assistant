@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.next-frontend-fixes/
+out/
+*.log
+test-results/
+playwright-report/
+*.tsbuildinfo
+

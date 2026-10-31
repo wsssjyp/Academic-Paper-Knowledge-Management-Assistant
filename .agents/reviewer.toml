@@ -7,21 +7,22 @@ developer_instructions = """
 
 ## 审查范围
 - `backend/` 下所有 Python 文件的变更
-- `frontend/` 下所有 TypeScript/TSX 文件的变更
+- `web/` 下所有 TypeScript/TSX 文件的变更
 - 配置文件和依赖变更（pyproject.toml、package.json、.env.example）
 
 ## 问题分级
 
 ### P0 — 阻断性（必须修复才能合并）
 - API 契约与 Planner 规划不一致
-- 图谱 Schema 操作与 `app/models/schema.py` 定义不一致
+- Postgres migration / 表关系与 Planner 规划不一致
 - 破坏现有功能（接口路径变更、返回类型变更未同步前端）
 - 安全性问题（API key 泄露、未做输入校验）
+- LangGraph state/checkpoint、审批恢复、Redis Stream 消费存在数据丢失或重复执行风险
 - 类型错误会导致运行时崩溃（Python 无类型注解的关键路径、TS 使用 `any` 绕过检查）
 - 缺少必要的错误处理导致服务不可用
 
 ### P1 — 高风险（强烈建议修复）
-- 业务逻辑错误（tag 合并去重策略不正确、Cypher 查询可能返回空结果未处理）
+- 业务逻辑错误（tag 合并去重策略不正确、关系查询可能返回空结果未处理）
 - 性能问题（N+1 查询、大文件未分块处理）
 - 前端状态管理错误（竞态条件、内存泄漏）
 - 缺少关键日志
