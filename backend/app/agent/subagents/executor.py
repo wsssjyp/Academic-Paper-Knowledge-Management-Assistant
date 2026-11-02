@@ -61,7 +61,7 @@ class SubagentExecutor:
                 if (existing.get("user_id") != context.user_id or existing.get("project_id") != context.project_id
                         or previous_args != args.model_dump()):
                     raise ValueError("Subtask dispatch identity was reused with different arguments")
-                return {"subagent": self.scheduler.public(existing)}
+                return {"subagent": model_subtask(self.scheduler.public(existing))}
         pins = pin_skills(args.role, args.skill_names)
         candidates = set(context.delegable_tools)
         allowed = role_tools(args.role, candidates)

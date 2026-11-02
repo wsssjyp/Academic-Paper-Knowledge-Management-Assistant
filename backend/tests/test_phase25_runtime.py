@@ -431,7 +431,8 @@ async def test_completed_output_pagination_and_child_source_scope():
         await read(OutputReadArgs(subtask_id="writer"), child)
     await scheduler.review("parent", "writer", "accepted", "checked", "review")
     assert (await read(OutputReadArgs(subtask_id="writer"), child))["content"] == "abcdef"
-    with pytest.raises(LookupError, match="outside this Run"):
+    from app.agent.subagents.roles import SubtaskControlError
+    with pytest.raises(SubtaskControlError, match="outside this Run"):
         await read(OutputReadArgs(subtask_id="not-in-this-run"), context())
     unassigned = child.model_copy(update={"source_subtask_ids": []})
     with pytest.raises(PermissionError, match="assigned accepted"):

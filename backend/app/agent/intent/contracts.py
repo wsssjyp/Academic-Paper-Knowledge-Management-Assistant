@@ -181,9 +181,9 @@ def restrict_tools(names: set[str], constraints: dict | None) -> set[str]:
 def explicit_restrictions(text: str) -> set[str]:
     """Only restrictive fast rules; they can never identify or authorize an action."""
     patterns = {
-        "search": r"(?:不要|别|禁止|无需|不需要|不得)(?:再|进行|任何|额外|自动)*\s*(?:搜索|检索|查找)|\b(?:do not|don't|no)\s+(?:search|retrieve)\b",
+        "search": r"(?:不要|别|禁止|无需|不需要|不得|不准|不允许)(?:再|进行|任何|额外|自动)*\s*(?:搜索|检索|查找)|\b(?:do not|don't|no)\s+(?:search|retrieve)\b",
         "write": r"(?:不要|别|禁止|不得)\s*(?:再|自动)?(?:修改|写入|写|保存)(?:任何)?(?:文件|正文|草稿)|\b(?:do not|don't)\s+(?:write|modify|save)\s+(?:any\s+)?files?\b",
-        "compile": r"(?:不要|别|禁止|无需|不需要|不得)\s*(?:再|自动)?编译|\b(?:do not|don't|no)\s+compil(?:e|ation)\b",
+        "compile": r"(?:不要|别|禁止|无需|不需要|不得|不准|不允许)\s*(?:再|自动)?编译|\b(?:do not|don't|no)\s+compil(?:e|ation)\b",
     }
     return {key for key, pattern in patterns.items() if re.search(pattern, text, re.I)}
 

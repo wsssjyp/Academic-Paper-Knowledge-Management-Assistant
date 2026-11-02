@@ -152,3 +152,14 @@ async def test_non_budget_recognition_failure_still_uses_existing_recovery(monke
     result = await recognize(runtime, state)
     assert result["intent_state"]["status"] == "failed"
     assert result["intent_state"]["error"] == "RuntimeError"
+
+
+@pytest.mark.parametrize("text,action", [("不准检索论文", "search"), ("不允许编译", "compile")])
+def test_explicit_prohibitions_are_retained_without_model_permission(text, action):
+    from app.agent.intent.contracts import explicit_restrictions, restrict_tools
+    forbidden = explicit_restrictions(text)
+    assert action in forbidden
+    tools = {"paper_search", "workspace_compile", "sandbox_execute"}
+    result = restrict_tools(tools, {"forbidden_actions": list(forbidden)})
+    assert "sandbox_execute" not in result
+    assert ("paper_search" if action == "search" else "workspace_compile") not in result
