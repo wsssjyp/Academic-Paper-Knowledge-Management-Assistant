@@ -1,0 +1,49 @@
+{
+  "tests": 704,
+  "passed": 698,
+  "failed": 3,
+  "errors": 0,
+  "skipped": 3,
+  "exit_code": 1,
+  "wall_seconds": 73.969,
+  "issues": [
+    {
+      "module": "tests.test_phase26_index",
+      "name": "test_real_qdrant_memory_filter_and_delete_contract",
+      "status": "skipped",
+      "message": "Real Qdrant acceptance is explicitly deferred"
+    },
+    {
+      "module": "tests.test_phase26_index",
+      "name": "test_real_postgres_migration_atomic_correction_forget_and_qdrant_isolation",
+      "status": "skipped",
+      "message": "Real PostgreSQL/Qdrant acceptance is explicitly deferred"
+    },
+    {
+      "module": "tests.test_phase24_shared",
+      "name": "test_symlinks_are_rejected",
+      "status": "skipped",
+      "message": "Host does not permit creation of symlinks"
+    },
+    {
+      "module": "tests.test_phase25_managed_skills",
+      "name": "test_catalog_has_role_specific_four_skills",
+      "status": "failed",
+      "message": "assert False\n +  where False = all(<generator object test_catalog_has_role_specific_four_skills.<locals>.<genexpr> at 0x000001F6CC68EF60>)"
+    },
+    {
+      "module": "tests.test_phase25_managed_skills",
+      "name": "test_snapshots_can_be_used_without_sandbox_or_source",
+      "status": "failed",
+      "message": "AssertionError: assert '1.1.0' == '1.0.0'\n  \n  - 1.0.0\n  + 1.1.0"
+    },
+    {
+      "module": "tests.test_phase21_lifecycle",
+      "name": "test_runtime_clone_preserves_graph_kind",
+      "status": "failed",
+      "message": "AttributeError: 'types.SimpleNamespace' object has no attribute 'intent_model'"
+    }
+  ],
+  "source_changed": false,
+  "scope": "controlled-model offline regression; no live service acceptance"
+}

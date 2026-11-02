@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-11-02T16:36:17.305435+08:00",
+  "project": "paper-repair-evaluation-20261102",
+  "database": "repair_acceptance",
+  "source_mount": "current backend/app read-only",
+  "settings": {
+    "chat_model": "deepseek-v4-flash",
+    "embedding_model": "qwen3.7-text-embedding-flash",
+    "agent_max_tokens": 500000,
+    "context_management_enabled": true,
+    "intent_router_mode": "on",
+    "sandbox_enabled": true,
+    "sandbox_user_enabled": true,
+    "checkpoint_cache_enabled": false,
+    "qdrant_collection": "repair_papers",
+    "qdrant_url": "http://qdrant:6333"
+  },
+  "database_version": "PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "migration_revision": [
+    "0018_context_history"
+  ],
+  "ordinary_application_data_accessed": false
+}

@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-11-02T16:29:26.658346+08:00",
+  "candidate_file": "intent-candidates40.jsonl",
+  "sha256": "cb15c692e8910315ee0d8434b9ff33a76f276b7d8625cb2915f1320d8c6e9643",
+  "sample_count": 40,
+  "status": "pending_human_review",
+  "formal_acceptance_allowed": false,
+  "must_not_be_used_for_prompt_tuning": true,
+  "required_review_fields": [
+    "reviewer",
+    "reviewed_at",
+    "candidate_sha256",
+    "approved_case_ids"
+  ],
+  "limitations": [
+    "Synthetic and agent-authored, not human gold until independently reviewed.",
+    "Fixture sampler does not supply authorized workspace content; labels identify actions rather than grant execution permission."
+  ]
+}

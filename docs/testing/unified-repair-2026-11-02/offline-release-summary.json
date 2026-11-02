@@ -1,0 +1,31 @@
+{
+  "tests": 714,
+  "passed": 711,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 3,
+  "exit_code": 0,
+  "wall_seconds": 55.468,
+  "issues": [
+    {
+      "module": "tests.test_phase26_index",
+      "name": "test_real_qdrant_memory_filter_and_delete_contract",
+      "status": "skipped",
+      "message": "Real Qdrant acceptance is explicitly deferred"
+    },
+    {
+      "module": "tests.test_phase26_index",
+      "name": "test_real_postgres_migration_atomic_correction_forget_and_qdrant_isolation",
+      "status": "skipped",
+      "message": "Real PostgreSQL/Qdrant acceptance is explicitly deferred"
+    },
+    {
+      "module": "tests.test_phase24_shared",
+      "name": "test_symlinks_are_rejected",
+      "status": "skipped",
+      "message": "Host does not permit creation of symlinks"
+    }
+  ],
+  "source_changed": false,
+  "scope": "controlled-model offline regression; no live service acceptance"
+}

@@ -1,0 +1,73 @@
+{
+  "started_at": "2026-11-02T16:29:51.783825+08:00",
+  "environment_overrides": {
+    "CONTEXT_MANAGEMENT_ENABLED": "false",
+    "INTENT_ROUTER_MODE": "off",
+    "SANDBOX_ENABLED": "false",
+    "SANDBOX_USER_ENABLED": "false",
+    "ENABLE_WORKERS": "false",
+    "PYTHONIOENCODING": "utf-8"
+  },
+  "model": "deepseek-v4-flash",
+  "prompt_version": "intent-router-v2",
+  "credentials_configured": true,
+  "source_sha256_before": {
+    "backend/scripts/predict_intent_router.py": "dd516a8d6e777c81b59c29ade0f22a7ec5669478896eb4747f3fbe35d517cdae",
+    "backend/scripts/evaluate_intent_router.py": "dc04383cffb79a8ebab516726a866aba7119f90c3dd4e10f4d5eb37a7264f914",
+    "backend/tests/fixtures/intent_router/holdout.jsonl": "9184c791dc9460526c667fe8e9b518be96940ed5becb0bf52f18c4a7bf7e4fa0",
+    "backend/tests/fixtures/intent_router/README.md": "669f0913b7a5d6920c8499965ac84467e5744425990076897505873788d31ed8",
+    "backend/app/agent/intent/router.py": "246270d76ff7454a21b07119ab31e4c9745a90de3b3861203ec543283b09130e",
+    "backend/app/agent/intent/contracts.py": "b1d2e24bef8304c86ec94bece56566ea4eeb0aa2cf87691070186e9043ccc50b",
+    "backend/app/agent/llm.py": "ab855b5f7d2da88419467f0215ad9ef3d675a3cc2abda1d803fe4bc10043dbc2",
+    "backend/app/agent/context/integration.py": "3736ed0f06e8ac5547a6c227aabe2608f4b23d6a9cc835a9c548f88917b6d5b1",
+    "backend/app/agent/context/budget.py": "5632a7fd2b444953925951aff254d7fb0c550679a68ed4f6b299eb26999d80b7",
+    "backend/app/agent/governance.py": "71207dd74b1025bc37267bb91ea437855fa94da8fdee75684aabce3679075450",
+    "backend/app/config.py": "8de03f623dc45fc0409aa72bdff062f9a3e08203f884a6d74f36792801b9356d"
+  },
+  "maximum_cases": 80,
+  "wall_timeout_seconds": 1200,
+  "temperature": 0,
+  "provider_retries": 0,
+  "per_call_timeout_seconds": 20,
+  "max_schema_corrections": 1,
+  "gold_label_status": "agent_authored_not_independently_human_validated",
+  "capture_command": [
+    "C:\\Users\\easter\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "scripts/predict_intent_router.py",
+    "--live",
+    "--split",
+    "holdout",
+    "--model",
+    "deepseek-v4-flash",
+    "--output",
+    "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-repair-2026-11-02\\intent-predictions.jsonl"
+  ],
+  "scorer_command": [
+    "C:\\Users\\easter\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "scripts/evaluate_intent_router.py",
+    "--split",
+    "holdout",
+    "--predictions",
+    "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-repair-2026-11-02\\intent-predictions.jsonl",
+    "--output",
+    "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-repair-2026-11-02\\intent-report.json"
+  ],
+  "capture_exit_code": 0,
+  "scorer_exit_code": 1,
+  "finished_at": "2026-11-02T16:33:44.717518+08:00",
+  "wall_seconds": 232.953,
+  "source_sha256_after": {
+    "backend/scripts/predict_intent_router.py": "dd516a8d6e777c81b59c29ade0f22a7ec5669478896eb4747f3fbe35d517cdae",
+    "backend/scripts/evaluate_intent_router.py": "dc04383cffb79a8ebab516726a866aba7119f90c3dd4e10f4d5eb37a7264f914",
+    "backend/tests/fixtures/intent_router/holdout.jsonl": "9184c791dc9460526c667fe8e9b518be96940ed5becb0bf52f18c4a7bf7e4fa0",
+    "backend/tests/fixtures/intent_router/README.md": "669f0913b7a5d6920c8499965ac84467e5744425990076897505873788d31ed8",
+    "backend/app/agent/intent/router.py": "246270d76ff7454a21b07119ab31e4c9745a90de3b3861203ec543283b09130e",
+    "backend/app/agent/intent/contracts.py": "b1d2e24bef8304c86ec94bece56566ea4eeb0aa2cf87691070186e9043ccc50b",
+    "backend/app/agent/llm.py": "ab855b5f7d2da88419467f0215ad9ef3d675a3cc2abda1d803fe4bc10043dbc2",
+    "backend/app/agent/context/integration.py": "255654ad081ac7b23ef2f690baaa62ed2126e195cf1e65380a77965a06080d2d",
+    "backend/app/agent/context/budget.py": "5632a7fd2b444953925951aff254d7fb0c550679a68ed4f6b299eb26999d80b7",
+    "backend/app/agent/governance.py": "71207dd74b1025bc37267bb91ea437855fa94da8fdee75684aabce3679075450",
+    "backend/app/config.py": "8de03f623dc45fc0409aa72bdff062f9a3e08203f884a6d74f36792801b9356d"
+  },
+  "sources_unchanged": false
+}

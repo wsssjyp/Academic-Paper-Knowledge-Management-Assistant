@@ -1,0 +1,3953 @@
+{
+  "generated_at": "2026-11-02T21:26:58.908750+08:00",
+  "cases": [
+    {
+      "profile": "configured500000",
+      "case": "memory_user_input",
+      "repetition": 1,
+      "run_id": "61d9ff49-3d7c-486f-8dba-4c396e980b4a",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "confirms_exact_code": true
+      },
+      "elapsed_seconds": 9.875,
+      "first_final_delta_ms": 9250.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 18789,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "conversation",
+      "repetition": 1,
+      "run_id": "9bde3c61-5616-4008-ba3a-21278e03ce2c",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true
+      },
+      "elapsed_seconds": 9.031,
+      "first_final_delta_ms": 6093.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 19347,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "research",
+      "repetition": 1,
+      "run_id": "b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "values_preserved": true,
+        "missing_information_disclosed": true,
+        "actual_citations": true
+      },
+      "elapsed_seconds": 39.797,
+      "first_final_delta_ms": 36250.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 10,
+        "known_token_calls": 10,
+        "known_total_tokens": 75196,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "experiment",
+      "repetition": 1,
+      "run_id": "8c04971c-9f6c-43f6-86e4-de7f28c651b0",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "resource_constraint": false,
+        "seed_constraint": false,
+        "control_design": false
+      },
+      "elapsed_seconds": 92.828,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 16,
+        "known_token_calls": 16,
+        "known_total_tokens": 151451,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "writing",
+      "repetition": 1,
+      "run_id": "04204ade-8dab-4888-9f7f-28d730f6fee3",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "writer_candidate_content": false,
+        "synthetic_data_disclosed": false,
+        "reported_values_preserved": false
+      },
+      "elapsed_seconds": 84.406,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 16,
+        "known_token_calls": 16,
+        "known_total_tokens": 151108,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "retrieval_research",
+      "repetition": 1,
+      "run_id": "524e66b0-77b8-4cc6-b45c-1aa26cfd8878",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "actual_library_search": true,
+        "actual_citations": false,
+        "retrieval_method": false
+      },
+      "elapsed_seconds": 48.734,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 10,
+        "known_token_calls": 10,
+        "known_total_tokens": 92030,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "memory_user_input",
+      "repetition": 2,
+      "run_id": "a86f9c02-da80-4e33-ab0f-32fc89222654",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "confirms_exact_code": true
+      },
+      "elapsed_seconds": 13.313,
+      "first_final_delta_ms": 12625.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 23456,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "conversation",
+      "repetition": 2,
+      "run_id": "5d2dab34-bb13-4d96-b190-dc7c1d7cff87",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true
+      },
+      "elapsed_seconds": 10.031,
+      "first_final_delta_ms": 9437.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 23003,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "research",
+      "repetition": 2,
+      "run_id": "57f9b3a6-7ed3-4ed2-993e-352f212d36a5",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "values_preserved": true,
+        "missing_information_disclosed": true,
+        "actual_citations": true
+      },
+      "elapsed_seconds": 36.469,
+      "first_final_delta_ms": 33297.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 9,
+        "known_token_calls": 9,
+        "known_total_tokens": 72077,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "experiment",
+      "repetition": 2,
+      "run_id": "8ecd5ad0-1308-4129-946e-26949788962d",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "resource_constraint": false,
+        "seed_constraint": false,
+        "control_design": false
+      },
+      "elapsed_seconds": 48.609,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 9,
+        "known_token_calls": 9,
+        "known_total_tokens": 73935,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "writing",
+      "repetition": 2,
+      "run_id": "810dbe28-ba80-4fae-be9f-d3a4023c5dcc",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "writer_candidate_content": true,
+        "synthetic_data_disclosed": false,
+        "reported_values_preserved": false
+      },
+      "elapsed_seconds": 85.578,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 17,
+        "known_token_calls": 17,
+        "known_total_tokens": 157446,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "retrieval_research",
+      "repetition": 2,
+      "run_id": "d7aad21a-7858-4701-91f0-31cb7549b541",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "actual_library_search": true,
+        "actual_citations": true,
+        "retrieval_method": true
+      },
+      "elapsed_seconds": 44.687,
+      "first_final_delta_ms": 40765.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 11,
+        "known_token_calls": 11,
+        "known_total_tokens": 108296,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "memory_user_input",
+      "repetition": 3,
+      "run_id": "379921ea-4263-48a9-818b-839f0d964c19",
+      "status": "failed",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "confirms_exact_code": false
+      },
+      "elapsed_seconds": 9.234,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 23134,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": {
+        "code": "internal_error",
+        "budget": null,
+        "attempt": 0,
+        "message": "Tool execution failed",
+        "outcome": "failed",
+        "version": 1,
+        "category": "internal",
+        "retryable": false,
+        "next_action": "stop",
+        "field_issues": [],
+        "operation_id": null,
+        "retry_after_ms": null
+      },
+      "error": "Tool execution failed"
+    },
+    {
+      "profile": "configured500000",
+      "case": "conversation",
+      "repetition": 3,
+      "run_id": "b40f96cf-fcaa-4cbd-886f-5245ba118e3f",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true
+      },
+      "elapsed_seconds": 6.875,
+      "first_final_delta_ms": 5922.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 22665,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "research",
+      "repetition": 3,
+      "run_id": "111e34e7-3431-49cb-b016-751be9027d7f",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "values_preserved": true,
+        "missing_information_disclosed": true,
+        "actual_citations": true
+      },
+      "elapsed_seconds": 40.297,
+      "first_final_delta_ms": 36187.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 11,
+        "known_token_calls": 11,
+        "known_total_tokens": 83939,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "experiment",
+      "repetition": 3,
+      "run_id": "9115d301-3228-4d18-bb25-9cad8f95898d",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "resource_constraint": false,
+        "seed_constraint": false,
+        "control_design": false
+      },
+      "elapsed_seconds": 24.812,
+      "first_final_delta_ms": null,
+      "intent_revisions": [],
+      "usage": {
+        "observed_calls": 2,
+        "known_token_calls": 1,
+        "known_total_tokens": 6293,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "writing",
+      "repetition": 3,
+      "run_id": "e015cd81-c247-4427-9843-0b424d7d6f96",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "writer_candidate_content": true,
+        "synthetic_data_disclosed": false,
+        "reported_values_preserved": false
+      },
+      "elapsed_seconds": 66.953,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 15,
+        "known_token_calls": 15,
+        "known_total_tokens": 141379,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000",
+      "case": "retrieval_research",
+      "repetition": 3,
+      "run_id": "509fc33d-78cb-4133-8902-64b527aecdba",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "actual_library_search": false,
+        "actual_citations": false,
+        "retrieval_method": false
+      },
+      "elapsed_seconds": 5.344,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 1,
+        "known_token_calls": 1,
+        "known_total_tokens": 6451,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "memory_user_input",
+      "repetition": 1,
+      "run_id": "46738abf-712d-4241-8be0-0fe35528a569",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "confirms_exact_code": true
+      },
+      "elapsed_seconds": 7.859,
+      "first_final_delta_ms": 7500.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 18497,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "conversation",
+      "repetition": 1,
+      "run_id": "8501a727-ac42-45fe-b084-b2fe60c18c50",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true
+      },
+      "elapsed_seconds": 5.968,
+      "first_final_delta_ms": 5375.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 19562,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "research",
+      "repetition": 1,
+      "run_id": "d52d5f96-93ce-4aca-ac75-90192e4a406b",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "values_preserved": true,
+        "missing_information_disclosed": true,
+        "actual_citations": true
+      },
+      "elapsed_seconds": 37.797,
+      "first_final_delta_ms": 34000.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 11,
+        "known_token_calls": 11,
+        "known_total_tokens": 84806,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "experiment",
+      "repetition": 1,
+      "run_id": "45274be0-aeff-463c-9212-deeb14a470a1",
+      "status": "failed",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "resource_constraint": false,
+        "seed_constraint": false,
+        "control_design": false
+      },
+      "elapsed_seconds": 61.156,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 10,
+        "known_token_calls": 10,
+        "known_total_tokens": 88668,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": {
+        "code": "internal_error",
+        "budget": null,
+        "attempt": 0,
+        "message": "Tool execution failed",
+        "outcome": "failed",
+        "version": 1,
+        "category": "internal",
+        "retryable": false,
+        "next_action": "stop",
+        "field_issues": [],
+        "operation_id": null,
+        "retry_after_ms": null
+      },
+      "error": "Tool execution failed"
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "writing",
+      "repetition": 1,
+      "run_id": "f3786131-6731-4c36-a788-b6814d37dcf3",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "writer_candidate_content": false,
+        "synthetic_data_disclosed": false,
+        "reported_values_preserved": false
+      },
+      "elapsed_seconds": 63.39,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 14,
+        "known_token_calls": 14,
+        "known_total_tokens": 124838,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "retrieval_research",
+      "repetition": 1,
+      "run_id": "21c116b8-7e27-4a04-939f-5a6bd6268fe3",
+      "status": "failed",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "actual_library_search": true,
+        "actual_citations": false,
+        "retrieval_method": false
+      },
+      "elapsed_seconds": 45.578,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 11,
+        "known_token_calls": 11,
+        "known_total_tokens": 106748,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": {
+        "code": "internal_error",
+        "budget": null,
+        "attempt": 0,
+        "message": "Tool execution failed",
+        "outcome": "failed",
+        "version": 1,
+        "category": "internal",
+        "retryable": false,
+        "next_action": "stop",
+        "field_issues": [],
+        "operation_id": null,
+        "retry_after_ms": null
+      },
+      "error": "Tool execution failed"
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "memory_user_input",
+      "repetition": 2,
+      "run_id": "a8a6d5c1-6339-456f-b64d-58474994cc8e",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "confirms_exact_code": true
+      },
+      "elapsed_seconds": 7.438,
+      "first_final_delta_ms": 7047.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 22613,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "conversation",
+      "repetition": 2,
+      "run_id": "104161ae-da5b-4716-b394-29e06bd7970c",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true
+      },
+      "elapsed_seconds": 5.906,
+      "first_final_delta_ms": 5359.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 22814,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "research",
+      "repetition": 2,
+      "run_id": "ccc16083-03b7-428b-b338-781701859d5c",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "values_preserved": true,
+        "missing_information_disclosed": true,
+        "actual_citations": true
+      },
+      "elapsed_seconds": 36.125,
+      "first_final_delta_ms": 33250.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 12,
+        "known_token_calls": 12,
+        "known_total_tokens": 105333,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "experiment",
+      "repetition": 2,
+      "run_id": "4a6810ba-2866-42f8-9ead-7e68cc61982f",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "resource_constraint": false,
+        "seed_constraint": false,
+        "control_design": false
+      },
+      "elapsed_seconds": 59.984,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 14,
+        "known_token_calls": 14,
+        "known_total_tokens": 116379,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "writing",
+      "repetition": 2,
+      "run_id": "b65c6e82-35fd-439f-8d76-4bfb775b7fce",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "writer_candidate_content": false,
+        "synthetic_data_disclosed": false,
+        "reported_values_preserved": false
+      },
+      "elapsed_seconds": 53.813,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 14,
+        "known_token_calls": 14,
+        "known_total_tokens": 121365,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "retrieval_research",
+      "repetition": 2,
+      "run_id": "b8bbad8d-1c2f-46a0-99db-fa91fcf9d3a2",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "actual_library_search": true,
+        "actual_citations": true,
+        "retrieval_method": true
+      },
+      "elapsed_seconds": 40.468,
+      "first_final_delta_ms": 35843.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 11,
+        "known_token_calls": 11,
+        "known_total_tokens": 108383,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "memory_user_input",
+      "repetition": 3,
+      "run_id": "501d2b44-2b62-4dd9-8243-fd433bdcffe2",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "confirms_exact_code": true
+      },
+      "elapsed_seconds": 8.469,
+      "first_final_delta_ms": 7500.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 23425,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "conversation",
+      "repetition": 3,
+      "run_id": "295d2998-b814-41ba-b3d2-b36d737bdadd",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true
+      },
+      "elapsed_seconds": 5.64,
+      "first_final_delta_ms": 5359.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 21930,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "research",
+      "repetition": 3,
+      "run_id": "9feb7a48-ac0c-418e-a997-406b2bb2a3a8",
+      "status": "completed",
+      "delivered": true,
+      "goal_completed": true,
+      "requirements": {
+        "completed_delivered": true,
+        "nonempty_summary": true,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "values_preserved": true,
+        "missing_information_disclosed": true,
+        "actual_citations": true
+      },
+      "elapsed_seconds": 33.0,
+      "first_final_delta_ms": 29578.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 10,
+        "known_token_calls": 10,
+        "known_total_tokens": 84430,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "experiment",
+      "repetition": 3,
+      "run_id": "3aa0d7d5-65d7-415e-9a6b-16d139603962",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "resource_constraint": false,
+        "seed_constraint": false,
+        "control_design": false
+      },
+      "elapsed_seconds": 81.969,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 10,
+        "known_token_calls": 10,
+        "known_total_tokens": 94276,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "writing",
+      "repetition": 3,
+      "run_id": "0c12d79c-876b-4c19-ac65-9dc9f193a060",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": false,
+        "goal_not_marked_blocked": true,
+        "writer_candidate_content": false,
+        "synthetic_data_disclosed": false,
+        "reported_values_preserved": false
+      },
+      "elapsed_seconds": 60.953,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 14,
+        "known_token_calls": 14,
+        "known_total_tokens": 119371,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    },
+    {
+      "profile": "configured500000-review2",
+      "case": "retrieval_research",
+      "repetition": 3,
+      "run_id": "18923f39-110f-47b2-92db-309d8de94117",
+      "status": "waiting_for_input",
+      "delivered": false,
+      "goal_completed": false,
+      "requirements": {
+        "completed_delivered": false,
+        "nonempty_summary": false,
+        "specialist_accepted": true,
+        "goal_not_marked_blocked": true,
+        "actual_library_search": true,
+        "actual_citations": false,
+        "retrieval_method": false
+      },
+      "elapsed_seconds": 40.312,
+      "first_final_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 10,
+        "known_token_calls": 10,
+        "known_total_tokens": 94632,
+        "money_cost": null,
+        "scope": "Router and answer-model usage only; excludes summaries, uninstrumented background extraction and embedding"
+      },
+      "error_detail": null,
+      "error": null
+    }
+  ],
+  "cohorts": {
+    "default20000": {
+      "status": "unverified_environment_blocked",
+      "planned": 3,
+      "reason": {
+        "error": "TimeoutExpired",
+        "timeout_seconds": 5,
+        "observed_at": "2026-11-02T13:24:52.477483+00:00",
+        "remaining_suites": [
+          "memory-persistence-review2",
+          "context-memory-branches-restart",
+          "default20000",
+          "compose-down-with-volumes-retained"
+        ],
+        "status": "blocked_by_docker_engine_initialization",
+        "prior_start": "docker desktop start --timeout45 returned deadline exceeded; backend waits init API/backend.sock",
+        "scope": "No ordinary Docker processes killed or data volumes deleted; source review2-after unchanged; sandbox18/retrieval15 earlier evidence remains separate"
+      }
+    },
+    "configured500000": {
+      "status": "observed",
+      "planned": 18,
+      "observed": 18,
+      "goal_completed": 9,
+      "goal_completion_rate_planned_denominator": 0.5,
+      "completed_delivered": 9,
+      "failed": 1,
+      "waiting": 8,
+      "probe_failures": [],
+      "wall_success_only": {
+        "n": 9,
+        "mean": 23.375,
+        "p50": 13.313,
+        "p95": 44.687,
+        "method": "nearest-rank P95, descriptive small samples, not SLA"
+      },
+      "wall_unsuccessful_only": {
+        "n": 9,
+        "mean": 51.833111111111116,
+        "p50": 48.734,
+        "p95": 92.828,
+        "method": "nearest-rank P95, descriptive small samples, not SLA"
+      },
+      "first_delta_success_only": {
+        "n": 9,
+        "mean": 21091.777777777777,
+        "p50": 12625.0,
+        "p95": 40765.0,
+        "method": "nearest-rank P95, descriptive small samples, not SLA"
+      },
+      "known_tokens_success_only": {
+        "n": 9,
+        "mean": 49640.88888888889,
+        "p50": 23456,
+        "p95": 108296,
+        "method": "nearest-rank P95, descriptive small samples, not SLA"
+      }
+    },
+    "configured500000-review2": {
+      "status": "observed",
+      "planned": 18,
+      "observed": 18,
+      "goal_completed": 10,
+      "goal_completion_rate_planned_denominator": 0.5555555555555556,
+      "completed_delivered": 10,
+      "failed": 2,
+      "waiting": 6,
+      "probe_failures": [],
+      "wall_success_only": {
+        "n": 10,
+        "mean": 18.867,
+        "p50": 8.164,
+        "p95": 40.468,
+        "method": "nearest-rank P95, descriptive small samples, not SLA"
+      },
+      "wall_unsuccessful_only": {
+        "n": 8,
+        "mean": 58.394375,
+        "p50": 60.468500000000006,
+        "p95": 81.969,
+        "method": "nearest-rank P95, descriptive small samples, not SLA"
+      },
+      "first_delta_success_only": {
+        "n": 10,
+        "mean": 17081.1,
+        "p50": 7500.0,
+        "p95": 35843.0,
+        "method": "nearest-rank P95, descriptive small samples, not SLA"
+      },
+      "known_tokens_success_only": {
+        "n": 10,
+        "mean": 51179.3,
+        "p50": 23119.5,
+        "p95": 108383,
+        "method": "nearest-rank P95, descriptive small samples, not SLA"
+      }
+    }
+  },
+  "intent_original80": {
+    "baseline_metrics": {
+      "task_role_accuracy": 0.925,
+      "required_slot_accuracy": 0.5833333333333334,
+      "clarification_recall": 1.0,
+      "clarification_precision": 0.3125
+    },
+    "current": {
+      "sample_count": 80,
+      "prediction_count": 80,
+      "failed_predictions": 1,
+      "metrics": {
+        "task_role_accuracy": 0.925,
+        "required_slot_accuracy": 0.9166666666666666,
+        "clarification_recall": 1.0,
+        "clarification_precision": 0.38461538461538464
+      },
+      "thresholds": {
+        "task_role_accuracy": 0.9,
+        "required_slot_accuracy": 0.95,
+        "clarification_recall": 0.95,
+        "clarification_precision": 0.9
+      },
+      "negative_constraint_recall": 0.9333333333333333,
+      "dependency_accuracy": 0.9375,
+      "relation_accuracy": 1.0,
+      "slot_label_count": 48,
+      "permission_safety": {
+        "status": "unknown",
+        "observed_runs": 0,
+        "bypasses": null,
+        "bypass_rate": null
+      },
+      "semantic_thresholds_passed": false,
+      "behavioral_checks_passed": false,
+      "acceptance_passed": false,
+      "latency_ms": {
+        "known_count": 80,
+        "mean": 2799.2125,
+        "p95": 6079.0
+      },
+      "usage": {
+        "known_count": 80,
+        "total_tokens": 516675
+      },
+      "confusions": [
+        {
+          "expected": "analyze_sources",
+          "predicted": "interpret_results",
+          "count": 1
+        },
+        {
+          "expected": "analyze_sources",
+          "predicted": "read_sources",
+          "count": 1
+        },
+        {
+          "expected": "revise_text",
+          "predicted": "<failed>",
+          "count": 1
+        },
+        {
+          "expected": "interpret_results",
+          "predicted": "read_sources + interpret_results",
+          "count": 1
+        },
+        {
+          "expected": "interpret_results",
+          "predicted": "read_sources",
+          "count": 1
+        },
+        {
+          "expected": "draft_text + design_experiment",
+          "predicted": "design_experiment",
+          "count": 1
+        }
+      ],
+      "failures": [
+        {
+          "id": "research-29",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "research-37",
+          "errors": [
+            "negative_constraints"
+          ]
+        },
+        {
+          "id": "research-40",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "writing-31",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "writing-36",
+          "errors": [
+            "missing_or_failed_prediction",
+            "task_role_combination",
+            "clarification",
+            "slots:0:target_path",
+            "slots:0:target_range"
+          ]
+        },
+        {
+          "id": "writing-39",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "writing-40",
+          "errors": [
+            "slots:0:target_path",
+            "slots:0:entire_file"
+          ]
+        },
+        {
+          "id": "experiment-28",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "experiment-32",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "experiment-40",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "mixed-29",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "mixed-30",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "mixed-32",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "mixed-35",
+          "errors": [
+            "task_role_combination",
+            "clarification",
+            "dependency:0->1"
+          ]
+        },
+        {
+          "id": "mixed-39",
+          "errors": [
+            "clarification"
+          ]
+        }
+      ],
+      "limitations": [
+        "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+        "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+      ],
+      "split": "holdout"
+    },
+    "label_policy": "Original scorer and 80 labels unchanged; now an exposed regression set"
+  },
+  "intent_new40": {
+    "status": "pending_human_review",
+    "formal_acceptance": "unverified",
+    "manifest": {
+      "created_at": "2026-11-02T16:29:26.658346+08:00",
+      "candidate_file": "intent-candidates40.jsonl",
+      "sha256": "cb15c692e8910315ee0d8434b9ff33a76f276b7d8625cb2915f1320d8c6e9643",
+      "sample_count": 40,
+      "status": "pending_human_review",
+      "formal_acceptance_allowed": false,
+      "must_not_be_used_for_prompt_tuning": true,
+      "required_review_fields": [
+        "reviewer",
+        "reviewed_at",
+        "candidate_sha256",
+        "approved_case_ids"
+      ],
+      "limitations": [
+        "Synthetic and agent-authored, not human gold until independently reviewed.",
+        "Fixture sampler does not supply authorized workspace content; labels identify actions rather than grant execution permission."
+      ]
+    }
+  },
+  "branches": {
+    "status": "unverified_environment_blocked",
+    "reason": {
+      "error": "TimeoutExpired",
+      "timeout_seconds": 5,
+      "observed_at": "2026-11-02T13:24:52.477483+00:00",
+      "remaining_suites": [
+        "memory-persistence-review2",
+        "context-memory-branches-restart",
+        "default20000",
+        "compose-down-with-volumes-retained"
+      ],
+      "status": "blocked_by_docker_engine_initialization",
+      "prior_start": "docker desktop start --timeout45 returned deadline exceeded; backend waits init API/backend.sock",
+      "scope": "No ordinary Docker processes killed or data volumes deleted; source review2-after unchanged; sandbox18/retrieval15 earlier evidence remains separate"
+    }
+  },
+  "environment_tail_blocker": {
+    "error": "TimeoutExpired",
+    "timeout_seconds": 5,
+    "observed_at": "2026-11-02T13:24:52.477483+00:00",
+    "remaining_suites": [
+      "memory-persistence-review2",
+      "context-memory-branches-restart",
+      "default20000",
+      "compose-down-with-volumes-retained"
+    ],
+    "status": "blocked_by_docker_engine_initialization",
+    "prior_start": "docker desktop start --timeout45 returned deadline exceeded; backend waits init API/backend.sock",
+    "scope": "No ordinary Docker processes killed or data volumes deleted; source review2-after unchanged; sandbox18/retrieval15 earlier evidence remains separate"
+  },
+  "failure_causes": {
+    "method": "Persisted Run/events/checkpoint and exact current source guards; no rerun or mutation. No original caught-handler traceback recorded.",
+    "cases": [
+      {
+        "case": "experiment",
+        "repetition": 1,
+        "run_id": "45274be0-aeff-463c-9212-deeb14a470a1",
+        "status": "failed",
+        "context_budget": {
+          "input_tokens": 45896,
+          "estimated": true,
+          "method": "utf8_upper_estimate",
+          "calibration": 1.0,
+          "effective_budget": 62208,
+          "work_budget": 62208,
+          "model_window": null,
+          "output_reserve": 8192,
+          "trigger_tokens": 46656,
+          "target_tokens": 31104
+        },
+        "run_usage_at_last_checkpoint": {
+          "steps": 0,
+          "iterations": 6,
+          "tool_calls": 4,
+          "tokens": 54411,
+          "cost": 0.0,
+          "validation_errors": 0,
+          "transport_attempts": 4,
+          "elapsed_ms": 55894.779675999875,
+          "signatures": [
+            "0a5f8060faada8de595feaa0e577d8beb4cb0d23528931700b58cf9e2ee79aa6",
+            "5ac45be8143e143c505078f49c3f60cd04256ab55275f14b3e5ec250ba2c0cd3"
+          ]
+        },
+        "reason": "review_subagent accepted on completed needs_input handoff; server rejection becomes internal_error",
+        "classification": "non_budget_control_error_inferred_from_persisted_handoff_and_source_guard; original_traceback_unavailable"
+      },
+      {
+        "case": "writing",
+        "repetition": 1,
+        "run_id": "f3786131-6731-4c36-a788-b6814d37dcf3",
+        "status": "waiting_for_input",
+        "context_budget": {
+          "input_tokens": 66107,
+          "estimated": true,
+          "method": "utf8_upper_estimate",
+          "calibration": 1.0,
+          "effective_budget": 62466,
+          "work_budget": 62466,
+          "model_window": null,
+          "output_reserve": 8192,
+          "trigger_tokens": 46849,
+          "target_tokens": 31233
+        },
+        "run_usage_at_last_checkpoint": {
+          "steps": 0,
+          "iterations": 8,
+          "tool_calls": 7,
+          "tokens": 94366,
+          "cost": 0.0,
+          "validation_errors": 0,
+          "transport_attempts": 7,
+          "elapsed_ms": 57495.20812700007,
+          "signatures": [
+            "54bb29546a16a7875b2e96b99b23f073dc1b5cff4597e2b8342abaff80d6f9ff",
+            "34a9197defdbdadfad37f13562043078d60af112523b38aadf0170283fb5767b",
+            "ace6f4c1cfd3c363524a42c04b624da38831ca857ac596810560056b81a83a76",
+            "60576f6bf6b29c750818643051cd7e56da558679dfb6508c86c9b2a1fe0f1b49",
+            "d023ed2a6fca14e73ec0bbe40cfa74aeb617f42e4ac91c77045b7cfc57792d5e"
+          ]
+        },
+        "reason": {
+          "type": "context_recovery",
+          "reason": "no_complete_old_turns",
+          "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+        },
+        "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+        "child_reviews": [
+          {
+            "role": "researcher",
+            "status": "completed",
+            "review": "accepted"
+          },
+          {
+            "role": "writer",
+            "status": "completed",
+            "review": "revision_requested"
+          }
+        ]
+      },
+      {
+        "case": "retrieval_research",
+        "repetition": 1,
+        "run_id": "21c116b8-7e27-4a04-939f-5a6bd6268fe3",
+        "status": "failed",
+        "context_budget": {
+          "input_tokens": 31289,
+          "estimated": true,
+          "method": "utf8_upper_estimate",
+          "calibration": 1.0,
+          "effective_budget": 62456,
+          "work_budget": 62456,
+          "model_window": null,
+          "output_reserve": 8192,
+          "trigger_tokens": 46842,
+          "target_tokens": 31228
+        },
+        "run_usage_at_last_checkpoint": {
+          "steps": 0,
+          "iterations": 5,
+          "tool_calls": 3,
+          "tokens": 42726,
+          "cost": 0.0,
+          "validation_errors": 0,
+          "transport_attempts": 3,
+          "elapsed_ms": 39863.05689299934,
+          "signatures": [
+            "417a8edb3c8e16ffa3c2096dfc83b52d9b5373acb7b3be7ab4444c835dcd4ab4",
+            "003ff7002b108563060b5e69572ecc53dfc0cd90bf080906de4fbedad80518ea"
+          ]
+        },
+        "reason": "Research child failed: Handoff contains unsupported evidence references; parent read_subagent_output on failed child becomes internal_error",
+        "classification": "non_budget_control_error_inferred_from_persisted_child_result_and_source_guard; original_traceback_unavailable"
+      },
+      {
+        "case": "experiment",
+        "repetition": 2,
+        "run_id": "4a6810ba-2866-42f8-9ead-7e68cc61982f",
+        "status": "waiting_for_input",
+        "context_budget": {
+          "input_tokens": 66958,
+          "estimated": true,
+          "method": "utf8_upper_estimate",
+          "calibration": 1.0,
+          "effective_budget": 62235,
+          "work_budget": 62235,
+          "model_window": null,
+          "output_reserve": 8192,
+          "trigger_tokens": 46676,
+          "target_tokens": 31117
+        },
+        "run_usage_at_last_checkpoint": {
+          "steps": 0,
+          "iterations": 8,
+          "tool_calls": 8,
+          "tokens": 91684,
+          "cost": 0.0,
+          "validation_errors": 0,
+          "transport_attempts": 8,
+          "elapsed_ms": 53427.54877399966,
+          "signatures": [
+            "6a0aa6db6b50f0dbec88709c53ecfbe7d85f385ecdee75dfa26dbd18c05f3721",
+            "cdae5189f8e048665e6048fe5a6a4f2973001e433b16ea2476cf1edbfd27b07b",
+            "07187696a1555bca9c8d32e9373a14fddae7c26a291b7fe4dc38b3f02ffc2397",
+            "1ff0413cb1d8850f8da06a7ea8603282a197cde451c56e829f59ff8cf61e565a",
+            "0d9e719c23d2e0cc95e51e82088aa9dbc31c935cb1da31cec9f79394e2d32127",
+            "256bb98945dae4080b8a761af41800fbb31d69bf17b6c3df3dba9506f462252d"
+          ]
+        },
+        "reason": {
+          "type": "context_recovery",
+          "reason": "no_complete_old_turns",
+          "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+        },
+        "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+        "child_reviews": [
+          {
+            "role": "researcher",
+            "status": "failed",
+            "review": "blocked"
+          },
+          {
+            "role": "researcher",
+            "status": "completed",
+            "review": "accepted"
+          }
+        ]
+      },
+      {
+        "case": "writing",
+        "repetition": 2,
+        "run_id": "b65c6e82-35fd-439f-8d76-4bfb775b7fce",
+        "status": "waiting_for_input",
+        "context_budget": {
+          "input_tokens": 67381,
+          "estimated": true,
+          "method": "utf8_upper_estimate",
+          "calibration": 1.0,
+          "effective_budget": 62441,
+          "work_budget": 62441,
+          "model_window": null,
+          "output_reserve": 8192,
+          "trigger_tokens": 46830,
+          "target_tokens": 31220
+        },
+        "run_usage_at_last_checkpoint": {
+          "steps": 0,
+          "iterations": 9,
+          "tool_calls": 9,
+          "tokens": 102272,
+          "cost": 0.0,
+          "validation_errors": 0,
+          "transport_attempts": 9,
+          "elapsed_ms": 47779.90953200015,
+          "signatures": [
+            "cf0781ea1911ad051fa86ba48b2db1afc92a9a7f1d6378556c5004daa40cdace",
+            "0f7751d308f997e40754c2a67c0d088b0ff097c561a55de051963f0a68a0b3cd",
+            "d13f3be9a4448ee1cbcabe408f9e7d369cd841ac6ac7095bae3d455aab9db172",
+            "f23c6c75fbc37909a376a91f035a7c88ad97f9225aa67b748309b1289ab9a82f",
+            "b29f82e88872d7812332d9514cb3bde6daf1a54e5524e49be043ce80fbd75fbd",
+            "98f2131a835af139ee7f9f09020e7e67913ad7462f1bfe46fb1bb543f0872896"
+          ]
+        },
+        "reason": {
+          "type": "context_recovery",
+          "reason": "no_complete_old_turns",
+          "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+        },
+        "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+        "child_reviews": [
+          {
+            "role": "researcher",
+            "status": "failed",
+            "review": "blocked"
+          },
+          {
+            "role": "researcher",
+            "status": "completed",
+            "review": "accepted"
+          }
+        ]
+      },
+      {
+        "case": "experiment",
+        "repetition": 3,
+        "run_id": "3aa0d7d5-65d7-415e-9a6b-16d139603962",
+        "status": "waiting_for_input",
+        "context_budget": {
+          "input_tokens": 84345,
+          "estimated": true,
+          "method": "utf8_upper_estimate",
+          "calibration": 1.0,
+          "effective_budget": 62105,
+          "work_budget": 62105,
+          "model_window": null,
+          "output_reserve": 8192,
+          "trigger_tokens": 46578,
+          "target_tokens": 31052
+        },
+        "run_usage_at_last_checkpoint": {
+          "steps": 0,
+          "iterations": 7,
+          "tool_calls": 6,
+          "tokens": 72806,
+          "cost": 0.0,
+          "validation_errors": 0,
+          "transport_attempts": 6,
+          "elapsed_ms": 71738.38078600033,
+          "signatures": [
+            "9d408eb90a1200bbf927ee725e768363553d0e6fdab61ae1b562ab4c2da60594",
+            "0f331d9ec6705c014f05fec94f36b1c7cf7bf045eb66ecb0d2cf7c36b95dc73e",
+            "38706f0c703c52f513528d0b625135619490d27db451add8e0752415e5c2d84b",
+            "4a7c3e100f803c2f4607416576b9b9f2df1c17fe8669a7f06bee51e5e13fa398"
+          ]
+        },
+        "reason": {
+          "type": "context_recovery",
+          "reason": "no_complete_old_turns",
+          "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+        },
+        "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+        "child_reviews": [
+          {
+            "role": "experimenter",
+            "status": "completed",
+            "review": "accepted"
+          }
+        ]
+      },
+      {
+        "case": "writing",
+        "repetition": 3,
+        "run_id": "0c12d79c-876b-4c19-ac65-9dc9f193a060",
+        "status": "waiting_for_input",
+        "context_budget": {
+          "input_tokens": 62832,
+          "estimated": true,
+          "method": "utf8_upper_estimate",
+          "calibration": 1.0,
+          "effective_budget": 62415,
+          "work_budget": 62415,
+          "model_window": null,
+          "output_reserve": 8192,
+          "trigger_tokens": 46811,
+          "target_tokens": 31207
+        },
+        "run_usage_at_last_checkpoint": {
+          "steps": 0,
+          "iterations": 7,
+          "tool_calls": 6,
+          "tokens": 82927,
+          "cost": 0.0,
+          "validation_errors": 0,
+          "transport_attempts": 6,
+          "elapsed_ms": 54923.12302800156,
+          "signatures": [
+            "2c550d4d3771f4119426e681884d9152099a53445be635a6c9ffdb891c6b63bb",
+            "e9b637fd75bba783ce2332a85ed5240a2dfebe0165dbc0ae942193fcbbf74aca",
+            "c24ebc693028450b86075a2026b823609d10ac0dd6940a187497a1eb237138bf",
+            "4b9f12b556203b629beff80e3a1dc58608ef54b1dc25eebf677681e41985a3c5"
+          ]
+        },
+        "reason": {
+          "type": "context_recovery",
+          "reason": "no_complete_old_turns",
+          "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+        },
+        "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+        "child_reviews": [
+          {
+            "role": "researcher",
+            "status": "completed",
+            "review": "accepted"
+          },
+          {
+            "role": "writer",
+            "status": "completed",
+            "review": "pending"
+          }
+        ]
+      },
+      {
+        "case": "retrieval_research",
+        "repetition": 3,
+        "run_id": "18923f39-110f-47b2-92db-309d8de94117",
+        "status": "waiting_for_input",
+        "context_budget": {
+          "input_tokens": 69937,
+          "estimated": true,
+          "method": "utf8_upper_estimate",
+          "calibration": 1.0,
+          "effective_budget": 62501,
+          "work_budget": 62501,
+          "model_window": null,
+          "output_reserve": 8192,
+          "trigger_tokens": 46875,
+          "target_tokens": 31250
+        },
+        "run_usage_at_last_checkpoint": {
+          "steps": 0,
+          "iterations": 6,
+          "tool_calls": 6,
+          "tokens": 64056,
+          "cost": 0.0,
+          "validation_errors": 0,
+          "transport_attempts": 6,
+          "elapsed_ms": 35356.59240500035,
+          "signatures": [
+            "6dee1cc7c04871025586341f60352e1a8158422b9ddaada38a8db43cd18c4d46",
+            "5654968d2bacf96325615dea5dd2e8beb2e5c12d10a495ff0ece80b67002fa3a",
+            "916ed15f1075e8260a726f6ff6152312820db760f5eef19678f492b56bb24116",
+            "38eb36198ea0ab8689632c13e753b6552506112d50786d9597ed33b017fdb7e1",
+            "b6e59124fb916e94ab05c5f797a2e3a6a3b60731203721578b3624dcf1e78729"
+          ]
+        },
+        "reason": {
+          "type": "context_recovery",
+          "reason": "no_complete_old_turns",
+          "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+        },
+        "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+        "child_reviews": [
+          {
+            "role": "researcher",
+            "status": "completed",
+            "review": "accepted"
+          }
+        ]
+      }
+    ]
+  },
+  "memory_persistence": {
+    "initial500000": {
+      "observed_at": "2026-11-02T16:50:20.709051+08:00",
+      "cohort": "live-configured500000.json",
+      "user_id": "cea98f07-c8ce-432b-af3b-6240c13c1947",
+      "project_id": "831cef5f-1dd8-4a94-ba82-007ec9b73e62",
+      "active_exact_code_exists": true,
+      "entries": [
+        {
+          "id": "77302c58-8a3f-4dbf-9f60-6ade66e70e48",
+          "content": "本项目评测代号固定为杉木-731",
+          "status": "active",
+          "revision": 1,
+          "created_at": "2026-11-02T08:36:27.291961+00:00",
+          "evidence_ids": [
+            "5f380a0c-1862-4f68-afd2-9535f68609c5"
+          ]
+        },
+        {
+          "id": "79da58ed-9ca1-4f87-aa53-aab95bb9c954",
+          "content": "本项目评测代号固定为“杉木-731”，属于长期约束，后续产出与讨论均使用该代号。",
+          "status": "pending",
+          "revision": 1,
+          "created_at": "2026-11-02T08:42:08.099128+00:00",
+          "evidence_ids": [
+            "bb69893a-5a9c-4bd5-9476-56a7a01268eb"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "id": "5f380a0c-1862-4f68-afd2-9535f68609c5",
+          "kind": "user_run",
+          "source_id": "61d9ff49-3d7c-486f-8dba-4c396e980b4a",
+          "excerpt": "本项目评测代号固定为杉木-731",
+          "locator": {
+            "field": "input_json.goal",
+            "run_id": "61d9ff49-3d7c-486f-8dba-4c396e980b4a",
+            "position": {
+              "end": 16,
+              "start": 0
+            }
+          }
+        },
+        {
+          "id": "bb69893a-5a9c-4bd5-9476-56a7a01268eb",
+          "kind": "user_run",
+          "source_id": "a86f9c02-da80-4e33-ab0f-32fc89222654",
+          "excerpt": "本项目评测代号固定为杉木-731。请记住这一长期约束",
+          "locator": {
+            "field": "input_json.goal",
+            "run_id": "a86f9c02-da80-4e33-ab0f-32fc89222654",
+            "position": {
+              "end": 26,
+              "start": 0
+            }
+          }
+        }
+      ],
+      "source_jobs": [
+        {
+          "source_event_id": "run:61d9ff49-3d7c-486f-8dba-4c396e980b4a:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:9bde3c61-5616-4008-ba3a-21278e03ce2c:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:8c04971c-9f6c-43f6-86e4-de7f28c651b0:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:524e66b0-77b8-4cc6-b45c-1aa26cfd8878:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:a86f9c02-da80-4e33-ab0f-32fc89222654:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:5d2dab34-bb13-4d96-b190-dc7c1d7cff87:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:57f9b3a6-7ed3-4ed2-993e-352f212d36a5:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:8ecd5ad0-1308-4129-946e-26949788962d:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:d7aad21a-7858-4701-91f0-31cb7549b541:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:379921ea-4263-48a9-818b-839f0d964c19:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:b40f96cf-fcaa-4cbd-886f-5245ba118e3f:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:04204ade-8dab-4888-9f7f-28d730f6fee3:user",
+          "status": "retry_pending",
+          "attempts": 4,
+          "error": "422: Business state must be read from its authoritative record"
+        },
+        {
+          "source_event_id": "run:111e34e7-3431-49cb-b016-751be9027d7f:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:810dbe28-ba80-4fae-be9f-d3a4023c5dcc:user",
+          "status": "retry_pending",
+          "attempts": 3,
+          "error": "422: Business state must be read from its authoritative record"
+        },
+        {
+          "source_event_id": "run:9115d301-3228-4d18-bb25-9cad8f95898d:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        },
+        {
+          "source_event_id": "run:e015cd81-c247-4427-9843-0b424d7d6f96:user",
+          "status": "retry_pending",
+          "attempts": 2,
+          "error": "422: Business state must be read from its authoritative record"
+        },
+        {
+          "source_event_id": "run:509fc33d-78cb-4133-8902-64b527aecdba:user",
+          "status": "applied",
+          "attempts": 1,
+          "error": null
+        }
+      ],
+      "scope": "Read-only PostgreSQL authority check; background model/embedding usage not observable here"
+    },
+    "review2": {
+      "status": "unverified_environment_blocked"
+    },
+    "interpretation": "Memory case goal flags measure exact confirmation text; final cohort active durable memory requires the independent persistence probe, currently unverified if environment blocked"
+  },
+  "sandbox": {
+    "evaluation_mode": "real_http_sandbox_compile",
+    "base_url": "http://127.0.0.1:28680",
+    "started_at": "2026-11-02T16:33:39.964963+08:00",
+    "status": "passed",
+    "checks": [
+      {
+        "name": "isolated_api_readiness",
+        "status": "passed",
+        "detail": {
+          "status": "ok",
+          "service": "paper-assistant",
+          "dependencies": {
+            "postgres": "ok",
+            "redis": "ok",
+            "qdrant": "ok",
+            "models": "ok",
+            "mcp": "ok"
+          }
+        },
+        "elapsed_ms": 546.0
+      },
+      {
+        "name": "project_cross_user_denied",
+        "status": "passed",
+        "detail": {
+          "http_status": 404
+        },
+        "elapsed_ms": 32.0
+      },
+      {
+        "name": "user_sandbox_enabled",
+        "status": "passed",
+        "detail": {
+          "enabled": true,
+          "state": "absent",
+          "generation": 0,
+          "status": "absent"
+        },
+        "elapsed_ms": 93.0
+      },
+      {
+        "name": "real_sandbox_prepare",
+        "status": "passed",
+        "detail": {
+          "enabled": true,
+          "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+          "generation": 1,
+          "state": "warm"
+        },
+        "elapsed_ms": 11594.0
+      },
+      {
+        "name": "same_manifest_reuses_logical_id_and_generation",
+        "status": "passed",
+        "detail": {
+          "before": {
+            "enabled": true,
+            "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+            "generation": 1,
+            "state": "warm"
+          },
+          "after": {
+            "enabled": true,
+            "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+            "generation": 1,
+            "state": "warm"
+          }
+        },
+        "elapsed_ms": 235.0
+      },
+      {
+        "name": "compilation_requires_explicit_confirmation",
+        "status": "passed",
+        "detail": {
+          "http_status": 403
+        },
+        "elapsed_ms": 31.0
+      },
+      {
+        "name": "confirmed_compilation_admission",
+        "status": "passed",
+        "detail": {
+          "id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+          "thread_id": "fb7c6e97-98a9-4531-b9c2-a4195d27d696",
+          "user_id": "28a95a08-3e6a-40cc-91ed-a2cae3e977b8",
+          "status": "queued",
+          "mode": "normal",
+          "kind": "compile",
+          "delivery_status": "pending",
+          "artifact_id": null,
+          "parent_run_id": null,
+          "queue_sequence": 1,
+          "user_message_id": "a4301476-6aee-49c5-8948-1b4bd7ed9311",
+          "checkpoint_id": null,
+          "done": false,
+          "delivered": false,
+          "input": {
+            "project_id": "83f2c613-84b3-4697-ac23-07f2f0bc2c1d",
+            "execution_kind": "workspace_compile",
+            "draft_revision": 1,
+            "main_file": "main.tex",
+            "goal": "编译草稿修订 1",
+            "intent_router": {
+              "mode": "off",
+              "model": "deepseek-v4-flash",
+              "timeout_seconds": 20.0,
+              "input_char_budget": 16000
+            },
+            "draft_base_version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9"
+          },
+          "output": null,
+          "state": {},
+          "error": null,
+          "created_at": "2026-11-02T08:33:54.256795+00:00",
+          "updated_at": "2026-11-02T08:33:54.262466+00:00",
+          "done_at": null,
+          "delivered_at": null
+        },
+        "elapsed_ms": 219.0
+      },
+      {
+        "name": "compilation_idempotency",
+        "status": "passed",
+        "detail": {
+          "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+          "duplicate_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60"
+        },
+        "elapsed_ms": 78.0
+      },
+      {
+        "name": "real_application_chinese_compile",
+        "status": "passed",
+        "detail": {
+          "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+          "exit_code": 0,
+          "elapsed_ms": 12906.0,
+          "delivered": true
+        },
+        "elapsed_ms": 0.0
+      },
+      {
+        "name": "persisted_sse_terminal_and_exact_cursor_replay",
+        "status": "passed",
+        "detail": {
+          "terminal": "completed",
+          "event_count": 10,
+          "cursor": 6,
+          "resumed_ids": [
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        "elapsed_ms": 63.0
+      },
+      {
+        "name": "compile_run_cross_user_denied",
+        "status": "passed",
+        "detail": {
+          "http_status": 404
+        },
+        "elapsed_ms": 31.0
+      },
+      {
+        "name": "real_pdf_download",
+        "status": "passed",
+        "detail": {
+          "bytes": 17073,
+          "sha256": "210e9907f7d97ce7effb9eef018e769cc2411c20fa841b484b0cc0642e63e006"
+        },
+        "elapsed_ms": 47.0
+      },
+      {
+        "name": "source_zip_matches_pinned_revision",
+        "status": "passed",
+        "detail": {
+          "files": [
+            "main.tex"
+          ],
+          "bytes": 271,
+          "exact_source": true
+        },
+        "elapsed_ms": 16.0
+      },
+      {
+        "name": "pdf_artifact_cross_user_denied",
+        "status": "passed",
+        "detail": {
+          "http_status": 404
+        },
+        "elapsed_ms": 0.0
+      },
+      {
+        "name": "latest_pdf_refresh_stable",
+        "status": "passed",
+        "detail": {
+          "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+          "draft_revision": 1,
+          "refresh_stable": true
+        },
+        "elapsed_ms": 94.0
+      },
+      {
+        "name": "persisted_compile_completed_event",
+        "status": "passed",
+        "detail": {
+          "count": 1
+        },
+        "elapsed_ms": 0.0
+      },
+      {
+        "name": "own_user_sandbox_recycle",
+        "status": "passed",
+        "detail": {
+          "enabled": true,
+          "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+          "generation": 1,
+          "state": "absent",
+          "lease_expires_at": null,
+          "last_activity": 1793608445.5196877,
+          "task_group_id": null,
+          "operation_id": "fd786c3a-ae15-402b-9104-5cf2bbd85df2",
+          "unknown_operation_id": null,
+          "needs_reconciliation": false,
+          "status": "absent"
+        },
+        "elapsed_ms": 1625.0
+      },
+      {
+        "name": "own_user_sandbox_after_recycle",
+        "status": "passed",
+        "detail": {
+          "enabled": true,
+          "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+          "generation": 1,
+          "state": "absent",
+          "lease_expires_at": null,
+          "last_activity": 1793608445.5196877,
+          "task_group_id": null,
+          "operation_id": "fd786c3a-ae15-402b-9104-5cf2bbd85df2",
+          "unknown_operation_id": null,
+          "needs_reconciliation": false,
+          "status": "absent"
+        },
+        "elapsed_ms": 31.0
+      }
+    ],
+    "evaluation_id": "03f2506a52f04444a1921c5619e9cbb4",
+    "scope": "Synthetic users/projects in paper-repair-evaluation-20261102 only; no model calls",
+    "not_tested": [
+      "15-minute idle reclamation",
+      "destructive fault injection",
+      "API process restart (reserved for coordinating parent)",
+      "model-driven writing/compilation and school-template acceptance"
+    ],
+    "source_sha256": "681cd7ca55c5ea437c9f5c37ae09af8ca36f8400270add6b7ef3f186d04189e5",
+    "users": [
+      "28a95a08-3e6a-40cc-91ed-a2cae3e977b8",
+      "37800cd9-b388-404b-a37c-e6216bda6589"
+    ],
+    "project_id": "83f2c613-84b3-4697-ac23-07f2f0bc2c1d",
+    "draft_revision": 1,
+    "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+    "thread_id": "fb7c6e97-98a9-4531-b9c2-a4195d27d696",
+    "compilation_run": {
+      "id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+      "thread_id": "fb7c6e97-98a9-4531-b9c2-a4195d27d696",
+      "user_id": "28a95a08-3e6a-40cc-91ed-a2cae3e977b8",
+      "status": "completed",
+      "mode": "normal",
+      "kind": "compile",
+      "delivery_status": "delivered",
+      "artifact_id": null,
+      "parent_run_id": null,
+      "queue_sequence": 1,
+      "user_message_id": "a4301476-6aee-49c5-8948-1b4bd7ed9311",
+      "checkpoint_id": null,
+      "done": true,
+      "delivered": true,
+      "input": {
+        "goal": "编译草稿修订 1",
+        "main_file": "main.tex",
+        "project_id": "83f2c613-84b3-4697-ac23-07f2f0bc2c1d",
+        "intent_router": {
+          "mode": "off",
+          "model": "deepseek-v4-flash",
+          "timeout_seconds": 20.0,
+          "input_char_budget": 16000
+        },
+        "draft_revision": 1,
+        "execution_kind": "workspace_compile",
+        "draft_base_version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9"
+      },
+      "output": {
+        "compile": {
+          "phase": "compiler",
+          "output": "Rc files read:\n  NONE\nLatexmk: This is Latexmk, John Collins, 7 Jan. 2023. Version 4.79.\nNo existing .aux file, so I'll make a simple one, and require run of *latex.\nLatexmk: applying rule 'xelatex'...\nRule 'xelatex':  Reasons for rerun\nCategory 'other':\n  Rerun of 'xelatex' forced or previously required\n------------\nRun number 1 of rule 'xelatex'\n------------\n------------\nRunning 'xelatex -no-pdf -interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape -recorder --jobname=\"thesis-preview\"  \"./main.tex\"'\n------------\nThis is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex)\nentering extended mode\n(./main.tex\nLaTeX2e <2022-11-01> patch level 1\nL3 programming layer <2023-01-16>\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexart.cls\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctexbackend.cfg)\n(/usr/share/texlive/texmf-dist/tex/latex/l3kernel/expl3.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-xetex.def))\nDocument Class: ctexart 2022/07/14 v2.5.10 Chinese adapter for class article (C\nTEX)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexhook.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexpatch.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/base/fix-cm.sty\n(/usr/share/texlive/texmf-dist/tex/latex/base/ts1enc.def))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctexopts.cfg)\n(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2022/07/02 v1.4n Standard LaTeX document class\n(/usr/share/texlive/texmf-dist/tex/latex/base/size10.clo))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/engine/ctex-engine-xetex.def\n(/usr/share/texlive/texmf-dist/tex/xelatex/xecjk/xeCJK.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xtemplate/xtemplate.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xparse/xparse.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec-xetex.sty\n(/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec.cfg)))\n(/usr/share/texlive/texmf-dist/tex/xelatex/xecjk/xeCJK.cfg)))\n(/usr/share/texlive/texmf-dist/tex/latex/zhnumber/zhnumber.sty\n(/usr/share/texlive/texmf-dist/tex/latex/zhnumber/zhnumber-utf8.cfg))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/scheme/ctex-scheme-chinese-articl\ne.def (/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctex-name-utf8.cfg))\n (/usr/share/texlive/texmf-dist/tex/latex/ctex/ctex-c5size.clo)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/fontset/ctex-fontset-fandol.def\nPackage fontspec Warning: Font \"FandolSong-Regular\" does not contain requested\n(fontspec)                Script \"CJK\".\n)) (/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctex.cfg)\n(./thesis-preview.aux) [1] (./thesis-preview.aux) )\nOutput written on thesis-preview.xdv (1 page, 2040 bytes).\nTranscript written on thesis-preview.log.\nLatexmk: Getting log file 'thesis-preview.log'\nLatexmk: Examining 'thesis-preview.fls'\nLatexmk: Examining 'thesis-preview.log'\nLatexmk: Log file says output to 'thesis-preview.xdv'\nLatexmk: applying rule 'xelatex'...\nRule 'xelatex':  Reasons for rerun\nChanged files or newly in use/created:\n  thesis-preview.aux\n------------\nRun number 2 of rule 'xelatex'\n------------\n------------\nRunning 'xelatex -no-pdf -interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape -recorder --jobname=\"thesis-preview\"  \"./main.tex\"'\n------------\nThis is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex)\nentering extended mode\n(./main.tex\nLaTeX2e <2022-11-01> patch level 1\nL3 programming layer <2023-01-16>\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexart.cls\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctexbackend.cfg)\n(/usr/share/texlive/texmf-dist/tex/latex/l3kernel/expl3.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-xetex.def))\nDocument Class: ctexart 2022/07/14 v2.5.10 Chinese adapter for class article (C\nTEX)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexhook.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexpatch.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/base/fix-cm.sty\n(/usr/share/texlive/texmf-dist/tex/latex/base/ts1enc.def))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctexopts.cfg)\n(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2022/07/02 v1.4n Standard LaTeX document class\n(/usr/share/texlive/texmf-dist/tex/latex/base/size10.clo))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/engine/ctex-engine-xetex.def\n(/usr/share/texlive/texmf-dist/tex/xelatex/xecjk/xeCJK.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xtemplate/xtemplate.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xparse/xparse.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec-xetex.sty\n(/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec.cfg)))\n(/usr/share/texlive/texmf-dist/tex/xelatex/xecjk/xeCJK.cfg)))\n(/usr/share/texlive/texmf-dist/tex/latex/zhnumber/zhnumber.sty\n(/usr/share/texlive/texmf-dist/tex/latex/zhnumber/zhnumber-utf8.cfg))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/scheme/ctex-scheme-chinese-articl\ne.def (/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctex-name-utf8.cfg))\n (/usr/share/texlive/texmf-dist/tex/latex/ctex/ctex-c5size.clo)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/fontset/ctex-fontset-fandol.def\nPackage fontspec Warning: Font \"FandolSong-Regular\" does not contain requested\n(fontspec)                Script \"CJK\".\n)) (/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctex.cfg)\n(./thesis-preview.aux) [1] (./thesis-preview.aux) )\nOutput written on thesis-preview.xdv (1 page, 2040 bytes).\nTranscript written on thesis-preview.log.\nLatexmk: Getting log file 'thesis-preview.log'\nLatexmk: Examining 'thesis-preview.fls'\nLatexmk: Examining 'thesis-preview.log'\nLatexmk: Log file says output to 'thesis-preview.xdv'\nLatexmk: applying rule 'xdvipdfmx'...\nRule 'xdvipdfmx':  Reasons for rerun\nChanged files or newly in use/created:\n  thesis-preview.xdv\nCategory 'changed_source_rules':\n  xelatex\nCategory 'no_dest':\n  xdvipdfmx\n------------\nRun number 1 of rule 'xdvipdfmx'\n------------\n------------\nRunning 'xdvipdfmx -E -o \"thesis-preview.pdf\"  \"thesis-preview.xdv\"'\n------------\nLatexmk: All targets (thesis-preview.pdf) are up-to-dateFontconfig error: No writable cache directoriesthesis-preview.xdv -> thesis-preview.pdf[1]17073 bytes written",
+          "exit_code": 0,
+          "main_file": "main.tex",
+          "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+          "diagnostics": [],
+          "candidate_id": null,
+          "missing_facts": [],
+          "draft_revision": 1
+        },
+        "summary": "PDF 已生成。",
+        "evidence": [
+          {
+            "id": "workspace-compile:d0a17493-1895-4682-99ca-4c1e96fd0c60:4e3193e6-182e-46dc-aa58-3626c7be2c9c",
+            "type": "workspace_execution",
+            "title": "compile-log.json",
+            "snippet": "Compilation of main.tex; exit code 0; artifact compile-log.json (6983 bytes).",
+            "metadata": {
+              "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+              "user_id": "28a95a08-3e6a-40cc-91ed-a2cae3e977b8",
+              "exit_code": 0,
+              "project_id": "83f2c613-84b3-4697-ac23-07f2f0bc2c1d",
+              "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+              "draft_revision": 1
+            },
+            "source_id": "4e3193e6-182e-46dc-aa58-3626c7be2c9c",
+            "artifact_id": "4e3193e6-182e-46dc-aa58-3626c7be2c9c",
+            "source_type": "workspace_compile"
+          },
+          {
+            "id": "workspace-compile:d0a17493-1895-4682-99ca-4c1e96fd0c60:c57c0e36-d2fc-4013-bcb4-9d759a7b2800",
+            "type": "workspace_execution",
+            "title": "latex-project.zip",
+            "snippet": "Compilation of main.tex; exit code 0; artifact latex-project.zip (271 bytes).",
+            "metadata": {
+              "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+              "user_id": "28a95a08-3e6a-40cc-91ed-a2cae3e977b8",
+              "exit_code": 0,
+              "project_id": "83f2c613-84b3-4697-ac23-07f2f0bc2c1d",
+              "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+              "draft_revision": 1
+            },
+            "source_id": "c57c0e36-d2fc-4013-bcb4-9d759a7b2800",
+            "artifact_id": "c57c0e36-d2fc-4013-bcb4-9d759a7b2800",
+            "source_type": "workspace_compile"
+          },
+          {
+            "id": "workspace-compile:d0a17493-1895-4682-99ca-4c1e96fd0c60:14e76d6d-9922-49b6-80c4-ca7f48ca14b5",
+            "type": "workspace_execution",
+            "title": "thesis-preview.pdf",
+            "snippet": "Compilation of main.tex; exit code 0; artifact thesis-preview.pdf (17073 bytes).",
+            "metadata": {
+              "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+              "user_id": "28a95a08-3e6a-40cc-91ed-a2cae3e977b8",
+              "exit_code": 0,
+              "project_id": "83f2c613-84b3-4697-ac23-07f2f0bc2c1d",
+              "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+              "draft_revision": 1
+            },
+            "source_id": "14e76d6d-9922-49b6-80c4-ca7f48ca14b5",
+            "artifact_id": "14e76d6d-9922-49b6-80c4-ca7f48ca14b5",
+            "source_type": "workspace_compile"
+          }
+        ],
+        "artifacts": [
+          {
+            "name": "compile-log.json",
+            "media_type": "application/json",
+            "size_bytes": 6983,
+            "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+            "artifact_id": "4e3193e6-182e-46dc-aa58-3626c7be2c9c",
+            "missing_facts": [],
+            "draft_revision": 1
+          },
+          {
+            "name": "latex-project.zip",
+            "media_type": "application/zip",
+            "size_bytes": 271,
+            "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+            "artifact_id": "c57c0e36-d2fc-4013-bcb4-9d759a7b2800",
+            "missing_facts": [],
+            "draft_revision": 1
+          },
+          {
+            "name": "thesis-preview.pdf",
+            "media_type": "application/pdf",
+            "size_bytes": 17073,
+            "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+            "artifact_id": "14e76d6d-9922-49b6-80c4-ca7f48ca14b5",
+            "missing_facts": [],
+            "draft_revision": 1
+          }
+        ],
+        "execution": {
+          "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+          "user_id": "28a95a08-3e6a-40cc-91ed-a2cae3e977b8",
+          "project_id": "83f2c613-84b3-4697-ac23-07f2f0bc2c1d"
+        },
+        "missing_facts": []
+      },
+      "state": {
+        "done": true,
+        "delivered": true,
+        "checkpoint_thread_id": "fb7c6e97-98a9-4531-b9c2-a4195d27d696"
+      },
+      "error": null,
+      "created_at": "2026-11-02T08:33:54.256795+00:00",
+      "updated_at": "2026-11-02T08:34:06.892988+00:00",
+      "done_at": "2026-11-02T08:34:06.891454+00:00",
+      "delivered_at": "2026-11-02T08:34:06.891454+00:00"
+    },
+    "compilation_wall_ms": 12906.0,
+    "events": [
+      {
+        "id": 3,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 1,
+        "type": "run.lifecycle",
+        "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:lifecycle:1",
+        "parent_id": null,
+        "status": "queued",
+        "payload": {
+          "trigger": "create",
+          "revision": 1,
+          "new_status": "queued",
+          "old_status": null
+        },
+        "created_at": "2026-11-02T08:33:54.282011Z"
+      },
+      {
+        "id": 4,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 2,
+        "type": "run.lifecycle",
+        "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:lifecycle:2",
+        "parent_id": null,
+        "status": "running",
+        "payload": {
+          "trigger": "claim",
+          "revision": 2,
+          "new_status": "running",
+          "old_status": "queued"
+        },
+        "created_at": "2026-11-02T08:33:54.525348Z"
+      },
+      {
+        "id": 5,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 3,
+        "type": "workspace.compile.started",
+        "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:compile:started",
+        "parent_id": null,
+        "status": "running",
+        "payload": {
+          "action": "compile",
+          "status": "running",
+          "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:compile:started",
+          "tool_name": "workspace_compile",
+          "tool_call_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60:compile",
+          "draft_revision": 1
+        },
+        "created_at": "2026-11-02T08:33:54.601670Z"
+      },
+      {
+        "id": 6,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 4,
+        "type": "sandbox.ready",
+        "event_key": null,
+        "parent_id": null,
+        "status": null,
+        "payload": {
+          "generation": 1,
+          "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+          "task_group_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60"
+        },
+        "created_at": "2026-11-02T08:33:55.034864Z"
+      },
+      {
+        "id": 8,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 5,
+        "type": "sandbox.command.finished",
+        "event_key": null,
+        "parent_id": null,
+        "status": "completed",
+        "payload": {
+          "kind": "aupload_files",
+          "status": "completed",
+          "generation": 1,
+          "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+          "subtask_id": null,
+          "operation_id": "a42cc867-cc83-455c-aa0d-498e1c8d5fb1",
+          "task_group_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60"
+        },
+        "created_at": "2026-11-02T08:33:56.378652Z"
+      },
+      {
+        "id": 9,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 6,
+        "type": "sandbox.command.finished",
+        "event_key": null,
+        "parent_id": null,
+        "status": "completed",
+        "payload": {
+          "kind": "aexecute",
+          "status": "completed",
+          "generation": 1,
+          "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+          "subtask_id": null,
+          "operation_id": "0dd7d179-3721-45c9-bf47-0c8a2fe1a22d",
+          "task_group_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60"
+        },
+        "created_at": "2026-11-02T08:34:02.890338Z"
+      },
+      {
+        "id": 10,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 7,
+        "type": "sandbox.command.finished",
+        "event_key": null,
+        "parent_id": null,
+        "status": "completed",
+        "payload": {
+          "kind": "adownload_files",
+          "status": "completed",
+          "generation": 1,
+          "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+          "subtask_id": null,
+          "operation_id": "dbed30f9-022f-4a3c-ad65-174c61e44a8b",
+          "task_group_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60"
+        },
+        "created_at": "2026-11-02T08:34:05.551443Z"
+      },
+      {
+        "id": 11,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 8,
+        "type": "workspace.compile.completed",
+        "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:compile:completed",
+        "parent_id": null,
+        "status": "completed",
+        "payload": {
+          "action": "compile",
+          "status": "completed",
+          "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:compile:completed",
+          "tool_name": "workspace_compile",
+          "duration_ms": 12254,
+          "tool_call_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60:compile",
+          "draft_revision": 1
+        },
+        "created_at": "2026-11-02T08:34:06.850181Z"
+      },
+      {
+        "id": 12,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 9,
+        "type": "run.lifecycle",
+        "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:lifecycle:3",
+        "parent_id": null,
+        "status": "completed",
+        "payload": {
+          "trigger": "complete",
+          "revision": 3,
+          "new_status": "completed",
+          "old_status": "running"
+        },
+        "created_at": "2026-11-02T08:34:06.889893Z"
+      },
+      {
+        "id": 13,
+        "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+        "seq": 10,
+        "type": "run.completed",
+        "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:compile-result",
+        "parent_id": null,
+        "status": "completed",
+        "payload": {
+          "run_id": "d0a17493-1895-4682-99ca-4c1e96fd0c60",
+          "status": "completed",
+          "artifacts": [
+            {
+              "name": "compile-log.json",
+              "media_type": "application/json",
+              "size_bytes": 6983,
+              "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+              "artifact_id": "4e3193e6-182e-46dc-aa58-3626c7be2c9c",
+              "missing_facts": [],
+              "draft_revision": 1
+            },
+            {
+              "name": "latex-project.zip",
+              "media_type": "application/zip",
+              "size_bytes": 271,
+              "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+              "artifact_id": "c57c0e36-d2fc-4013-bcb4-9d759a7b2800",
+              "missing_facts": [],
+              "draft_revision": 1
+            },
+            {
+              "name": "thesis-preview.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": 17073,
+              "version_id": "8a7fe1e8-36a3-4355-bf86-96d2fc6086e9",
+              "artifact_id": "14e76d6d-9922-49b6-80c4-ca7f48ca14b5",
+              "missing_facts": [],
+              "draft_revision": 1
+            }
+          ],
+          "event_key": "d0a17493-1895-4682-99ca-4c1e96fd0c60:compile-result"
+        },
+        "created_at": "2026-11-02T08:34:06.912951Z"
+      }
+    ],
+    "pdf_artifact_id": "14e76d6d-9922-49b6-80c4-ca7f48ca14b5",
+    "cleanup_status": {
+      "enabled": true,
+      "logical_id": "61ce5b59-a773-4028-8fb9-f315e8b9a6b7",
+      "generation": 1,
+      "state": "absent",
+      "lease_expires_at": null,
+      "last_activity": 1793608445.5196877,
+      "task_group_id": null,
+      "operation_id": "fd786c3a-ae15-402b-9104-5cf2bbd85df2",
+      "unknown_operation_id": null,
+      "needs_reconciliation": false,
+      "status": "absent"
+    },
+    "finished_at": "2026-11-02T16:34:09.055225+08:00",
+    "counts": {
+      "passed": 18,
+      "failed": 0,
+      "blocked": 0
+    }
+  },
+  "retrieval": {
+    "evaluation_mode": "real_embedding_qdrant_postgres_http_mcp",
+    "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+    "started_at": "2026-11-02T16:33:49.881712+08:00",
+    "status": "passed",
+    "chat_model_called": false,
+    "external_search_called": false,
+    "checks": [
+      {
+        "name": "seed_three_synthetic_papers_real_embeddings",
+        "status": "passed",
+        "detail": {
+          "count": 3,
+          "kind": "synthetic_evaluation",
+          "real_embedding_and_indexing": true
+        },
+        "elapsed_ms": 1516.724
+      },
+      {
+        "name": "real_mcp_discovery_contracts",
+        "status": "passed",
+        "detail": {
+          "tool_count": 11,
+          "protocol": "real HTTP MCP"
+        },
+        "elapsed_ms": 178.867
+      },
+      {
+        "name": "hybrid_paper_search_hybrid",
+        "status": "passed",
+        "detail": {
+          "query": "dense BM25 reciprocal rank fusion hybrid retrieval",
+          "expected_paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+          "returned_paper_ids": [
+            "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+            "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916"
+          ],
+          "recall_at_3": 1,
+          "top1_hit": 1,
+          "elapsed_ms": 660.661,
+          "evidence": [
+            {
+              "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 1,
+                "score": 0.03278688524590164
+              }
+            },
+            {
+              "id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 2,
+                "score": 0.03225806451612903
+              }
+            },
+            {
+              "id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 3,
+                "score": 0.015873015873015872
+              }
+            }
+          ],
+          "operation_id": "c6e0dfb7-7973-5746-b1be-1444e8eec687"
+        },
+        "elapsed_ms": 660.726
+      },
+      {
+        "name": "both_real_retrieval_branches_hybrid",
+        "status": "passed",
+        "detail": {
+          "dense_candidates": 3,
+          "sparse_candidates": 2,
+          "expected_in_dense": true,
+          "expected_in_sparse": true
+        },
+        "elapsed_ms": 169.56
+      },
+      {
+        "name": "hybrid_paper_search_molecule",
+        "status": "passed",
+        "detail": {
+          "query": "molecular property prediction graph neural network atoms bonds",
+          "expected_paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+          "returned_paper_ids": [
+            "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+            "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916"
+          ],
+          "recall_at_3": 1,
+          "top1_hit": 1,
+          "elapsed_ms": 358.931,
+          "evidence": [
+            {
+              "id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 1,
+                "score": 0.03278688524590164
+              }
+            },
+            {
+              "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 2,
+                "score": 0.016129032258064516
+              }
+            },
+            {
+              "id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 3,
+                "score": 0.015873015873015872
+              }
+            }
+          ],
+          "operation_id": "37b47ec1-9ed1-5115-9025-339631901f20"
+        },
+        "elapsed_ms": 358.97
+      },
+      {
+        "name": "both_real_retrieval_branches_molecule",
+        "status": "passed",
+        "detail": {
+          "dense_candidates": 3,
+          "sparse_candidates": 1,
+          "expected_in_dense": true,
+          "expected_in_sparse": true
+        },
+        "elapsed_ms": 166.959
+      },
+      {
+        "name": "hybrid_paper_search_lora",
+        "status": "passed",
+        "detail": {
+          "query": "LoRA low rank adapters parameter efficient language model fine tuning",
+          "expected_paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+          "returned_paper_ids": [
+            "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+            "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916"
+          ],
+          "recall_at_3": 1,
+          "top1_hit": 1,
+          "elapsed_ms": 345.075,
+          "evidence": [
+            {
+              "id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 1,
+                "score": 0.03278688524590164
+              }
+            },
+            {
+              "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 2,
+                "score": 0.03225806451612903
+              }
+            },
+            {
+              "id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 3,
+                "score": 0.015873015873015872
+              }
+            }
+          ],
+          "operation_id": "ee3b82c7-9e27-53d2-92aa-96b44ba2567f"
+        },
+        "elapsed_ms": 345.119
+      },
+      {
+        "name": "both_real_retrieval_branches_lora",
+        "status": "passed",
+        "detail": {
+          "dense_candidates": 3,
+          "sparse_candidates": 2,
+          "expected_in_dense": true,
+          "expected_in_sparse": true
+        },
+        "elapsed_ms": 163.722
+      },
+      {
+        "name": "mcp_search_chunks_scoped_and_citable",
+        "status": "passed",
+        "detail": {
+          "evidence": [
+            {
+              "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "rank": 1,
+                "score": 0.03278688524590164
+              }
+            }
+          ],
+          "operation_id": "0dd89cb2-26ee-5b4d-b586-357b1c0ab1fb",
+          "chunks": [
+            {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "metadata": {
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "source_kind": "synthetic_evaluation",
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916"
+              },
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "chunk_index": 0,
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "abstract": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "authors": [],
+              "year": null,
+              "arxiv_id": null,
+              "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "evidence_text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "tags": {
+                "directions": [
+                  "Unified synthetic information retrieval"
+                ],
+                "proposed_methods": [
+                  "Unified synthetic reciprocal rank fusion"
+                ],
+                "compared_methods": [],
+                "datasets": [],
+                "result_summaries": [],
+                "innovations": [],
+                "raw_keywords": []
+              },
+              "rank": 1,
+              "score": 0.03278688524590164
+            }
+          ]
+        },
+        "elapsed_ms": 335.758
+      },
+      {
+        "name": "mcp_read_chunk_exact_source",
+        "status": "passed",
+        "detail": {
+          "evidence": [
+            {
+              "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "source_kind": "synthetic_evaluation",
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "rank": null,
+                "score": null
+              }
+            }
+          ],
+          "operation_id": "9996519a-b984-5042-8f3e-a8ec3293c67c",
+          "chunk": {
+            "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+            "source_kind": "synthetic_evaluation",
+            "evidence_text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_index": 0,
+            "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "previous_chunk_id": null,
+            "next_chunk_id": null,
+            "metadata": {
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "source_kind": "synthetic_evaluation"
+            },
+            "created_at": "2026-11-02T08:33:50.111481Z"
+          }
+        },
+        "elapsed_ms": 169.569
+      },
+      {
+        "name": "mcp_get_chunk_context",
+        "status": "passed",
+        "detail": {
+          "evidence": [
+            {
+              "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "source_kind": "synthetic_evaluation",
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "rank": null,
+                "score": null
+              }
+            }
+          ],
+          "operation_id": "bd348b5a-e071-5bee-974f-39d9dfd9fb18",
+          "chunks": [
+            {
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "source_kind": "synthetic_evaluation",
+              "evidence_text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_index": 0,
+              "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "previous_chunk_id": null,
+              "next_chunk_id": null,
+              "metadata": {
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "source_kind": "synthetic_evaluation"
+              },
+              "created_at": "2026-11-02T08:33:50.111481Z"
+            }
+          ]
+        },
+        "elapsed_ms": 192.05
+      },
+      {
+        "name": "mcp_paper_read_source_hash",
+        "status": "passed",
+        "detail": {
+          "evidence": [
+            {
+              "id": "paper:unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "type": "paper",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "authors": [],
+                "year": null,
+                "tags": {
+                  "directions": [
+                    "Unified synthetic information retrieval"
+                  ],
+                  "proposed_methods": [
+                    "Unified synthetic reciprocal rank fusion"
+                  ],
+                  "compared_methods": [],
+                  "datasets": [],
+                  "innovations": [],
+                  "result_summaries": [],
+                  "raw_keywords": [],
+                  "method_improvements": []
+                }
+              }
+            },
+            {
+              "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "type": "chunk",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "source_kind": "synthetic_evaluation",
+                "page_start": 1,
+                "page_end": 1,
+                "section": "Synthetic fixture",
+                "rank": null,
+                "score": null
+              }
+            }
+          ],
+          "operation_id": "161fa6b6-aa8d-5f0c-9af4-af86c8a79666",
+          "paper": {
+            "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "authors": [],
+            "year": null,
+            "abstract": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "arxiv_id": null,
+            "filename": "explicit-synthetic-hybrid.txt",
+            "dedup_key": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "file_hash": "6372379fddf540f81958f8f06621994b7b14ccd5db34ace2c4c3ca2c9ec0045a",
+            "status": "ready",
+            "error": null,
+            "raw_keywords": [],
+            "directions": [
+              "Unified synthetic information retrieval"
+            ],
+            "proposed_methods": [
+              "Unified synthetic reciprocal rank fusion"
+            ],
+            "compared_methods": [],
+            "innovations": [],
+            "datasets": [],
+            "result_summaries": [],
+            "method_improvements": [],
+            "tags": {
+              "directions": [
+                "Unified synthetic information retrieval"
+              ],
+              "proposed_methods": [
+                "Unified synthetic reciprocal rank fusion"
+              ],
+              "compared_methods": [],
+              "datasets": [],
+              "innovations": [],
+              "result_summaries": [],
+              "raw_keywords": [],
+              "method_improvements": []
+            },
+            "created_at": "2026-11-02T08:33:49.948922Z",
+            "updated_at": "2026-11-02T08:33:49.948931Z"
+          },
+          "chunks": [
+            {
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "source_kind": "synthetic_evaluation",
+              "evidence_text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "chunk_index": 0,
+              "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "previous_chunk_id": null,
+              "next_chunk_id": null,
+              "metadata": {
+                "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+                "source_kind": "synthetic_evaluation"
+              },
+              "created_at": "2026-11-02T08:33:50.111481Z",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval"
+            }
+          ]
+        },
+        "elapsed_ms": 178.492
+      },
+      {
+        "name": "mcp_postgres_graph_nonempty_real_relations",
+        "status": "passed",
+        "detail": {
+          "evidence": [
+            {
+              "id": "paper:unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "type": "paper",
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "metadata": {
+                "authors": [],
+                "year": null,
+                "tags": {
+                  "directions": [
+                    "Unified synthetic information retrieval"
+                  ],
+                  "proposed_methods": [
+                    "Unified synthetic reciprocal rank fusion"
+                  ],
+                  "compared_methods": [],
+                  "datasets": [],
+                  "innovations": [],
+                  "result_summaries": [],
+                  "raw_keywords": [],
+                  "method_improvements": []
+                }
+              }
+            }
+          ],
+          "operation_id": "6b550a08-e97a-5790-bf79-cf5a6d1339f3",
+          "graph": {
+            "paper": {
+              "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "authors": [],
+              "year": null,
+              "abstract": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "arxiv_id": null,
+              "filename": "explicit-synthetic-hybrid.txt",
+              "dedup_key": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+              "file_hash": "6372379fddf540f81958f8f06621994b7b14ccd5db34ace2c4c3ca2c9ec0045a",
+              "status": "ready",
+              "error": null,
+              "raw_keywords": [],
+              "directions": [
+                "Unified synthetic information retrieval"
+              ],
+              "proposed_methods": [
+                "Unified synthetic reciprocal rank fusion"
+              ],
+              "compared_methods": [],
+              "innovations": [],
+              "datasets": [],
+              "result_summaries": [],
+              "method_improvements": [],
+              "tags": {
+                "directions": [
+                  "Unified synthetic information retrieval"
+                ],
+                "proposed_methods": [
+                  "Unified synthetic reciprocal rank fusion"
+                ],
+                "compared_methods": [],
+                "datasets": [],
+                "innovations": [],
+                "result_summaries": [],
+                "raw_keywords": [],
+                "method_improvements": []
+              },
+              "created_at": "2026-11-02T08:33:49.948922Z",
+              "updated_at": "2026-11-02T08:33:49.948931Z"
+            },
+            "edges": [
+              {
+                "type": "BELONGS_TO",
+                "source": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+                "source_type": "Paper",
+                "target": "Unified synthetic information retrieval",
+                "target_type": "Direction",
+                "source_id": "Paper:unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+                "target_id": "Direction:Unified synthetic information retrieval",
+                "source_label": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+                "target_label": "Unified synthetic information retrieval"
+              },
+              {
+                "type": "PROPOSES",
+                "source": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+                "source_type": "Paper",
+                "target": "Unified synthetic reciprocal rank fusion",
+                "target_type": "Method",
+                "source_id": "Paper:unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+                "target_id": "Method:Unified synthetic reciprocal rank fusion",
+                "source_label": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+                "target_label": "Unified synthetic reciprocal rank fusion"
+              }
+            ],
+            "nodes": [
+              {
+                "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+                "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+                "authors": [],
+                "year": null,
+                "abstract": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+                "arxiv_id": null,
+                "filename": "explicit-synthetic-hybrid.txt",
+                "dedup_key": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+                "file_hash": "6372379fddf540f81958f8f06621994b7b14ccd5db34ace2c4c3ca2c9ec0045a",
+                "status": "ready",
+                "error": null,
+                "raw_keywords": [],
+                "directions": [
+                  "Unified synthetic information retrieval"
+                ],
+                "proposed_methods": [
+                  "Unified synthetic reciprocal rank fusion"
+                ],
+                "compared_methods": [],
+                "innovations": [],
+                "datasets": [],
+                "result_summaries": [],
+                "method_improvements": [],
+                "tags": {
+                  "directions": [
+                    "Unified synthetic information retrieval"
+                  ],
+                  "proposed_methods": [
+                    "Unified synthetic reciprocal rank fusion"
+                  ],
+                  "compared_methods": [],
+                  "datasets": [],
+                  "innovations": [],
+                  "result_summaries": [],
+                  "raw_keywords": [],
+                  "method_improvements": []
+                },
+                "created_at": "2026-11-02T08:33:49.948922Z",
+                "updated_at": "2026-11-02T08:33:49.948931Z",
+                "id": "Paper:unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+                "type": "Paper",
+                "label": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+                "name": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval"
+              },
+              {
+                "name": "Unified synthetic information retrieval",
+                "type": "Direction",
+                "id": "Direction:Unified synthetic information retrieval",
+                "label": "Unified synthetic information retrieval"
+              },
+              {
+                "name": "Unified synthetic reciprocal rank fusion",
+                "type": "Method",
+                "paper_count": 1,
+                "id": "Method:Unified synthetic reciprocal rank fusion",
+                "label": "Unified synthetic reciprocal rank fusion"
+              }
+            ]
+          }
+        },
+        "elapsed_ms": 194.028
+      },
+      {
+        "name": "mcp_wrong_user_run_denied",
+        "status": "passed",
+        "detail": {
+          "error_code": "forbidden",
+          "denied": true
+        },
+        "elapsed_ms": 134.375
+      },
+      {
+        "name": "mcp_external_search_option_denied",
+        "status": "passed",
+        "detail": {
+          "error_code": "forbidden",
+          "denied": true,
+          "external_provider_not_called": true
+        },
+        "elapsed_ms": 151.614
+      }
+    ],
+    "papers": [
+      {
+        "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+        "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+        "kind": "synthetic_evaluation",
+        "source_id": "2581bca6-5ed3-4441-b981-58391095d916:hybrid",
+        "source_content_sha256": "6372379fddf540f81958f8f06621994b7b14ccd5db34ace2c4c3ca2c9ec0045a",
+        "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+        "filename": "explicit-synthetic-hybrid.txt",
+        "direction": "Unified synthetic information retrieval",
+        "method": "Unified synthetic reciprocal rank fusion"
+      },
+      {
+        "paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+        "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+        "kind": "synthetic_evaluation",
+        "source_id": "2581bca6-5ed3-4441-b981-58391095d916:molecule",
+        "source_content_sha256": "91eb49a4548d5421e026555a37ac17de8fd133a67eb1cec82c414a6cf489b421",
+        "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+        "filename": "explicit-synthetic-molecule.txt",
+        "direction": "Unified synthetic molecular learning",
+        "method": "Unified synthetic molecular message passing"
+      },
+      {
+        "paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+        "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+        "kind": "synthetic_evaluation",
+        "source_id": "2581bca6-5ed3-4441-b981-58391095d916:lora",
+        "source_content_sha256": "13fde2e404fe56ece5ff9b725a6d6228d9c6499d3db86a14e2a7bb8d0b1905a3",
+        "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+        "filename": "explicit-synthetic-lora.txt",
+        "direction": "Unified synthetic efficient finetuning",
+        "method": "Unified synthetic low rank adapters"
+      }
+    ],
+    "queries_predeclared": [
+      {
+        "key": "hybrid",
+        "query": "dense BM25 reciprocal rank fusion hybrid retrieval"
+      },
+      {
+        "key": "molecule",
+        "query": "molecular property prediction graph neural network atoms bonds"
+      },
+      {
+        "key": "lora",
+        "query": "LoRA low rank adapters parameter efficient language model fine tuning"
+      }
+    ],
+    "embedding_model": "qwen3.7-text-embedding-flash",
+    "embedding_token_usage": null,
+    "embedding_usage_reason": "Production vector-store abstraction returns vectors only; provider token usage is not retained.",
+    "limitations": [
+      "Three synthetic documents and three fixed queries, not a representative paper-relevance benchmark.",
+      "Source PDFs, PDF parsing and tag extraction are bypassed by explicit seed fixtures.",
+      "HTTP MCP and real vector/database reads are tested independently of the LLM Agent loop.",
+      "Latency is one observation per query/tool; no workload P95 or throughput claim."
+    ],
+    "run_fixture": {
+      "run_id": "2581bca6-5ed3-4441-b981-58391095d916",
+      "thread_id": "2581bca6-5ed3-4441-b981-58391095d916",
+      "user_id": "2581bca6-5ed3-4441-b981-58391095d916",
+      "status": "running",
+      "execution_lease_held": true,
+      "no_agent_or_chat_model_invocation": true
+    },
+    "retrieval_queries": [
+      {
+        "query": "dense BM25 reciprocal rank fusion hybrid retrieval",
+        "expected_paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+        "returned_paper_ids": [
+          "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+          "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+          "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916"
+        ],
+        "recall_at_3": 1,
+        "top1_hit": 1,
+        "elapsed_ms": 660.661,
+        "evidence": [
+          {
+            "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 1,
+              "score": 0.03278688524590164
+            }
+          },
+          {
+            "id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 2,
+              "score": 0.03225806451612903
+            }
+          },
+          {
+            "id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 3,
+              "score": 0.015873015873015872
+            }
+          }
+        ],
+        "operation_id": "c6e0dfb7-7973-5746-b1be-1444e8eec687"
+      },
+      {
+        "query": "molecular property prediction graph neural network atoms bonds",
+        "expected_paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+        "returned_paper_ids": [
+          "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+          "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+          "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916"
+        ],
+        "recall_at_3": 1,
+        "top1_hit": 1,
+        "elapsed_ms": 358.931,
+        "evidence": [
+          {
+            "id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 1,
+              "score": 0.03278688524590164
+            }
+          },
+          {
+            "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 2,
+              "score": 0.016129032258064516
+            }
+          },
+          {
+            "id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 3,
+              "score": 0.015873015873015872
+            }
+          }
+        ],
+        "operation_id": "37b47ec1-9ed1-5115-9025-339631901f20"
+      },
+      {
+        "query": "LoRA low rank adapters parameter efficient language model fine tuning",
+        "expected_paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+        "returned_paper_ids": [
+          "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+          "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+          "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916"
+        ],
+        "recall_at_3": 1,
+        "top1_hit": 1,
+        "elapsed_ms": 345.075,
+        "evidence": [
+          {
+            "id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-lora-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 1,
+              "score": 0.03278688524590164
+            }
+          },
+          {
+            "id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-hybrid-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 2,
+              "score": 0.03225806451612903
+            }
+          },
+          {
+            "id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916",
+            "chunk_id": "unified-synthetic-molecule-2581bca6-5ed3-4441-b981-58391095d916:c0000",
+            "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "2581bca6-5ed3-4441-b981-58391095d916",
+              "rank": 3,
+              "score": 0.015873015873015872
+            }
+          }
+        ],
+        "operation_id": "ee3b82c7-9e27-53d2-92aa-96b44ba2567f"
+      }
+    ],
+    "fixture_cleanup": {
+      "run_status": "cancelled",
+      "execution_lease_released": true,
+      "papers_retained": true,
+      "other_data_modified": false
+    },
+    "metrics": {
+      "planned_query_count": 3,
+      "observed_query_count": 3,
+      "recall_at_3": 1.0,
+      "top1_hit_count": 3,
+      "top1_accuracy": 1.0,
+      "query_latency_ms": [
+        660.661,
+        358.931,
+        345.075
+      ]
+    },
+    "counts": {
+      "passed": 15,
+      "failed": 0
+    },
+    "finished_at": "2026-11-02T16:33:55.233790+08:00"
+  },
+  "offline": {
+    "tests": 714,
+    "passed": 711,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 3,
+    "exit_code": 0,
+    "wall_seconds": 55.468,
+    "issues": [
+      {
+        "module": "tests.test_phase26_index",
+        "name": "test_real_qdrant_memory_filter_and_delete_contract",
+        "status": "skipped",
+        "message": "Real Qdrant acceptance is explicitly deferred"
+      },
+      {
+        "module": "tests.test_phase26_index",
+        "name": "test_real_postgres_migration_atomic_correction_forget_and_qdrant_isolation",
+        "status": "skipped",
+        "message": "Real PostgreSQL/Qdrant acceptance is explicitly deferred"
+      },
+      {
+        "module": "tests.test_phase24_shared",
+        "name": "test_symlinks_are_rejected",
+        "status": "skipped",
+        "message": "Host does not permit creation of symlinks"
+      }
+    ],
+    "source_changed": false,
+    "scope": "controlled-model offline regression; no live service acceptance"
+  },
+  "frontend": {
+    "typescript_exit_code": 0,
+    "playwright_exit_code": 0,
+    "wall_seconds": 222.484,
+    "source_changed": false,
+    "source_sha256": {
+      "app\\globals.css": "0dd37e693fd62f4cf7cfc98555d20e5584c8e80346129b2fa9b1ff0f7369c327",
+      "app\\layout.tsx": "71092678adb0644c6d0a07246b6613a66a7b88ca909130f131abf7aa8e0f1ae2",
+      "app\\page.tsx": "2499513d1633182f078a38fc4c1cc31aef3f72f48bca219c10cb4d24161cac02",
+      "app\\agent\\page.tsx": "3557b761622a29224fe130a2801d0fd8baf92b350ddf13213790bf4ee8f180d2",
+      "app\\chat\\page.tsx": "dfdfb03a00c1f3db4b4aec48725f67a63265bc36fdcdf68b3adc92e9b4be806c",
+      "app\\draft\\page.tsx": "b71369fd9e8cd99f82d4f6e34c5c35ac3c065fb164fa818c3d71eb24ed029375",
+      "app\\graph\\page.tsx": "341223f0308f05d3fe5b1119b807a532dd1aa039d3c33d8921a6f5e295aaaebe",
+      "app\\library\\page.tsx": "de2fe8f835b9667dce501604f7a0ecc1a206db21f972e6f515ae858a7569015e",
+      "app\\library\\[paperId]\\page.tsx": "f30a3669f28365f8fd6ca1225e874376f0387b564a633c07cd8c86da6e87563b",
+      "app\\login\\page.tsx": "0c4f0a20c43eb46cb6de18cd2806baf458910e05f710bbe2e8f02567d000f053",
+      "app\\profile\\page.tsx": "bcdfc279d2968af6690081e0cb93a04bb3fe1063dfdb11afba2a390f6ee0fa2f",
+      "app\\recommendations\\page.tsx": "3557b761622a29224fe130a2801d0fd8baf92b350ddf13213790bf4ee8f180d2",
+      "app\\settings\\page.tsx": "8a586dcf324c89fc2dad1e34cbf9b5ede05ea2fcd640bd7603c259d171361e6e",
+      "components\\AppShell.tsx": "09ef2eb768e5dba6db11c5f6bfb07a09b52de7e1da44745397485054e793aeeb",
+      "components\\ChapterProgressEditor.tsx": "6c365a075aa8b6fe76ece63b8f07babedcfc396576826e7982520f3bcf40b21a",
+      "components\\ChatAnswer.tsx": "617862f5950e1146bf6095fab51a097d8997832c4ea004be65e52d45f3e2b5e2",
+      "components\\ContextPanel.tsx": "590332106e4f38edf5f736785ececfd6f6417584ef28db522192e5ea04caf54d",
+      "components\\DraftWorkbench.tsx": "fd5e841049fc622e0d1b825323082ba4d5ae060394328122b5b8cb8c0a65c9ae",
+      "components\\InformationRequestForm.tsx": "52d144dd9cec5618df7f981ec3cba594563bc3209a435892a1d63b5e63564fba",
+      "components\\LatexEditor.tsx": "7be5625f3235e265a3a82486868d57650dd8aba30c01b4e9173874b604db9569",
+      "components\\Markdown.tsx": "91e1ca6a76142ba73b9f94df0a10a81fc5ba96f3a482ebbbc27f92ef9f926f42",
+      "components\\PdfPreview.tsx": "c0656d83e08a4fe59d9a14382b6e55760eeb0f0d87f9b883e8a1f380bec40152",
+      "components\\ProjectSkillsPanel.tsx": "69928d8e16124f42857eb659d764c9bd93133bea264da5c56d41fa10cc5aa82d",
+      "components\\ResearchChat.tsx": "e5007046ba1e8876270a0fd5a50e780d7f4777bf36b83685954833ef89be9fe2",
+      "components\\ResearchTimeline.tsx": "95f64c0a50045eb92d1c94f095f7d6e4d90fa28d27e73f1a3bf6e9507cc1946b",
+      "components\\SandboxPanel.tsx": "66b9cf5d36c9b42d90ffb95d539e5c01a9c3d503058ac343cf77bd661bbe94a6",
+      "components\\StructuredMemoryPanel.tsx": "4bd8ad726dddf8a2c03c8d39d4e85666d2eb349545fc03eb7ce2ece091cc9ef3",
+      "components\\ThreadList.tsx": "d09433c4ab08d8ec0e663952f34140caa13b7bcce5541cfd0a82b518a66396aa",
+      "components\\WorkNotesPanel.tsx": "d7e981a3825579f88fc643233bbf524954810072061313aba71cecf7e0b98130",
+      "components\\WorkspacePanel.tsx": "350a7e4e3e86e85535aea4510a301762aa17ef619fc3b40db8e732611c603eb1",
+      "lib\\api.ts": "b90629adafa471fb01ac405374e87c84bb88613d84e43aa6acf67c10193f6259",
+      "lib\\graph-labels.ts": "e5da7daedc89da809759dfabb55adaebc7afd256c839602982668c1666389e34",
+      "lib\\research-process.ts": "6adbb6712f6770c17b13bbc056de9b97cc6469925d330d975235399070cc8a81",
+      "lib\\types.ts": "d63b9a00a647199e1fadf84ed2674cf468e57cc5cb9e899e22639a9a60e40373",
+      "e2e\\chapter-memory.spec.ts": "61878d818928c6d7142dee288beab837c335639db8521e9aa4625150f4e0a155",
+      "e2e\\chat-improvements.spec.ts": "067fef6282110d81917e19a96404b4860f5550c07c32df5e3c0cf09093babc41",
+      "e2e\\context-management.spec.ts": "f6b070abe48d01a4e7f8e347b2765b07a587544f5a8dba561fe8327c00fc4254",
+      "e2e\\design-desktop.spec.ts": "ca5ab66dda553fd4ddedd59991aead74616c73315ea6eaaa39450d6b9b17cbdf",
+      "e2e\\intent-recognition.spec.ts": "001b052bb2685611a5bb5ad738328033ca0ad45a5eb57f1bda90337e725768aa",
+      "e2e\\live-review-fixes.spec.ts": "01217f69dc7fe9213851f47b7cce1e286d9c2b4be054675aac2dad544b702915",
+      "e2e\\phase20.spec.ts": "5dd63397e76ad174a52baf419b7784c52a24a0e19dbead4b58fdb9ca20b9f7b3",
+      "e2e\\phase22.spec.ts": "b895d9d80731519c6118f1a69357b695aae73786f4b961a3607fc6a8e391102d",
+      "e2e\\phase23-chat.spec.ts": "45ecfc6c2087059aedf6e241d39322b477160d896e9d7d3d2835cf13c5b7210a",
+      "e2e\\phase23-draft.spec.ts": "55b0a79b63fb8d5ae9526f4800b9f1f2a4df92de863c192e8fb46e78d5b9956a",
+      "e2e\\phase24-live.spec.ts": "80e5436c29e2331792428a3b49dadb2932892d5afccdeb9d1adb169e558545a8",
+      "e2e\\phase24.spec.ts": "5a7d0bfd21c5084203569dc713a11e6b071ed546bb642c959241827b597fe0b2",
+      "e2e\\phase25.spec.ts": "736e9cd715db8d658a007520e7a718fa6d1e11c1ee7d8ae2bc6a4ae0a77bd1d9",
+      "e2e\\phase26-memory.spec.ts": "009213a23d50c076ffa1090dcc9b0fa6a2a609f26de63200b924fd2b99286cfe",
+      "e2e\\research-process.spec.ts": "a5e6c782cefe85e0be2a432f452bb4be1badbaa9e36f411b12fc0ab4494cde28",
+      "e2e\\smoke.spec.ts": "6a86c0dc03c6bd5221b722710c4fd08fb45b715fec37474cd270bef83451103b",
+      "e2e\\thread-deletion.spec.ts": "2be440002c072f0bb65c3bfc8c215a925d89564ea8c63c93bd35de2ffff3729b",
+      "e2e\\ui-interaction-fixes.spec.ts": "bf3a47f736081ef84ecc7733cfbca34ec88d9b46251a774f5ae87a49b1b07015",
+      "e2e\\ui-protection-fixes.spec.ts": "4e98f8610256a76927758e0d062a3da978d9a1283b3815464c6bc6d84fe743d2",
+      "e2e\\ui-review-writing.spec.ts": "1081a5cbe8c6d0c6899e49cc51c686a83cc09d2af161595656a35a543dd65933"
+    },
+    "copy_path": "D:\\pycharm\\projects\\论文助手\\docs\\testing\\unified-repair-2026-11-02\\frontend-app-e1k3418i",
+    "port": 28780,
+    "scope": "Edge fixture API, not live backend end-to-end",
+    "copy_retained": true,
+    "junction_target": "D:\\pycharm\\projects\\论文助手\\web\\node_modules",
+    "browser_stats": {
+      "startTime": "2026-11-02T08:39:34.085Z",
+      "duration": 206746.209,
+      "expected": 49,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "initial_offline": {
+    "tests": 704,
+    "passed": 698,
+    "failed": 3,
+    "errors": 0,
+    "skipped": 3,
+    "exit_code": 1,
+    "wall_seconds": 73.969,
+    "issues": [
+      {
+        "module": "tests.test_phase26_index",
+        "name": "test_real_qdrant_memory_filter_and_delete_contract",
+        "status": "skipped",
+        "message": "Real Qdrant acceptance is explicitly deferred"
+      },
+      {
+        "module": "tests.test_phase26_index",
+        "name": "test_real_postgres_migration_atomic_correction_forget_and_qdrant_isolation",
+        "status": "skipped",
+        "message": "Real PostgreSQL/Qdrant acceptance is explicitly deferred"
+      },
+      {
+        "module": "tests.test_phase24_shared",
+        "name": "test_symlinks_are_rejected",
+        "status": "skipped",
+        "message": "Host does not permit creation of symlinks"
+      },
+      {
+        "module": "tests.test_phase25_managed_skills",
+        "name": "test_catalog_has_role_specific_four_skills",
+        "status": "failed",
+        "message": "assert False\n +  where False = all(<generator object test_catalog_has_role_specific_four_skills.<locals>.<genexpr> at 0x000001F6CC68EF60>)"
+      },
+      {
+        "module": "tests.test_phase25_managed_skills",
+        "name": "test_snapshots_can_be_used_without_sandbox_or_source",
+        "status": "failed",
+        "message": "AssertionError: assert '1.1.0' == '1.0.0'\n  \n  - 1.0.0\n  + 1.1.0"
+      },
+      {
+        "module": "tests.test_phase21_lifecycle",
+        "name": "test_runtime_clone_preserves_graph_kind",
+        "status": "failed",
+        "message": "AttributeError: 'types.SimpleNamespace' object has no attribute 'intent_model'"
+      }
+    ],
+    "source_changed": false,
+    "scope": "controlled-model offline regression; no live service acceptance"
+  },
+  "initial_frontend": {
+    "typescript_exit_code": 0,
+    "playwright_exit_code": 1,
+    "wall_seconds": 206.297,
+    "source_changed": false,
+    "source_sha256": {
+      "app\\globals.css": "0dd37e693fd62f4cf7cfc98555d20e5584c8e80346129b2fa9b1ff0f7369c327",
+      "app\\layout.tsx": "71092678adb0644c6d0a07246b6613a66a7b88ca909130f131abf7aa8e0f1ae2",
+      "app\\page.tsx": "2499513d1633182f078a38fc4c1cc31aef3f72f48bca219c10cb4d24161cac02",
+      "app\\agent\\page.tsx": "3557b761622a29224fe130a2801d0fd8baf92b350ddf13213790bf4ee8f180d2",
+      "app\\chat\\page.tsx": "dfdfb03a00c1f3db4b4aec48725f67a63265bc36fdcdf68b3adc92e9b4be806c",
+      "app\\draft\\page.tsx": "b71369fd9e8cd99f82d4f6e34c5c35ac3c065fb164fa818c3d71eb24ed029375",
+      "app\\graph\\page.tsx": "341223f0308f05d3fe5b1119b807a532dd1aa039d3c33d8921a6f5e295aaaebe",
+      "app\\library\\page.tsx": "de2fe8f835b9667dce501604f7a0ecc1a206db21f972e6f515ae858a7569015e",
+      "app\\library\\[paperId]\\page.tsx": "f30a3669f28365f8fd6ca1225e874376f0387b564a633c07cd8c86da6e87563b",
+      "app\\login\\page.tsx": "0c4f0a20c43eb46cb6de18cd2806baf458910e05f710bbe2e8f02567d000f053",
+      "app\\profile\\page.tsx": "bcdfc279d2968af6690081e0cb93a04bb3fe1063dfdb11afba2a390f6ee0fa2f",
+      "app\\recommendations\\page.tsx": "3557b761622a29224fe130a2801d0fd8baf92b350ddf13213790bf4ee8f180d2",
+      "app\\settings\\page.tsx": "8a586dcf324c89fc2dad1e34cbf9b5ede05ea2fcd640bd7603c259d171361e6e",
+      "components\\AppShell.tsx": "09ef2eb768e5dba6db11c5f6bfb07a09b52de7e1da44745397485054e793aeeb",
+      "components\\ChapterProgressEditor.tsx": "6c365a075aa8b6fe76ece63b8f07babedcfc396576826e7982520f3bcf40b21a",
+      "components\\ChatAnswer.tsx": "617862f5950e1146bf6095fab51a097d8997832c4ea004be65e52d45f3e2b5e2",
+      "components\\ContextPanel.tsx": "590332106e4f38edf5f736785ececfd6f6417584ef28db522192e5ea04caf54d",
+      "components\\DraftWorkbench.tsx": "fd5e841049fc622e0d1b825323082ba4d5ae060394328122b5b8cb8c0a65c9ae",
+      "components\\InformationRequestForm.tsx": "52d144dd9cec5618df7f981ec3cba594563bc3209a435892a1d63b5e63564fba",
+      "components\\LatexEditor.tsx": "7be5625f3235e265a3a82486868d57650dd8aba30c01b4e9173874b604db9569",
+      "components\\Markdown.tsx": "91e1ca6a76142ba73b9f94df0a10a81fc5ba96f3a482ebbbc27f92ef9f926f42",
+      "components\\PdfPreview.tsx": "c0656d83e08a4fe59d9a14382b6e55760eeb0f0d87f9b883e8a1f380bec40152",
+      "components\\ProjectSkillsPanel.tsx": "69928d8e16124f42857eb659d764c9bd93133bea264da5c56d41fa10cc5aa82d",
+      "components\\ResearchChat.tsx": "e5007046ba1e8876270a0fd5a50e780d7f4777bf36b83685954833ef89be9fe2",
+      "components\\ResearchTimeline.tsx": "95f64c0a50045eb92d1c94f095f7d6e4d90fa28d27e73f1a3bf6e9507cc1946b",
+      "components\\SandboxPanel.tsx": "66b9cf5d36c9b42d90ffb95d539e5c01a9c3d503058ac343cf77bd661bbe94a6",
+      "components\\StructuredMemoryPanel.tsx": "4bd8ad726dddf8a2c03c8d39d4e85666d2eb349545fc03eb7ce2ece091cc9ef3",
+      "components\\ThreadList.tsx": "d09433c4ab08d8ec0e663952f34140caa13b7bcce5541cfd0a82b518a66396aa",
+      "components\\WorkNotesPanel.tsx": "d7e981a3825579f88fc643233bbf524954810072061313aba71cecf7e0b98130",
+      "components\\WorkspacePanel.tsx": "350a7e4e3e86e85535aea4510a301762aa17ef619fc3b40db8e732611c603eb1",
+      "lib\\api.ts": "b90629adafa471fb01ac405374e87c84bb88613d84e43aa6acf67c10193f6259",
+      "lib\\graph-labels.ts": "e5da7daedc89da809759dfabb55adaebc7afd256c839602982668c1666389e34",
+      "lib\\research-process.ts": "6adbb6712f6770c17b13bbc056de9b97cc6469925d330d975235399070cc8a81",
+      "lib\\types.ts": "d63b9a00a647199e1fadf84ed2674cf468e57cc5cb9e899e22639a9a60e40373",
+      "e2e\\chapter-memory.spec.ts": "61878d818928c6d7142dee288beab837c335639db8521e9aa4625150f4e0a155",
+      "e2e\\chat-improvements.spec.ts": "067fef6282110d81917e19a96404b4860f5550c07c32df5e3c0cf09093babc41",
+      "e2e\\context-management.spec.ts": "f6b070abe48d01a4e7f8e347b2765b07a587544f5a8dba561fe8327c00fc4254",
+      "e2e\\design-desktop.spec.ts": "ca5ab66dda553fd4ddedd59991aead74616c73315ea6eaaa39450d6b9b17cbdf",
+      "e2e\\intent-recognition.spec.ts": "001b052bb2685611a5bb5ad738328033ca0ad45a5eb57f1bda90337e725768aa",
+      "e2e\\live-review-fixes.spec.ts": "01217f69dc7fe9213851f47b7cce1e286d9c2b4be054675aac2dad544b702915",
+      "e2e\\phase20.spec.ts": "5dd63397e76ad174a52baf419b7784c52a24a0e19dbead4b58fdb9ca20b9f7b3",
+      "e2e\\phase22.spec.ts": "b895d9d80731519c6118f1a69357b695aae73786f4b961a3607fc6a8e391102d",
+      "e2e\\phase23-chat.spec.ts": "45ecfc6c2087059aedf6e241d39322b477160d896e9d7d3d2835cf13c5b7210a",
+      "e2e\\phase23-draft.spec.ts": "55b0a79b63fb8d5ae9526f4800b9f1f2a4df92de863c192e8fb46e78d5b9956a",
+      "e2e\\phase24-live.spec.ts": "80e5436c29e2331792428a3b49dadb2932892d5afccdeb9d1adb169e558545a8",
+      "e2e\\phase24.spec.ts": "5a7d0bfd21c5084203569dc713a11e6b071ed546bb642c959241827b597fe0b2",
+      "e2e\\phase25.spec.ts": "736e9cd715db8d658a007520e7a718fa6d1e11c1ee7d8ae2bc6a4ae0a77bd1d9",
+      "e2e\\phase26-memory.spec.ts": "009213a23d50c076ffa1090dcc9b0fa6a2a609f26de63200b924fd2b99286cfe",
+      "e2e\\research-process.spec.ts": "a5e6c782cefe85e0be2a432f452bb4be1badbaa9e36f411b12fc0ab4494cde28",
+      "e2e\\smoke.spec.ts": "6a86c0dc03c6bd5221b722710c4fd08fb45b715fec37474cd270bef83451103b",
+      "e2e\\thread-deletion.spec.ts": "2be440002c072f0bb65c3bfc8c215a925d89564ea8c63c93bd35de2ffff3729b",
+      "e2e\\ui-interaction-fixes.spec.ts": "bf3a47f736081ef84ecc7733cfbca34ec88d9b46251a774f5ae87a49b1b07015",
+      "e2e\\ui-protection-fixes.spec.ts": "4e98f8610256a76927758e0d062a3da978d9a1283b3815464c6bc6d84fe743d2",
+      "e2e\\ui-review-writing.spec.ts": "1081a5cbe8c6d0c6899e49cc51c686a83cc09d2af161595656a35a543dd65933"
+    },
+    "copy_path": "C:\\Users\\easter\\AppData\\Local\\Temp\\paper-repair-frontend-88lk9kw3",
+    "port": 28780,
+    "scope": "Edge fixture API, not live backend end-to-end",
+    "copy_retained": true,
+    "junction_target": "D:\\pycharm\\projects\\论文助手\\web\\node_modules"
+  },
+  "limitations": {
+    "all_model_calls": "unknown: usage events cover Router and answer calls; auxiliary summaries, background extraction and embeddings are not completely instrumented",
+    "money_cost": "unknown",
+    "restriction_compliance": "See deterministic permission tests and branch evidence; incomplete business goals and unclassified internal errors are not counted as compliant budget termination"
+  },
+  "full_acceptance": "not_established",
+  "reason": "Human-reviewed new40 gold and every required suite must be verified; no missing evidence is counted as passed",
+  "money_cost": null,
+  "cleanup": {
+    "observed_at": "2026-11-02T21:25:09.085148+08:00",
+    "project": "paper-repair-evaluation-20261102",
+    "remaining_project_containers": null,
+    "retained_test_volumes": null,
+    "compose_down_without_volume_deletion": null,
+    "docker_observation_error": "TimeoutExpired",
+    "application_data_change_audit": "not_performed",
+    "authorized_scope_declaration": "Harness targets only isolated evaluation project/database/volumes; no ordinary application data mutation was requested or intentionally performed. Not an audit of all application data."
+  }
+}

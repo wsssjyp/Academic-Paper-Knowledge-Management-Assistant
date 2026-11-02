@@ -1,0 +1,18 @@
+{"name": "project_cross_user_denied", "status": "passed", "elapsed_ms": 32.0}
+{"name": "user_sandbox_enabled", "status": "passed", "elapsed_ms": 93.0}
+{"name": "real_sandbox_prepare", "status": "passed", "elapsed_ms": 11594.0}
+{"name": "same_manifest_reuses_logical_id_and_generation", "status": "passed", "elapsed_ms": 235.0}
+{"name": "compilation_requires_explicit_confirmation", "status": "passed", "elapsed_ms": 31.0}
+{"name": "confirmed_compilation_admission", "status": "passed", "elapsed_ms": 219.0}
+{"name": "compilation_idempotency", "status": "passed", "elapsed_ms": 78.0}
+{"name": "real_application_chinese_compile", "status": "passed", "elapsed_ms": 0.0}
+{"name": "persisted_sse_terminal_and_exact_cursor_replay", "status": "passed", "elapsed_ms": 63.0}
+{"name": "compile_run_cross_user_denied", "status": "passed", "elapsed_ms": 31.0}
+{"name": "real_pdf_download", "status": "passed", "elapsed_ms": 47.0}
+{"name": "source_zip_matches_pinned_revision", "status": "passed", "elapsed_ms": 16.0}
+{"name": "pdf_artifact_cross_user_denied", "status": "passed", "elapsed_ms": 0.0}
+{"name": "latest_pdf_refresh_stable", "status": "passed", "elapsed_ms": 94.0}
+{"name": "persisted_compile_completed_event", "status": "passed", "elapsed_ms": 0.0}
+{"name": "own_user_sandbox_recycle", "status": "passed", "elapsed_ms": 1625.0}
+{"name": "own_user_sandbox_after_recycle", "status": "passed", "elapsed_ms": 31.0}
+{"status": "passed", "counts": {"passed": 18, "failed": 0, "blocked": 0}}

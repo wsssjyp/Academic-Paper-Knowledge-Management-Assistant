@@ -1,0 +1,16 @@
+{
+  "diagnostic_kind": "read_only_replay_of_original_failed_tool_arguments",
+  "original_run_id": "8c04971c-9f6c-43f6-86e4-de7f28c651b0",
+  "original_subtask_id": "c662ce9e-5406-5c60-8bdc-0eef0e36129c",
+  "arguments": {
+    "name": "handoff",
+    "path": "references/handoff.md"
+  },
+  "pinned_skill_names": [
+    "experiment-design"
+  ],
+  "original_log_limit": "Governance converts the caught handler exception to generic internal_error; original API log did not retain a traceback for this receipt.",
+  "exception_type": "ValueError",
+  "exception_message": "Skill is not pinned for this task",
+  "diagnostic_traceback": "Traceback (most recent call last):\n  File \"<stdin>\", line 12, in main\n  File \"/app/app/agent/skills/managed.py\", line 135, in read_pinned_skill\n    raise ValueError(\"Skill is not pinned for this task\")\nValueError: Skill is not pinned for this task\n"
+}

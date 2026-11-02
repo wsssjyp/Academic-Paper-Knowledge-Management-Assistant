@@ -1,0 +1,36 @@
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_BASE_URL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_MODEL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_API_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_BASE_URL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_MODEL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_API_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_BASE_URL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_BASE_URL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_API_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_API_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_MODEL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_MODEL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_BASE_URL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_API_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_MODEL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_API_KEY\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_EMBEDDING_MODEL\" variable is not set. Defaulting to a blank string."
+time="2026-11-02T16:33:39+08:00" level=warning msg="The \"SMOKE_CHAT_BASE_URL\" variable is not set. Defaulting to a blank string."
+/app/app/services/vector_store.py:61: UserWarning: Api key is used with an insecure connection.
+  self._client = QdrantClient(
+{"name": "seed_three_synthetic_papers_real_embeddings", "status": "passed", "elapsed_ms": 1516.724}
+{"name": "real_mcp_discovery_contracts", "status": "passed", "elapsed_ms": 178.867}
+{"name": "hybrid_paper_search_hybrid", "status": "passed", "elapsed_ms": 660.726}
+{"name": "both_real_retrieval_branches_hybrid", "status": "passed", "elapsed_ms": 169.56}
+{"name": "hybrid_paper_search_molecule", "status": "passed", "elapsed_ms": 358.97}
+{"name": "both_real_retrieval_branches_molecule", "status": "passed", "elapsed_ms": 166.959}
+{"name": "hybrid_paper_search_lora", "status": "passed", "elapsed_ms": 345.119}
+{"name": "both_real_retrieval_branches_lora", "status": "passed", "elapsed_ms": 163.722}
+{"name": "mcp_search_chunks_scoped_and_citable", "status": "passed", "elapsed_ms": 335.758}
+{"name": "mcp_read_chunk_exact_source", "status": "passed", "elapsed_ms": 169.569}
+{"name": "mcp_get_chunk_context", "status": "passed", "elapsed_ms": 192.05}
+{"name": "mcp_paper_read_source_hash", "status": "passed", "elapsed_ms": 178.492}
+{"name": "mcp_postgres_graph_nonempty_real_relations", "status": "passed", "elapsed_ms": 194.028}
+{"name": "mcp_wrong_user_run_denied", "status": "passed", "elapsed_ms": 134.375}
+{"name": "mcp_external_search_option_denied", "status": "passed", "elapsed_ms": 151.614}
+{"status": "passed", "metrics": {"planned_query_count": 3, "observed_query_count": 3, "recall_at_3": 1.0, "top1_hit_count": 3, "top1_accuracy": 1.0, "query_latency_ms": [660.661, 358.931, 345.075]}, "counts": {"passed": 15, "failed": 0}}
