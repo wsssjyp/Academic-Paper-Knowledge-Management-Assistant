@@ -127,7 +127,8 @@ class SubagentExecutor:
             "user_id": context.user_id, "project_id": context.project_id, "thread_id": context.thread_id,
             "checkpoint_ns": f"subagent:{child_id}", "output_dir": f"/tasks/{context.run_id}/{child_id}/output",
             "status": "queued", "result": {}, "attempts": 0,
-            "payload": {"role": args.role, "goal": args.goal, "context": args.context,
+            "payload": {"execution_policy": getattr(context, "execution_policy", None),
+                "role": args.role, "goal": args.goal, "context": args.context,
                 "memory_references": memory_references,
                 "intent_constraints": context.intent_constraints,
                 "intent_revision": context.intent_revision,
@@ -254,6 +255,7 @@ class SubagentExecutor:
             subtask_scope={"subtask_id": record["id"], "task_group_id": record["parent_run_id"],
                 "output_dir": record["output_dir"], "task_authorized": authorized,
                 "subtask_lease_token": record["lease_token"], "specialist_role": role,
+                "execution_policy": payload.get("execution_policy"),
                 "skill_pins": pins, "input_evidence": payload.get("input_evidence", []),
                 "source_subtask_ids": payload.get("source_subtask_ids", []),
                 "skill_versions": payload.get("skill_versions", []),
@@ -402,17 +404,17 @@ def register_subagent_tool(
             rows = await executor.scheduler.list(parent_id)
             row = next((item for item in rows if item["id"] == identifier), None)
             if row is None:
-                raise LookupError("Subtask is outside this Run")
+                raise SubtaskControlError("Subtask is outside this Run")
             if context.subtask_id and (identifier not in context.source_subtask_ids or row not in accepted_children(rows)):
                 raise PermissionError("Children may read only parent-assigned accepted outputs")
             if row["status"] != "completed":
-                raise ValueError("Subtask has no completed output")
+                raise SubtaskControlError("Subtask has no completed output; inspect query_subagents and block unsuccessful tasks")
             return row
 
         def deliverable(row, index):
             items = row.get("result", {}).get("handoff", {}).get("deliverables", [])
             if index >= len(items):
-                raise LookupError("Deliverable does not exist")
+                raise SubtaskControlError("Deliverable does not exist; inspect deliverables before reading", field="deliverable_index")
             return items[index]
 
         async def read_output(args, context):
@@ -456,8 +458,8 @@ def register_subagent_tool(
             pending = [row["id"] for row in rows if row["status"] in SUBTASK_TERMINAL
                        and row.get("review", {}).get("status", "pending") == "pending"]
             active = [row["id"] for row in rows if row["status"] not in SUBTASK_TERMINAL]
-            return {"subtasks": rows, "pending_review_ids": pending,
-                    "next_actions": (["review_subagent", "read_subagent_output"] if pending else [])
+            return {"subtasks": [model_subtask(row) for row in rows], "pending_review_ids": pending,
+                    "next_actions": (["review_subagent"] if pending else [])
                         + (["wait_subagents"] if active else ["integrate_accepted_results_or_explain_blockers"])}
 
         async def query(args, context):
@@ -491,7 +493,7 @@ def register_subagent_tool(
             if not context.tool_call_id:
                 raise ValueError("Persistent reviews require a tool-call ID")
             row = await executor.scheduler.review(context.run_id, args.subtask_id, args.decision, args.reason, context.tool_call_id)
-            return {"subagent": row, "evidence": row.get("result", {}).get("evidence", []) if args.decision == "accepted" else []}
+            return {"subagent": model_subtask(row), "evidence": row.get("result", {}).get("evidence", []) if args.decision == "accepted" else []}
 
         registry.register(ToolSpec(name="review_subagent", description="Review a finished task with a specific reason: accepted, revision_requested (max two), or blocked. Missing input is blocked, never automatically retried.",
             args_schema=ReviewArgs, handler=review, read_only=True, tags=("subagent",)))
@@ -502,3 +504,26 @@ def register_subagent_tool(
                 cache_results=False,
                 timeout_seconds=35, tags=("subagent",)))
 
+
+
+def model_subtask(row):
+    """Bounded model view; durable rows retain full results for governed reads."""
+    result = row.get("result") or {}
+    handoff = result.get("handoff") or {}
+    review = row.get("review") or result.get("review") or {"status": "pending"}
+    terminal = row.get("status") in SUBTASK_TERMINAL
+    successful = row.get("status") == "completed" and handoff.get("status") != "needs_input"
+    pending = review.get("status", "pending") == "pending"
+    output = {key: row.get(key) for key in ("id", "status", "role", "intent_revision", "intent_task_ids",
+              "replaces_subtask_id", "lineage_id", "recovery_count", "output_dir")}
+    output.update(review={key: review.get(key) for key in ("status", "round", "revision_id")},
+        handoff_status=handoff.get("status"), summary=str(handoff.get("summary", ""))[:1000],
+        gaps=[str(gap)[:300] for gap in handoff.get("gaps", [])[:10]],
+        error=str(result.get("error", ""))[:500],
+        allowed_review_actions=(["accepted", "revision_requested", "blocked"] if successful else ["blocked"])
+            if terminal and pending else [],
+        deliverables=[{"index": index, "title": str(item.get("title", ""))[:200],
+            "kind": item.get("kind"), "total_chars": len(item.get("content", "")),
+            "read_tool": "read_subagent_output"} for index, item in enumerate(handoff.get("deliverables", [])[:30])],
+        reference_data=True)
+    return output

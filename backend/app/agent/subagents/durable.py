@@ -109,7 +109,8 @@ class SQLSubtaskRepository:
             handoff = (row.result or {}).get("handoff", {})
             needs_input = handoff.get("status") == "needs_input"
             if decision != "blocked" and (row.status != "completed" or needs_input):
-                raise ValueError("Unsuccessful or needs_input subtasks can only be blocked")
+                from .roles import SubtaskControlError
+                raise SubtaskControlError("Unsuccessful or needs_input subtasks can only be blocked", field="decision")
             round_number = max(row.payload.get("revision_round", 0), row.payload.get("recovery_count", 0))
             review = {"status": decision, "reason": reason, "round": round_number,
                       "tool_call_id": tool_call_id}

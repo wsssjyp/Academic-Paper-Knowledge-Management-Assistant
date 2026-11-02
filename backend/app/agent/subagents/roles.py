@@ -79,8 +79,10 @@ class Handoff(BaseModel):
 def validate_handoff(value: dict, *, role: str, evidence: list[dict], output_dir: str) -> dict:
     handoff = Handoff.model_validate(value)
     known = {str(item["id"]) for item in evidence if isinstance(item, dict) and item.get("id")}
-    if any(identifier not in known for identifier in handoff.evidence_ids):
-        raise ValueError("Handoff contains unsupported evidence references")
+    invalid = [identifier for identifier in handoff.evidence_ids if identifier not in known]
+    if invalid:
+        raise ValueError("Handoff contains unsupported evidence references: " + repr(invalid[:20])
+                         + "; allowed evidence IDs: " + repr(sorted(known)[:200]))
     if role not in ROLE_TOOLS:
         raise ValueError("Unknown specialist role")
     for item in handoff.deliverables:

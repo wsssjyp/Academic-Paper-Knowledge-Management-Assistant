@@ -258,3 +258,27 @@ async def test_authoritative_admission_rechecks_lineage_under_parent_lock(monkey
     replay = await repository.create(task(winner['id'], payload=payload))
     assert replay['payload']['recovery_count'] == 1
     assert replay['id'] == winner['id'] and len(rows) == 2
+
+
+def test_model_observation_does_not_repeat_large_deliverables():
+    from app.agent.subagents.executor import model_subtask
+    row = dict(id="child", status="completed", role="writer", result={"handoff": {
+        "status": "ready", "summary": "ready", "deliverables": [{"title": "draft",
+        "kind": "candidate", "content": "x" * 200000}]}})
+    view = model_subtask(row)
+    assert "content" not in view["deliverables"][0]
+    assert view["deliverables"][0]["total_chars"] == 200000
+    assert "accepted" in view["allowed_review_actions"]
+    row["result"]["handoff"]["status"] = "needs_input"
+    assert model_subtask(row)["allowed_review_actions"] == ["blocked"]
+    assert len(row["result"]["handoff"]["deliverables"][0]["content"]) == 200000
+
+
+@pytest.mark.asyncio
+async def test_failed_child_read_returns_correctable_error():
+    repository, registry, _, _ = setup()
+    repository.rows["a"] = task(status="failed", result={"error": "bad evidence"})
+    receipt = await Governance().execute(registry.get("read_subagent_output"),
+        {"subtask_id": "a"}, context(tool_call_id="read"))
+    assert receipt.error_detail.next_action == "correct_arguments"
+    assert receipt.error_detail.field_issues[0]["path"] == ["subtask_id"]
