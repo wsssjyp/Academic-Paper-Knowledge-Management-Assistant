@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .branches import split_turns, project_branches
 from .budget import ContextPolicy, TokenMeter, stable_json
 from .usage import record_usage, usage_record
+from .execution_projection import closed_tool_groups, project_execution_groups
 
 
 class ContextRecoveryRequired(RuntimeError):
@@ -71,6 +72,7 @@ class ContextEngine:
         state.setdefault("covered_message_ids", [])
         state.setdefault("source_hashes", {})
         state.setdefault("externalized", {})
+        state.setdefault("execution_groups", {})
         state.pop("recoverable_error", None)
         meter = TokenMeter(self.token_counter, state.get("calibration", 1))
         systems, turns = split_turns(messages)
@@ -93,7 +95,7 @@ class ContextEngine:
         if invalidation:
             for key in ("summary", "last_compressed_turn", "main_task"):
                 state.pop(key, None)
-            state.update(covered_message_ids=[], source_hashes={}, externalized={}, branches=[], classifications={})
+            state.update(covered_message_ids=[], source_hashes={}, externalized={}, execution_groups={}, branches=[], classifications={})
             state["last_invalidation"] = invalidation
         state["governance_revision"] = governance
         state["blocked_fingerprint"] = blocked_fingerprint
@@ -103,6 +105,13 @@ class ContextEngine:
         if turns and blocked & set(turns[-1].ids):
             return self._pause(state, "current_source_not_authorized", meter.count(systems, tools), policy)
         active_turns = [turn for turn in turns if turn.id not in denied_turn_ids]
+        groups = [group for turn in active_turns for group in closed_tool_groups(turn.messages, scope)]
+        # Revalidate against the current authoritative scope on every prepare;
+        # missing, revised or unindexed originals can never retain an old view.
+        valid_groups = {group["id"]: group for group in groups}
+        state["execution_groups"] = {identifier: fingerprint for identifier, fingerprint
+            in state["execution_groups"].items() if identifier in valid_groups
+            and valid_groups[identifier]["fingerprint"] == fingerprint}
         classifier = self.classifier
         if classifier is None and self.model is not None:
             async def classify(payload):
@@ -139,7 +148,8 @@ class ContextEngine:
                 if index != len(active_turns) - 1 and (turn.id in excluded or (turn.ids and set(turn.ids) <= covered)):
                     continue
                 retained.append(turn.id)
-                for message in turn.messages:
+                turn_view = project_execution_groups(turn.messages, groups, candidate.get("execution_groups", {}))
+                for message in turn_view:
                     ref = candidate.get("externalized", {}).get(str(message.id))
                     if ref and isinstance(message, ToolMessage):
                         message = message.model_copy(update={"content": stable_json({"externalized": True,
@@ -153,6 +163,15 @@ class ContextEngine:
         measured = meter.count(projection, tools)
         initial_count = measured["input_tokens"]
         hard = initial_count >= policy.effective_budget
+        if initial_count >= policy.effective_budget * policy.trigger_ratio:
+            for group in groups:
+                if meter.count(group["originals"])["input_tokens"] <= meter.count([group["record"]])["input_tokens"]:
+                    continue
+                state["execution_groups"][group["id"]] = group["fingerprint"]
+                projection = project(state)
+                measured = meter.count(projection, tools)
+                if measured["input_tokens"] < policy.effective_budget * policy.target_ratio:
+                    break
         # Only a durably indexed original can be replaced by a stable pointer.
         if hard:
             ready = set(scope.get("ready_message_ids", []))
@@ -190,6 +209,7 @@ class ContextEngine:
         state["budget"] = {**measured, "effective_budget": policy.effective_budget,
             "work_budget": policy.work_budget, "model_window": policy.model_window,
             "output_reserve": policy.output_reserve,
+            "safety_margin": policy.safety_margin,
             "trigger_tokens": int(policy.effective_budget * policy.trigger_ratio),
             "target_tokens": int(policy.effective_budget * policy.target_ratio)}
         state["coverage"] = {"covered_message_ids": list(state["covered_message_ids"]),
@@ -207,7 +227,7 @@ class ContextEngine:
             return final, state
 
         if hard and before < policy.effective_budget * policy.trigger_ratio:
-            return finish("tool_bodies_externalized", status="externalized")
+            return finish("execution_groups_projected" if state["execution_groups"] else "tool_bodies_externalized", status="externalized")
         if not manual and not hard and before < policy.effective_budget * policy.trigger_ratio:
             return finish("below_trigger")
         last = state.get("last_compressed_turn")
@@ -226,6 +246,16 @@ class ContextEngine:
                 allowed = {turn.id for turn in candidates[:first_unclosed]}
                 eligible = [turn for turn in eligible if turn.id in allowed]
         if not eligible:
+            if before >= policy.effective_budget:
+                breakdown = measured.get("breakdown", {})
+                if breakdown.get("fixed_prompt", 0) + breakdown.get("tool_schemas", 0) >= policy.effective_budget:
+                    return finish("fixed_instructions_or_tools_exceed_budget")
+                pending_calls = {call.get("id") for message in projection if isinstance(message, AIMessage)
+                                 for call in message.tool_calls}
+                completed_calls = {message.tool_call_id for message in projection if isinstance(message, ToolMessage)}
+                if pending_calls - completed_calls:
+                    return finish("pending_tool_group_exceeds_budget")
+                return finish("current_turn_irreducible_after_projection")
             return finish("无需整理" if manual else "no_complete_old_turns")
         removable = sum(meter.count(turn.messages)["input_tokens"] for turn in eligible)
         if not hard and (removable - 256) / max(1, before) < policy.min_reduction:
@@ -333,7 +363,11 @@ class ContextEngine:
     def _pause(state, reason, measured, policy):
         state["budget"] = {**state.get("budget", {}), **measured, "effective_budget": policy.effective_budget}
         state["recoverable_error"] = {"type": "context_recovery", "reason": reason,
-            "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"}
+            "message": ({
+                "fixed_instructions_or_tools_exceed_budget": "固定提示和工具说明已超过输入额度，请调整模型窗口或工具范围。",
+                "pending_tool_group_exceeds_budget": "未闭合工具调用组超过输入额度，不能安全压缩；请检查待执行调用或模型窗口。",
+                "current_turn_irreducible_after_projection": "当前轮在持久操作投影后仍超过输入额度，请缩小输入或调整模型窗口；重复整理不会自动解决。",
+            }.get(reason, "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"))}
         raise ContextRecoveryRequired(state, reason)
 
 
