@@ -143,7 +143,7 @@ export type RunInterrupt = {
   questions?: Array<{ question: string; suggestion?: string }>;
 };
 
-export type ToolErrorDetail = { version: number; code: string; message: string; category: string; next_action: "correct_arguments" | "wait" | "stop" | "reconcile"; retryable: boolean; operation_id?: string | null; attempt?: number; retry_after_ms?: number | null; outcome?: string };
+export type ToolErrorDetail = { version: number; code: string; message: string; category: string; next_action: "correct_arguments" | "wait" | "stop" | "reconcile"; retryable: boolean; operation_id?: string | null; attempt?: number; retry_after_ms?: number | null; outcome?: string; budget?: { dimension: string; limit: number; used: number } | null };
 export type ToolOperation = { id: string; tool_name: string; status: string; error?: string | null; business_result_id?: string | null; created_at: string; started_at?: string | null; finished_at?: string | null };
 
 export type Run = {

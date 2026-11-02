@@ -13,7 +13,7 @@ from typing import Any
 
 
 BUILTIN_ROOT = Path(__file__).parent / "managed_builtin"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 _DESCRIPTIONS = {
     "paper-evidence": "查找内部论文和项目材料，阅读并整理可追溯证据及资料缺口。",
     "academic-writing": "根据已审核主张、结构和证据撰写独立候选稿或补丁。",

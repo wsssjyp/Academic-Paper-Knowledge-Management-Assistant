@@ -13,7 +13,7 @@ def test_catalog_has_role_specific_four_skills():
     assert {row["name"] for row in catalog} == {
         "paper-evidence", "academic-writing", "experiment-design", "result-interpretation"
     }
-    assert all(row["version"] == "1.0.0" and row["description"] for row in catalog)
+    assert all(row["version"] == "1.1.0" and row["description"] for row in catalog)
     assert next(row for row in catalog if row["name"] == "academic-writing")["roles"] == ["writer"]
 
 
@@ -34,7 +34,7 @@ def test_snapshots_can_be_used_without_sandbox_or_source(monkeypatch, tmp_path):
     monkeypatch.setattr(managed, "BUILTIN_ROOT", tmp_path / "missing")
     managed.validate_skill_pins("researcher", restored)
     result = managed.read_pinned_skill(restored, "paper-evidence")
-    assert result["version"] == "1.0.0"
+    assert result["version"] == "1.1.0"
     assert "仅面向" in result["content"]
     assert "handoff" not in result  # No eager second file in read response.
     shared = managed.read_pinned_skill(restored, "paper-evidence", "references/handoff.md")

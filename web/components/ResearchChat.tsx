@@ -879,6 +879,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       </div>
       {run?.error && <div className="mx-4 mb-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="status">
         <p>{run.state?.error_detail?.next_action === "reconcile" ? "执行结果待核对，请先确认操作状态。" : "研究任务未完成：" + run.error}</p>
+        {run.state?.error_detail?.budget && <p className="mt-1">本次任务已停止。可缩小任务范围后重新提交；重复提交同一任务仍可能达到预算上限。</p>}
         {run.state?.error_detail?.next_action === "reconcile" && <button type="button" className="mt-2 underline" disabled={operationCheck?.runId === run.id && operationCheck.loading} onClick={async () => {
           const id = run.id;
           setOperationCheck({ runId: id, loading: true, rows: [] });

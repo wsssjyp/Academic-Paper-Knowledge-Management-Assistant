@@ -166,6 +166,26 @@ class ContextEngine:
                         state["externalized"][identifier] = refs[identifier]
             projection = project(state)
             measured = meter.count(projection, tools)
+            # Many individually small tool bodies can exhaust a single current
+            # turn. Under hard pressure replace only indexed originals with their
+            # authenticated pointers, largest first; never hide user/call groups.
+            if measured["input_tokens"] >= policy.effective_budget:
+                small = sorted((message for turn in active_turns for message in turn.messages
+                    if isinstance(message, ToolMessage) and str(message.id or "") in ready
+                    and isinstance(refs.get(str(message.id or "")), str) and refs[str(message.id or "")]
+                    and str(message.id or "") not in state["externalized"]),
+                    key=lambda message: meter.text(str(message.content)), reverse=True)
+                for message in small:
+                    identifier = str(message.id)
+                    pointer = stable_json({"externalized": True, "source_ref": refs[identifier],
+                        "notice": "Tool body retained in history; context_read returns paginated original."})
+                    if meter.text(str(message.content)) <= meter.text(pointer):
+                        continue
+                    state["externalized"][identifier] = refs[identifier]
+                    projection = project(state)
+                    measured = meter.count(projection, tools)
+                    if measured["input_tokens"] < policy.effective_budget * policy.trigger_ratio:
+                        break
         before = measured["input_tokens"]
         state["budget"] = {**measured, "effective_budget": policy.effective_budget,
             "work_budget": policy.work_budget, "model_window": policy.model_window,
@@ -269,6 +289,14 @@ class ContextEngine:
                 state.pop("summary_error", None)
                 remaining = remaining[len(batch):]
             except Exception as exc:
+                if getattr(getattr(exc, "detail", None), "budget", None) is not None:
+                    # Preserve already committed batches and known usage. The
+                    # Runtime checkpoints this partial preparation before stopping.
+                    exc.context_state = record_usage(state, usage_record(response, category="summary",
+                        calls=0 if getattr(exc, "provider_called", True) is False else 1,
+                        elapsed_ms=(time.monotonic() - started) * 1000,
+                        estimated_input=meter.count(prompt)["input_tokens"]))
+                    raise
                 # Pending source IDs remain uncovered after failed/invalid calls.
                 error = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
                 state["summary_error"] = error

@@ -19,7 +19,7 @@ from app.agent.tools.capabilities import ToolContext, ToolSpec
 from app.agent.events import EventSink, InMemoryEventSink
 from app.mcp_tools.contracts import MCPUnavailable
 from app.agent.progress import tool_progress
-from app.reliability.errors import ErrorDetail, ReliabilityError, classify, validation_detail
+from app.reliability.errors import BudgetExceeded, ErrorDetail, ReliabilityError, classify, validation_detail
 from app.reliability.retry import call_scope, remaining, record_attempt, wait_retry
 
 
@@ -58,18 +58,13 @@ class RunBudget:
     transport_attempts: int = 0
 
     def check(self) -> None:
-        if self.steps > self.max_steps:
-            raise RuntimeError("run exceeded max_steps")
-        if self.iterations > self.max_iterations:
-            raise RuntimeError("run exceeded max_iterations")
-        if self.tool_calls > self.max_tool_calls:
-            raise RuntimeError("run exceeded max_tool_calls")
-        if (time.monotonic() - self.started_at) * 1000 > self.max_time_ms:
-            raise RuntimeError("run exceeded max_time_ms")
-        if self.tokens > self.max_tokens:
-            raise RuntimeError("run exceeded max_tokens")
-        if self.cost > self.max_cost:
-            raise RuntimeError("run exceeded max_cost")
+        for dimension, used in (("steps", self.steps), ("iterations", self.iterations),
+                ("tool_calls", self.tool_calls),
+                ("time_ms", (time.monotonic() - self.started_at) * 1000),
+                ("tokens", self.tokens), ("cost", self.cost)):
+            limit = getattr(self, "max_" + dimension)
+            if used > limit:
+                raise BudgetExceeded(dimension, limit=limit, used=used)
 
     def add_tokens(self, value: int) -> None:
         self.tokens += max(0, value)
@@ -150,7 +145,8 @@ class Governance:
             raise PermissionError(f"approval required for tool: {spec.name}")
 
         idempotency_key = self._idempotency_key(spec, arguments)
-        if spec.idempotent and idempotency_key in self._idempotent_results:
+        reuse_result = spec.idempotent if spec.cache_results is None else spec.cache_results
+        if reuse_result and idempotency_key in self._idempotent_results:
             cached = self._idempotent_results[idempotency_key]
             await self.events.emit(
                 "tool.cache_hit",
@@ -243,7 +239,7 @@ class Governance:
             receipt.error_detail = classify(ReliabilityError("unknown_result"))
         if error and spec.name != "workspace_compile":
             receipt.error = receipt.error_detail.message
-        if spec.idempotent and error is None:
+        if reuse_result and error is None:
             self._idempotent_results[idempotency_key] = receipt
         await self.events.emit(
             "tool.finished",

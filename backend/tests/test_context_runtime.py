@@ -256,7 +256,10 @@ async def test_auxiliary_budget_stops_many_old_classifications(context_enabled):
         original.extend([HumanMessage(id=f"u{index}", content=f"unrelated topic{index}"),
                          AIMessage(id=f"a{index}", content="complete")])
     original.append(HumanMessage(id="current", content="new question"))
-    _, state = await ContextEngine(model=guarded, similarity=lambda *_: 0).prepare(original)
+    from app.agent.context.budget import AuxiliaryBudgetExceeded
+    with pytest.raises(AuxiliaryBudgetExceeded) as stopped:
+        await ContextEngine(model=guarded, similarity=lambda *_: 0).prepare(original)
+    state = stopped.value.context_state
     assert model.calls == 1
     assert state["usage"]["branch_classification"]["calls"] == 1
     assert not state.get("branches")

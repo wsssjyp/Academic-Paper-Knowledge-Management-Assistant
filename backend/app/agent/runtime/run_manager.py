@@ -90,7 +90,7 @@ class RunManager:
                 checkpointer=self.runtime.checkpointer, store=self.runtime.store,
                 middleware=self.runtime.middleware, allowed_tools=self.runtime.allowed_tools,
                 graph_kind=self.runtime.graph_kind, specialist_policy=getattr(self.runtime, "specialist_policy", False))
-            self._runtimes[run_id].intent_model = self.runtime.intent_model
+            self._runtimes[run_id].intent_model = getattr(self.runtime, "intent_model", None)
             self._runtimes[run_id].subtask_scheduler = getattr(self.runtime, "subtask_scheduler", None)
         return self._runtimes[run_id]
 
@@ -236,15 +236,22 @@ class RunManager:
             raise
         except Exception as exc:
             logger.exception("run execution failed run_id=%s", run_id)
+            detail = classify(exc)
             async with session_scope() as session:
                 current = await conversation_repository.get_run_for_update(session, run_id)
                 if current is not None and current.status in {"queued", "running", "waiting_for_approval", "waiting_for_input"}:
                     await conversation_repository.transition_run(session, run_id, RunEvent.FAIL)
                     await conversation_repository.update_run(session, run_id,
                         output=getattr(exc, "compilation_result", None),
-                        state={**(current.state_json or {}), "error_detail": classify(exc).model_dump(mode="json")},
-                        error=classify(exc).message)
+                        state={**(current.state_json or {}), "error_detail": detail.model_dump(mode="json"),
+                            **({"budget_state": exc.budget_state} if hasattr(exc, "budget_state") else {}),
+                            **({"context_state": exc.context_state} if hasattr(exc, "context_state") else {}),
+                            **({"context_usage": exc.context_usage} if hasattr(exc, "context_usage") else {})},
+                        error=detail.message)
             if current is not None and current.status == "failed":
+                await DatabaseEventSink(run_id).emit("run.failed", {
+                    "event_key": f"{run_id}:execution-failed", "run_id": run_id, "status": "failed",
+                    "error": detail.message, "error_detail": detail.model_dump(mode="json")})
                 try:
                     if run_execution_branch(current) != "workspace_compile":
                         await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
@@ -557,12 +564,20 @@ class RunManager:
             raise
         except Exception as exc:
             logger.exception("run resume failed run_id=%s", run_id)
+            detail = classify(exc)
             async with session_scope() as session:
                 current = await conversation_repository.get_run_for_update(session, run_id)
                 if current is not None and current.status in {"queued", "running", "waiting_for_approval", "waiting_for_input"}:
                     await conversation_repository.transition_run(session, run_id, RunEvent.FAIL)
-                    await conversation_repository.update_run(session, run_id, error=str(exc))
+                    await conversation_repository.update_run(session, run_id, error=detail.message,
+                        state={**(current.state_json or {}), "error_detail": detail.model_dump(mode="json"),
+                            **({"budget_state": exc.budget_state} if hasattr(exc, "budget_state") else {}),
+                            **({"context_state": exc.context_state} if hasattr(exc, "context_state") else {}),
+                            **({"context_usage": exc.context_usage} if hasattr(exc, "context_usage") else {})})
             if current is not None and current.status == "failed":
+                await DatabaseEventSink(run_id).emit("run.failed", {
+                    "event_key": f"{run_id}:resume-failed", "run_id": run_id, "status": "failed",
+                    "error": detail.message, "error_detail": detail.model_dump(mode="json")})
                 try:
                     if run_execution_branch(current) != "workspace_compile":
                         await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
@@ -671,6 +686,7 @@ class RunManager:
                     "artifacts": output.get("artifacts", []),
                     "candidate_versions": output.get("candidate_versions", []),
                     "missing_facts": output.get("missing_facts", []),
+                    "collaboration_outcome": output.get("collaboration_outcome"),
                 }
             now = datetime.now(timezone.utc)
             await conversation_repository.update_run(
@@ -680,6 +696,7 @@ class RunManager:
                 state={
                     **dict(current.state_json if current is not None else {}),
                     "validation": validation,
+                    "collaboration_outcome": final_answer.get("collaboration_outcome"),
                     "receipt_count": len(result.get("receipts", [])),
                     "evidence_count": len(result.get("evidence", [])),
                     "checkpoint_thread_id": thread_id,

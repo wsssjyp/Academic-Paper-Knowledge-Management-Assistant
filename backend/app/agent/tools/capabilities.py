@@ -61,6 +61,8 @@ class ToolSpec:
     read_only: bool = True
     requires_approval: bool = False
     idempotent: bool = False
+    # Idempotence permits safe repetition; mutable observations are never snapshots.
+    cache_results: bool | None = None
     timeout_seconds: float = 30.0
     tags: tuple[str, ...] = field(default_factory=tuple)
     visibility: str = "always"

@@ -31,7 +31,7 @@ def explicit_token_counter():
     return lambda text: len(encoding.encode(text, disallowed_special=()))
 
 
-async def prepare_runtime_context(runtime, state, *, config=None):
+async def prepare_runtime_context(runtime, state, *, config=None, reserved_input_tokens=0):
     governance = runtime._governance(state)
     projected = state
     if state.get("memory", {}).get("memory26"):
@@ -87,9 +87,13 @@ async def prepare_runtime_context(runtime, state, *, config=None):
     scope["reincluded_turn_ids"] = context.get("reincluded_turn_ids", [])
     started = time.monotonic()
     engine = ContextEngine(model=BudgetedContextModel(runtime.model, governance), token_counter=explicit_token_counter())
+    from dataclasses import replace
+    policy = context_policy()
+    if reserved_input_tokens:
+        policy = replace(policy, work_budget=max(1, policy.effective_budget - reserved_input_tokens))
     try:
         view, context = await engine.prepare(messages, tools, context,
-            policy=context_policy(), manual=bool(control.get("context_manual") or control.get("context_recovery")),
+            policy=policy, manual=bool(control.get("context_manual") or control.get("context_recovery")),
             history=history_service, scope=scope)
     except ContextRecoveryRequired as exc:
         context = exc.state
@@ -133,13 +137,25 @@ class BudgetedContextModel:
         try:
             budget.check()
             if budget.iterations >= budget.max_iterations:
-                raise RuntimeError("run exceeded max_iterations")
+                from app.reliability.errors import BudgetExceeded
+                raise BudgetExceeded("iterations", limit=budget.max_iterations, used=budget.iterations + 1)
         except RuntimeError as exc:
-            raise AuxiliaryBudgetExceeded(str(exc)) from exc
+            stopped = AuxiliaryBudgetExceeded(str(exc))
+            if getattr(exc, "detail", None) is not None:
+                stopped.detail = exc.detail
+            raise stopped from exc
         budget.iterations += 1
         remaining = budget.max_time_ms / 1000 - (time.monotonic() - budget.started_at)
-        async with asyncio.timeout(max(0, remaining)):
-            response = await self.model.ainvoke(messages)
+        deadline = asyncio.timeout(max(0, remaining))
+        try:
+            async with deadline:
+                response = await self.model.ainvoke(messages)
+        except TimeoutError as exc:
+            if deadline.expired():
+                from app.reliability.errors import BudgetExceeded
+                raise BudgetExceeded("time_ms", limit=budget.max_time_ms,
+                    used=(time.monotonic() - budget.started_at) * 1000) from exc
+            raise
         actual = (getattr(response, "usage_metadata", None) or {}).get("total_tokens")
         # Unknown provider usage remains unknown in the audit. A conservative
         # reservation still bounds execution instead of granting unlimited calls.

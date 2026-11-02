@@ -313,6 +313,8 @@ async def test_budget_rejection_does_not_charge_uncalled_provider_input():
     state = {"control": {"run_id": "r1", "max_iterations": 0},
         "context_input": [HumanMessage(content="你好", id="user", additional_kwargs={"run_id": "r1"})],
         "intent_state": {"revision": 1}}
-    result = await recognize(agent, state)
-    assert result["intent_state"]["status"] == "failed"
-    assert result["budget_state"]["tokens"] == 0 and not agent.intent_model.inputs
+    from app.agent.context.budget import AuxiliaryBudgetExceeded
+    with pytest.raises(AuxiliaryBudgetExceeded):
+        await recognize(agent, state)
+    budget = agent._governance(state).budget
+    assert budget.tokens == 0 and budget.iterations == 0 and not agent.intent_model.inputs

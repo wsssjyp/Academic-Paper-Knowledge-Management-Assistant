@@ -2,7 +2,7 @@
 name: academic-writing
 description: 根据已审核主张、章节结构和证据，撰写或修改独立论文候选稿。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # 学术写作与修改

@@ -15,7 +15,9 @@ from app.models.orm import Run
 from app.models.subtask import AgentSubtask
 from app.models.workspace import WorkspaceTaskAuthorization
 from app.agent.state.definitions import (SUBTASK_MAX_PARALLEL, SUBTASK_GROUP_BUDGET_SECONDS,
-    SUBTASK_MAX_REVISIONS, SUBTASK_TERMINAL, require_subtask_transition, subtask_parent_action)
+    SUBTASK_MAX_REVISIONS, SUBTASK_MAX_RECOVERIES, SUBTASK_TERMINAL, require_subtask_transition,
+    subtask_parent_action, subtask_recovery_metadata)
+from app.agent.subagents.roles import SubtaskControlError
 
 
 def now():
@@ -43,13 +45,26 @@ class SQLSubtaskRepository:
             existing = await session.scalar(select(AgentSubtask).where(
                 AgentSubtask.parent_run_id == parent.id, AgentSubtask.tool_call_id == record["tool_call_id"]))
             if existing:
-                if existing.payload != record["payload"]:
+                # Recovery accounting is derived under this lock, not a caller
+                # argument. Exact request replay must survive its enrichment.
+                derived = {"lineage_id", "recovery_count"}
+                if ({key: value for key, value in existing.payload.items() if key not in derived}
+                        != {key: value for key, value in record["payload"].items() if key not in derived}):
                     raise ValueError("Subtask dispatch identity was reused with different arguments")
                 return snapshot(existing)
+            siblings = (await session.scalars(select(AgentSubtask).where(
+                AgentSubtask.parent_run_id == parent.id))).all()
+            try:
+                metadata = subtask_recovery_metadata(record, [snapshot(item) for item in siblings])
+            except ValueError as exc:
+                raise SubtaskControlError(str(exc), field="replaces_subtask_id") from exc
+            record = {**record, "payload": {**record["payload"], **metadata}}
             # All children share the same ten-minute budget, including queued time.
             first = await session.scalar(select(AgentSubtask).where(AgentSubtask.parent_run_id == parent.id)
                 .order_by(AgentSubtask.created_at).limit(1))
             row = AgentSubtask(**record, deadline=first.deadline if first else now() + timedelta(seconds=SUBTASK_GROUP_BUDGET_SECONDS))
+            if row.deadline <= now() or not await self.authorized(session, row):
+                raise SubtaskControlError("Subtask deadline or authorization expired")
             session.add(row)
             await session.flush()
             return snapshot(row)
@@ -95,11 +110,11 @@ class SQLSubtaskRepository:
             needs_input = handoff.get("status") == "needs_input"
             if decision != "blocked" and (row.status != "completed" or needs_input):
                 raise ValueError("Unsuccessful or needs_input subtasks can only be blocked")
-            round_number = row.payload.get("revision_round", 0)
+            round_number = max(row.payload.get("revision_round", 0), row.payload.get("recovery_count", 0))
             review = {"status": decision, "reason": reason, "round": round_number,
                       "tool_call_id": tool_call_id}
             if decision == "revision_requested":
-                if round_number >= SUBTASK_MAX_REVISIONS:
+                if round_number >= min(SUBTASK_MAX_REVISIONS, SUBTASK_MAX_RECOVERIES):
                     raise ValueError("Subtask revision limit reached")
                 if row.deadline <= now() or not await self.authorized(session, row):
                     raise ValueError("Subtask deadline or authorization expired")
@@ -111,6 +126,8 @@ class SQLSubtaskRepository:
                 payload = deepcopy(row.payload)
                 payload.update(revision_round=round_number + 1, revision_of=row.id,
                     review_feedback=[*payload.get("review_feedback", []), reason])
+                if "lineage_id" in payload or "recovery_count" in payload:
+                    payload.update(recovery_count=round_number + 1, lineage_id=payload.get("lineage_id") or row.id)
                 session.add(AgentSubtask(id=revision_id, parent_run_id=parent_id,
                     tool_call_id=tool_call_id, user_id=row.user_id, project_id=row.project_id,
                     thread_id=row.thread_id, status="queued", result={}, attempts=0,
@@ -234,6 +251,10 @@ class DurableSubtaskScheduler:
         return {**{key: row[key] for key in ("id", "parent_run_id", "status", "checkpoint_ns", "output_dir", "result")},
             "role": payload.get("role"), "goal": payload.get("goal", ""),
             "intent_revision": payload.get("intent_revision"),
+            "intent_task_ids": payload.get("intent_task_ids", []),
+            "replaces_subtask_id": payload.get("replaces_subtask_id"),
+            "lineage_id": payload.get("lineage_id") or row["id"],
+            "recovery_count": max(payload.get("recovery_count", 0), payload.get("revision_round", 0)),
             "skill_versions": [{key: pin.get(key) for key in ("name", "version", "sha256")}
                                for pin in payload.get("skill_pins", [])],
             "review": (row.get("result") or {}).get("review") or {
