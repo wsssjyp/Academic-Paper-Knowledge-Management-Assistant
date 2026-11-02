@@ -265,9 +265,10 @@ export const api = {
     request<Run>(`/runs/${encodeURIComponent(runId)}/cancel`, {
       method: "POST",
     }),
-  retryRun: (runId: string) =>
+  retryRun: (runId: string, payload?: import("@/lib/types").BudgetRetry) =>
     request<Run>(`/runs/${encodeURIComponent(runId)}/retry`, {
       method: "POST",
+      ...(payload ? { body: JSON.stringify(payload) } : {}),
     }),
   recommend: (query: string, topK: number) =>
     request<RecommendationResponse>("/recommendations", {

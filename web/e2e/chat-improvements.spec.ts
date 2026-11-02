@@ -132,7 +132,8 @@ test("budget stop is explicit and survives reload without submitting another run
   page.on("request", request => { if (request.method() === "POST" && /\/runs(?:\/|$)/.test(new URL(request.url()).pathname)) writes.push(request.url()); });
   await page.goto("/chat");
   await expect(page.getByRole("status").filter({ hasText: "max_tokens" })).toContainText("本次任务已停止");
-  await expect(page.getByText("本次任务已停止。可缩小任务范围后重新提交；重复提交同一任务仍可能达到预算上限。", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("任务预算")).toContainText("继续前需明确提高上限");
+  await expect(page.getByRole("button", { name: "提高上限并继续" })).toBeDisabled();
   await page.reload();
   await expect(page.getByRole("status").filter({ hasText: "max_tokens" })).toBeVisible();
   expect(writes).toHaveLength(0);

@@ -146,6 +146,20 @@ export type RunInterrupt = {
 export type ToolErrorDetail = { version: number; code: string; message: string; category: string; next_action: "correct_arguments" | "wait" | "stop" | "reconcile"; retryable: boolean; operation_id?: string | null; attempt?: number; retry_after_ms?: number | null; outcome?: string; budget?: { dimension: string; limit: number; used: number } | null };
 export type ToolOperation = { id: string; tool_name: string; status: string; error?: string | null; business_result_id?: string | null; created_at: string; started_at?: string | null; finished_at?: string | null };
 
+export type TaskBudget = {
+  max_tokens?: number | null; max_cost?: number | null; max_iterations?: number;
+  max_tool_calls?: number; max_time_ms?: number;
+};
+export type BudgetRetry = { checkpoint_id: string; budget: TaskBudget };
+export type ModelCapabilities = {
+  model?: string; context_window?: number; max_output_tokens?: number; output_reserve?: number;
+  safety_margin?: number; input_budget?: number; source?: string; tokenizer?: string | null;
+};
+export type ExecutionPolicy = { version: string; models?: Record<string, ModelCapabilities>; limits?: TaskBudget };
+export type BudgetState = {
+  tokens?: number; cost?: number | null; iterations?: number; tool_calls?: number; elapsed_ms?: number;
+  limits?: TaskBudget; [key: string]: unknown;
+};
 export type Run = {
   id: string;
   thread_id: string;
@@ -161,7 +175,7 @@ export type Run = {
   delivery_status: string;
   artifact_id: string | null;
   parent_run_id: string | null;
-  input: { goal?: string };
+  input: { goal?: string; budget?: TaskBudget; execution_policy?: ExecutionPolicy };
   output: {
     artifacts?: Array<{ id?: string; artifact_id?: string; name?: string; media_type?: string; missing_facts?: string[]; size_bytes?: number; version_id?: string }>;
     candidate_versions?: Array<Record<string, unknown>>;
@@ -172,8 +186,10 @@ export type Run = {
   } | null;
   state: {
     error_detail?: ToolErrorDetail;
+    budget_state?: BudgetState;
     retry_count?: number;
     checkpoint_thread_id?: string;
+    checkpoint_id?: string;
     reconcile_reason?: string;
     interrupt?: RunInterrupt;
   };
@@ -185,6 +201,7 @@ export type Run = {
 };
 
 export type WorkspaceRunOptions = {
+  budget?: TaskBudget;
   draft_revision?: number;
   research_options?: ResearchOptions;
   idempotency_key?: string;
@@ -298,6 +315,8 @@ export type ModelProfilesResponse = {
     {
       model: string;
       configured: boolean;
+      capabilities?: ModelCapabilities;
+      configuration_error?: string | null;
     }
   >;
 };
