@@ -1,0 +1,63 @@
+{
+  "observed_at": "2026-11-02T14:46:21.097661+00:00",
+  "docker_executable": "D:\\java\\Docker\\resources\\bin\\docker.exe",
+  "compose_executable": "D:\\java\\Docker\\resources\\cli-plugins\\docker-compose.exe",
+  "docker_client": "29.9.2",
+  "docker_server": "29.9.2",
+  "docker_desktop": "4.97.0 (244584)",
+  "daemon_os": "linux",
+  "daemon_ready": true,
+  "running_container_names": [],
+  "prior_evaluation_containers": [
+    {
+      "name": "paper-repair-evaluation-20261102-api-1",
+      "state": "exited",
+      "status": "Exited (255) 48 minutes ago"
+    },
+    {
+      "name": "paper-repair-evaluation-20261102-mcp-1",
+      "state": "exited",
+      "status": "Exited (255) 48 minutes ago"
+    },
+    {
+      "name": "paper-repair-evaluation-20261102-bootstrap-1",
+      "state": "exited",
+      "status": "Exited (0) 6 hours ago"
+    },
+    {
+      "name": "paper-repair-evaluation-20261102-postgres-1",
+      "state": "exited",
+      "status": "Exited (255) 48 minutes ago"
+    },
+    {
+      "name": "paper-repair-evaluation-20261102-redis-1",
+      "state": "exited",
+      "status": "Exited (255) 48 minutes ago"
+    },
+    {
+      "name": "paper-repair-evaluation-20261102-sandbox-server-1",
+      "state": "exited",
+      "status": "Exited (255) 48 minutes ago"
+    },
+    {
+      "name": "paper-repair-evaluation-20261102-qdrant-1",
+      "state": "exited",
+      "status": "Exited (255) 48 minutes ago"
+    }
+  ],
+  "isolated_project": "paper-followup-evaluation-20261102",
+  "isolated_database": "followup_acceptance",
+  "ports": {
+    "api": 28880,
+    "sandbox": 28890
+  },
+  "compose_validation": "passed",
+  "services_started": false,
+  "mutation_scope": "Only launch and generated compose prepared; no Docker object created",
+  "model_budget_enabled": true,
+  "model_capability_source": "provider_metadata unless FOLLOWUP_MODEL_CAPABILITIES_JSON supplied",
+  "application_data_touched": false,
+  "docker_ps_observed_earlier": "No running containers; read-only ps-a returned no prior evaluation containers",
+  "tooling_correction": "Docker relocated to D java Docker; compose requires direct plugin executable because docker compose is not discovered",
+  "parser_configuration_forwarded": true
+}

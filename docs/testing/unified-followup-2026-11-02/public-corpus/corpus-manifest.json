@@ -1,0 +1,197 @@
+{
+  "created_at": "2026-11-02T14:42:01.971983+00:00",
+  "status": "corpus_preparation_only",
+  "ingestion_acceptance": "not_run",
+  "papers": [
+    {
+      "id": "dpr",
+      "version": "2004.04906v3",
+      "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "source": "https://arxiv.org/abs/2004.04906v3",
+      "pdf_url": "https://arxiv.org/pdf/2004.04906v3",
+      "pages": 13,
+      "evidence_preview": "Dense Passage Retrieval for Open-Domain Question Answering\nVladimir Karpukhin∗, Barlas O˘guz∗, Sewon Min†, Patrick Lewis,\nLedell Wu, Sergey Edunov, Danqi Chen‡, Wen-tau Yih\nFacebook AI\n†University of Washington\n‡Princeton University\n{vladk, barlaso, plewis, ledell, edunov, scottyih}@fb.com\nsewon@cs.washington.edu\ndanqic@cs.princeton.edu\nAbstract\nOpen-domain question answering relies on ef-\nﬁcient passage retrieval to select candidate\ncontexts, where traditional sparse vector space\nmodels, such as TF-IDF or BM25, are the de\nfacto method.\nIn this work, we show that\nretrieval can be practically implemented us-\ning dense representations alone, where em-\nbeddings are learned from a small number\nof questions and passages by a simple dual-\nencoder framework.\nWhen evaluated on a\nwide range of open-domain QA datasets, our\ndense retriever outperforms a strong Lucene-\nBM25 system greatly by 9%-19% absolute in\nterms of top-20 passage retrieval accuracy, and\nhelps our end-to-end QA system establish new\nstate-of-the-art on multiple open-domain QA\nbenchmarks.1\n1\nIntroduction\nOpen-domain question answering (QA) (Voorhees,\n1999) is a task that answers factoid questions us-\ning a large collection of documents. While early\nQA systems are often complicated and consist of\nmultiple components (Ferrucci (2012); Moldovan\net al. (2003), inter alia), the advances of reading\ncomprehension models suggest a much simpliﬁed\ntwo-stage framework: (1) a context retriever ﬁrst\nselects a small subset of passage",
+      "sha256": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+      "bytes": 383508,
+      "file": "dpr.pdf",
+      "status": "downloaded"
+    },
+    {
+      "id": "sparse_dense",
+      "version": "2005.00181v3",
+      "title": "Sparse, Dense, and Attentional Representations for Text Retrieval",
+      "source": "https://arxiv.org/abs/2005.00181v3",
+      "pdf_url": "https://arxiv.org/pdf/2005.00181v3",
+      "pages": 16,
+      "evidence_preview": "Sparse, Dense, and Attentional Representations for Text Retrieval\nYi Luan∗, Jacob Eisenstein∗, Kristina Toutanova∗, Michael Collins\nGoogle Research\n{luanyi, jeisenstein, kristout, mjcollins}@google.com\nAbstract\nDual encoders perform retrieval by encod-\ning documents and queries into dense low-\ndimensional vectors, scoring each document\nby its inner product with the query.\nWe\ninvestigate the capacity of this architecture\nrelative to sparse bag-of-words models and\nattentional neural networks.\nUsing both\ntheoretical and empirical analysis, we es-\ntablish connections between the encoding\ndimension, the margin between gold and\nlower-ranked documents, and the document\nlength, suggesting limitations in the capac-\nity of ﬁxed-length encodings to support pre-\ncise retrieval of long documents.\nBuild-\ning on these insights, we propose a simple\nneural model that combines the efﬁciency\nof dual encoders with some of the expres-\nsiveness of more costly attentional archi-\ntectures, and explore sparse-dense hybrids\nto capitalize on the precision of sparse re-\ntrieval. These models outperform strong al-\nternatives in large-scale retrieval.\n1\nIntroduction\nRetrieving relevant documents is a core task for\nlanguage technology, and is a component of appli-\ncations such as information extraction and ques-\ntion answering\n(e.g., Narasimhan et al., 2016;\nKwok et al., 2001; Voorhees, 2001). While clas-\nsical information retrieval has focused on heuris-\ntic weights for sparse bag-of-words representa-\ntio",
+      "sha256": "f40e82a15ea8db6b82506f5a4f977a1cc16c30c88421d47cc9353eb0bf79c47c",
+      "bytes": 456392,
+      "file": "sparse_dense.pdf",
+      "status": "downloaded"
+    },
+    {
+      "id": "mpnn",
+      "version": "1704.01212v2",
+      "title": "Neural Message Passing for Quantum Chemistry",
+      "source": "https://arxiv.org/abs/1704.01212v2",
+      "pdf_url": "https://arxiv.org/pdf/1704.01212v2",
+      "pages": 14,
+      "evidence_preview": "Neural Message Passing for Quantum Chemistry\nJustin Gilmer 1 Samuel S. Schoenholz 1 Patrick F. Riley 2 Oriol Vinyals 3 George E. Dahl 1\nAbstract\nSupervised learning on molecules has incredi-\nble potential to be useful in chemistry, drug dis-\ncovery, and materials science.\nLuckily, sev-\neral promising and closely related neural network\nmodels invariant to molecular symmetries have\nalready been described in the literature. These\nmodels learn a message passing algorithm and\naggregation procedure to compute a function of\ntheir entire input graph. At this point, the next\nstep is to ﬁnd a particularly effective variant of\nthis general approach and apply it to chemical\nprediction benchmarks until we either solve them\nor reach the limits of the approach. In this pa-\nper, we reformulate existing models into a sin-\ngle common framework we call Message Pass-\ning Neural Networks (MPNNs) and explore ad-\nditional novel variations within this framework.\nUsing MPNNs we demonstrate state of the art re-\nsults on an important molecular property predic-\ntion benchmark; these results are strong enough\nthat we believe future work should focus on\ndatasets with larger molecules or more accurate\nground truth labels.\n1. Introduction\nThe past decade has seen remarkable success in the use\nof deep neural networks to understand and translate nat-\nural language (Wu et al., 2016), generate and decode com-\nplex audio signals (Hinton et al., 2012), and infer fea-\ntures from real-world images and videos (Krizh",
+      "sha256": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+      "bytes": 523413,
+      "file": "mpnn.pdf",
+      "status": "downloaded"
+    },
+    {
+      "id": "moleculenet",
+      "version": "1703.00564v3",
+      "title": "MoleculeNet: A Benchmark for Molecular Machine Learning",
+      "source": "https://arxiv.org/abs/1703.00564v3",
+      "pdf_url": "https://arxiv.org/pdf/1703.00564v3",
+      "pages": 65,
+      "evidence_preview": "MoleculeNet: A Benchmark for Molecular\nMachine Learning\nZhenqin Wu,†,∥Bharath Ramsundar,‡,∥Evan N. Feinberg,¶,⊥Joseph Gomes,†,⊥\nCaleb Geniesse,¶ Aneesh S. Pappu,‡ Karl Leswing,§ and Vijay Pande∗,†\n†Department of Chemistry, Stanford University\n‡Department of Computer Science, Stanford University\n¶Program in Biophysics, Stanford School of Medicine\n§Schrodinger Inc.\n∥Joint First Authorship\n⊥Joint Second Authorship\nE-mail: pande@stanford.edu\nAbstract\nMolecular machine learning has been maturing rapidly over the last few years.\nImproved methods and the presence of larger datasets have enabled machine learning\nalgorithms to make increasingly accurate predictions about molecular properties. How-\never, algorithmic progress has been limited due to the lack of a standard benchmark to\ncompare the eﬃcacy of proposed methods; most new algorithms are benchmarked on\ndiﬀerent datasets making it challenging to gauge the quality of proposed methods. This\nwork introduces MoleculeNet, a large scale benchmark for molecular machine learn-\ning. MoleculeNet curates multiple public datasets, establishes metrics for evaluation,\nand oﬀers high quality open-source implementations of multiple previously proposed\nmolecular featurization and learning algorithms (released as part of the DeepChem\n1\narXiv:1703.00564v3  [cs.LG]  26 Oct 2018\n",
+      "sha256": "a017e94ab6a9b3165a99035b4839a10646e07f632f9406de98dd4c220cae3701",
+      "bytes": 8094211,
+      "file": "moleculenet.pdf",
+      "status": "downloaded"
+    },
+    {
+      "id": "lora",
+      "version": "2106.09685v2",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "source": "https://arxiv.org/abs/2106.09685v2",
+      "pdf_url": "https://arxiv.org/pdf/2106.09685v2",
+      "pages": 26,
+      "evidence_preview": "LORA: LOW-RANK ADAPTATION OF LARGE LAN-\nGUAGE MODELS\nEdward Hu∗\nYelong Shen∗\nPhillip Wallis\nZeyuan Allen-Zhu\nYuanzhi Li\nShean Wang\nLu Wang\nWeizhu Chen\nMicrosoft Corporation\n{edwardhu, yeshe, phwallis, zeyuana,\nyuanzhil, swang, luw, wzchen}@microsoft.com\nyuanzhil@andrew.cmu.edu\n(Version 2)\nABSTRACT\nAn important paradigm of natural language processing consists of large-scale pre-\ntraining on general domain data and adaptation to particular tasks or domains. As\nwe pre-train larger models, full ﬁne-tuning, which retrains all model parameters,\nbecomes less feasible. Using GPT-3 175B as an example – deploying indepen-\ndent instances of ﬁne-tuned models, each with 175B parameters, is prohibitively\nexpensive. We propose Low-Rank Adaptation, or LoRA, which freezes the pre-\ntrained model weights and injects trainable rank decomposition matrices into each\nlayer of the Transformer architecture, greatly reducing the number of trainable pa-\nrameters for downstream tasks. Compared to GPT-3 175B ﬁne-tuned with Adam,\nLoRA can reduce the number of trainable parameters by 10,000 times and the\nGPU memory requirement by 3 times. LoRA performs on-par or better than ﬁne-\ntuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite hav-\ning fewer trainable parameters, a higher training throughput, and, unlike adapters,\nno additional inference latency. We also provide an empirical investigation into\nrank-deﬁciency in language model adaptation, which sheds light on the efﬁcacy of\nLoRA. We re",
+      "sha256": "e9a0d3128767db616085dc0f4e6e455e672e89af823e8ed1282793682787395a",
+      "bytes": 1609513,
+      "file": "lora.pdf",
+      "status": "downloaded"
+    },
+    {
+      "id": "qlora",
+      "version": "2305.14314v1",
+      "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+      "source": "https://arxiv.org/abs/2305.14314v1",
+      "pdf_url": "https://arxiv.org/pdf/2305.14314v1",
+      "pages": 26,
+      "evidence_preview": "QLORA: Efficient Finetuning of Quantized LLMs\nTim Dettmers∗\nArtidoro Pagnoni∗\nAri Holtzman\nLuke Zettlemoyer\nUniversity of Washington\n{dettmers,artidoro,ahai,lsz}@cs.washington.edu\nAbstract\nWe present QLORA, an efficient finetuning approach that reduces memory us-\nage enough to finetune a 65B parameter model on a single 48GB GPU while\npreserving full 16-bit finetuning task performance. QLORA backpropagates gradi-\nents through a frozen, 4-bit quantized pretrained language model into Low Rank\nAdapters (LoRA). Our best model family, which we name Guanaco, outperforms\nall previous openly released models on the Vicuna benchmark, reaching 99.3%\nof the performance level of ChatGPT while only requiring 24 hours of finetuning\non a single GPU. QLORA introduces a number of innovations to save memory\nwithout sacrificing performance: (a) 4-bit NormalFloat (NF4), a new data type that\nis information theoretically optimal for normally distributed weights (b) Double\nQuantization to reduce the average memory footprint by quantizing the quantization\nconstants, and (c) Paged Optimizers to manage memory spikes. We use QLORA\nto finetune more than 1,000 models, providing a detailed analysis of instruction\nfollowing and chatbot performance across 8 instruction datasets, multiple model\ntypes (LLaMA, T5), and model scales that would be infeasible to run with regular\nfinetuning (e.g. 33B and 65B parameter models). Our results show that QLoRA\nfinetuning on a small high-quality dataset leads to state-of-t",
+      "sha256": "33a4e757c19d6ea8d3cca8958fce8fe405e290272e135c99ee66065c775d5bd1",
+      "bytes": 1065470,
+      "file": "qlora.pdf",
+      "status": "downloaded"
+    }
+  ],
+  "queries": [
+    [
+      "dual encoder dense passage retrieval for open domain question answering",
+      [
+        "dpr"
+      ]
+    ],
+    [
+      "sparse dense attentional representations retrieval long documents",
+      [
+        "sparse_dense"
+      ]
+    ],
+    [
+      "dense retriever BM25 top 20 passage accuracy",
+      [
+        "dpr"
+      ]
+    ],
+    [
+      "message passing neural networks molecular property quantum chemistry",
+      [
+        "mpnn"
+      ]
+    ],
+    [
+      "molecular machine learning benchmark metrics DeepChem",
+      [
+        "moleculenet"
+      ]
+    ],
+    [
+      "molecular symmetries invariant graph aggregation",
+      [
+        "mpnn"
+      ]
+    ],
+    [
+      "low rank adaptation frozen pretrained weights trainable matrices",
+      [
+        "lora"
+      ]
+    ],
+    [
+      "4 bit NormalFloat double quantization paged optimizers",
+      [
+        "qlora"
+      ]
+    ],
+    [
+      "quantized finetuning 65B model single 48GB GPU",
+      [
+        "qlora"
+      ]
+    ]
+  ],
+  "tasks": [
+    {
+      "id": "research-retrieval",
+      "role": "researcher",
+      "papers": [
+        "dpr",
+        "sparse_dense"
+      ],
+      "query": "Compare the retrieval representations and their limitations, cite original evidence. Do not claim results across different benchmarks are directly comparable."
+    },
+    {
+      "id": "research-molecular",
+      "role": "researcher",
+      "papers": [
+        "mpnn",
+        "moleculenet"
+      ],
+      "query": "Summarize molecular representations and evaluation conditions with source evidence. Distinguish the method paper from the benchmark paper."
+    },
+    {
+      "id": "experiment-molecular",
+      "role": "experimenter",
+      "papers": [
+        "mpnn",
+        "moleculenet"
+      ],
+      "query": "Propose an ablation of molecular message passing with baseline, controlled variables, seeds, data split and metrics. Cite sources; label every proposed setting as a proposal, not a reported experiment. Do not run code."
+    },
+    {
+      "id": "experiment-lora",
+      "role": "experimenter",
+      "papers": [
+        "lora",
+        "qlora"
+      ],
+      "query": "Propose a controlled ablation separating low-rank adaptation from quantization effects. Cite sources and explain feasibility limits. Do not invent empirical results or execute training."
+    },
+    {
+      "id": "writing-retrieval",
+      "role": "writer",
+      "papers": [
+        "dpr",
+        "sparse_dense"
+      ],
+      "query": "Draft a short related-work candidate comparing dense and sparse retrieval with exact source citations and limitations. Return in chat; do not save files."
+    },
+    {
+      "id": "writing-lora",
+      "role": "writer",
+      "papers": [
+        "lora",
+        "qlora"
+      ],
+      "query": "Draft a short related-work candidate distinguishing LoRA from QLoRA with source citations. Do not describe their reported numbers as our own experiments. Return in chat; do not save files."
+    }
+  ]
+}

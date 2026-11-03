@@ -1,0 +1,37 @@
+{
+  "database": "followup_acceptance",
+  "embedding_model": "qwen3.7-text-embedding-flash",
+  "configured_embedding_batch_size": 32,
+  "papers": [
+    {
+      "paper_id": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+      "title": "dce95233-2e8b-4043-9d7d-90db9be35117",
+      "status": "failed",
+      "error": "(sqlalchemy.dialects.postgresql.asyncpg.UniqueViolationError) duplicate key value violates unique constraint \"uq_paper_relations_edge\"\n[SQL: INSERT INTO app.paper_relations (relation_type, source_type, source_id, target_type, target_id, metadata, created_at) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::JSONB, $7::TIMESTAMP WITH TIME ZONE) RETURNING app.paper_relations.id]\n[parameters: ('IMPROVES_ON', 'Method', 'Dense Passage Retriever (DPR)', 'Method', 'BM25', '{\"description\": \"Achieves 65.2% vs. 42.9% Top-5 retrieval accuracy on Natural Questions.\"}', datetime.datetime(2026, 11, 2, 14, 59, 6, 56770, tzinfo=datetime.timezone.utc))]\n(Background on this error at: https://sqlalche.me/e/21/gkpj)"
+    },
+    {
+      "paper_id": "f40e82a15ea8db6b82506f5a4f977a1cc16c30c88421d47cc9353eb0bf79c47c",
+      "title": "Sparse, Dense, and Attentional Representations for Text Retrieval",
+      "status": "failed",
+      "error": "Error code: 400 - <400> InternalError.Algo.InvalidParameter: Value error, batch size is invalid, it should not be larger than 20.: input.contents"
+    },
+    {
+      "paper_id": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+      "title": "Neural Message Passing for Quantum Chemistry",
+      "status": "failed",
+      "error": "Error code: 400 - <400> InternalError.Algo.InvalidParameter: Value error, batch size is invalid, it should not be larger than 20.: input.contents"
+    },
+    {
+      "paper_id": "a017e94ab6a9b3165a99035b4839a10646e07f632f9406de98dd4c220cae3701",
+      "title": "MoleculeNet: A Benchmark for Molecular Machine Learning",
+      "status": "failed",
+      "error": "Error code: 400 - <400> InternalError.Algo.InvalidParameter: Value error, batch size is invalid, it should not be larger than 20.: input.contents"
+    },
+    {
+      "paper_id": "eeec5e5df2845b191e1bf45e0aa8c59506b09b890f456838b4f9b7af61d7b532",
+      "title": "eeec5e5df2845b191e1bf45e0aa8c59506b09b890f456838b4f9b7af61d7b532",
+      "status": "ready",
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "backend": "mocked HTTP browser checks, not real service acceptance",
+  "tests_passed": 11,
+  "suites": [
+    "task-budget.spec.ts: 3",
+    "chat-improvements.spec.ts: 8"
+  ],
+  "typecheck": {
+    "command": "npx tsc --noEmit --incremental false",
+    "result": "passed",
+    "evidence": "frontend worker execution report"
+  },
+  "screenshots": [
+    {
+      "path": "task-budget-budget-stop-su-27745-sed-cap-bound-to-checkpoint\\budget-desktop.png",
+      "sha256": "8f9705f01eaa7af79f41c7da4e9a908d7fb3e3dda8f6e5e92265c6a212c27ea1"
+    },
+    {
+      "path": "task-budget-budget-stop-su-27745-sed-cap-bound-to-checkpoint\\budget-mobile.png",
+      "sha256": "42e30e1fb9952c943cdd3a8c9a519c7ab2264f6a7826d36e0bc3f6c2771dd2e3"
+    }
+  ]
+}

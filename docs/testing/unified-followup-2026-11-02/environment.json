@@ -1,0 +1,8 @@
+{
+  "docker_cli_on_path": false,
+  "default_windows_docker_path_exists": false,
+  "wsl_running_distributions": false,
+  "real_acceptance": "blocked_infrastructure",
+  "application_migration": false,
+  "application_deployment": false
+}

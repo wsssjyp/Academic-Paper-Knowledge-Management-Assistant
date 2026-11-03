@@ -1,0 +1,27 @@
+{
+  "time": "2026-11-03T05:39:09.801654+00:00",
+  "dedicated_containers_stopped": [
+    {
+      "containers": [
+        "paper-followup-evaluation-20261102-api-1",
+        "paper-followup-evaluation-20261102-mcp-1"
+      ],
+      "exit_code": 0,
+      "stdout": "Flag --time has been deprecated, use --timeout instead\npaper-followup-evaluation-20261102-api-1\npaper-followup-evaluation-20261102-mcp-1\n",
+      "stderr": ""
+    },
+    {
+      "containers": [
+        "paper-followup-evaluation-20261102-postgres-1",
+        "paper-followup-evaluation-20261102-sandbox-server-1",
+        "paper-followup-evaluation-20261102-redis-1",
+        "paper-followup-evaluation-20261102-qdrant-1"
+      ],
+      "exit_code": 0,
+      "stdout": "Flag --time has been deprecated, use --timeout instead\npaper-followup-evaluation-20261102-postgres-1\npaper-followup-evaluation-20261102-sandbox-server-1\npaper-followup-evaluation-20261102-redis-1\npaper-followup-evaluation-20261102-qdrant-1\n",
+      "stderr": ""
+    }
+  ],
+  "volumes_retained": true,
+  "ordinary_application_changed": false
+}

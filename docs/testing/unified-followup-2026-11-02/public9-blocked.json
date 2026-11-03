@@ -1,0 +1,141 @@
+{
+  "started_at": "2026-11-03T05:21:40.687490+00:00",
+  "mode": "real_retrieval_service_not_MCP_or_Agent",
+  "queries": [
+    {
+      "query": "dual encoder dense passage retrieval for open domain question answering",
+      "expected_keys": [
+        "dpr"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    },
+    {
+      "query": "sparse dense attentional representations retrieval long documents",
+      "expected_keys": [
+        "sparse_dense"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    },
+    {
+      "query": "dense retriever BM25 top 20 passage accuracy",
+      "expected_keys": [
+        "dpr"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    },
+    {
+      "query": "message passing neural networks molecular property quantum chemistry",
+      "expected_keys": [
+        "mpnn"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    },
+    {
+      "query": "molecular machine learning benchmark metrics DeepChem",
+      "expected_keys": [
+        "moleculenet"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    },
+    {
+      "query": "molecular symmetries invariant graph aggregation",
+      "expected_keys": [
+        "mpnn"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    },
+    {
+      "query": "low rank adaptation frozen pretrained weights trainable matrices",
+      "expected_keys": [
+        "lora"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    },
+    {
+      "query": "4 bit NormalFloat double quantization paged optimizers",
+      "expected_keys": [
+        "qlora"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    },
+    {
+      "query": "quantized finetuning 65B model single 48GB GPU",
+      "expected_keys": [
+        "qlora"
+      ],
+      "recall_at_3": false,
+      "error": "ValueError: Expected paper not successfully ingested"
+    }
+  ],
+  "planned_queries": [
+    [
+      "dual encoder dense passage retrieval for open domain question answering",
+      [
+        "dpr"
+      ]
+    ],
+    [
+      "sparse dense attentional representations retrieval long documents",
+      [
+        "sparse_dense"
+      ]
+    ],
+    [
+      "dense retriever BM25 top 20 passage accuracy",
+      [
+        "dpr"
+      ]
+    ],
+    [
+      "message passing neural networks molecular property quantum chemistry",
+      [
+        "mpnn"
+      ]
+    ],
+    [
+      "molecular machine learning benchmark metrics DeepChem",
+      [
+        "moleculenet"
+      ]
+    ],
+    [
+      "molecular symmetries invariant graph aggregation",
+      [
+        "mpnn"
+      ]
+    ],
+    [
+      "low rank adaptation frozen pretrained weights trainable matrices",
+      [
+        "lora"
+      ]
+    ],
+    [
+      "4 bit NormalFloat double quantization paged optimizers",
+      [
+        "qlora"
+      ]
+    ],
+    [
+      "quantized finetuning 65B model single 48GB GPU",
+      [
+        "qlora"
+      ]
+    ]
+  ],
+  "planned_count": 9,
+  "money_cost": null,
+  "embedding_usage": "unknown",
+  "finished_at": "2026-11-03T05:21:40.798012+00:00",
+  "hits": 0,
+  "denominator": 9,
+  "threshold_passed": false
+}

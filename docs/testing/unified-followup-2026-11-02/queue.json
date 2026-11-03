@@ -1,0 +1,500 @@
+{
+  "status": "passed",
+  "admissions": [
+    {
+      "id": "3e25a8a8-ddfa-4148-b927-3b3fbc18db46",
+      "thread_id": "c8f4e2eb-4a46-4a83-b9da-c02eceb2b2d6",
+      "user_id": "a86f08f3-5f75-436b-94e3-3a841ff3e32d",
+      "status": "queued",
+      "mode": "normal",
+      "kind": "async",
+      "delivery_status": "pending",
+      "queue_sequence": 1,
+      "user_message_id": "6f6aecb6-acb9-4fd5-bdd0-273271a9a852",
+      "checkpoint_id": null,
+      "artifact_id": null,
+      "parent_run_id": null,
+      "done": false,
+      "delivered": false,
+      "input": {
+        "task_type": null,
+        "target_path": null,
+        "target_range": null,
+        "attachment_ids": [],
+        "research_options": {
+          "allow_external_search": false,
+          "retrieval_top_k": 5,
+          "selected_paper_ids": [],
+          "selected_material_ids": []
+        },
+        "project_id": "be968210-b8a0-4913-9c55-045d94a73ba5",
+        "goal": "只回复“队列第一条完成”。不要调用业务工具。",
+        "execution_policy": {
+          "version": "model-budget-v1",
+          "models": {
+            "answer": {
+              "model": "deepseek-v4-flash",
+              "provider": "https://api.deepseek.com",
+              "context_window": 1048576,
+              "max_output_tokens": 393216,
+              "output_reserve": 8192,
+              "safety_margin": 52429,
+              "input_budget": 987955,
+              "pricing": null,
+              "source": "server_configuration",
+              "tokenizer": null,
+              "estimated": true
+            },
+            "summary": {
+              "model": "deepseek-v4-flash",
+              "provider": "https://api.deepseek.com",
+              "context_window": 1048576,
+              "max_output_tokens": 393216,
+              "output_reserve": 8192,
+              "safety_margin": 52429,
+              "input_budget": 987955,
+              "pricing": null,
+              "source": "server_configuration",
+              "tokenizer": null,
+              "estimated": true
+            },
+            "router": {
+              "model": "deepseek-v4-flash",
+              "provider": "https://api.deepseek.com",
+              "context_window": 1048576,
+              "max_output_tokens": 393216,
+              "output_reserve": 8192,
+              "safety_margin": 52429,
+              "input_budget": 987955,
+              "pricing": null,
+              "source": "server_configuration",
+              "tokenizer": null,
+              "estimated": true
+            }
+          },
+          "limits": {
+            "max_tokens": null,
+            "max_cost": null,
+            "max_time_ms": 600000,
+            "max_iterations": 32,
+            "max_tool_calls": 64
+          },
+          "root_run_id": "3e25a8a8-ddfa-4148-b927-3b3fbc18db46"
+        },
+        "intent_router": {
+          "mode": "on",
+          "model": "deepseek-v4-flash",
+          "timeout_seconds": 20.0,
+          "input_char_budget": 16000
+        },
+        "draft_revision": 0,
+        "draft_base_version_id": "98a2e302-281d-4a22-b703-a269edfc8cef"
+      },
+      "output": null,
+      "state": {},
+      "error": null,
+      "created_at": "2026-11-03T05:32:46.381930Z",
+      "updated_at": "2026-11-03T05:32:46.401756Z",
+      "done_at": null,
+      "delivered_at": null
+    },
+    {
+      "id": "333972a4-645f-45ae-9a0a-6311799ad3af",
+      "thread_id": "c8f4e2eb-4a46-4a83-b9da-c02eceb2b2d6",
+      "user_id": "a86f08f3-5f75-436b-94e3-3a841ff3e32d",
+      "status": "queued",
+      "mode": "normal",
+      "kind": "async",
+      "delivery_status": "pending",
+      "queue_sequence": 2,
+      "user_message_id": "02678cb4-07e8-4d40-8957-c83754fc6260",
+      "checkpoint_id": null,
+      "artifact_id": null,
+      "parent_run_id": null,
+      "done": false,
+      "delivered": false,
+      "input": {
+        "task_type": null,
+        "target_path": null,
+        "target_range": null,
+        "attachment_ids": [],
+        "research_options": {
+          "allow_external_search": false,
+          "retrieval_top_k": 5,
+          "selected_paper_ids": [],
+          "selected_material_ids": []
+        },
+        "project_id": "be968210-b8a0-4913-9c55-045d94a73ba5",
+        "goal": "只回复“队列第二条完成”。不要调用业务工具。",
+        "execution_policy": {
+          "version": "model-budget-v1",
+          "models": {
+            "answer": {
+              "model": "deepseek-v4-flash",
+              "provider": "https://api.deepseek.com",
+              "context_window": 1048576,
+              "max_output_tokens": 393216,
+              "output_reserve": 8192,
+              "safety_margin": 52429,
+              "input_budget": 987955,
+              "pricing": null,
+              "source": "server_configuration",
+              "tokenizer": null,
+              "estimated": true
+            },
+            "summary": {
+              "model": "deepseek-v4-flash",
+              "provider": "https://api.deepseek.com",
+              "context_window": 1048576,
+              "max_output_tokens": 393216,
+              "output_reserve": 8192,
+              "safety_margin": 52429,
+              "input_budget": 987955,
+              "pricing": null,
+              "source": "server_configuration",
+              "tokenizer": null,
+              "estimated": true
+            },
+            "router": {
+              "model": "deepseek-v4-flash",
+              "provider": "https://api.deepseek.com",
+              "context_window": 1048576,
+              "max_output_tokens": 393216,
+              "output_reserve": 8192,
+              "safety_margin": 52429,
+              "input_budget": 987955,
+              "pricing": null,
+              "source": "server_configuration",
+              "tokenizer": null,
+              "estimated": true
+            }
+          },
+          "limits": {
+            "max_tokens": null,
+            "max_cost": null,
+            "max_time_ms": 600000,
+            "max_iterations": 32,
+            "max_tool_calls": 64
+          },
+          "root_run_id": "333972a4-645f-45ae-9a0a-6311799ad3af"
+        },
+        "intent_router": {
+          "mode": "on",
+          "model": "deepseek-v4-flash",
+          "timeout_seconds": 20.0,
+          "input_char_budget": 16000
+        },
+        "draft_revision": 0,
+        "draft_base_version_id": "98a2e302-281d-4a22-b703-a269edfc8cef"
+      },
+      "output": null,
+      "state": {},
+      "error": null,
+      "created_at": "2026-11-03T05:32:46.484730Z",
+      "updated_at": "2026-11-03T05:32:46.608051Z",
+      "done_at": null,
+      "delivered_at": null
+    }
+  ],
+  "idempotent": true,
+  "results": [
+    {
+      "id": "3e25a8a8-ddfa-4148-b927-3b3fbc18db46",
+      "thread_id": "c8f4e2eb-4a46-4a83-b9da-c02eceb2b2d6",
+      "user_id": "a86f08f3-5f75-436b-94e3-3a841ff3e32d",
+      "status": "completed",
+      "mode": "normal",
+      "kind": "async",
+      "delivery_status": "delivered",
+      "queue_sequence": 1,
+      "user_message_id": "6f6aecb6-acb9-4fd5-bdd0-273271a9a852",
+      "checkpoint_id": "1f1d7480-427a-687b-8019-ca65295abb11",
+      "artifact_id": null,
+      "parent_run_id": null,
+      "done": true,
+      "delivered": true,
+      "input": {
+        "goal": "只回复“队列第一条完成”。不要调用业务工具。",
+        "task_type": null,
+        "project_id": "be968210-b8a0-4913-9c55-045d94a73ba5",
+        "target_path": null,
+        "target_range": null,
+        "intent_router": {
+          "mode": "on",
+          "model": "deepseek-v4-flash",
+          "timeout_seconds": 20.0,
+          "input_char_budget": 16000
+        },
+        "attachment_ids": [],
+        "draft_revision": 0,
+        "execution_policy": {
+          "limits": {
+            "max_cost": null,
+            "max_tokens": null,
+            "max_time_ms": 600000,
+            "max_iterations": 32,
+            "max_tool_calls": 64
+          },
+          "models": {
+            "answer": {
+              "model": "deepseek-v4-flash",
+              "source": "server_configuration",
+              "pricing": null,
+              "provider": "https://api.deepseek.com",
+              "estimated": true,
+              "tokenizer": null,
+              "input_budget": 987955,
+              "safety_margin": 52429,
+              "context_window": 1048576,
+              "output_reserve": 8192,
+              "max_output_tokens": 393216
+            },
+            "router": {
+              "model": "deepseek-v4-flash",
+              "source": "server_configuration",
+              "pricing": null,
+              "provider": "https://api.deepseek.com",
+              "estimated": true,
+              "tokenizer": null,
+              "input_budget": 987955,
+              "safety_margin": 52429,
+              "context_window": 1048576,
+              "output_reserve": 8192,
+              "max_output_tokens": 393216
+            },
+            "summary": {
+              "model": "deepseek-v4-flash",
+              "source": "server_configuration",
+              "pricing": null,
+              "provider": "https://api.deepseek.com",
+              "estimated": true,
+              "tokenizer": null,
+              "input_budget": 987955,
+              "safety_margin": 52429,
+              "context_window": 1048576,
+              "output_reserve": 8192,
+              "max_output_tokens": 393216
+            }
+          },
+          "version": "model-budget-v1",
+          "root_run_id": "3e25a8a8-ddfa-4148-b927-3b3fbc18db46"
+        },
+        "research_options": {
+          "retrieval_top_k": 5,
+          "selected_paper_ids": [],
+          "allow_external_search": false,
+          "selected_material_ids": []
+        },
+        "draft_base_version_id": "98a2e302-281d-4a22-b703-a269edfc8cef"
+      },
+      "output": {
+        "risks": [],
+        "claims": [],
+        "summary": "队列第一条完成",
+        "artifacts": [],
+        "citations": [],
+        "next_steps": [],
+        "experiments": [],
+        "missing_facts": [],
+        "candidate_versions": [],
+        "collaboration_outcome": {
+          "blocked_roles": [],
+          "goal_completed": true,
+          "completed_roles": [],
+          "blocked_task_ids": [],
+          "required_task_ids": [],
+          "completed_task_ids": [],
+          "pending_review_ids": [],
+          "unresolved_task_ids": []
+        }
+      },
+      "state": {
+        "validation": {
+          "valid": true,
+          "evidence_count": 0,
+          "invalid_citations": []
+        },
+        "memory_sync": {
+          "job_id": "82f15c11-d8e0-420b-adad-35cbf3fcb751",
+          "run_id": "3e25a8a8-ddfa-4148-b927-3b3fbc18db46",
+          "status": "pending",
+          "user_id": "a86f08f3-5f75-436b-94e3-3a841ff3e32d",
+          "project_id": "be968210-b8a0-4913-9c55-045d94a73ba5",
+          "source_event_id": "run:3e25a8a8-ddfa-4148-b927-3b3fbc18db46:completed"
+        },
+        "checkpoint_thread_id": "c8f4e2eb-4a46-4a83-b9da-c02eceb2b2d6",
+        "budget_state": {
+          "cost": null,
+          "limits": {
+            "max_cost": null,
+            "max_tokens": null,
+            "max_time_ms": 600000,
+            "max_iterations": 32,
+            "max_tool_calls": 64
+          },
+          "tokens": 20056,
+          "iterations": 3,
+          "tool_calls": 1,
+          "unknown_usage_calls": 0
+        }
+      },
+      "error": null,
+      "created_at": "2026-11-03T05:32:46.381930Z",
+      "updated_at": "2026-11-03T05:32:53.262243Z",
+      "done_at": "2026-11-03T05:32:53.179488Z",
+      "delivered_at": "2026-11-03T05:32:53.261695Z"
+    },
+    {
+      "id": "333972a4-645f-45ae-9a0a-6311799ad3af",
+      "thread_id": "c8f4e2eb-4a46-4a83-b9da-c02eceb2b2d6",
+      "user_id": "a86f08f3-5f75-436b-94e3-3a841ff3e32d",
+      "status": "completed",
+      "mode": "normal",
+      "kind": "async",
+      "delivery_status": "delivered",
+      "queue_sequence": 2,
+      "user_message_id": "02678cb4-07e8-4d40-8957-c83754fc6260",
+      "checkpoint_id": "1f1d7480-8024-6a42-8034-042d618568fc",
+      "artifact_id": null,
+      "parent_run_id": null,
+      "done": true,
+      "delivered": true,
+      "input": {
+        "goal": "只回复“队列第二条完成”。不要调用业务工具。",
+        "task_type": null,
+        "project_id": "be968210-b8a0-4913-9c55-045d94a73ba5",
+        "target_path": null,
+        "target_range": null,
+        "intent_router": {
+          "mode": "on",
+          "model": "deepseek-v4-flash",
+          "timeout_seconds": 20.0,
+          "input_char_budget": 16000
+        },
+        "attachment_ids": [],
+        "draft_revision": 0,
+        "execution_policy": {
+          "limits": {
+            "max_cost": null,
+            "max_tokens": null,
+            "max_time_ms": 600000,
+            "max_iterations": 32,
+            "max_tool_calls": 64
+          },
+          "models": {
+            "answer": {
+              "model": "deepseek-v4-flash",
+              "source": "server_configuration",
+              "pricing": null,
+              "provider": "https://api.deepseek.com",
+              "estimated": true,
+              "tokenizer": null,
+              "input_budget": 987955,
+              "safety_margin": 52429,
+              "context_window": 1048576,
+              "output_reserve": 8192,
+              "max_output_tokens": 393216
+            },
+            "router": {
+              "model": "deepseek-v4-flash",
+              "source": "server_configuration",
+              "pricing": null,
+              "provider": "https://api.deepseek.com",
+              "estimated": true,
+              "tokenizer": null,
+              "input_budget": 987955,
+              "safety_margin": 52429,
+              "context_window": 1048576,
+              "output_reserve": 8192,
+              "max_output_tokens": 393216
+            },
+            "summary": {
+              "model": "deepseek-v4-flash",
+              "source": "server_configuration",
+              "pricing": null,
+              "provider": "https://api.deepseek.com",
+              "estimated": true,
+              "tokenizer": null,
+              "input_budget": 987955,
+              "safety_margin": 52429,
+              "context_window": 1048576,
+              "output_reserve": 8192,
+              "max_output_tokens": 393216
+            }
+          },
+          "version": "model-budget-v1",
+          "root_run_id": "333972a4-645f-45ae-9a0a-6311799ad3af"
+        },
+        "research_options": {
+          "retrieval_top_k": 5,
+          "selected_paper_ids": [],
+          "allow_external_search": false,
+          "selected_material_ids": []
+        },
+        "draft_base_version_id": "98a2e302-281d-4a22-b703-a269edfc8cef"
+      },
+      "output": {
+        "risks": [],
+        "claims": [],
+        "summary": "队列第二条完成",
+        "artifacts": [],
+        "citations": [],
+        "next_steps": [],
+        "experiments": [],
+        "missing_facts": [],
+        "candidate_versions": [],
+        "collaboration_outcome": {
+          "blocked_roles": [],
+          "goal_completed": true,
+          "completed_roles": [],
+          "blocked_task_ids": [],
+          "required_task_ids": [],
+          "completed_task_ids": [],
+          "pending_review_ids": [],
+          "unresolved_task_ids": []
+        }
+      },
+      "state": {
+        "validation": {
+          "valid": true,
+          "evidence_count": 0,
+          "invalid_citations": []
+        },
+        "memory_sync": {
+          "job_id": "0ae70983-a3e1-40e4-be61-1e995f396d3d",
+          "run_id": "333972a4-645f-45ae-9a0a-6311799ad3af",
+          "status": "pending",
+          "user_id": "a86f08f3-5f75-436b-94e3-3a841ff3e32d",
+          "project_id": "be968210-b8a0-4913-9c55-045d94a73ba5",
+          "source_event_id": "run:333972a4-645f-45ae-9a0a-6311799ad3af:completed"
+        },
+        "checkpoint_thread_id": "c8f4e2eb-4a46-4a83-b9da-c02eceb2b2d6",
+        "budget_state": {
+          "cost": null,
+          "limits": {
+            "max_cost": null,
+            "max_tokens": null,
+            "max_time_ms": 600000,
+            "max_iterations": 32,
+            "max_tool_calls": 64
+          },
+          "tokens": 20932,
+          "iterations": 3,
+          "tool_calls": 1,
+          "unknown_usage_calls": 0
+        }
+      },
+      "error": null,
+      "created_at": "2026-11-03T05:32:46.484730Z",
+      "updated_at": "2026-11-03T05:32:59.732211Z",
+      "done_at": "2026-11-03T05:32:59.645213Z",
+      "delivered_at": "2026-11-03T05:32:59.731774Z"
+    }
+  ],
+  "checks": {
+    "idempotency": true,
+    "sequence_increases": true,
+    "both_delivered": true,
+    "serial_delivery_order": true
+  }
+}

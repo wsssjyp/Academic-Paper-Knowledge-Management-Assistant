@@ -1,0 +1,2 @@
+module.exports={testDir:require('path').resolve(__dirname,'../e2e'),testMatch:['task-budget.spec.ts','chat-improvements.spec.ts'],workers:1,retries:0,timeout:45000,outputDir:require('path').resolve(__dirname,'budget-artifacts'),use:{baseURL:'http://127.0.0.1:28883',channel:'msedge'},webServer:{cwd:require('path').resolve(__dirname,'..'),command:'node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p 28883',url:'http://127.0.0.1:28883',reuseExistingServer:false,timeout:180000},reporter:[['list']]};
+

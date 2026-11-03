@@ -1,0 +1,83 @@
+{
+  "finalized_at": "2026-11-03T05:36:51.917359+00:00",
+  "overall_acceptance": "not_passed",
+  "source_changed_after_freeze": [],
+  "business_delivery": {
+    "passed": 17,
+    "denominator": 18,
+    "threshold": 18,
+    "status": "not_passed",
+    "paused_cases": [
+      "experiment_1"
+    ],
+    "paused_then_runner_cancelled": true,
+    "background_memory_persisted": true
+  },
+  "offline": {
+    "passed": 752,
+    "failed": 0,
+    "skipped": 3,
+    "total": 755
+  },
+  "browser": {
+    "passed": 11,
+    "real_backend": false
+  },
+  "sandbox_foundation": {
+    "passed": 18,
+    "failed": 0,
+    "scope": "Chinese deterministic compile, isolation, SSE, artifacts and recycle"
+  },
+  "root_budget_postgres": {
+    "passed": 4,
+    "failed": 0
+  },
+  "budget_http": {
+    "status": "passed",
+    "authoritative_evidence": "budget-http-thread-state.json",
+    "superseded_harness_attempts": [
+      "budget-http.json",
+      "budget-http-ready.json",
+      "budget-http-utf8.json"
+    ],
+    "same_run_continue": true
+  },
+  "router_original80": {
+    "task_role_accuracy": 0.9,
+    "required_slot_accuracy": 0.9166666666666666,
+    "clarification_recall": 1.0,
+    "clarification_precision": 0.45454545454545453
+  },
+  "router_human40": "pending_individual_adjudication",
+  "papers": {
+    "hashed_pdfs": 6,
+    "admitted": 4,
+    "ready": 0,
+    "unattempted_after_repeat_ingestion_failure": 2,
+    "professional_delivery": 0,
+    "professional_denominator": 6,
+    "retrieval_quality": "not_measured_due_to_ingestion_block"
+  },
+  "model_writing_candidate_compile_chain": "blocked_at_intent_recognition_after_authorization",
+  "cost_scope": {
+    "formal18_plus_authorized_writing_known_tokens": 1782904,
+    "router80_known_tokens": 525418,
+    "background_extraction_tokens": null,
+    "embedding_tokens": null,
+    "paper_ingestion_tokens": null,
+    "money_cost": null,
+    "notes": "Partial known token counts do not imply total cost; monetary pricing not configured"
+  },
+  "remaining_acceptance": [
+    "human40 review",
+    "paper ingestion P1s",
+    "route precision and dependencies",
+    "writing candidate acceptance compilation chain",
+    "real 64000 compatibility ablation",
+    "crash/unknown-write recovery fault injection",
+    "complete professional source factual verification",
+    "priced monetary hard-cap acceptance"
+  ],
+  "ordinary_deployment_changed": false,
+  "phase18_26_completed": false
+}

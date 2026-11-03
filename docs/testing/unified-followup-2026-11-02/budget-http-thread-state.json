@@ -1,0 +1,875 @@
+{
+  "status": "finished",
+  "cohorts": [
+    {
+      "cap": 20000,
+      "run_id": "1cd800a6-2154-425d-92bc-938c00b7d9b2",
+      "created": {
+        "id": "1cd800a6-2154-425d-92bc-938c00b7d9b2",
+        "thread_id": "c9c00eca-72b4-4f42-9256-cd2b13c46b62",
+        "user_id": "7a1f72bc-caf3-4b05-983b-eec9970d50cc",
+        "status": "queued",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "pending",
+        "queue_sequence": 1,
+        "user_message_id": "38d3bb3c-5048-42bd-a774-9b7ccb1266a7",
+        "checkpoint_id": null,
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": false,
+        "delivered": false,
+        "input": {
+          "task_type": null,
+          "target_path": null,
+          "target_range": null,
+          "attachment_ids": [],
+          "research_options": {
+            "allow_external_search": false,
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "selected_material_ids": []
+          },
+          "budget": {
+            "max_tokens": 20000
+          },
+          "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+          "goal": "请解释稠密检索与BM25检索的原理及区别，列出各自两个适用场景。不要检索文献，不要写文件。",
+          "execution_policy": {
+            "version": "model-budget-v1",
+            "models": {
+              "answer": {
+                "model": "deepseek-v4-flash",
+                "provider": "https://api.deepseek.com",
+                "context_window": 1048576,
+                "max_output_tokens": 393216,
+                "output_reserve": 8192,
+                "safety_margin": 52429,
+                "input_budget": 987955,
+                "pricing": null,
+                "source": "server_configuration",
+                "tokenizer": null,
+                "estimated": true
+              },
+              "summary": {
+                "model": "deepseek-v4-flash",
+                "provider": "https://api.deepseek.com",
+                "context_window": 1048576,
+                "max_output_tokens": 393216,
+                "output_reserve": 8192,
+                "safety_margin": 52429,
+                "input_budget": 987955,
+                "pricing": null,
+                "source": "server_configuration",
+                "tokenizer": null,
+                "estimated": true
+              },
+              "router": {
+                "model": "deepseek-v4-flash",
+                "provider": "https://api.deepseek.com",
+                "context_window": 1048576,
+                "max_output_tokens": 393216,
+                "output_reserve": 8192,
+                "safety_margin": 52429,
+                "input_budget": 987955,
+                "pricing": null,
+                "source": "server_configuration",
+                "tokenizer": null,
+                "estimated": true
+              }
+            },
+            "limits": {
+              "max_tokens": 20000,
+              "max_cost": null,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "root_run_id": "1cd800a6-2154-425d-92bc-938c00b7d9b2"
+          },
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "draft_revision": 0,
+          "draft_base_version_id": "cd5a52a7-5cf4-493a-a128-18e9c4e3f73d"
+        },
+        "output": null,
+        "state": {},
+        "error": null,
+        "created_at": "2026-11-03T05:25:15.831689Z",
+        "updated_at": "2026-11-03T05:25:15.875614Z",
+        "done_at": null,
+        "delivered_at": null
+      },
+      "stopped_or_completed": {
+        "id": "1cd800a6-2154-425d-92bc-938c00b7d9b2",
+        "thread_id": "c9c00eca-72b4-4f42-9256-cd2b13c46b62",
+        "user_id": "7a1f72bc-caf3-4b05-983b-eec9970d50cc",
+        "status": "failed",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "pending",
+        "queue_sequence": 1,
+        "user_message_id": "38d3bb3c-5048-42bd-a774-9b7ccb1266a7",
+        "checkpoint_id": null,
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": false,
+        "delivered": false,
+        "input": {
+          "goal": "请解释稠密检索与BM25检索的原理及区别，列出各自两个适用场景。不要检索文献，不要写文件。",
+          "budget": {
+            "max_tokens": 20000
+          },
+          "task_type": null,
+          "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+          "target_path": null,
+          "target_range": null,
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "attachment_ids": [],
+          "draft_revision": 0,
+          "execution_policy": {
+            "limits": {
+              "max_cost": null,
+              "max_tokens": 20000,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "models": {
+              "answer": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              },
+              "router": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              },
+              "summary": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              }
+            },
+            "version": "model-budget-v1",
+            "root_run_id": "1cd800a6-2154-425d-92bc-938c00b7d9b2"
+          },
+          "research_options": {
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "allow_external_search": false,
+            "selected_material_ids": []
+          },
+          "draft_base_version_id": "cd5a52a7-5cf4-493a-a128-18e9c4e3f73d"
+        },
+        "output": null,
+        "state": {
+          "budget_state": {
+            "cost": 0.0,
+            "steps": 0,
+            "tokens": 22686,
+            "elapsed_ms": 362.697298999592,
+            "iterations": 1,
+            "signatures": [],
+            "tool_calls": 0,
+            "validation_errors": 0,
+            "transport_attempts": 0
+          },
+          "error_detail": {
+            "code": "tokens_budget_exhausted",
+            "budget": {
+              "used": 30878,
+              "limit": 20000,
+              "dimension": "tokens"
+            },
+            "attempt": 0,
+            "message": "任务已达到Token预算上限（max_tokens），本次任务已停止。",
+            "outcome": "failed",
+            "version": 1,
+            "category": "business",
+            "retryable": false,
+            "next_action": "stop",
+            "field_issues": [],
+            "operation_id": null,
+            "retry_after_ms": null
+          },
+          "checkpoint_thread_id": "c9c00eca-72b4-4f42-9256-cd2b13c46b62"
+        },
+        "error": "任务已达到Token预算上限（max_tokens），本次任务已停止。",
+        "created_at": "2026-11-03T05:25:15.831689Z",
+        "updated_at": "2026-11-03T05:25:17.251349Z",
+        "done_at": null,
+        "delivered_at": null
+      },
+      "stale_checkpoint_status": 409,
+      "missing_explicit_raise_status": 409,
+      "thread_state_before_continue": {
+        "checkpoint_id": "1f1d746f-4351-6381-8009-75d3170b6138",
+        "next": [
+          "intent_router"
+        ],
+        "interrupts": [],
+        "tasks": [
+          {
+            "id": "c6f18d19-5c40-8982-b3dd-842e77be3b73",
+            "name": "intent_router",
+            "namespace": "",
+            "error": "Task failed",
+            "interrupts": [],
+            "status": "failed"
+          }
+        ],
+        "subagents": [],
+        "control": {
+          "run_id": "1cd800a6-2154-425d-92bc-938c00b7d9b2",
+          "status": "running"
+        },
+        "memory_sync": {
+          "status": "pending",
+          "update_jobs": [
+            {
+              "id": "25f6ce2a-1510-4153-9b3c-dd05ea95af59",
+              "status": "pending",
+              "source_event_id": "chapter-notes-v1:bf36e5f2-c3ff-4d10-b71c-c343ff03b261:cd5a52a7-5cf4-493a-a128-18e9c4e3f73d:0",
+              "sources": {
+                "kind": "workspace_reconciled",
+                "version_id": "cd5a52a7-5cf4-493a-a128-18e9c4e3f73d",
+                "draft_revision": 0
+              },
+              "attempts": 0,
+              "error": null
+            }
+          ]
+        },
+        "delivery": [],
+        "checkpoint_delivery": {},
+        "thread_id": "c9c00eca-72b4-4f42-9256-cd2b13c46b62",
+        "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+        "graph_version": "agent-state-v1",
+        "active_run": null,
+        "queue": []
+      },
+      "usable_checkpoint": "1f1d746f-4351-6381-8009-75d3170b6138",
+      "continue_http_status": 200,
+      "continue_response": {
+        "id": "1cd800a6-2154-425d-92bc-938c00b7d9b2",
+        "thread_id": "c9c00eca-72b4-4f42-9256-cd2b13c46b62",
+        "user_id": "7a1f72bc-caf3-4b05-983b-eec9970d50cc",
+        "status": "queued",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "pending",
+        "queue_sequence": 1,
+        "user_message_id": "38d3bb3c-5048-42bd-a774-9b7ccb1266a7",
+        "checkpoint_id": null,
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": false,
+        "delivered": false,
+        "input": {
+          "goal": "请解释稠密检索与BM25检索的原理及区别，列出各自两个适用场景。不要检索文献，不要写文件。",
+          "budget": {
+            "max_tokens": 20000
+          },
+          "task_type": null,
+          "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+          "target_path": null,
+          "target_range": null,
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "attachment_ids": [],
+          "draft_revision": 0,
+          "execution_policy": {
+            "limits": {
+              "max_cost": null,
+              "max_tokens": 500000,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "models": {
+              "answer": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              },
+              "router": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              },
+              "summary": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              }
+            },
+            "version": "model-budget-v1",
+            "root_run_id": "1cd800a6-2154-425d-92bc-938c00b7d9b2"
+          },
+          "research_options": {
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "allow_external_search": false,
+            "selected_material_ids": []
+          },
+          "draft_base_version_id": "cd5a52a7-5cf4-493a-a128-18e9c4e3f73d"
+        },
+        "output": null,
+        "state": {
+          "budget_state": {
+            "cost": 0.0,
+            "steps": 0,
+            "tokens": 22686,
+            "elapsed_ms": 362.697298999592,
+            "iterations": 1,
+            "signatures": [],
+            "tool_calls": 0,
+            "validation_errors": 0,
+            "transport_attempts": 0
+          },
+          "error_detail": {
+            "code": "tokens_budget_exhausted",
+            "budget": {
+              "used": 30878,
+              "limit": 20000,
+              "dimension": "tokens"
+            },
+            "attempt": 0,
+            "message": "任务已达到Token预算上限（max_tokens），本次任务已停止。",
+            "outcome": "failed",
+            "version": 1,
+            "category": "business",
+            "retryable": false,
+            "next_action": "stop",
+            "field_issues": [],
+            "operation_id": null,
+            "retry_after_ms": null
+          },
+          "budget_adjustment": {
+            "limits": {
+              "max_cost": null,
+              "max_tokens": 500000,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "checkpoint_id": "1f1d746f-4351-6381-8009-75d3170b6138"
+          },
+          "checkpoint_thread_id": "c9c00eca-72b4-4f42-9256-cd2b13c46b62"
+        },
+        "error": null,
+        "created_at": "2026-11-03T05:25:15.831689Z",
+        "updated_at": "2026-11-03T05:25:18.157741Z",
+        "done_at": null,
+        "delivered_at": null
+      },
+      "same_root_run": true,
+      "after_continue": {
+        "id": "1cd800a6-2154-425d-92bc-938c00b7d9b2",
+        "thread_id": "c9c00eca-72b4-4f42-9256-cd2b13c46b62",
+        "user_id": "7a1f72bc-caf3-4b05-983b-eec9970d50cc",
+        "status": "completed",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "delivered",
+        "queue_sequence": 1,
+        "user_message_id": "38d3bb3c-5048-42bd-a774-9b7ccb1266a7",
+        "checkpoint_id": "1f1d746f-c845-62e2-801a-a5878fb66c1e",
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": true,
+        "delivered": true,
+        "input": {
+          "goal": "请解释稠密检索与BM25检索的原理及区别，列出各自两个适用场景。不要检索文献，不要写文件。",
+          "budget": {
+            "max_tokens": 20000
+          },
+          "task_type": null,
+          "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+          "target_path": null,
+          "target_range": null,
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "attachment_ids": [],
+          "draft_revision": 0,
+          "execution_policy": {
+            "limits": {
+              "max_cost": null,
+              "max_tokens": 500000,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "models": {
+              "answer": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              },
+              "router": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              },
+              "summary": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              }
+            },
+            "version": "model-budget-v1",
+            "root_run_id": "1cd800a6-2154-425d-92bc-938c00b7d9b2"
+          },
+          "research_options": {
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "allow_external_search": false,
+            "selected_material_ids": []
+          },
+          "draft_base_version_id": "cd5a52a7-5cf4-493a-a128-18e9c4e3f73d"
+        },
+        "output": {
+          "risks": [
+            "本次为概念性解释，未引用任何文献，不能直接作为论文正文的带引用论述使用。"
+          ],
+          "claims": [],
+          "summary": "按你的要求，这里不检索文献、不写文件，只做概念性解释（属于通用背景知识，不涉及论文库证据，故 claims/citations 为空）。\n\n【BM25 稀疏检索的原理】BM25 属于词项匹配（sparse/lexical）检索。它把查询和文档都表示为词表维度上的稀疏向量，权重由词频统计决定：核心是 BM25 打分公式，即对每个查询词累加三项——词的逆文档频率 IDF（越罕见的词权重越大）、文档内词频的饱和项（tf 增长到一定程度后收益递减，由参数 k1 控制）、以及文档长度归一化项（由 b 控制，避免长文档因词多而虚高）。打分只看查询词是否在文档中出现及其出现次数，语义完全由表面字符串决定。\n\n【稠密检索的原理】稠密检索（dense retrieval）用神经编码器（双塔结构，如基于 BERT 的 bi-encoder）把查询和文档分别映射为固定维度的稠密向量，再用向量相似度（通常是内积或余弦）排序。训练目标一般是让语义相关的问题—段落对在向量空间中靠近、不相关的远离（对比学习/负采样）。相似度可以在全部语料上作近似最近邻（ANN）索引加速。因为向量是低维稠密实数表示，它能匹配字面不重合但语义相近的内容。\n\n【主要区别】\n1. 表示形式：BM25 是高维稀疏、可解释的词项权重；稠密检索是低维稠密、不可直接解释的语义向量。\n2. 匹配依据：BM25 依赖精确词形重合（对同义词、改写、跨语言无能为力）；稠密检索依赖语义相近，能处理改写、同义、口语化提问。\n3. 关键词敏感性：遇到实体名、编号、罕见术语等需要严格字面命中的查询，BM25 更可靠；稠密检索在这方面容易“语义漂移”、漏掉精确匹配。\n4. 代价与可维护性：BM25 无需训练、索引轻量、更新语料即可用、结果可追溯；稠密检索需要训练数据和编码器推理（含向量库/ANN 索引），部署与更新成本高，存在域外分布掉点风险。\n5. 实践上二者常互补：混合检索（BM25 + 稠密，如基于 RRF 或加权融合）并配合 cross-encoder 重排，通常优于单一方法。\n\n【BM25 的两个适用场景】\n1. 精确字面命中的检索：专利号、法律条文编号、产品型号、代码标识符、人名机构名等，需要原文词形完全匹配的场景。\n2. 冷启动或无标注数据、强可解释性要求的系统：语料频繁更新、无训练数据、需要向用户解释“为什么命中”的企业文档/日志检索、以及作为混合检索的稳健基线。\n\n【稠密检索的两个适用场景】\n1. 开放域问答与语义检索（RAG 检索端）：用户用自然语言口语化提问，与文档表述差异大，依赖同义改写与语义匹配。\n2. 跨语言/多模态或多表述匹配：查询与文档语言不同，或用户表述多样（同义句、短问句 vs 长段落），需要统一向量空间对齐的检索任务。\n\n如需把这些内容整理进论文的“相关工作/方法”章节，我可以另起一个写作任务，届时需要先检索并核对可引用的文献来源。",
+          "artifacts": [],
+          "citations": [],
+          "next_steps": [
+            "若要把该对比写入论文章节，需先检索内部论文库确认可引用的 BM25 与稠密检索代表工作，再委派写作任务生成候选稿。"
+          ],
+          "experiments": [],
+          "missing_facts": [],
+          "candidate_versions": [],
+          "collaboration_outcome": {
+            "blocked_roles": [],
+            "goal_completed": true,
+            "completed_roles": [],
+            "blocked_task_ids": [],
+            "required_task_ids": [],
+            "completed_task_ids": [],
+            "pending_review_ids": [],
+            "unresolved_task_ids": []
+          }
+        },
+        "state": {
+          "validation": {
+            "valid": true,
+            "evidence_count": 0,
+            "invalid_citations": []
+          },
+          "memory_sync": {
+            "job_id": "32402089-6203-4bd9-a9a8-cbcbc9852678",
+            "run_id": "1cd800a6-2154-425d-92bc-938c00b7d9b2",
+            "status": "pending",
+            "user_id": "7a1f72bc-caf3-4b05-983b-eec9970d50cc",
+            "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+            "source_event_id": "run:1cd800a6-2154-425d-92bc-938c00b7d9b2:completed"
+          },
+          "budget_state": {
+            "cost": null,
+            "limits": {
+              "max_cost": null,
+              "max_tokens": 500000,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "tokens": 21088,
+            "iterations": 3,
+            "tool_calls": 1,
+            "unknown_usage_calls": 0
+          },
+          "error_detail": {
+            "code": "tokens_budget_exhausted",
+            "budget": {
+              "used": 30878,
+              "limit": 20000,
+              "dimension": "tokens"
+            },
+            "attempt": 0,
+            "message": "任务已达到Token预算上限（max_tokens），本次任务已停止。",
+            "outcome": "failed",
+            "version": 1,
+            "category": "business",
+            "retryable": false,
+            "next_action": "stop",
+            "field_issues": [],
+            "operation_id": null,
+            "retry_after_ms": null
+          },
+          "checkpoint_thread_id": "c9c00eca-72b4-4f42-9256-cd2b13c46b62"
+        },
+        "error": null,
+        "created_at": "2026-11-03T05:25:15.831689Z",
+        "updated_at": "2026-11-03T05:25:30.952875Z",
+        "done_at": "2026-11-03T05:25:30.876237Z",
+        "delivered_at": "2026-11-03T05:25:30.952377Z"
+      }
+    },
+    {
+      "cap": 500000,
+      "run_id": "c5ad8890-7708-4bdf-bd60-335663d0e58f",
+      "created": {
+        "id": "c5ad8890-7708-4bdf-bd60-335663d0e58f",
+        "thread_id": "eec38ea1-8290-4bc3-a2f8-86c59d7d59f3",
+        "user_id": "7a1f72bc-caf3-4b05-983b-eec9970d50cc",
+        "status": "queued",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "pending",
+        "queue_sequence": 1,
+        "user_message_id": "c48f33b8-0423-4bf4-8947-2b893b8436e7",
+        "checkpoint_id": null,
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": false,
+        "delivered": false,
+        "input": {
+          "task_type": null,
+          "target_path": null,
+          "target_range": null,
+          "attachment_ids": [],
+          "research_options": {
+            "allow_external_search": false,
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "selected_material_ids": []
+          },
+          "budget": {
+            "max_tokens": 500000
+          },
+          "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+          "goal": "请解释稠密检索与BM25检索的原理及区别，列出各自两个适用场景。不要检索文献，不要写文件。",
+          "execution_policy": {
+            "version": "model-budget-v1",
+            "models": {
+              "answer": {
+                "model": "deepseek-v4-flash",
+                "provider": "https://api.deepseek.com",
+                "context_window": 1048576,
+                "max_output_tokens": 393216,
+                "output_reserve": 8192,
+                "safety_margin": 52429,
+                "input_budget": 987955,
+                "pricing": null,
+                "source": "server_configuration",
+                "tokenizer": null,
+                "estimated": true
+              },
+              "summary": {
+                "model": "deepseek-v4-flash",
+                "provider": "https://api.deepseek.com",
+                "context_window": 1048576,
+                "max_output_tokens": 393216,
+                "output_reserve": 8192,
+                "safety_margin": 52429,
+                "input_budget": 987955,
+                "pricing": null,
+                "source": "server_configuration",
+                "tokenizer": null,
+                "estimated": true
+              },
+              "router": {
+                "model": "deepseek-v4-flash",
+                "provider": "https://api.deepseek.com",
+                "context_window": 1048576,
+                "max_output_tokens": 393216,
+                "output_reserve": 8192,
+                "safety_margin": 52429,
+                "input_budget": 987955,
+                "pricing": null,
+                "source": "server_configuration",
+                "tokenizer": null,
+                "estimated": true
+              }
+            },
+            "limits": {
+              "max_tokens": 500000,
+              "max_cost": null,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "root_run_id": "c5ad8890-7708-4bdf-bd60-335663d0e58f"
+          },
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "draft_revision": 0,
+          "draft_base_version_id": "cd5a52a7-5cf4-493a-a128-18e9c4e3f73d"
+        },
+        "output": null,
+        "state": {},
+        "error": null,
+        "created_at": "2026-11-03T05:25:32.405733Z",
+        "updated_at": "2026-11-03T05:25:32.415124Z",
+        "done_at": null,
+        "delivered_at": null
+      },
+      "stopped_or_completed": {
+        "id": "c5ad8890-7708-4bdf-bd60-335663d0e58f",
+        "thread_id": "eec38ea1-8290-4bc3-a2f8-86c59d7d59f3",
+        "user_id": "7a1f72bc-caf3-4b05-983b-eec9970d50cc",
+        "status": "completed",
+        "mode": "normal",
+        "kind": "async",
+        "delivery_status": "delivered",
+        "queue_sequence": 1,
+        "user_message_id": "c48f33b8-0423-4bf4-8947-2b893b8436e7",
+        "checkpoint_id": "1f1d7470-6f11-6de8-8019-a6ff1f349dd1",
+        "artifact_id": null,
+        "parent_run_id": null,
+        "done": true,
+        "delivered": true,
+        "input": {
+          "goal": "请解释稠密检索与BM25检索的原理及区别，列出各自两个适用场景。不要检索文献，不要写文件。",
+          "budget": {
+            "max_tokens": 500000
+          },
+          "task_type": null,
+          "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+          "target_path": null,
+          "target_range": null,
+          "intent_router": {
+            "mode": "on",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "attachment_ids": [],
+          "draft_revision": 0,
+          "execution_policy": {
+            "limits": {
+              "max_cost": null,
+              "max_tokens": 500000,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "models": {
+              "answer": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              },
+              "router": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              },
+              "summary": {
+                "model": "deepseek-v4-flash",
+                "source": "server_configuration",
+                "pricing": null,
+                "provider": "https://api.deepseek.com",
+                "estimated": true,
+                "tokenizer": null,
+                "input_budget": 987955,
+                "safety_margin": 52429,
+                "context_window": 1048576,
+                "output_reserve": 8192,
+                "max_output_tokens": 393216
+              }
+            },
+            "version": "model-budget-v1",
+            "root_run_id": "c5ad8890-7708-4bdf-bd60-335663d0e58f"
+          },
+          "research_options": {
+            "retrieval_top_k": 5,
+            "selected_paper_ids": [],
+            "allow_external_search": false,
+            "selected_material_ids": []
+          },
+          "draft_base_version_id": "cd5a52a7-5cf4-493a-a128-18e9c4e3f73d"
+        },
+        "output": {
+          "risks": [
+            "以上为通用概念解释，未引用项目论文库或外部文献；若需写进论文正文，须另行检索并核验来源。"
+          ],
+          "claims": [],
+          "summary": "按你的要求，以下只做概念性讲解，未检索论文库、未写入任何文件，因此不提供文献引用（claims/citations 为空）。\n\n【BM25 的原理】BM25 属稀疏（词项级）检索，是概率检索模型 TF-IDF 的改进版。它对“查询中的每个词项”与文档做词项匹配，通过倒排索引取候选文档，再按三项打分求和：(1) 词频饱和项——某词在文档中出现次数越多分越高，但增长逐步饱和，避免长文堆词刷分（参数 k1）；(2) IDF 项——越罕见的词权重越大，常见虚词几乎不计分；(3) 文档长度归一化（参数 b）——抵消长文档天然词频更高的偏差。要点是：只认字面词项，完全依赖词形是否重合，不做同义、改写或语义泛化；可解释性强（能指出命中哪几个词）、无需训练、更新索引开销低，但对词形变化、同义表达、跨语言无能。\n\n【稠密检索的原理】稠密检索（如基于双塔 bi-encoder 的向量检索）把查询和文档分别用同一个神经编码器映射到低维稠密向量空间（常见数百维），用向量相似度（点积或余弦）衡量相关性；索引阶段离线把全库文档向量化并建 ANN 近似最近邻索引（如 HNSW、IVF-PQ）以保证毫秒级召回，查询阶段只需编码查询向量再做近邻搜索。它的相关性来自表示学习：编码器通常用对比学习（正例对拉近、负例推远）在大量查询-文档对上训练，因此能捕捉同义改写、上下文意图和跨语言对应；代价是需要训练数据与算力、嵌入模型存在领域漂移、结果可解释性弱、文档更新需重新编码。\n\n【主要区别】①匹配信号：字面词项重合 vs 学习到的语义向量相似度；②表示形式：高维稀疏词袋 vs 低维稠密向量；③泛化能力：对同义/改写/跨语言几乎无效 vs 天然支持；④精确性：对专名、编号、代码、罕见术语命中可靠 vs 可能在“意思相近但关键约束不同”时误召回或漏召回；⑤工程特性：无需训练、可解释、索引轻 vs 需训练与向量化、索引与存储成本高、可解释性差。实践中常把两者做混合检索（BM25 保证精确召回 + 稠密向量补充语义召回，再加重排），往往优于单一路线。\n\n【BM25 两个适用场景】\n1) 强精确匹配需求：法规法条、专利全文、病历、错误码/日志、产品型号、人名机构名的检索——错一个字符即不同实体，词项匹配更可控可解释。\n2) 冷启动或低资源领域：没有标注训练数据、术语和命名实体更新快、需要低成本可解释的检索基线（如企业内部知识库首版检索、日志关键词检索）。\n\n【稠密检索两个适用场景】\n1) 语义问答与 FAQ 匹配：用户口语化、模糊化提问，与文档表述用词不同但意思一致（客服问答、智能助手、RAG 的语义召回）。\n2) 跨语言或大规模语义相似召回：中英混合语料检索、同义改写/长句意图匹配、需要与生成模型衔接的检索增强生成流程。\n\n一句话总结：BM25 解决“词语对不对得上”，稠密检索解决“意思是不是一回事”；前者精确、便宜、可解释，后者语义泛化强但需训练与工程投入，实际系统应优先考虑两者混合并加交叉编码器重排。\n\n如需要，我可以基于你项目论文库检索相关文献并给出可追溯证据与出处（需你允许检索）。",
+          "artifacts": [],
+          "citations": [],
+          "next_steps": [
+            "如需将这部分内容写入论文章节或摘要，请先授权检索经典文献（如 BM25、DPR、混合检索相关来源）以补齐可追溯引用。"
+          ],
+          "experiments": [],
+          "missing_facts": [],
+          "candidate_versions": [],
+          "collaboration_outcome": {
+            "blocked_roles": [],
+            "goal_completed": true,
+            "completed_roles": [],
+            "blocked_task_ids": [],
+            "required_task_ids": [],
+            "completed_task_ids": [],
+            "pending_review_ids": [],
+            "unresolved_task_ids": []
+          }
+        },
+        "state": {
+          "validation": {
+            "valid": true,
+            "evidence_count": 0,
+            "invalid_citations": []
+          },
+          "memory_sync": {
+            "job_id": "e8dd9f40-dbd5-4655-b2ec-188349a61c5a",
+            "run_id": "c5ad8890-7708-4bdf-bd60-335663d0e58f",
+            "status": "pending",
+            "user_id": "7a1f72bc-caf3-4b05-983b-eec9970d50cc",
+            "project_id": "bf36e5f2-c3ff-4d10-b71c-c343ff03b261",
+            "source_event_id": "run:c5ad8890-7708-4bdf-bd60-335663d0e58f:completed"
+          },
+          "checkpoint_thread_id": "eec38ea1-8290-4bc3-a2f8-86c59d7d59f3",
+          "budget_state": {
+            "cost": null,
+            "limits": {
+              "max_cost": null,
+              "max_tokens": 500000,
+              "max_time_ms": 600000,
+              "max_iterations": 32,
+              "max_tool_calls": 64
+            },
+            "tokens": 21460,
+            "iterations": 3,
+            "tool_calls": 1,
+            "unknown_usage_calls": 0
+          }
+        },
+        "error": null,
+        "created_at": "2026-11-03T05:25:32.405733Z",
+        "updated_at": "2026-11-03T05:25:48.443795Z",
+        "done_at": "2026-11-03T05:25:48.358166Z",
+        "delivered_at": "2026-11-03T05:25:48.443304Z"
+      }
+    }
+  ],
+  "scope": "new isolated users, real HTTP/model/PG; costs unknown",
+  "checks": [
+    {
+      "cap": 20000,
+      "accurate_stop": true,
+      "checkpoint_preserved": true,
+      "explicit_continue_same_root": true,
+      "continued_completed": true,
+      "stale_rejected": true
+    },
+    {
+      "cap": 500000,
+      "completed_delivered": true
+    }
+  ]
+}
