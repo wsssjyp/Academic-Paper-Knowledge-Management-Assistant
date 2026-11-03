@@ -24,6 +24,15 @@ class ModelTestRequest(BaseModel):
 async def list_model_profiles(
     current_user: User = Depends(get_current_user),
 ) -> dict:
+    capabilities = {}
+    if settings.model_budget_enabled:
+        from app.agent.budget.capabilities import resolve
+        for role in ROLES:
+            name = settings.chat_model if role == "default" else settings.model_for_role(role)
+            try:
+                capabilities[role] = {"capabilities": await resolve(name)}
+            except Exception:
+                capabilities[role] = {"configuration_error": "model_capabilities_required"}
     return {
         "base_url": settings.chat_base_url,
         "profiles": {
@@ -34,6 +43,7 @@ async def list_model_profiles(
                     else settings.model_for_role(role)
                 ),
                 "configured": bool(settings.resolved_chat_api_key),
+                **capabilities.get(role, {}),
             }
             for role in ROLES
         },

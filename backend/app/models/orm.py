@@ -532,3 +532,12 @@ from app.models import memory_updates as _memory_updates  # noqa: E402,F401
 from app.models import sandbox as _sandbox, subtask as _subtask  # noqa: E402,F401
 from app.models import structured_memory as _structured_memory  # noqa: E402,F401
 from app.models import context_history as _context_history  # noqa: E402,F401
+
+
+class RunBudgetCall(Base):
+    """One durable reservation per root task/provider invocation."""
+    __tablename__ = "run_budget_calls"
+    __table_args__ = ({"schema": APP_SCHEMA},)
+    id: Mapped[str] = mapped_column(String(200), primary_key=True)
+    root_run_id: Mapped[str] = mapped_column(String(36), ForeignKey(f"{APP_SCHEMA}.runs.id", ondelete="CASCADE"), index=True)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)

@@ -12,8 +12,12 @@ from langchain_core.utils.function_calling import convert_to_openai_tool
 from app.config import settings
 
 
-def context_policy():
+def context_policy(control=None):
     from .budget import ContextPolicy
+    model = ((control or {}).get("execution_policy") or {}).get("models", {}).get("answer")
+    if model:
+        return ContextPolicy(work_budget=model["input_budget"], output_reserve=model["output_reserve"],
+            trigger_ratio=settings.context_trigger_ratio, target_ratio=settings.context_target_ratio)
     return ContextPolicy(work_budget=settings.context_work_budget,
         model_window=settings.context_model_window, output_reserve=settings.context_output_reserve,
         trigger_ratio=settings.context_trigger_ratio, target_ratio=settings.context_target_ratio,
@@ -22,12 +26,14 @@ def context_policy():
         branch_confidence=settings.context_branch_confidence)
 
 
-def explicit_token_counter():
+def explicit_token_counter(control=None, category="answer"):
     """Use only an operator-declared tokenizer; never infer a model window/name."""
-    if not settings.context_tokenizer_encoding:
+    capability = ((control or {}).get("execution_policy") or {}).get("models", {}).get(category)
+    configured = capability.get("tokenizer") if capability else settings.context_tokenizer_encoding
+    if not configured:
         return None
     import tiktoken
-    encoding = tiktoken.get_encoding(settings.context_tokenizer_encoding)
+    encoding = tiktoken.get_encoding(configured)
     return lambda text: len(encoding.encode(text, disallowed_special=()))
 
 
@@ -86,9 +92,9 @@ async def prepare_runtime_context(runtime, state, *, config=None, reserved_input
                  ready_message_ids=list(projection.get("refs", {})) if saved else [])
     scope["reincluded_turn_ids"] = context.get("reincluded_turn_ids", [])
     started = time.monotonic()
-    engine = ContextEngine(model=BudgetedContextModel(runtime.model, governance), token_counter=explicit_token_counter())
+    engine = ContextEngine(model=BudgetedContextModel(runtime.model, governance), token_counter=explicit_token_counter(control))
     from dataclasses import replace
-    policy = context_policy()
+    policy = context_policy(control)
     if reserved_input_tokens:
         policy = replace(policy, work_budget=max(1, policy.effective_budget - reserved_input_tokens))
     try:
@@ -128,12 +134,13 @@ async def prepare_runtime_context(runtime, state, *, config=None, reserved_input
 
 class BudgetedContextModel:
     """Every auxiliary request consumes the same bounded Run allowance."""
-    def __init__(self, model, governance):
-        self.model, self.governance = model, governance
+    def __init__(self, model, governance, category="summary"):
+        self.model, self.governance, self.category = model, governance, category
 
     async def ainvoke(self, messages):
         from .budget import TokenMeter, AuxiliaryBudgetExceeded
         budget = self.governance.budget
+        meter = TokenMeter(explicit_token_counter({"execution_policy": self.governance.ledger.policy}, self.category)) if self.governance.ledger else TokenMeter()
         try:
             budget.check()
             if budget.iterations >= budget.max_iterations:
@@ -149,7 +156,23 @@ class BudgetedContextModel:
         deadline = asyncio.timeout(max(0, remaining))
         try:
             async with deadline:
-                response = await self.model.ainvoke(messages)
+                reservation = None
+                model = self.model
+                if self.governance.ledger:
+                    capability = self.governance.ledger.policy["models"][self.category]
+                    if meter.count(messages)["input_tokens"] >= capability["input_budget"]:
+                        raise ValueError("Auxiliary request exceeds its model input budget")
+                    if callable(getattr(model, "bind", None)):
+                        model = model.bind(max_tokens=capability["output_reserve"])
+                    reservation = await self.governance.ledger.reserve(
+                        f"aux:{self.governance.invocation_id}:{budget.iterations}",
+                        estimated_tokens=meter.count(messages)["input_tokens"] + capability["output_reserve"], category=self.category)
+                if reservation:
+                    async with self.governance.ledger.execution_timeout(reservation, remaining):
+                        response = await model.ainvoke(messages)
+                    await self.governance.ledger.settle(reservation, getattr(response, "usage_metadata", None))
+                else:
+                    response = await model.ainvoke(messages)
         except TimeoutError as exc:
             if deadline.expired():
                 from app.reliability.errors import BudgetExceeded

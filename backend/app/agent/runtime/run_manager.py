@@ -198,6 +198,7 @@ class RunManager:
                 context_manual=run.kind == "context",
                 research_options=run.input_json.get("research_options"),
                 intent_router=run.input_json.get("intent_router"),
+                execution_policy=run.input_json.get("execution_policy"),
                 **({key: run.input_json.get(key) for key in ("project_id", "task_type", "target_path", "target_range", "attachment_ids")} if run.input_json.get("project_id") else {}),
             ))
             if result.get("_workspace_cancelled"):
@@ -253,7 +254,7 @@ class RunManager:
                     "event_key": f"{run_id}:execution-failed", "run_id": run_id, "status": "failed",
                     "error": detail.message, "error_detail": detail.model_dump(mode="json")})
                 try:
-                    if run_execution_branch(current) != "workspace_compile":
+                    if run_execution_branch(current) != "workspace_compile" and not (detail.budget and current.input_json.get("execution_policy")):
                         await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
                     async with session_scope() as session:
                         await conversation_repository.release_run(session, run_id)
@@ -335,7 +336,7 @@ class RunManager:
                 pass
             self._active_tasks.pop(run_id, None)
 
-    async def retry(self, run_id: str) -> dict[str, Any]:
+    async def retry(self, run_id: str, *, budget_update: dict | None = None) -> dict[str, Any]:
         """A terminated checkpoint is never reused as the input to a new turn."""
         async with session_scope() as session:
             run = await conversation_repository.get_run(session, run_id)
@@ -343,16 +344,55 @@ class RunManager:
                 raise ValueError("Run is not retryable")
             require_safe_retry(await has_uncertain_writes(session, run_id) or
                 (run.state_json or {}).get("error_detail", {}).get("next_action") == "reconcile")
-            if _is_workspace_run(run):
+            policy = run.input_json.get("execution_policy")
+            stopped = (run.state_json or {}).get("error_detail", {}).get("budget")
+            if policy and stopped:
+                update = (budget_update or {}).get("budget") or {}
+                expected = (budget_update or {}).get("checkpoint_id")
+                snapshot = await self._runtime_for(run_id).graph.aget_state(self._runtime_for(run_id)._config(run.thread_id))
+                actual = snapshot.config.get("configurable", {}).get("checkpoint_id")
+                if not expected or expected != actual or not snapshot.next:
+                    raise ValueError("Budget continuation requires the current pending checkpoint")
+                dimension = "max_" + stopped["dimension"]
+                old = policy["limits"].get(dimension)
+                value = update.get(dimension)
+                if not isinstance(value, (int, float)) or isinstance(value, bool) or old is None or value <= max(old, stopped["used"]):
+                    raise ValueError("Explicitly increase the exhausted allowance above its used amount")
+                limits = dict(policy["limits"])
+                for name, limit in update.items():
+                    if limit is None or limit <= 0:
+                        raise ValueError("Continuation limits must be positive and priced")
+                    if limits.get(name) is not None and limit < limits[name]:
+                        raise ValueError("Continuation cannot lower an existing limit")
+                    limits[name] = limit
+                if limits.get("max_cost") is not None and not all((cap.get("pricing") or {}).get("source") for cap in policy.get("models", {}).values()):
+                    raise ValueError("Verified model pricing is required for monetary continuation")
+                policy = {**policy, "limits": limits}
+                run.input_json = {**run.input_json, "execution_policy": policy}
+                run.state_json = {**run.state_json, "budget_adjustment": {"checkpoint_id": expected, "limits": limits}}
+                await conversation_repository.transition_run(session, run_id, RunEvent.BUDGET_CONTINUE,
+                    observer=self._observe_checkpoint, expected_checkpoint_id=expected)
+                run.done_at = None
+                run.error = None
+                result = self._run_dict(run)
+                # Publication is performed after commit by the common retry caller.
+                await session.flush()
+                continuation_id = run.id
+            else:
+                continuation_id = None
+            if continuation_id:
+                pass
+            elif _is_workspace_run(run):
                 raise ValueError("Resolve unknown operations and start an explicitly authorized new task")
             if (run.state_json or {}).get("mcp_cutover_requires_restart"):
                 raise ValueError("Start a new run after MCP migration")
-            scope = {key: value for key, value in run.input_json.items() if key != "goal"}
-            retry = await conversation_repository.create_run(session, thread_id=run.thread_id,
-                user_id=run.user_id, goal=run.input_json["goal"], mode=run.mode, kind=run.kind,
-                input_scope=scope, idempotency_key=f"retry:{run_id}")
-            result = self._run_dict(retry)
-        await publish(settings.agent_run_stream, {"run_id": retry.id})
+            if not continuation_id:
+                scope = {key: value for key, value in run.input_json.items() if key != "goal"}
+                retry = await conversation_repository.create_run(session, thread_id=run.thread_id,
+                    user_id=run.user_id, goal=run.input_json["goal"], mode=run.mode, kind=run.kind,
+                    input_scope=scope, idempotency_key=f"retry:{run_id}")
+                result = self._run_dict(retry)
+        await publish(settings.agent_run_stream, {"run_id": continuation_id or retry.id})
         return result
 
     async def reconcile_stale_runs(self, *, older_than_seconds: int = 0) -> dict[str, int]:
@@ -579,7 +619,7 @@ class RunManager:
                     "event_key": f"{run_id}:resume-failed", "run_id": run_id, "status": "failed",
                     "error": detail.message, "error_detail": detail.model_dump(mode="json")})
                 try:
-                    if run_execution_branch(current) != "workspace_compile":
+                    if run_execution_branch(current) != "workspace_compile" and not (detail.budget and current.input_json.get("execution_policy")):
                         await self._runtime_for(run_id).request_cancel(run_id, thread_id=current.thread_id, status="failed")
                     async with session_scope() as session:
                         await conversation_repository.release_run(session, run_id)

@@ -168,6 +168,7 @@ class RunEvent(str, Enum):
     MAINTENANCE_INTERRUPT = "maintenance_interrupt"
     REQUEUE = "requeue"
     CONTINUE = "continue"
+    BUDGET_CONTINUE = "budget_continue"
 
 
 @dataclass(frozen=True)
@@ -184,6 +185,7 @@ class RunTransitionFacts:
     unknown_operations: bool = False
     initial_input_committed: bool = True
     maintenance_graph_matches: bool = False
+    budget_adjustment_valid: bool = False
 
 
 class RunTransitionConflict(ValueError):

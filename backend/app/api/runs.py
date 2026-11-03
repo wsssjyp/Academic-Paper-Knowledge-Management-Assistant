@@ -23,6 +23,7 @@ from app.schemas import (
     EventResponse,
     ResumeRunRequest,
     RunCreate,
+    BudgetRetryRequest,
     RunResponse,
 )
 from app.services.redis_streams import publish
@@ -75,7 +76,7 @@ def _run_dict(run) -> dict:
         "delivered": run.delivered_at is not None,
         "input": run.input_json,
         "output": run.output_json,
-        "state": _public_state(run.state_json or {}),
+        "state": _public_state({**(run.state_json or {}), **({"budget_state": run.state_json["root_budget_state"]} if (run.state_json or {}).get("root_budget_state") else {})}),
         "error": run.error,
         "created_at": run.created_at,
         "updated_at": run.updated_at,
@@ -140,6 +141,8 @@ async def create_run(
             raise HTTPException(422, "Draft revision requires a bound project")
         scope["draft_revision"] = payload.draft_revision
     scope["research_options"] = payload.research_options.model_dump()
+    if payload.budget is not None:
+        scope["budget"] = payload.budget.model_dump(exclude_unset=True)
     if project_id:
         scope["project_id"] = project_id
     try:
@@ -269,6 +272,7 @@ async def cancel_run(
 @router.post("/runs/{run_id}/retry", response_model=RunResponse)
 async def retry_run(
     run_id: str,
+    payload: BudgetRetryRequest | None = None,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> dict:
@@ -285,7 +289,7 @@ async def retry_run(
     if agent_service.run_manager is None:
         raise HTTPException(status_code=503, detail="Agent runtime unavailable")
     try:
-        return await agent_service.run_manager.retry(run_id)
+        return await agent_service.run_manager.retry(run_id, budget_update=payload.model_dump(exclude_unset=True) if payload else None)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:

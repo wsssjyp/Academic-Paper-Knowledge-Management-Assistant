@@ -314,7 +314,7 @@ class AgentRuntime:
         reserved = 0
         if settings.context_management_enabled and state.get("control", {}).get("intent_router_mode") == "on" and intent.get("decision"):
             from app.agent.context.budget import TokenMeter
-            reserved = TokenMeter(explicit_token_counter(), state.get("context_state", {}).get("calibration", 1)).count(
+            reserved = TokenMeter(explicit_token_counter(state.get("control", {})), state.get("context_state", {}).get("calibration", 1)).count(
                 [_intent_policy_message(intent)])["input_tokens"]
         # Reserve only its size before history governance; no stale decision is
         # injected into any model input until fresh source validation succeeds.
@@ -341,7 +341,7 @@ class AgentRuntime:
                     from app.agent.context.integration import context_policy
                     from langchain_core.utils.function_calling import convert_to_openai_tool
                     tools = [convert_to_openai_tool(t) for t in self.tools.openai_tools(allowed=self._allowed_tools(state["control"]))]
-                    if TokenMeter(explicit_token_counter(), result.get("context_state", {}).get("calibration", 1)).count(view, tools)["input_tokens"] > context_policy().effective_budget:
+                    if TokenMeter(explicit_token_counter(), result.get("context_state", {}).get("calibration", 1)).count(view, tools)["input_tokens"] > context_policy(state.get("control", {})).effective_budget:
                         result["context_state"] = {**result.get("context_state", {}), "recoverable_error": "intent_context_overflow"}
                         return result
                 else:
@@ -450,6 +450,14 @@ class AgentRuntime:
                 max_tokens=int(control.get("max_tokens", settings.agent_max_tokens)),
                 max_cost=float(control.get("max_cost", settings.agent_max_cost)),
                 max_time_ms=int(control.get("max_time_ms", settings.agent_max_time_ms))))
+            policy = control.get("execution_policy")
+            if policy:
+                from app.agent.budget.ledger import Ledger
+                for key, value in policy["limits"].items():
+                    setattr(governance.budget, key, value)
+                governance.budget.max_steps = 1_000_000
+                governance.ledger = Ledger(policy.get("root_run_id") or control.get("root_run_id") or run_id, policy)
+                governance.invocation_id = run_id
             self._governance_by_run[run_id] = governance
         saved = state.get("budget_state", {})
         for name in ("steps", "iterations", "tool_calls", "tokens", "cost", "validation_errors", "transport_attempts"):
@@ -529,8 +537,26 @@ class AgentRuntime:
             deadline = asyncio.timeout(seconds)
             try:
                 async with deadline:
-                    response = await stream_response(model, messages, self.events,
-                        message_id=f"{run_id}:answer", run_id=run_id)
+                    reservation = None
+                    if governance.ledger:
+                        from app.agent.context.budget import TokenMeter
+                        from app.agent.context.integration import explicit_token_counter
+                        meter = TokenMeter(explicit_token_counter(control))
+                        cap = control["execution_policy"]["models"]["answer"]
+                        if meter.count(messages, tools)["input_tokens"] >= cap["input_budget"]:
+                            raise ValueError("Prepared model input exceeds its frozen model budget")
+                        if callable(getattr(model, "bind", None)):
+                            model = model.bind(max_tokens=cap["output_reserve"])
+                        reservation = await governance.ledger.reserve(f"answer:{run_id}:{iteration}",
+                            estimated_tokens=meter.count(messages, tools)["input_tokens"] + cap["output_reserve"])
+                    if reservation:
+                        async with governance.ledger.execution_timeout(reservation, seconds):
+                            response = await stream_response(model, messages, self.events,
+                                message_id=f"{run_id}:answer", run_id=run_id)
+                        await governance.ledger.settle(reservation, response.usage_metadata)
+                    else:
+                        response = await stream_response(model, messages, self.events,
+                            message_id=f"{run_id}:answer", run_id=run_id)
             except TimeoutError as exc:
                 if deadline.expired():
                     raise BudgetExceeded("time_ms", limit=governance.budget.max_time_ms,
@@ -547,7 +573,11 @@ class AgentRuntime:
             await self.events.emit("context.usage", {"purpose": "answer", "usage": usage})
             response_accounted = True
             try:
-                governance.budget.add_tokens(int((response.usage_metadata or {}).get("total_tokens", 0) or 0))
+                amount = int((response.usage_metadata or {}).get("total_tokens", 0) or 0)
+                if governance.ledger:
+                    governance.budget.tokens += amount
+                else:
+                    governance.budget.add_tokens(amount)
             except BudgetExceeded as exc:
                 exc.context_usage = {"answer": usage}
                 raise
@@ -556,16 +586,15 @@ class AgentRuntime:
             elif control.get("specialist_role"):
                 try:
                     handoff = Handoff.model_validate_json(_message_text(response)).model_dump()
-                    if control["specialist_role"] == "writer" and handoff["status"] == "ready":
-                        if not any(item.get("content") and item.get("kind") in {"candidate", "patch"}
-                                   for item in handoff["deliverables"]):
-                            raise ValueError("Writer must submit inline candidate or patch content")
+                    from app.agent.subagents.roles import validate_handoff
+                    handoff = validate_handoff(handoff, role=control["specialist_role"],
+                        evidence=state.get("evidence", []), output_dir=control.get("output_dir", ""))
                 except (ValidationError, ValueError) as exc:
                     corrections = int(control.get("handoff_corrections", 0)) + 1
                     if corrections > COLLABORATION_MAX_CORRECTIONS:
                         raise ValueError("Specialist handoff format correction limit reached") from exc
                     detail = (validation_detail(exc).model_dump(mode="json") if isinstance(exc, ValidationError)
-                              else {"message": "Writer ready requires deliverables with kind=candidate or patch and nonempty inline content."})
+                              else {"message": str(exc), "available_evidence_ids": [e.get("id") for e in state.get("evidence", []) if e.get("id")][:200]})
                     await self.events.emit("answer.aborted", {"run_id": run_id,
                         "message_id": f"{run_id}:answer", "reason": "invalid_handoff",
                         "generation_id": response.additional_kwargs.get("_answer_generation_id")})
@@ -984,6 +1013,7 @@ class AgentRuntime:
                         spec,
                     arguments,
                     ToolContext(
+                        execution_policy=control.get("execution_policy"),
                         run_id=str(state.get("control", {}).get("run_id", "")),
                         user_id=state.get("thread_data", {}).get(
                             "user_id",
@@ -1331,6 +1361,7 @@ class AgentRuntime:
         checkpoint_ns: str = "",
         subtask_scope: dict[str, Any] | None = None,
         intent_router: dict[str, Any] | None = None,
+        execution_policy: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         self._run_threads[run_id] = thread_id
         config = self._config(thread_id, checkpoint_ns)
@@ -1347,6 +1378,10 @@ class AgentRuntime:
         if action == "require_resume":
             raise ValueError("Use the interruption resume endpoint")
         if action == "continue":
+            if execution_policy:
+                saved_control = previous.values.get("control", {})
+                await self.graph.aupdate_state(config, {"control": {**saved_control, "execution_policy": execution_policy}})
+                self._governance_by_run.pop(run_id, None)
             return await self._invoke_graph(None, config)
         if action == "return_saved":
             return dict(previous.values)
@@ -1369,6 +1404,7 @@ class AgentRuntime:
             "evidence": _historical_evidence(previous) if research_options is not None else [],
             "control": {
                 "run_id": run_id,
+                "execution_policy": execution_policy,
                 "root_run_id": root_run_id or run_id,
                 "read_only_scope": read_only_scope,
                 "status": "running",

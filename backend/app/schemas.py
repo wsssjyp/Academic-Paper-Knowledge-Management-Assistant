@@ -93,7 +93,23 @@ class ResearchOptions(BaseModel):
     selected_material_ids: list[str] = Field(default_factory=list, max_length=100)
 
 
+class RunBudgetOptions(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    max_tokens: int | None = Field(default=None, gt=0)
+    max_cost: float | None = Field(default=None, gt=0, allow_inf_nan=False)
+    max_iterations: int = Field(default=32, gt=0)
+    max_tool_calls: int = Field(default=64, gt=0)
+    max_time_ms: int = Field(default=600000, gt=0)
+
+
+class BudgetRetryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    checkpoint_id: str | None = None
+    budget: RunBudgetOptions | None = None
+
+
 class RunCreate(BaseModel):
+    budget: RunBudgetOptions | None = None
     research_options: ResearchOptions = Field(default_factory=ResearchOptions)
     goal: str = Field(min_length=1, max_length=100_000)
     idempotency_key: str | None = Field(default=None, min_length=1, max_length=200)

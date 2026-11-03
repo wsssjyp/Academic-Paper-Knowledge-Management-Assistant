@@ -107,6 +107,10 @@ async def transition_run(session: AsyncSession, run_id: str, event: RunEvent | s
     if resume_event:
         interrupt_matches = bool(recorded_interrupt and recorded_interrupt in actual_interrupts
             and expected_interrupt_id == recorded_interrupt)
+    stopped_budget = (run.state_json or {}).get("error_detail", {}).get("budget") or {}
+    adjusted_limit = (run.input_json or {}).get("execution_policy", {}).get("limits", {}).get("max_" + str(stopped_budget.get("dimension", "")))
+    raised_budget = bool(stopped_budget and adjusted_limit is not None
+        and adjusted_limit > max(stopped_budget.get("limit", 0), stopped_budget.get("used", 0)))
     facts = RunTransitionFacts(
         owner_matches=thread.user_id == run.user_id and (user_id is None or user_id == run.user_id),
         graph_matches=thread.graph_version == GRAPH_VERSION,
@@ -120,6 +124,8 @@ async def transition_run(session: AsyncSession, run_id: str, event: RunEvent | s
                                        for status in observation.sandbox_operation_statuses)),
         initial_input_committed=observation is None or bool(run.checkpoint_id or observation.run_id == run.id),
         maintenance_graph_matches=thread.graph_version in {"legacy", "phase20-v1"},
+        budget_adjustment_valid=bool(expected_checkpoint_id and raised_budget
+            and (run.state_json or {}).get("budget_adjustment", {}).get("checkpoint_id") == expected_checkpoint_id),
     )
     rule = resolve_run_transition(source, event, facts)
     if rule.idempotent:

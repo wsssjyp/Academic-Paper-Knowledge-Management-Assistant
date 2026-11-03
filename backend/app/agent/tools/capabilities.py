@@ -15,6 +15,7 @@ class ToolContext(BaseModel):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
+    execution_policy: dict[str, Any] | None = None
     run_id: str = ""
     user_id: str = "default_user"
     thread_id: str = ""

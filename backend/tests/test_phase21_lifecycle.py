@@ -14,7 +14,7 @@ from app.repositories.conversation import ConversationRepository
 def valid_facts():
     return RunTransitionFacts(True, True, active_matches=True, active_available=True,
         queue_first=True, queue_unblocked=True, checkpoint_matches=True,
-        interrupt_matches=True, approvals_resolved=True, initial_input_committed=False)
+        interrupt_matches=True, approvals_resolved=True, initial_input_committed=False, budget_adjustment_valid=True)
 
 
 @pytest.mark.parametrize("rule", RUN_TRANSITIONS)

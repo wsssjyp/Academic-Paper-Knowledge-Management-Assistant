@@ -267,7 +267,13 @@ def _requeue(f: RunTransitionFacts) -> bool:
 
 
 # Each source is deliberately explicit; terminal states never re-enter execution.
+def _budget_continue(f: RunTransitionFacts) -> bool:
+    return (_owned(f) and f.active_available and f.queue_unblocked and f.checkpoint_matches
+            and not f.unknown_operations and f.budget_adjustment_valid)
+
+
 RUN_TRANSITIONS = (
+    RunTransitionRule("failed", RunEvent.BUDGET_CONTINUE, "queued", _budget_continue),
     RunTransitionRule(None, RunEvent.CREATE, "queued", _owned),
     RunTransitionRule("queued", RunEvent.CLAIM, "running", _claim),
     RunTransitionRule("running", RunEvent.WAIT_APPROVAL, "waiting_for_approval", _wait),

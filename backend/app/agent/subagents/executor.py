@@ -156,7 +156,7 @@ class SubagentExecutor:
             raise SubtaskControlError(str(exc), field="replaces_subtask_id") from exc
         record["payload"].update(metadata)
         child = await self.scheduler.dispatch(record)
-        return {"subagent": child}
+        return {"subagent": model_subtask(child)}
 
     async def _run_legacy(self, args: SubagentArgs, context: ToolContext) -> dict:
         inherited = {name for name in context.allowed_tools
@@ -187,7 +187,7 @@ class SubagentExecutor:
                     "instruction_version": context.instruction_version,
                     "skill_versions": list(context.skill_versions)},
             })
-            return {"subagent": child}
+            return {"subagent": model_subtask(child)}
         child = AgentRuntime(
             graph_kind="subagent",
             model=self.parent.model,
@@ -228,7 +228,17 @@ class SubagentExecutor:
         return await self._execute_legacy(record)
 
     async def _execute_specialist(self, record):
-        payload = record["payload"]
+        payload = dict(record["payload"])
+        if payload.get("execution_policy"):
+            from app.db import session_scope
+            from app.models.orm import Run
+            async with session_scope() as session:
+                root = await session.get(Run, record["parent_run_id"])
+                if root is None or root.user_id != record["user_id"]:
+                    raise PermissionError("Budget root ownership mismatch")
+                payload["execution_policy"] = root.input_json.get("execution_policy")
+                if not payload["execution_policy"]:
+                    raise PermissionError("Persisted task lost its budget authority")
         role, pins = payload["role"], payload["skill_pins"]
         validate_skill_pins(role, pins)
         allowed = role_tools(role, set(payload["allowed_tools"]))

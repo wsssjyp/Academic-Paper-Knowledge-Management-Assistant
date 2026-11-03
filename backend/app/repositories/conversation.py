@@ -238,6 +238,8 @@ class ConversationRepository:
                     request_input["draft_base_version_id"] = existing.input_json.get("draft_base_version_id")
                 if "workspace_skill_versions" in existing.input_json:
                     request_input["workspace_skill_versions"] = existing.input_json["workspace_skill_versions"]
+                if "execution_policy" in existing.input_json:
+                    request_input["execution_policy"] = existing.input_json["execution_policy"]
                 if "intent_router" in existing.input_json:
                     request_input["intent_router"] = existing.input_json["intent_router"]
                 if (existing.input_json != request_input or existing.mode != mode
@@ -245,6 +247,9 @@ class ConversationRepository:
                     raise ValueError("Idempotency key is already bound to a different request")
                 return existing
         from app.config import settings
+        if settings.model_budget_enabled and not request_input.get("execution_policy") and kind != "compile":
+            from app.agent.budget.capabilities import snapshot
+            request_input["execution_policy"] = await snapshot(request_input.get("budget"))
         request_input["intent_router"] = {
             "mode": settings.intent_router_mode if kind not in {"compile", "context"} and not parent_run_id else "off",
             "model": settings.intent_router_model or settings.chat_model,
@@ -313,6 +318,9 @@ class ConversationRepository:
         )
         session.add(run)
         await initialize_run(session, thread, run)
+        if request_input.get("execution_policy") and not request_input["execution_policy"].get("root_run_id"):
+            request_input = {**request_input, "execution_policy": {**request_input["execution_policy"], "root_run_id": run.id}}
+            run.input_json = request_input
         if project_id and not parent_run_id and kind != "context":
             from app.agent.memory.pipeline import register_source_event
             await register_source_event(session, user_id=user_id, project_id=project_id,

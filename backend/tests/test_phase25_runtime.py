@@ -275,9 +275,9 @@ async def test_specialist_cannot_skip_reading_selected_skill():
 @pytest.mark.asyncio
 async def test_input_evidence_is_available_but_new_evidence_id_cannot_be_fabricated():
     responses = [tool("read_subagent_skill", {"name": "experiment-design"}),
-        AIMessage(content=json.dumps(handoff("experimenter", ["invented"])))]
+        *[AIMessage(content=json.dumps(handoff("experimenter", ["invented"]))) for _ in range(3)]]
     runtime, _, _, _ = setup(responses)
-    with pytest.raises(ValueError, match="unsupported evidence"):
+    with pytest.raises(ValueError, match="correction limit"):
         await invoke_child(runtime, evidence=[{"id": "actual-input", "snippet": "user data"}])
 
 
@@ -329,8 +329,8 @@ async def test_dispatch_replay_uses_original_snapshot_after_release_change(monke
 @pytest.mark.asyncio
 async def test_researcher_cannot_submit_ready_without_evidence():
     runtime, _, _, _ = setup([tool("read_subagent_skill", {"name": "paper-evidence"}),
-        AIMessage(content=json.dumps(handoff()))])
-    with pytest.raises(ValueError, match="evidence"):
+        *[AIMessage(content=json.dumps(handoff())) for _ in range(3)]])
+    with pytest.raises(ValueError, match="correction limit"):
         await runtime.invoke(run_id="child", root_run_id="parent", thread_id="child-thread", user_id="user",
             project_id="project", goal="整理论文", read_only_scope=True,
             subtask_scope={"subtask_id": "child", "specialist_role": "researcher",

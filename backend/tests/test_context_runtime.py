@@ -79,7 +79,7 @@ def runtime(model, saver=None, tools=None):
 @pytest.mark.asyncio
 async def test_preparation_committed_before_answer_and_reused_after_crash(context_enabled, monkeypatch):
     import app.agent.context.integration as integration
-    monkeypatch.setattr(integration, "explicit_token_counter", lambda: lambda text: len(text) // 4)
+    monkeypatch.setattr(integration, "explicit_token_counter", lambda *args, **kwargs: lambda text: len(text) // 4)
     monkeypatch.setattr(settings, "context_work_budget", 14_000)
     model, saver = Model(fail_answer=True), InMemorySaver()
     agent = runtime(model, saver)

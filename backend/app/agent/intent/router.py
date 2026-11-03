@@ -229,7 +229,7 @@ async def recognize(runtime, state: dict) -> dict:
             call_started = time.monotonic()
             try:
                 async with asyncio.timeout(float(intent.get("timeout_seconds", 20))):
-                    response = await BudgetedContextModel(model, governance).ainvoke(messages)
+                    response = await BudgetedContextModel(model, governance, category="router").ainvoke(messages)
                 decision = IntentDecision.model_validate_json(response.content)
                 decision = validate_context(decision, payload)
                 error = None

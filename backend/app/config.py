@@ -62,6 +62,11 @@ class Settings(BaseSettings):
     intent_router_timeout_seconds: float = Field(default=20, gt=0, le=120, allow_inf_nan=False)
     intent_router_input_char_budget: int = Field(default=16_000, ge=2000, le=64_000)
     # Context rollout is independent of memory and Run cumulative token limits.
+    model_budget_enabled: bool = False
+    model_capabilities_json: str = "{}"
+    model_budget_max_time_ms: int = 600_000
+    model_budget_max_iterations: int = 32
+    model_budget_max_tool_calls: int = 64
     context_management_enabled: bool = False
     context_work_budget: int = 64_000
     context_model_window: int | None = None
