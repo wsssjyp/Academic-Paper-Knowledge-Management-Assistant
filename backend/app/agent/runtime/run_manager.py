@@ -24,6 +24,7 @@ from app.repositories.artifacts import artifact_repository
 from app.repositories.conversation import conversation_repository
 from app.repositories.events import event_repository
 from app.services.redis_streams import publish
+from app.services.run_event_wakeups import wake_run_after_commit
 from app.reliability.errors import classify
 from app.repositories.tool_operations import has_uncertain_writes
 from app.agent.state.definitions import require_safe_retry
@@ -864,6 +865,7 @@ class RunManager:
                 },
             )
             await conversation_repository.release_run(session, run_id)
+            wake_run_after_commit(session, run_id)
             return True
 
     async def deliver_pending(self, *, limit: int = 100) -> int:

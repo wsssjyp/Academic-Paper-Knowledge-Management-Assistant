@@ -29,6 +29,7 @@ from app.schemas import (
     RunResponse,
 )
 from app.services.redis_streams import publish
+from app.services.run_event_wakeups import run_event_wakeups
 
 router = APIRouter(prefix="/api/v2", tags=["runs"])
 
@@ -394,18 +395,26 @@ async def stream_events(
         raise HTTPException(status_code=404, detail="Run not found")
 
     async def generate() -> AsyncIterator[str]:
+        with run_event_wakeups.watch(run_id) as changed:
+            async for frame in read_events(changed):
+                yield frame
+
+    async def read_events(changed: asyncio.Event) -> AsyncIterator[str]:
         cursor = after_seq
         poll_interval = 0.5
         next_heartbeat = monotonic() + 15
         while not await request.is_disconnected():
+            # Clear before reading: a commit during the reads schedules another pass.
+            changed.clear()
             async with session_scope() as session:
+                # Read status first so a visible terminal commit's events are also visible.
+                current = await conversation_repository.get_run(session, run_id)
                 events = await event_repository.list_after(
                     session,
                     run_id,
                     after_seq=cursor,
                     limit=100,
                 )
-                current = await conversation_repository.get_run(session, run_id)
             for event in events:
                 cursor = event.seq
                 payload = json.dumps(
@@ -433,7 +442,14 @@ async def stream_events(
             elif monotonic() >= next_heartbeat:
                 yield ": heartbeat\n\n"
                 next_heartbeat = monotonic() + 15
-            await asyncio.sleep(poll_interval * random.uniform(0.8, 1.0))
+            if run_event_wakeups.running:
+                interval = 15.0 if run_event_wakeups.ready.is_set() else poll_interval
+                try:
+                    await asyncio.wait_for(changed.wait(), interval * random.uniform(0.8, 1.0))
+                except TimeoutError:
+                    pass
+            else:
+                await asyncio.sleep(poll_interval * random.uniform(0.8, 1.0))
             if not events:
                 poll_interval = min(poll_interval * 2, 4.0)
 
