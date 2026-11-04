@@ -192,6 +192,11 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   const [materials, setMaterials] = useState<WorkspaceMaterial[]>([]);
   const [researchOptions, setResearchOptions] = useState<ResearchOptions>({ allow_external_search: false, retrieval_top_k: 5, selected_paper_ids: [], selected_material_ids: [] });
   const lastEventSeq = useRef<Record<string, number>>({});
+  const resetEvents = useCallback(() => {
+    // A cursor is only valid while the events used to render that Run are retained.
+    lastEventSeq.current = {};
+    setEvents([]);
+  }, []);
   const [liveStream, setLiveStream] = useState<{ runId: string; threadId: string } | null>(null);
   const [notesDirty, setNotesDirty] = useState(false);
   const currentThread = threads.find((item) => item.id === threadId);
@@ -210,13 +215,13 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       setThreadId(null);
       setMessages([]);
       setRun(null);
-      setEvents([]);
+      resetEvents();
       setDecisions({});
       setError("请先登录后再继续。");
       return;
     }
     setError(loadError instanceof Error ? loadError.message : fallback);
-  }, []);
+  }, [resetEvents]);
 
   const loadThreads = useCallback(async () => {
     const requestId = ++listRequest.current;
@@ -323,16 +328,16 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
 
   useEffect(() => {
     if (!threadId) {
-      setRun(null); setEvents([]); setNotesDirty(false);
+      setRun(null); resetEvents(); setNotesDirty(false);
       setMessages([]);
       return;
     }
-    setMessages([]); setRun(null); setEvents([]); setHistoricalEvents({}); setNotesDirty(false);
+    setMessages([]); setRun(null); resetEvents(); setHistoricalEvents({}); setNotesDirty(false);
     followMessages.current = true; historyScrollAnchor.current = null;
     setThreadState(null); setNextCursor(null); setHistoryCheckpoint(null); historyPinned.current = false;
     void loadMessages(threadId, true);
     void loadState(threadId);
-  }, [threadId, loadMessages, loadState, onWorkspaceEvent]);
+  }, [threadId, loadMessages, loadState, onWorkspaceEvent, resetEvents]);
 
   useEffect(() => {
     if (!threadId || liveStream?.threadId === threadId) return;
@@ -472,7 +477,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       setLeftOpen(false);
       setMessages([]);
       setRun(null);
-      setEvents([]);
+      resetEvents();
       setError(null);
     } catch (createError) {
       handleError(createError, "创建失败");
@@ -487,7 +492,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     setLeftOpen(false);
     setMessages([]);
     setRun(null);
-    setEvents([]);
+    resetEvents();
     setDecisions({});
     setError(null);
   }
@@ -520,7 +525,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       if (threadIdRef.current !== threadId) return;
       pendingRequest.current = null;
       setRun((current) => created.status === "queued" && current && !isRunTerminal(current) ? current : created);
-      if (created.status !== "queued") setEvents([]);
+      if (created.status !== "queued") resetEvents();
       setGoal((current) => current === goal ? "" : current);
       setDrafts((current) => ({ ...current, [threadId]: "" }));
       await loadMessages(threadId);
@@ -665,7 +670,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     setBusy(true);
     try {
       setRun(await api.retryRun(run.id, payload));
-      setEvents([]);
+      resetEvents();
       setError(null);
     } catch (retryError) {
       handleError(retryError, "重试失败");
@@ -714,7 +719,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       await api.deleteThread(id);
       if (threadIdRef.current === id) {
         threadIdRef.current = null;
-        setThreadId(null); setMessages([]); setRun(null); setEvents([]);
+        setThreadId(null); setMessages([]); setRun(null); resetEvents();
         setHistoricalEvents({}); setThreadState(null); setNotesDirty(false);
         historyRequest.current++; stateRequest.current++;
       }

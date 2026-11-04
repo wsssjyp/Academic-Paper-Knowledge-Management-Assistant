@@ -172,6 +172,52 @@ test("healthy SSE pauses run polling and a disconnect restores it", async ({ pag
   await expect.poll(() => polls).toBeGreaterThan(0);
 });
 
+test("switching back to a running conversation restores its streamed answer", async ({ page }) => {
+  await setup(page);
+  const active = { ...run, status: "running" };
+  await page.route("**/api/v2/threads", (route) => route.fulfill({ json: [thread, { ...thread, id: "t2", title: "其他研究" }] }));
+  await page.route("**/api/v2/threads/t1/state", (route) => route.fulfill({ json: { thread_id: "t1", project_id: "p1", active_run: active, queue: [], delivery: [], interrupts: [], tasks: [], subagents: [] } }));
+  await page.addInitScript(() => {
+    const prefix = "已生成的回答";
+    class ReplayStream extends EventTarget {
+      onopen?: () => void;
+      private readonly cursor: number;
+      private readonly replay: number;
+      constructor(url: string) {
+        super();
+        this.cursor = Number(new URL(url, window.location.href).searchParams.get("after_seq"));
+        this.replay = window.setTimeout(() => {
+          this.onopen?.();
+          this.frame("answer.started", 1, {});
+          this.frame("answer.delta", 2, { offset: 0, text: prefix });
+        }, 0);
+        window.addEventListener("test-answer-delta", this.append);
+      }
+      frame(type: string, seq: number, payload: Record<string, unknown>) {
+        if (seq <= this.cursor) return;
+        this.dispatchEvent(new MessageEvent(type, { data: JSON.stringify({ run_id: "r1", type, seq,
+          payload: { run_id: "r1", message_id: "answer1", generation_id: "generation1", ...payload } }) }));
+      }
+      append = () => this.frame("answer.delta", 3, { offset: Array.from(prefix).length, text: "和新增内容" });
+      close() {
+        window.clearTimeout(this.replay);
+        window.removeEventListener("test-answer-delta", this.append);
+      }
+    }
+    Object.defineProperty(window, "EventSource", { value: ReplayStream });
+  });
+  await page.goto("/chat?thread_id=t1");
+  await expect(page.getByText("已生成的回答", { exact: true })).toBeVisible();
+  await page.getByTitle("其他研究", { exact: true }).click();
+  await expect(page.getByText("已生成的回答", { exact: true })).toHaveCount(0);
+  await page.getByTitle("方法比较", { exact: true }).click();
+  await expect(page.getByText("已生成的回答", { exact: true })).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("test-answer-delta")));
+  await expect(page.getByText("已生成的回答和新增内容", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("已生成的回答", { exact: true })).toBeVisible();
+});
+
 test("switching threads protects an unsaved work-note buffer", async ({ page }) => {
   await setup(page);
   await page.route("**/api/v2/threads", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify([thread, { ...thread, id: "t2", title: "其他研究" }]) }));
