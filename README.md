@@ -150,9 +150,22 @@ docker compose up -d --build
 | 工作台 | <http://localhost:8080> |
 | 研究对话 | <http://localhost:8080/chat> |
 | API readiness | <http://localhost:8080/api/v2/health> |
-| FastAPI 直连文档 | <http://localhost:8000/docs> |
 
 `/api/v2` 是保留的 HTTP 契约前缀，后端内部已移除 `app.v2` 命名空间。
+
+### HTTP 网关限流
+
+Compose 只通过 `8080` 对外提供应用入口。OpenResty 在转发 `/api/v2/` 前用 Redis 令牌桶限制请求。以下配置可在项目根目录 `.env` 覆盖（速率单位为次/秒）：
+
+| 范围 | 速率配置（默认值） | 桶容量配置（默认值） |
+| --- | --- | --- |
+| 所有 API 请求共享 | `GATEWAY_GLOBAL_RATE`（100） | `GATEWAY_GLOBAL_BURST`（200） |
+| 每个来源 IP | `GATEWAY_IP_RATE`（20） | `GATEWAY_IP_BURST`（60） |
+| 每个 IP 的登录/注册、任务提交两组独立额度 | `GATEWAY_SENSITIVE_RATE`（2） | `GATEWAY_SENSITIVE_BURST`（8） |
+
+任务组包括创建、恢复和重试 Run、编译以及文件上传。请求需要同时通过适用的所有桶；超额返回 JSON `429` 和 `Retry-After`。成功受理的 Run 仍进入现有持久队列；网关不缓存私人查询结果，也不会代客户端重试提交。Redis 不可用时受保护的 API 返回 `503`。轻量存活探针 `/api/v2/health/live` 和页面静态资源不走令牌桶；会访问多个依赖的 `/api/v2/health` 仍受限。SSE 只在建连时扣令牌，并另外限制每个 IP 同时打开的事件流（每个网关实例 12 条）。这些默认额度可按正常页面流量和共享 IP 的用户数调整。
+
+网关默认以实际连接来源地址计数，不使用客户端提供的转发头。如果部署在另一层代理后面，应在 [网关配置](deploy/nginx.conf) 中设置可信代理的真实 IP 规则再启用对外流量。内部 MCP 的配额仍由 `SERVICE_PROTECTION_*` 独立控制。
 
 ### 本地拆分运行
 
@@ -222,7 +235,7 @@ npm run dev
 
 ## 主要 API
 
-完整请求/响应以运行中的 <http://localhost:8000/docs> 为准。
+完整请求/响应以本地拆分运行时的 <http://localhost:8000/docs> 为准。
 
 | Method | Path | 说明 |
 | --- | --- | --- |

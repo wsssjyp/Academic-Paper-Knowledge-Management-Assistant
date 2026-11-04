@@ -24,7 +24,7 @@ services:
     container_name: paper-assistant-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_storage:/data
     healthcheck:
@@ -118,8 +118,8 @@ services:
         condition: service_healthy
       mcp-tools:
         condition: service_healthy
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     volumes:
       - uploads_storage:/data/uploads
       - artifacts_storage:/data/artifacts
@@ -150,10 +150,19 @@ services:
       - "3000"
 
   nginx:
-    image: nginx:1.27-alpine
+    image: openresty/openresty:1.29.2.4-1-alpine
     container_name: paper-assistant-nginx
     restart: unless-stopped
+    environment:
+      GATEWAY_GLOBAL_RATE: ${GATEWAY_GLOBAL_RATE:-100}
+      GATEWAY_GLOBAL_BURST: ${GATEWAY_GLOBAL_BURST:-200}
+      GATEWAY_IP_RATE: ${GATEWAY_IP_RATE:-20}
+      GATEWAY_IP_BURST: ${GATEWAY_IP_BURST:-60}
+      GATEWAY_SENSITIVE_RATE: ${GATEWAY_SENSITIVE_RATE:-2}
+      GATEWAY_SENSITIVE_BURST: ${GATEWAY_SENSITIVE_BURST:-8}
     depends_on:
+      redis:
+        condition: service_healthy
       backend:
         condition: service_healthy
       web:
@@ -161,7 +170,8 @@ services:
     ports:
       - "8080:80"
     volumes:
-      - ./deploy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/nginx.conf:/usr/local/openresty/nginx/conf/nginx.conf:ro
+      - ./deploy/gateway:/etc/paper-gateway:ro
 
 volumes:
   postgres_storage:
