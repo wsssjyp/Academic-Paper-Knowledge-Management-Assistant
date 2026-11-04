@@ -11,7 +11,7 @@ from fastapi import Cookie, Depends, HTTPException, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.db import get_session
+from app.db import get_session, session_scope
 from app.models.orm import User
 from app.repositories.auth import auth_repository
 from app.repositories.conversation import conversation_repository
@@ -134,3 +134,11 @@ async def get_current_user(
         detail="Authentication required",
         headers={"WWW-Authenticate": "Cookie"},
     )
+
+
+async def get_stream_user(
+    token: str | None = Cookie(default=None, alias=settings.auth_cookie_name),
+) -> User:
+    """Release the authentication transaction before an SSE response starts."""
+    async with session_scope() as session:
+        return await get_current_user(session=session, token=token)

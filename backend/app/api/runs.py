@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.agent.state.definitions import RunTransitionConflict
 from app.agent.service import agent_service
-from app.auth import get_current_user
+from app.auth import get_current_user, get_stream_user
 from app.db import get_session, session_scope
 from app.models.orm import User, ToolOperation
 from sqlalchemy import select
@@ -378,7 +378,7 @@ async def stream_events(
     run_id: str,
     after_seq: int = 0,
     last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_stream_user),
 ) -> StreamingResponse:
     if last_event_id and last_event_id.isdigit():
         after_seq = max(after_seq, int(last_event_id))
