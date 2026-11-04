@@ -142,6 +142,36 @@ test("stream replay deduplicates offsets over 100 events and marks aborted outpu
   await expect(page.getByText("generation1", { exact: false })).toHaveCount(0);
 });
 
+test("healthy SSE pauses run polling and a disconnect restores it", async ({ page }) => {
+  await setup(page);
+  const active = { ...run, status: "running" };
+  let polls = 0;
+  await page.route("**/api/v2/threads/t1/state", async (route) => route.fulfill({ json: { thread_id: "t1", project_id: "p1", checkpoint_id: "cp1", active_run: active, queue: [], delivery: [], interrupts: [], tasks: [], subagents: [] } }));
+  await page.route("**/api/v2/runs/r1", async (route) => { polls++; await route.fulfill({ json: active }); });
+  await page.addInitScript(() => {
+    class ControlledStream extends EventTarget {
+      onopen?: () => void;
+      onerror?: () => void;
+      constructor() {
+        super();
+        setTimeout(() => { this.onopen?.(); window.dispatchEvent(new Event("test-stream-open")); }, 0);
+        window.addEventListener("test-stream-disconnect", this.disconnect);
+      }
+      disconnect = () => this.onerror?.();
+      close() { window.removeEventListener("test-stream-disconnect", this.disconnect); }
+    }
+    Object.defineProperty(window, "EventSource", { value: ControlledStream });
+    window.addEventListener("test-stream-open", () => { document.documentElement.dataset.streamOpen = "true"; });
+  });
+  await page.clock.install();
+  await page.goto("/chat");
+  await expect(page.locator("html")).toHaveAttribute("data-stream-open", "true");
+  await page.clock.runFor(3500);
+  expect(polls).toBe(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("test-stream-disconnect")));
+  await expect.poll(() => polls).toBeGreaterThan(0);
+});
+
 test("switching threads protects an unsaved work-note buffer", async ({ page }) => {
   await setup(page);
   await page.route("**/api/v2/threads", async (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify([thread, { ...thread, id: "t2", title: "其他研究" }]) }));

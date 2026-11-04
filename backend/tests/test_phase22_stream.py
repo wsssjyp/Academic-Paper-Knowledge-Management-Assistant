@@ -86,3 +86,43 @@ async def test_terminal_sse_drains_all_pages_and_respects_resume_cursor(
     assert joined.count("event: run.terminal") == 1
     assert joined.rfind("event: run.terminal") > joined.rfind("id: 237\n")
     assert calls == sorted(set(calls))
+
+
+@pytest.mark.asyncio
+async def test_idle_sse_backs_off_and_resumes_fast_polling_on_an_event(monkeypatch):
+    from app.api import runs
+
+    now = datetime.now(timezone.utc)
+    current = SimpleNamespace(status="running")
+    delta = SimpleNamespace(id=1, run_id="run", seq=1, type="answer.delta", event_key="delta",
+                            parent_id=None, status=None, payload={"text": "answer"}, created_at=now)
+    reads = iter([[], [], [], [], [], [delta]])
+    waits = []
+
+    @asynccontextmanager
+    async def scope():
+        yield object()
+
+    async def get_run(*args, **kwargs):
+        return current
+
+    async def events(*args, **kwargs):
+        return next(reads)
+
+    async def sleep(delay):
+        waits.append(delay)
+
+    async def disconnected():
+        return len(waits) == 6
+
+    monkeypatch.setattr(runs, "session_scope", scope)
+    monkeypatch.setattr(runs, "asyncio", SimpleNamespace(sleep=sleep))
+    monkeypatch.setattr(runs, "random", SimpleNamespace(uniform=lambda _low, high: high))
+    monkeypatch.setattr(runs.conversation_repository, "get_run_for_user", get_run)
+    monkeypatch.setattr(runs.conversation_repository, "get_run", get_run)
+    monkeypatch.setattr(runs.event_repository, "list_after", events)
+    response = await runs.stream_events(SimpleNamespace(is_disconnected=disconnected), "run",
+                                        last_event_id=None, current_user=SimpleNamespace(id="user"))
+    chunks = [chunk async for chunk in response.body_iterator]
+    assert waits == [0.5, 1.0, 2.0, 4.0, 4.0, 0.5]
+    assert len(chunks) == 1 and "id: 1\nevent: answer.delta" in chunks[0]

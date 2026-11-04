@@ -192,6 +192,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   const [materials, setMaterials] = useState<WorkspaceMaterial[]>([]);
   const [researchOptions, setResearchOptions] = useState<ResearchOptions>({ allow_external_search: false, retrieval_top_k: 5, selected_paper_ids: [], selected_material_ids: [] });
   const lastEventSeq = useRef<Record<string, number>>({});
+  const [liveStream, setLiveStream] = useState<{ runId: string; threadId: string } | null>(null);
   const [notesDirty, setNotesDirty] = useState(false);
   const currentThread = threads.find((item) => item.id === threadId);
   const readOnly = !!currentThread?.archived_at;
@@ -331,12 +332,16 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     setThreadState(null); setNextCursor(null); setHistoryCheckpoint(null); historyPinned.current = false;
     void loadMessages(threadId, true);
     void loadState(threadId);
-    const timer = window.setInterval(() => void loadState(threadId), 3000);
-    return () => window.clearInterval(timer);
   }, [threadId, loadMessages, loadState, onWorkspaceEvent]);
 
   useEffect(() => {
-    if (!run || isRunTerminal(run)) return;
+    if (!threadId || liveStream?.threadId === threadId) return;
+    const timer = window.setInterval(() => void loadState(threadId), 3000);
+    return () => window.clearInterval(timer);
+  }, [threadId, liveStream, loadState]);
+
+  useEffect(() => {
+    if (!run || isRunTerminal(run) || liveStream?.runId === run.id) return;
 
     const runId = run.id;
     const activeThreadId = run.thread_id;
@@ -388,6 +393,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     run?.status,
     run?.done,
     run?.delivered,
+    liveStream,
     loadMessages,
     loadState,
     handleError,
@@ -397,7 +403,9 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   useEffect(() => {
     if (!run || isRunTerminal(run) || run.status === "queued") return;
     const id = run.thread_id;
-    const source = new EventSource(api.runStreamUrl(run.id, lastEventSeq.current[run.id] ?? 0), { withCredentials: true });
+    const runId = run.id;
+    const source = new EventSource(api.runStreamUrl(runId, lastEventSeq.current[runId] ?? 0), { withCredentials: true });
+    const markOffline = () => setLiveStream((current) => current?.runId === runId ? null : current);
     const reread = () => { if (threadIdRef.current === id) { void loadState(id); void loadMessages(id); } };
     const onEvent = (event: Event) => {
       try {
@@ -407,14 +415,30 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
         setEvents((current) => [...new Map([...current, item].map((entry) => [`${entry.run_id}:${entry.seq}`, entry])).values()].sort((a, b) => a.seq - b.seq));
         if (item.type.startsWith("workspace.") || (item.type === "tool.finished" && ["candidate", "compile"].includes(String(item.payload.action)))) onWorkspaceEvent?.();
         if (!item.type.startsWith("answer.")) reread();
-      } catch { /* Persistent state polling also handles malformed stream frames. */ }
+      } catch { markOffline(); }
     };
-    source.onopen = reread;
-    source.onerror = reread;
-    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "intent.recognized", "intent.clarification_required", "intent.failed", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.retry", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
-    source.addEventListener("run.terminal", () => { reread(); void loadThreads(); source.close(); });
-    return () => source.close();
-  }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState, onWorkspaceEvent]);
+    source.onopen = () => {
+      if (threadIdRef.current !== id) return;
+      setLiveStream({ runId, threadId: id });
+      reread();
+    };
+    source.onerror = markOffline;
+    for (const type of ["run.lifecycle", "run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "intent.recognized", "intent.clarification_required", "intent.failed", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.retry", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
+    source.addEventListener("run.terminal", (event) => {
+      if (threadIdRef.current !== id) return;
+      try {
+        const nextRun = JSON.parse((event as MessageEvent).data) as Run;
+        if (nextRun.id === runId && isRunTerminal(nextRun)) {
+          setRun((current) => current?.id === runId ? nextRun : current);
+        }
+      } catch { /* Fallback polling reconciles an invalid terminal frame. */ }
+      source.close();
+      markOffline();
+      reread();
+      void loadThreads();
+    });
+    return () => { source.close(); markOffline(); };
+  }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState, loadThreads, onWorkspaceEvent]);
 
   const stateInterrupt = threadState?.active_run?.id === run?.id ? threadState?.interrupts?.[0] : undefined;
   const interrupt = stateInterrupt?.value ?? (["interrupted", "waiting_approval", "waiting_input"].includes(run?.status ?? "") ? run?.state.interrupt : undefined);

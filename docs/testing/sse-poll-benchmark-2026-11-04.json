@@ -1,0 +1,90 @@
+{
+  "postgres": "16.15",
+  "fastapi": "0.135.1",
+  "baseline_ref": "68f79aa",
+  "pool_size": 5,
+  "max_overflow": 10,
+  "pool_timeout_seconds": 1,
+  "warmup_seconds": 4,
+  "ordinary_request_interval_seconds": 0.1,
+  "results": [
+    {
+      "variant": "before",
+      "trial": 1,
+      "streams": 15,
+      "sse_200": 15,
+      "streams_alive": 15,
+      "ordinary_200": 100,
+      "ordinary_requests": 100,
+      "ordinary_p95_ms": 167.8,
+      "sse_selects": 537,
+      "sse_selects_per_second": 54.26,
+      "window_seconds": 9.9
+    },
+    {
+      "variant": "after",
+      "trial": 1,
+      "streams": 15,
+      "sse_200": 15,
+      "streams_alive": 15,
+      "ordinary_200": 100,
+      "ordinary_requests": 100,
+      "ordinary_p95_ms": 41.93,
+      "sse_selects": 70,
+      "sse_selects_per_second": 7.05,
+      "window_seconds": 9.93
+    },
+    {
+      "variant": "before",
+      "trial": 1,
+      "streams": 100,
+      "sse_200": 100,
+      "streams_alive": 100,
+      "ordinary_200": 100,
+      "ordinary_requests": 100,
+      "ordinary_p95_ms": 762.64,
+      "sse_selects": 2090,
+      "sse_selects_per_second": 201.37,
+      "window_seconds": 10.38
+    },
+    {
+      "variant": "after",
+      "trial": 1,
+      "streams": 100,
+      "sse_200": 100,
+      "streams_alive": 100,
+      "ordinary_200": 100,
+      "ordinary_requests": 100,
+      "ordinary_p95_ms": 244.79,
+      "sse_selects": 519,
+      "sse_selects_per_second": 52.29,
+      "window_seconds": 9.93
+    },
+    {
+      "variant": "after",
+      "trial": 2,
+      "streams": 100,
+      "sse_200": 100,
+      "streams_alive": 100,
+      "ordinary_200": 100,
+      "ordinary_requests": 100,
+      "ordinary_p95_ms": 496.75,
+      "sse_selects": 519,
+      "sse_selects_per_second": 52.14,
+      "window_seconds": 9.95
+    },
+    {
+      "variant": "before",
+      "trial": 2,
+      "streams": 100,
+      "sse_200": 100,
+      "streams_alive": 100,
+      "ordinary_200": 100,
+      "ordinary_requests": 100,
+      "ordinary_p95_ms": 609.34,
+      "sse_selects": 2086,
+      "sse_selects_per_second": 210.58,
+      "window_seconds": 9.91
+    }
+  ]
+}

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import random
 from collections.abc import AsyncIterator
+from time import monotonic
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -393,6 +395,8 @@ async def stream_events(
 
     async def generate() -> AsyncIterator[str]:
         cursor = after_seq
+        poll_interval = 0.5
+        next_heartbeat = monotonic() + 15
         while not await request.is_disconnected():
             async with session_scope() as session:
                 events = await event_repository.list_after(
@@ -421,7 +425,17 @@ async def stream_events(
                 payload = json.dumps(_run_dict(current), ensure_ascii=False, default=str)
                 yield f"event: run.terminal\ndata: {payload}\n\n"
                 return
-            await asyncio.sleep(0.5)
+            if events:
+                # Keep active answer streaming responsive. Spread idle subscribers
+                # out so they do not all query the pool at the same instant.
+                poll_interval = 0.5
+                next_heartbeat = monotonic() + 15
+            elif monotonic() >= next_heartbeat:
+                yield ": heartbeat\n\n"
+                next_heartbeat = monotonic() + 15
+            await asyncio.sleep(poll_interval * random.uniform(0.8, 1.0))
+            if not events:
+                poll_interval = min(poll_interval * 2, 4.0)
 
     return StreamingResponse(
         generate(),
