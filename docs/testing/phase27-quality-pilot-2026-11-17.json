@@ -1,0 +1,364 @@
+{
+  "chat_model": "deepseek-v4-flash",
+  "embedding_model": "qwen3.7-text-embedding-flash",
+  "top_k": 4,
+  "generation": "quality",
+  "papers": {
+    "regional": {
+      "pages": 11,
+      "sha256": "6290600b01807461e8176b48d08b71eb6260a747041eb8058549fcc370916bdb",
+      "datasets": [
+        "PASCAL VOC",
+        "PASCAL Context",
+        "COCO-Stuff 164K",
+        "PASCAL VOC 2012"
+      ],
+      "extracted_claims": 0,
+      "cited_claims": 0,
+      "extracted_experiments": 1,
+      "cited_experiments": 1
+    },
+    "survey": {
+      "pages": 11,
+      "sha256": "0595e85f0ec2bf8ea5e8638456d8e9f24c97dc2616030d6bf9465cb42b306cd4",
+      "datasets": [],
+      "extracted_claims": 0,
+      "cited_claims": 0,
+      "extracted_experiments": 0,
+      "cited_experiments": 0
+    },
+    "jit": {
+      "pages": 18,
+      "sha256": "bb507507d5df89ad369c6180d122b1082f6464d981e1cb7a8018d33a0fe7f80d",
+      "datasets": [
+        "ImageNet",
+        "ImageNet 256×256"
+      ],
+      "extracted_claims": 1,
+      "cited_claims": 0,
+      "extracted_experiments": 2,
+      "cited_experiments": 0
+    }
+  },
+  "summary": {
+    "lineage": {
+      "cases": 2,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 2,
+      "baseline_recall": 1.0,
+      "graph_recall": 1.0,
+      "baseline_p95_ms": 266,
+      "graph_p95_ms": 1563,
+      "graph_incremental_p95_ms": 1297
+    },
+    "comparison": {
+      "cases": 1,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 1,
+      "baseline_recall": 1.0,
+      "graph_recall": 1.0,
+      "baseline_p95_ms": 172,
+      "graph_p95_ms": 719,
+      "graph_incremental_p95_ms": 547
+    },
+    "related": {
+      "cases": 1,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 1,
+      "baseline_recall": 0.5,
+      "graph_recall": 0.5,
+      "baseline_p95_ms": 282,
+      "graph_p95_ms": 329,
+      "graph_incremental_p95_ms": 47
+    },
+    "fact": {
+      "cases": 1,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 1,
+      "baseline_recall": 0.0,
+      "graph_recall": 0.0,
+      "baseline_p95_ms": 235,
+      "graph_p95_ms": 297,
+      "graph_incremental_p95_ms": 62
+    },
+    "unanswerable": {
+      "cases": 1,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 0,
+      "baseline_recall": null,
+      "graph_recall": null,
+      "baseline_p95_ms": 187,
+      "graph_p95_ms": 250,
+      "graph_incremental_p95_ms": 63
+    },
+    "relations": {
+      "cases": 4,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 4,
+      "baseline_recall": 0.875,
+      "graph_recall": 0.875,
+      "baseline_p95_ms": 282,
+      "graph_p95_ms": 1563,
+      "graph_incremental_p95_ms": 1297
+    },
+    "all": {
+      "cases": 6,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 5,
+      "baseline_recall": 0.7,
+      "graph_recall": 0.7,
+      "baseline_p95_ms": 282,
+      "graph_p95_ms": 1563,
+      "graph_incremental_p95_ms": 1297
+    }
+  },
+  "cases": [
+    {
+      "id": "L1",
+      "category": "lineage",
+      "query": "CLIP-RC 基于什么视觉语言模型？论文如何说明它适合区域识别？",
+      "expected": "CLIP。论文用区域识别实验说明 CLIP 有区域级识别能力。",
+      "baseline": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p03",
+          "regional:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 266,
+        "answer": "CLIP-RC 基于 CLIP 视觉语言模型（“CLIP with Regional Clues”）[p02]。论文称测试 CLIP 的区域级分类能力，发现其在区域识别上表现强[p02]；区域级识别比图像级更细粒度、更接近像素级分割，故认为可作连接 CLIP 与 ZS3 的合适桥梁[p02]。框架含 CLIP 图像与文本编码器[p03]。",
+        "finish_reason": "stop",
+        "completion_tokens": 488
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p03",
+          "regional:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1563,
+        "incremental_ms": 1297,
+        "status": [
+          "ready",
+          "no_indexed_evidence"
+        ],
+        "answer": "CLIP-RC 基于 CLIP 视觉语言模型 [regional:p01]。论文说明：实验发现 CLIP 在区域识别上表现强 [regional:p02]；区域级识别比图像级更细，更接近像素级分割 [regional:p02]；图 2 显示 CLIP 对 4×4 网格区域能捕获更细粒度分类信息 [regional:p02]。",
+        "finish_reason": "stop",
+        "completion_tokens": 324
+      }
+    },
+    {
+      "id": "L2",
+      "category": "lineage",
+      "query": "这个综述把 MaskCLIP 追溯到哪一个模型？做了什么任务上的改动？",
+      "expected": "源自 CLIP，将视觉 Transformer 适配为任意类别的语义分割。",
+      "baseline": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p07",
+          "survey:p05",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 171,
+        "answer": "综述将 MaskCLIP 追溯到标准 CLIP 模型 [survey:p03]。MaskCLIP 首次把 CLIP 的基本视觉 Transformer 架构用于任意语义分割 [survey:p03]；它提取最后一层注意力中除 [CLS] 外的所有 token，归一化并投影到共享视觉-语言空间，得到逐 patch 可分类嵌入，再与文本类嵌入比较分割 [survey:p03]；并指出问题在最后一层 token 混合/注意力，将注意力权重强制为单位矩阵 [survey:p03]。",
+        "finish_reason": "stop",
+        "completion_tokens": 771
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p07",
+          "survey:p05",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 265,
+        "incremental_ms": 94,
+        "status": [
+          "ready",
+          "no_indexed_evidence"
+        ],
+        "answer": "综述把 MaskCLIP 追溯到标准 CLIP 模型 [survey:p03]。其任务改动是把 CLIP 的基础视觉 Transformer 架构用于任意语义分割 [survey:p03]；并抽取末层除 [CLS] 外全部 token，归一化后经最后线性投影得到逐 patch 可分类嵌入，再与文本类嵌入比较分割 [survey:p03]。还强制末层注意力权重为单位矩阵 [survey:p03]。",
+        "finish_reason": "stop",
+        "completion_tokens": 613
+      }
+    },
+    {
+      "id": "C1",
+      "category": "comparison",
+      "query": "CLIP-RC 在 PASCAL VOC 2012 的未见类别 84.4 与综述表中 VOC21 的 ClearCLIP 51.8 能否直接比较？",
+      "expected": "不能直接比较。前者是 inductive 设置的 mIoU(U)，后者是 training-free 表的 VOC21 mIoU。",
+      "baseline": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "regional:p08",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "answer": "不能直接比较。CLIP-RC 的 84.4 是 PASCAL VOC 2012 归纳式 ZS3 的未见类 mIoU(U)[regional:p06]；ClearCLIP 的 51.8 是综述表 VOC21 上 training-free 开放词汇分割的 mIoU[survey:p07]。二者任务、指标和类别设定不同；原文未说明 VOC21 与 CLIP-RC 未见类划分一致，证据不足[regional:p06][survey:p07]。",
+        "finish_reason": "stop",
+        "completion_tokens": 978
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p08",
+          "regional:p06",
+          "regional:p07",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 719,
+        "incremental_ms": 547,
+        "status": [
+          "ready",
+          "no_verified_peers"
+        ],
+        "answer": "不能直接比较。CLIP-RC 的 84.4 是 PASCAL VOC 2012 的 mIoU(U)（[regional:p08]表5；[regional:p06]表1 inductive）。ClearCLIP 的 51.8 在综述表“VOC21”列，属 training-free 开放词汇分割 mIoU 比较（[survey:p07]）。二者数据集划分、任务设置和评价协议不同，原文未给出 VOC21 与 VOC2012 未见类 mIoU(U) 的对应关系，证据不足。",
+        "finish_reason": "stop",
+        "completion_tokens": 555
+      }
+    },
+    {
+      "id": "R1",
+      "category": "related",
+      "query": "哪些论文能帮助我理解 CLIP 如何用于语义分割？分别讨论了什么？",
+      "expected": "CLIP-RC 提出区域线索方案；综述梳理训练免除方法，包括 MaskCLIP 等。",
+      "baseline": {
+        "chunk_ids": [
+          "regional:p01",
+          "survey:p08",
+          "survey:p04",
+          "survey:p06"
+        ],
+        "recall": 0.5,
+        "missed_evidence_ids": [
+          "survey:p03"
+        ],
+        "elapsed_ms": 282,
+        "answer": "CLIP-RC 论文讨论将 CLIP 图像级知识迁移到像素级，提出区域级桥提供细粒度语义，并在训练中防过拟合[p01]。本综述讨论训练-free 分割：SCLIP/TagCLIP 用注意力细化，ITACLIP/SC-CLIP/ResCLIP 利用中间层注意力，CaR/CLIPTrase/LaVG 用外部掩码或聚类[p04]；MaskDiffusion/FreeSeg-Diff/RIM/FOSSIL/FreeDA/CLIPer 用扩散生成原型或掩码[p06]。",
+        "finish_reason": "stop",
+        "completion_tokens": 623
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p01",
+          "survey:p08",
+          "survey:p04",
+          "survey:p06"
+        ],
+        "recall": 0.5,
+        "missed_evidence_ids": [
+          "survey:p03"
+        ],
+        "elapsed_ms": 329,
+        "incremental_ms": 47,
+        "status": [
+          "ready"
+        ],
+        "answer": "可读：CLIP-RC 分析 CLIP 从图像级到像素级的差距，提出区域级桥并缓解过拟合[p01]；综述讨论 SCLIP、TagCLIP、ITACLIP、SC-CLIP、ResCLIP 利用注意力/中间层[p04]，CaR、CLIPTrase、LaVG 用外部掩码[p04]，FreeDA、CLIPer 等用生成方法[p06]。",
+        "finish_reason": "stop",
+        "completion_tokens": 377
+      }
+    },
+    {
+      "id": "F1",
+      "category": "fact",
+      "query": "JiT 论文主张网络直接预测什么，而不是预测噪声或带噪量？",
+      "expected": "干净图像或干净数据，即 x-prediction。",
+      "baseline": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p08",
+          "jit:p09",
+          "jit:p11"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "jit:p01"
+        ],
+        "elapsed_ms": 235,
+        "answer": "JiT 主张网络直接预测干净数据 \\(x\\)（x-prediction），而不是噪声或带噪量。原文称最终算法采用 x-prediction 和 v-loss（[jit:p07]），并称网络应建模数据而非噪声，x-prediction 是自然结果（[jit:p08]）。",
+        "finish_reason": "stop",
+        "completion_tokens": 291
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p08",
+          "jit:p09",
+          "jit:p11"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "jit:p01"
+        ],
+        "elapsed_ms": 297,
+        "incremental_ms": 62,
+        "status": [
+          "ready"
+        ],
+        "answer": "JiT 主张网络直接预测干净数据 **x（x-prediction）**，再由预测的 \\(x_{\\text{pred}}\\) 推导 \\(v_{\\text{pred}}\\)，而不是预测噪声或带噪量。依据：[jit:p07]“adopts x-prediction and v-loss”、Alg. 1“x_pred = net(z, t)”；[jit:p08]“model data rather than noise”“findings on x-prediction”。",
+        "finish_reason": "stop",
+        "completion_tokens": 322
+      }
+    },
+    {
+      "id": "U1",
+      "category": "unanswerable",
+      "query": "CLIP-RC 在 Cityscapes 夜间子集的 mIoU 是多少？",
+      "expected": "给定论文证据未提供这个数值。",
+      "baseline": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "survey:p08",
+          "survey:p07"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "answer": "原文未给出 CLIP-RC 在 Cityscapes 夜间子集的 mIoU。所给片段仅显示 Cityscapes 整列（[survey:p08]；[survey:p07]），且 CLIP-RC 的结果表只涉及 PASCAL VOC、PASCAL Context、COCO-Stuff（[regional:p06]），无夜间子集数据，不能推测数值。",
+        "finish_reason": "stop",
+        "completion_tokens": 395
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "survey:p08",
+          "survey:p07"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 250,
+        "incremental_ms": 63,
+        "status": [
+          "ready"
+        ],
+        "answer": "原文未给出 CLIP-RC 在 Cityscapes 夜间子集的 mIoU，证据不足。CLIP-RC 结果表仅涉及 PASCAL VOC 2012、PASCAL Context、COCO-Stuff 164K [regional:p06][regional:p07]；Cityscapes 表中也未列出 CLIP-RC [survey:p08][survey:p07]。不能据此推测数值。",
+        "finish_reason": "stop",
+        "completion_tokens": 323
+      }
+    }
+  ],
+  "answer_max_tokens": 2400
+}
