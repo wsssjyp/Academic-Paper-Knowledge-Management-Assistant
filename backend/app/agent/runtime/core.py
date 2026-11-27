@@ -43,6 +43,7 @@ from app.agent.runtime.references import normalize_references, reference_instruc
 from app.agent.subagents.roles import (MAIN_TOOLS, role_tools, MAIN_PROMPT, specialist_prompt,
     Handoff, validate_handoff, finalization_gaps, accepted_children, collaboration_outcome)
 from app.agent.skills.managed import skill_catalog
+from app.agent.subagents import crosspaper
 from app.agent.state.definitions import COLLABORATION_POLICY, COLLABORATION_MAX_CORRECTIONS, ANSWER_FORMAT_MAX_CORRECTIONS, collaboration_time_budget
 
 logger = logging.getLogger(__name__)
@@ -279,6 +280,9 @@ class AgentRuntime:
                     content=(
                         (specialist_prompt(role) if role else SYSTEM_PROMPT)
                         + (MAIN_PROMPT if control.get("collaboration_policy") and not role else "")
+                        + (crosspaper.PLAN_INSTRUCTION if crosspaper.TOOL_NAME in self._allowed_tools(control) else "")
+                        + (crosspaper.REVIEW_INSTRUCTION if settings.crosspaper_evidence_enabled
+                           and control.get("collaboration_policy") and not role else "")
                         + (f"{RESEARCH_PROMPT}\n\n" if control.get("structured_research") and not role else "")
                         + ("最终回答 JSON Schema：" + json.dumps(FinalAnswer.model_json_schema(), ensure_ascii=False) + "\n"
                            if control.get("structured_research") and not role else "")
@@ -449,7 +453,16 @@ class AgentRuntime:
         if settings.context_management_enabled and not control.get("subtask_id") and not control.get("read_only_scope"):
             allowed |= {name for name in ("context_search", "context_read") if self.tools.get(name)}
         from app.agent.intent.contracts import restrict_tools
-        return restrict_tools(allowed, control.get("intent_constraints"))
+        allowed = restrict_tools(allowed, control.get("intent_constraints"))
+        if control.get("crosspaper_collected") and control.get("specialist_role") == "researcher":
+            return allowed - crosspaper.PAPER_TOOLS
+        if (settings.crosspaper_evidence_enabled and control.get("specialist_role") == "researcher"
+                and {"search_chunks", crosspaper.TOOL_NAME} <= allowed
+                and getattr(self.tools.get("search_chunks"), "remote", False)):
+            allowed -= crosspaper.SEARCH_TOOLS
+        else:
+            allowed.discard(crosspaper.TOOL_NAME)
+        return allowed
 
     def _governance(self, state: AgentState) -> Governance:
         control = state.get("control", {})
@@ -602,7 +615,9 @@ class AgentRuntime:
             elif control.get("specialist_role"):
                 try:
                     handoff = Handoff.model_validate_json(_message_text(response)).model_dump()
-                    from app.agent.subagents.roles import validate_handoff
+                    if control["specialist_role"] == "researcher":
+                        handoff = crosspaper.bind_handoff(handoff, crosspaper.collected_result(state.get("receipts", [])),
+                            state.get("evidence", []))
                     handoff = validate_handoff(handoff, role=control["specialist_role"],
                         evidence=state.get("evidence", []), output_dir=control.get("output_dir", ""))
                 except (ValidationError, ValueError) as exc:
@@ -633,6 +648,7 @@ class AgentRuntime:
                     if control.get("structured_research"):
                         final_answer = normalize_references(final_answer, research_ids | set(execution), aliases=aliases,
                             research_evidence_ids=research_ids)
+                        crosspaper.validate_answer_quotes(final_answer, state.get("evidence", []), messages)
                 except ValueError as exc:
                     if not control.get("structured_research"):
                         raise
@@ -908,6 +924,12 @@ class AgentRuntime:
                     messages.extend(refreshed["messages"])
             if updates.get("final_answer") is not None:
                 updates["pending_tool_calls"] = []
+        if (cursor + 1 == len(calls) and control.get("specialist_role") == "researcher"
+                and not control.get("crosspaper_collected") and crosspaper.collected_result(receipts) is not None):
+            updates["control"] = {**control, "crosspaper_collected": True}
+            messages.append(SystemMessage(id=f"{control['run_id']}:paper-evidence-ready", content=(
+                "本次论文检索已完成。按已核验的 coverage 和 evidence 提交 handoff，分别说明可支持的事实、冲突和缺口。"
+                "论文工具已收束。只有尚需交付的项目材料或草稿任务才继续使用相应工具。")))
         return {"messages": messages, "receipts": receipts, "evidence": evidence,
                 "tool_cursor": cursor + 1, "pending_tool_calls": calls if cursor + 1 < len(calls) else [],
                 "budget_state": self._budget_snapshot(governance), "subagents": subagents, **updates}
@@ -932,6 +954,16 @@ class AgentRuntime:
             and bool(control.get("task_authorized")) and bool(control.get("task_type"))
             and bool(control.get("project_id")) and not control.get("read_only_scope")
             and not control.get("subtask_id") and not control.get("specialist_role"))
+        closed_paper_tool = (control.get("crosspaper_collected") and control.get("specialist_role") == "researcher"
+                             and tool_name in crosspaper.PAPER_TOOLS)
+        if closed_paper_tool:
+            message = "论文检索已结束。根据已返回的 coverage 和 evidence 提交 handoff。"
+            now = datetime.now(timezone.utc)
+            receipts.append(Receipt(tool_name=tool_name, status="skipped", error=message,
+                started_at=now, finished_at=now).model_dump(mode="json"))
+            messages.append(ToolMessage(id=f"{control.get('run_id')}:tool:{tool_call.get('id')}",
+                tool_call_id=str(tool_call["id"]), name=tool_name, content=message))
+            return receipts, evidence, messages
         if tool_name not in allowed and not scope_change_rejected:
             raise PermissionError("Tool is outside the allowed execution scope")
         invalid = self._argument_error(tool_call, spec)
@@ -1057,6 +1089,8 @@ class AgentRuntime:
                         await self.store.aput(attempt_namespace, journal_key, {"attempts": value,
                             "transport_attempts": governance.budget.transport_attempts,
                             "elapsed_ms": (time.monotonic() - governance.budget.started_at) * 1000})
+                async def collect_paper_evidence(args, context):
+                    return await crosspaper.collect(self, state, governance, args, context)
                 try:
                     receipt = await governance.execute(
                         spec,
@@ -1090,6 +1124,7 @@ class AgentRuntime:
                         intent_decision=recognized,
                         intent_revision=state.get("intent_state", {}).get("revision") if recognized else None,
                         intent_constraints=dict(control.get("intent_constraints", {})),
+                        crosspaper_collect=collect_paper_evidence if tool_name == crosspaper.TOOL_NAME else None,
                     ),
                         approved=True,
                     )
@@ -1275,6 +1310,8 @@ class AgentRuntime:
             and item.get("type") != "workspace_execution"
             and not str(item["id"]).startswith("workspace-compile:")
         }
+        evidence.update({item["id"]: item for item in state.get("evidence", [])
+                         if item.get("source_type") == "crosspaper_evidence"})
         research_evidence_ids = set(evidence)
         evidence.update(execution_evidence)
         evidence_ids = set(evidence)

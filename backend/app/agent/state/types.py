@@ -93,6 +93,7 @@ class ControlState(TypedDict, total=False):
     collaboration_plan: dict[str, Any]
     collaboration_corrections: int
     specialist_role: str
+    crosspaper_collected: bool
     skill_pins: list[dict[str, Any]]
     input_evidence: list[dict[str, Any]]
     source_subtask_ids: list[str]

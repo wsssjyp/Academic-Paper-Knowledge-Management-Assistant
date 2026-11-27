@@ -154,6 +154,7 @@ class VectorStore:
         k: int = 10,
         *,
         paper_id: str | None = None,
+        trace: dict | None = None,
     ) -> list[dict]:
         if not query.strip() or not self._client.collection_exists(self._collection):
             return []
@@ -174,7 +175,8 @@ class VectorStore:
             if paper_id
             else None
         )
-        dense = await self._dense_search(query, candidate_limit, query_filter)
+        dense = (await self._dense_search(query, candidate_limit, query_filter)
+                 if settings.retrieval_mode == "hybrid" else [])
         sparse = await self._sparse_search(
             session,
             query,
@@ -185,9 +187,9 @@ class VectorStore:
         ready = set((await session.scalars(select(Paper.paper_id).where(
             Paper.paper_id.in_(candidates), Paper.status.in_(("ready", "indexed")),
         ))).all()) if candidates else set()
-        pool = self._reciprocal_rank_fusion(
-            [item for item in dense if item.get("paper_id") in ready],
-            [item for item in sparse if item.get("paper_id") in ready],
+        dense = [item for item in dense if item.get("paper_id") in ready]
+        sparse = [item for item in sparse if item.get("paper_id") in ready]
+        pool = self._reciprocal_rank_fusion(dense, sparse,
             max(k, settings.rerank_candidate_limit) if settings.rerank_enabled else k)
         from app.services.reranking import rerank_candidates
         results = await rerank_candidates(query, pool, k)
@@ -199,6 +201,14 @@ class VectorStore:
                 Paper.status.in_(("ready", "indexed")),
             ))).all())
             results = [row for row in results if row["paper_id"] in still_ready]
+        if trace is not None:
+            def ranked(rows):
+                return [row["chunk_id"] for row in rows if row.get("chunk_id")]
+
+            trace.update(mode=settings.retrieval_mode, dense=ranked(dense), sparse=ranked(sparse),
+                         rrf=ranked(pool), ranked=ranked(results),
+                         dense_query_attempts=int(settings.retrieval_mode == "hybrid"),
+                         rerank=results[0].get("rerank", {"status": "disabled"}) if results else None)
         return results
 
     async def _embed_texts(self, texts: list[str]) -> list[list[float]]:

@@ -198,7 +198,8 @@ def parse_model_decision(content: str) -> tuple[IntentDecision, list[dict]]:
 
 
 SEARCH_TOOLS = frozenset({"paper_search", "search_chunks", "external_paper_search", "list_papers",
-                          "postgres_graph_query", "file_search", "context_search", "memory_search"})
+                          "postgres_graph_query", "file_search", "context_search", "memory_search",
+                          "collect_paper_evidence"})
 WRITE_TOOLS = frozenset({"file_write", "sandbox_write_file", "workspace_write_candidate", "save_reviewed_candidate",
                          "paper_relation_create", "memory_suggest"})
 COMPILE_TOOLS = frozenset({"workspace_compile"})

@@ -54,6 +54,8 @@ class AgentService:
             from app.agent.context.tools import register_context_tools
             register_context_tools(registry)
         await MCPClientManager().load(registry)
+        from app.agent.subagents.crosspaper import register_crosspaper_tool
+        register_crosspaper_tool(registry)
         workspace_service.bind_store(self.resources.store, backend=self.resources.backend)
         register_workspace_tools(registry)
         register_workspace_request_tool(registry)

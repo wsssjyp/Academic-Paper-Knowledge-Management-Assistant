@@ -58,14 +58,16 @@ def driver():
 
 
 async def expand_chunks(
-    session: AsyncSession, baseline: list[dict], limit: int, *, generation=None, query="",
+    session: AsyncSession, baseline: list[dict], limit: int, *, generation=None, query="", trace=None,
+    relation_query=None,
 ) -> tuple[list[dict], dict]:
     """Rank graph evidence with hybrid hits, preserving the best baseline hit."""
     from app.services.graph_lineage import ENTITY_CLAIMS, NEIGHBORS, _join_paths, _read_candidates, _verify_candidates
 
     seeds = list(dict.fromkeys(row["paper_id"] for row in baseline))[:4]
     terms = entity_terms(query)
-    relation_query = wants_relations(query)
+    if relation_query is None:
+        relation_query = wants_relations(query)
     if (not seeds and not (relation_query and terms)) or limit < 2:
         return baseline, {"status": "no_seeds"}
     from neo4j import Query, RoutingControl
@@ -176,6 +178,9 @@ async def expand_chunks(
     additions.sort(key=lambda row: (row["chunk_id"] not in direct_ids,
                                     -relevance(row.get("content", ""), query), row["chunk_id"]))
     fused = fuse_chunks(baseline, additions, limit)
+    if trace is not None:
+        trace.update(graph=[row["chunk_id"] for row in additions],
+                     fused=[row["chunk_id"] for row in fused])
     selected = {row["chunk_id"] for row in fused}
     claims = {key: claim for key, claim in direct_claims.items() if claim["chunk_id"] in selected}
     selected_paths = [path for path in relation_paths if all(key in claims for key in path["claim_ids"])]

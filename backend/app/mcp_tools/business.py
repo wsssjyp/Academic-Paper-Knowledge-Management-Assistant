@@ -1,4 +1,5 @@
 from typing import Any
+from sqlalchemy import select
 from app.mcp_tools.arguments import (
     ExternalSearchArgs, ChunkSearchArgs, ChunkIdArgs, ChunkContextArgs,
     SearchArgs, PaperIdArgs, EmptyArgs, GraphQueryArgs,
@@ -6,6 +7,7 @@ from app.mcp_tools.arguments import (
 from app.agent.tools.capabilities import ToolContext
 from app.config import settings
 from app.db import session_scope
+from app.models.orm import Paper, PaperChunk
 from app.repositories.paper import paper_repository, paper_to_dict, chunk_to_dict
 from app.services.paper_search import external_search_service
 from app.services.vector_store import vector_store
@@ -90,7 +92,15 @@ async def _search_chunks(
     args: ChunkSearchArgs,
     context: ToolContext,
 ) -> dict[str, Any]:
-    from app.services.graph_retrieval import wants_relations
+    from app.services.graph_retrieval import SEARCHABLE_STATUSES, wants_relations
+    from app.services.crosspaper_evidence import candidate_excerpt
+    from app.mcp_tools.contracts import ToolFailure
+
+    if args.bridge and (not args.candidate_pool or args.paper_id):
+        raise ToolFailure("invalid_arguments", "A bridge query requires an unscoped candidate search")
+    if args.candidate_pool and not settings.crosspaper_evidence_enabled:
+        raise ToolFailure("forbidden", "Cross-paper candidate retrieval is disabled")
+    trace = {} if args.candidate_pool else None
 
     async with session_scope() as session:
         results = await vector_store.hybrid_search(
@@ -98,14 +108,17 @@ async def _search_chunks(
             args.query,
             args.k,
             paper_id=args.paper_id,
+            **({"trace": trace} if trace is not None else {}),
         )
+        baseline = results
         coverage = {}
-        relation_query = wants_relations(args.query)
+        relation_query = args.bridge or wants_relations(args.query)
         if settings.effective_graph_rag_mode == "on" and args.paper_id is None and relation_query:
             from app.services.graph_retrieval import expand_chunks
 
             generation = context.research_graph_generation or settings.graph_read_generation
-            results, coverage = await expand_chunks(session, results, args.k, generation=generation, query=args.query)
+            results, coverage = await expand_chunks(session, results, args.k, generation=generation,
+                query=args.query, **({"trace": trace, "relation_query": relation_query} if trace is not None else {}))
             coverage["generation"] = generation
         elif (settings.effective_graph_rag_mode == "shadow" and args.paper_id is None and relation_query
               and context.submit_graph_shadow is not None):
@@ -113,6 +126,26 @@ async def _search_chunks(
                 context.run_id, context.research_graph_generation or settings.graph_read_generation,
                 args.k, results, query=args.query,
             )
+        if trace is not None:
+            trace.setdefault("ranked", [row["chunk_id"] for row in baseline])
+            # Preserve reranked baseline candidates even when fusion displaces them.
+            trace.setdefault("fused", [row["chunk_id"] for row in results])
+            trace["graph_status"] = coverage.get("status", "not_requested")
+            trace["added"] = [row["chunk_id"] for row in results if row["chunk_id"] not in trace["ranked"]]
+            candidate_rows = {(row["paper_id"], row["chunk_id"]): row for row in [*results, *baseline]}
+            current = (await session.execute(select(PaperChunk, Paper.title).join(
+                Paper, Paper.paper_id == PaperChunk.paper_id,
+            ).where(PaperChunk.chunk_id.in_({key[1] for key in candidate_rows}),
+                Paper.status.in_(SEARCHABLE_STATUSES)))).all()
+            by_key = {(chunk.paper_id, chunk.chunk_id): {**chunk_to_dict(chunk), "title": title}
+                      for chunk, title in current}
+            results = [by_key[key] for key in candidate_rows if key in by_key]
+            evidence = [_chunk_evidence(row) for row in results]
+            # Candidate evidence is private to the bounded researcher workflow.
+            for row in evidence:
+                row["snippet"] = candidate_excerpt(row["snippet"], args.query)
+                row["metadata"] = {key: row["metadata"].get(key) for key in ("page_start", "page_end", "section")}
+            return {"chunks": [], "evidence": evidence, "retrieval_trace": trace}
     return {
         "chunks": results,
         "evidence": [_chunk_evidence(result) for result in results],
@@ -152,6 +185,11 @@ async def _paper_search(
 ) -> dict[str, Any]:
     async with session_scope() as session:
         results = await vector_store.hybrid_search(session, args.query, args.k)
+        if args.metadata_only:
+            ids = list(dict.fromkeys(row["paper_id"] for row in results))
+            current = dict((await session.execute(select(Paper.paper_id, Paper.title).where(
+                Paper.paper_id.in_(ids), Paper.status.in_(("ready", "indexed"))))).all())
+            return {"results": [{"paper_id": key, "title": current[key]} for key in ids if key in current]}
         papers = []
         evidence = []
         for result in results:

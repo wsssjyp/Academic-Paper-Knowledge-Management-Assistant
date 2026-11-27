@@ -33,7 +33,8 @@ def event_loop_policy():
     return asyncio.WindowsSelectorEventLoopPolicy() if os.name == "nt" else asyncio.DefaultEventLoopPolicy()
 
 
-async def test_real_main_specialist_mcp_checkpoint_and_authenticated_sse(monkeypatch):
+@pytest.mark.parametrize("question_kind", ["legacy", "crosspaper-comparison", "crosspaper-bridge"])
+async def test_real_main_specialist_mcp_checkpoint_and_authenticated_sse(monkeypatch, question_kind):
     assert settings.postgres_url.endswith("/phase27_quality")
     assert settings.qdrant_collection == "phase27_quality"
     assert settings.neo4j_password == "phase27-local"
@@ -44,10 +45,19 @@ async def test_real_main_specialist_mcp_checkpoint_and_authenticated_sse(monkeyp
     monkeypatch.setattr(settings, "agent_context_char_budget", 120_000)
     monkeypatch.setattr(settings, "allow_anonymous_default_user", False)
     monkeypatch.setattr(settings, "artifact_inline_max_chars", 100_000)
+    monkeypatch.setattr(settings, "crosspaper_evidence_enabled", question_kind != "legacy")
+    goals = {
+        "legacy": ("请在内部论文库查证 MaskCLIP 与 CLIP 的关系。需要原文证据、完整证据 ID，"
+                   "明确‘在分割任务中适配’是否等于‘模型性能全面改进’。只做资料核查，回答不超过250字。"),
+        "crosspaper-comparison": ("CLIP-RC 和综述讨论的方法都依赖 CLIP，为什么不能把 CLIP-RC 也算成无需额外训练？"
+                                  "请同时给出原论文训练设置和综述的定义。"),
+        "crosspaper-bridge": ("请分别用 CLIP-RC 原论文和综述构造 CLIP-RC、CLIP、MaskCLIP 的有出处关系路径。"
+                              "共享 CLIP 基座能否证明 CLIP-RC 改进自 MaskCLIP？"),
+    }
     owner, thread_id = f"r3-{uuid4().hex[:16]}", f"r3-{uuid4().hex[:16]}"
     report = {"profile": "isolated-quality", "model": settings.chat_model,
               "api_transport": "ASGI", "main_specialist_policy": True,
-              "context_management": False, "intent_router": "off", "status": "started"}
+              "context_management": False, "intent_router": "off", "status": "started", "question_kind": question_kind}
     run_id = None
     pump = None
     try:
@@ -73,8 +83,7 @@ async def test_real_main_specialist_mcp_checkpoint_and_authenticated_sse(monkeyp
                 thread_id = thread.id
                 token = await issue_session(session, user_id=owner)
                 run = await conversation_repository.create_run(session, thread_id=thread_id, user_id=owner,
-                    goal=("请在内部论文库查证 MaskCLIP 与 CLIP 的关系。需要原文证据、完整证据 ID，"
-                          "明确‘在分割任务中适配’是否等于‘模型性能全面改进’。只做资料核查，回答不超过250字。"),
+                    goal=goals[question_kind],
                     input_scope={"research_options": {"allow_external_search": False, "retrieval_top_k": 4,
                         "selected_paper_ids": ["survey", "regional"], "selected_material_ids": []}})
                 run_id = run.id
@@ -102,6 +111,15 @@ async def test_real_main_specialist_mcp_checkpoint_and_authenticated_sse(monkeyp
                 assert "run.terminal" in report["sse_types"]
                 assert result["validation"]["valid"] and result["final_answer"]["citations"]
                 assert any(c["status"] == "completed" and c.get("review", {}).get("status") == "accepted" for c in children)
+                if question_kind != "legacy":
+                    collected = [e.payload for e in events if e.type == "subtask.research.evidence_collected"]
+                    report["collections"] = collected
+                    assert collected and all(row["additional_rounds"] <= 2 for row in collected)
+                    citations = result["final_answer"]["citations"]
+                    assert {row["paper_id"] for row in citations if row.get("source_type") == "crosspaper_evidence"} >= {
+                        "regional", "survey"}
+                    if question_kind == "crosspaper-comparison":
+                        assert {"regional:p05", "survey:p02"} <= {row["evidence_id"] for row in citations}
                 # Close/reopen SQL checkpoint resources and reconstruct the service.
                 before = len(events)
                 pump.cancel()
@@ -130,8 +148,15 @@ async def test_real_main_specialist_mcp_checkpoint_and_authenticated_sse(monkeyp
             pump.cancel()
             await asyncio.gather(pump, return_exceptions=True)
         report["run_id"] = run_id
+        if run_id and report["status"] != "passed":
+            async with session_scope() as session:
+                stored = await session.get(Run, run_id)
+                events = await event_repository.list_after(session, run_id, limit=1000)
+            report.update(status="failed", run_status=stored.status, error=stored.error, answer=stored.output_json,
+                          collections=[e.payload for e in events if e.type == "subtask.research.evidence_collected"])
         path = os.getenv("PHASE27_AGENT_REPORT")
         if path:
-            Path(path).write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+            Path(path.format(question_kind=question_kind)).write_text(
+                json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
         await agent_service.close()
         await close_db()

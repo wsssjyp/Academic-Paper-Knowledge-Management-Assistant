@@ -7,7 +7,7 @@ from app.mcp_tools.arguments import (
     ChunkContextArgs, PaperIdArgs, EmptyArgs, GraphQueryArgs, RelationCreateArgs, MaterialReadArgs, DraftReadArgs,
 )
 
-CONTRACT_VERSION = "4"
+CONTRACT_VERSION = "5"
 
 class ResultBase(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -54,6 +54,7 @@ CONTRACTS = {c.name: c for c in [
     Contract("paper_search", "Search indexed papers with dense + BM25 retrieval.", SearchArgs, result_model("PaperSearchResult", results=ITEMS)),
     Contract("search_chunks", "Search citable paper chunks.", ChunkSearchArgs, result_model(
         "ChunkSearchResult", chunks=ITEMS, graph_retrieval=(dict[str, Any] | None, None),
+        retrieval_trace=(dict[str, Any] | None, None),
     )),
     Contract("external_paper_search", "Search arXiv, OpenAlex and Semantic Scholar.", ExternalSearchArgs, result_model("ExternalSearchResult", papers=ITEMS, sources_used=(list[str], ...), errors=(dict[str, str], ...), error_details=(dict[str, dict[str, Any]], {}), partial=(bool, False), source_attempts=(dict[str, int], {})), timeout=45),
     Contract("read_chunk", "Read an exact chunk.", ChunkIdArgs, result_model("ReadChunkResult", chunk=OBJECT), visibility="intent", intents=("read", "search", "analyse")),

@@ -100,6 +100,11 @@ class SubagentExecutor:
         if missing := required - allowed:
             raise SubtaskControlError("Missing required tools: " + ", ".join(sorted(missing))
                 + ". Keep the required tools within authorized role capabilities; context_search searches conversation history, not the paper library.", field="allowed_tools")
+        from app.config import settings
+        from app.agent.subagents.crosspaper import TOOL_NAME
+        if (settings.crosspaper_evidence_enabled and args.role == "researcher"
+                and "search_chunks" in allowed and TOOL_NAME in candidates):
+            allowed.add(TOOL_NAME)
         rows = await self.scheduler.list(context.run_id)
         accepted = {row["id"]: row for row in accepted_children(rows)}
         if any(identifier not in accepted for identifier in args.source_subtask_ids):
@@ -278,7 +283,11 @@ class SubagentExecutor:
             evidence=result.get("evidence", []), output_dir=record["output_dir"])
         # Only evidence actually referenced by the validated handoff is handed downstream.
         evidence = [item for item in result.get("evidence", []) if item.get("id") in handoff["evidence_ids"]]
-        return {"handoff": handoff, "evidence": evidence}
+        from app.agent.subagents.crosspaper import collected_result
+        collection = collected_result(result.get("receipts", [])) if role == "researcher" else None
+        return {"handoff": handoff, "evidence": evidence,
+                **({"crosspaper_review": {"coverage": collection["coverage"], "stop_reason": collection["stop_reason"]}}
+                   if collection is not None else {})}
 
     async def _execute_legacy(self, record):
         """Resume only read-only child capabilities; no unsafe command replay."""
@@ -536,4 +545,6 @@ def model_subtask(row):
             "kind": item.get("kind"), "total_chars": len(item.get("content", "")),
             "read_tool": "read_subagent_output"} for index, item in enumerate(handoff.get("deliverables", [])[:30])],
         reference_data=True)
+    if result.get("crosspaper_review") and review.get("status") != "blocked":
+        output["crosspaper_review"] = result["crosspaper_review"]
     return output

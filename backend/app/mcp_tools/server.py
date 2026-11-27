@@ -40,9 +40,9 @@ HANDLERS = {
 
 def infer_intent(goal: str) -> str:
     text_value = goal.lower()
-    for intent, words in [("search", ("搜索", "检索", "查找", "search", "find")),
-                          ("read", ("阅读", "原文", "章节", "read")),
-                          ("analyse", ("分析", "比较", "总结", "analyse", "analyze")),
+    for intent, words in [("search", ("搜索", "检索", "查找", "查证", "search", "find")),
+                          ("read", ("阅读", "原文", "原论文", "章节", "出处", "read")),
+                          ("analyse", ("分析", "比较", "对照", "总结", "analyse", "analyze")),
                           ("write", ("创建", "写入", "关系", "write", "create"))]:
         if any(word in text_value for word in words):
             return intent
@@ -61,6 +61,17 @@ def checked_output(name: str, payload: dict[str, Any], identifier: str) -> dict[
         raise ToolFailure("result_too_large", "Tool result exceeds the configured size limit")
     return output
 
+
+def operation_arguments(name, args):
+    """Preserve the operation digest for calls saved before optional flags."""
+    optional_flags = {"postgres_graph_query": ("compare_experiments",),
+                      "search_chunks": ("candidate_pool", "bridge"), "paper_search": ("metadata_only",)}
+    normalized = args.model_dump()
+    for flag in optional_flags.get(name, ()):
+        if not normalized[flag]:
+            del normalized[flag]
+    return normalized
+
 async def record_failure(name: str, arguments: dict[str, Any], claims: dict[str, Any], meta: dict[str, Any], code: str) -> None:
     """Persist known rolled-back failures without overwriting committed outcomes."""
     try:
@@ -69,7 +80,7 @@ async def record_failure(name: str, arguments: dict[str, Any], claims: dict[str,
         # A duplicate request must never overwrite another request's outcome.
         if not contract.read_only:
             return
-        args = contract.args.model_validate(arguments).model_dump()
+        args = operation_arguments(name, contract.args.model_validate(arguments))
         async with session_scope() as session:
             run = await require_run(session, str(claims.get("run_id", "")))
             execution_id = str(claims.get("execution_id", ""))
@@ -91,9 +102,7 @@ async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, A
     if contract is None:
         raise ToolFailure("unknown_tool", "Unknown business tool")
     args = contract.args.model_validate(arguments)
-    normalized = args.model_dump()
-    if name == "postgres_graph_query" and not normalized.get("compare_experiments"):
-        normalized.pop("compare_experiments", None)
+    normalized = operation_arguments(name, args)
     root_id = str(claims.get("run_id", ""))
     execution_id = str(claims.get("execution_id", ""))
     call_id = str(meta.get("tool_call_id", ""))
