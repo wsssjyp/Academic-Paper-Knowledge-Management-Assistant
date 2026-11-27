@@ -135,7 +135,6 @@ async def test_general_writing_authorization_does_not_imply_compilation(monkeypa
 async def test_idempotency_reuses_durable_run_and_rejects_different_snapshot(monkeypatch, revision, conflict):
     from app.workspaces.drafts import draft_service
     from app.agent.runtime.run_manager import RunManager
-    from app.services import redis_streams
     monkeypatch.setattr(compilation.settings, "sandbox_enabled", True)
     monkeypatch.setattr(draft_service, "get_revision", AsyncMock(return_value={"files": {"main.tex": "text"}}))
     existing = SimpleNamespace(id="existing", thread_id="thread", input_json={
@@ -148,18 +147,17 @@ async def test_idempotency_reuses_durable_run_and_rejects_different_snapshot(mon
 
     monkeypatch.setattr(compilation, "session_scope", scope)
     monkeypatch.setattr(RunManager, "_run_dict", staticmethod(lambda run: {"id": run.id}))
-    publish = AsyncMock(side_effect=RuntimeError("Redis unavailable"))
-    monkeypatch.setattr(redis_streams, "publish", publish)
+    admission = AsyncMock(side_effect=AssertionError("An existing Run must not be admitted again"))
+    monkeypatch.setattr(compilation.conversation_repository, "create_run", admission)
     request = dict(draft_revision=revision, main_file="main.tex", idempotency_key="same", confirmed=True)
     if conflict:
         with pytest.raises(HTTPException) as error:
             await compilation.compilation_service.create("user", "project", **request)
         assert error.value.status_code == 409
-        publish.assert_not_awaited()
     else:
         result = await compilation.compilation_service.create("user", "project", **request)
         assert result == {"id": "existing"}
-        publish.assert_awaited_once()
+    admission.assert_not_awaited()
 
 
 def test_sandbox_server_proxy_keeps_retries_disabled():

@@ -1,0 +1,23 @@
+{
+  "mode": "offline_multipart_upload_with_sql_fakes",
+  "authenticated_http_tested": false,
+  "postgres_tested": false,
+  "remote_parser_tested": false,
+  "source_bytes": 201375245,
+  "paper_id": "cf0e2d7fe7946824c60406736686558793a9dffff3aa9c89faa3960542eeec1b",
+  "status": "queued",
+  "io_chunk_bytes": 1048576,
+  "elapsed_seconds": 9.328,
+  "parent_initial_rss": 210677760,
+  "parent_peak_rss": 214052864,
+  "parent_rss_delta": 3375104,
+  "process_tree_peak_rss": 347324416,
+  "temporary_files_clean": true,
+  "command": "python -m scripts.parser_upload_probe --source ../test-results/parser-200mb-2026-11-05/sample.pdf --output ../test-results/parser-upload-200mb-2026-11-05",
+  "limitations": [
+    "Runs the upload endpoint function with a real multipart Request, disk IO and supervised spawn PDF inspection",
+    "Authentication and SQL admission/repository/outbox are explicit fakes; not authenticated HTTP or database acceptance",
+    "No remote MinerU, Redis, Qdrant or full ingestion tested",
+    "A single approximately 200 MB PDF; not the original 100 MiB to 1 GiB API comparison or two-document resource acceptance"
+  ]
+}

@@ -1,0 +1,817 @@
+{
+  "profile": "isolated-quality",
+  "model": "deepseek-v4-flash",
+  "api_transport": "ASGI",
+  "main_specialist_policy": true,
+  "context_management": false,
+  "intent_router": "off",
+  "status": "passed",
+  "sse_status": 200,
+  "sse_types": [
+    "run.lifecycle",
+    "run.lifecycle",
+    "context.loaded",
+    "answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "tool.finished",
+    "answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "subtask.updated",
+    "tool.finished",
+    "answer.started",
+    "subtask.updated",
+    "subtask.context.loaded",
+    "subtask.answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.updated",
+    "tool.finished",
+    "answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "subtask.updated",
+    "tool.finished",
+    "answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "subtask.updated",
+    "tool.finished",
+    "answer.started",
+    "subtask.updated",
+    "subtask.context.loaded",
+    "subtask.answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.aborted",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.tool.started",
+    "subtask.tool.attempt",
+    "subtask.tool.finished",
+    "subtask.answer.started",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.answer.delta",
+    "subtask.context.usage",
+    "subtask.model.message",
+    "subtask.run.completed",
+    "subtask.updated",
+    "tool.finished",
+    "answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "tool.finished",
+    "answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "tool.finished",
+    "tool.started",
+    "tool.attempt",
+    "tool.finished",
+    "answer.started",
+    "answer.aborted",
+    "context.usage",
+    "model.message",
+    "tool.started",
+    "tool.attempt",
+    "subtask.updated",
+    "tool.finished",
+    "answer.started",
+    "answer.delta",
+    "answer.delta",
+    "answer.delta",
+    "answer.delta",
+    "answer.delta",
+    "answer.delta",
+    "answer.delta",
+    "answer.delta",
+    "answer.delta",
+    "context.usage",
+    "model.message",
+    "answer.validated",
+    "run.completed",
+    "run.lifecycle",
+    "run.done",
+    "run.delivered",
+    "run.terminal"
+  ],
+  "run_status": "completed",
+  "error": null,
+  "answer": {
+    "risks": [
+      "把“分割任务适配”写成“模型性能全面改进”会超出原文证据范围",
+      "混用 MaskCLIP 与 MaskCLIP+ 会导致归属错误"
+    ],
+    "claims": [
+      {
+        "text": "MaskCLIP 是首个改造 CLIP 基本视觉 transformer 架构用于任意语义分割的工作",
+        "evidence_id": "survey:p03"
+      },
+      {
+        "text": "MaskCLIP 取最后一层除 [CLS] 外全部 token，归一化并线性投影，得到逐 patch 可分类嵌入",
+        "evidence_id": "survey:p03"
+      },
+      {
+        "text": "MaskCLIP 将最后一层注意力权重强制为近单位矩阵（Attn=I·WvX）",
+        "evidence_id": "survey:p03"
+      },
+      {
+        "text": "survey 自述该基线数值仅“noticeably better than random”，且定位效果不佳",
+        "evidence_id": "survey:p03"
+      },
+      {
+        "text": "regional 中出现的是 MaskCLIP+，被描述为以 pseudo-labeling and self-training 改进的两阶段 ZS3 方法",
+        "evidence_id": "regional:p03"
+      }
+    ],
+    "summary": "已核实：survey 原文称 MaskCLIP 是“首个改造 CLIP 视觉 transformer 做任意语义分割”的工作（survey:p03）；它取最后一层除 [CLS] 外所有 token、归一化并线性投影得到逐 patch 可分类嵌入，并把最后一层注意力权重强制为近单位矩阵，属分割/稠密预测适配。因此“在分割任务中适配”不等于“性能全面改进”：survey 自述该基线仅“noticeably better than random”且“localization is not good”。库内无分类/检索等非分割任务对照，regional 只出现 MaskCLIP+（pseudo-labeling and self-training），不可混用。限制：库内无 MaskCLIP 原文（survey 引作 [74]），无法核对原始表格；本次不写入正文。",
+    "artifacts": [],
+    "citations": [
+      {
+        "id": "survey:p03",
+        "type": "chunk",
+        "title": "A Survey on Training-free Open-Vocabulary Semantic Segmentation",
+        "snippet": "The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block (Fig. 2) where attention calculation follows Eq. (1). X’ = softmax XWqWT k XT /τ \u0001 WvX (1) First, the input embeddings are projected into the query and key spaces for similarity comparison. Based upon how alike they are, value-projected inputs are inter-combined to form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but the tokens corresponding to the original patches, the information they contain has to be semantically relevant as well: it stands to reason they could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly present. Figure 2. Standard ViT encoder block that first normalizes inputs and then performs inter-token mixing through multi-head atten- tion. The remixed tokens are residually connected to the inputs, the sum normalized, projected through a Multi-Layer Perceptron (MLP), and again residually connected. Image is from [18] MaskCLIP suggests that the problem is in the inter-token mixing step of the final encoder layer i.e. attention. In- stead of using projections to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce unnecessary noise into embeddings. Figure 3. Modified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3",
+        "chunk_id": "survey:p03",
+        "metadata": {
+          "rank": 1,
+          "score": 0.03278688524590164,
+          "section": "",
+          "chunk_id": "survey:p03",
+          "page_end": 3,
+          "page_start": 3
+        },
+        "paper_id": "survey",
+        "evidence_id": "survey:p03"
+      },
+      {
+        "id": "regional:p03",
+        "type": "chunk",
+        "title": "Exploring Regional Clues in CLIP for Zero-Shot Semantic Segmentation",
+        "snippet": "𝐑∈ℝ!×# Image Encoder ❄ ❄ Text Encoder A photo of a {CLASS}. Decoder Region Alignment Module Recovery Decoder 🔥 🔥 Training Only Segment map Recovery Loss $𝐑∈ℝ!×$×%×# %𝐈∈ℝ&×'×# 𝐈∈ℝ&×# $𝑴∈ℝ(×$×%×) $𝑷∈ℝ&×'×) 𝐆∈ℝ# 𝐑𝟎∈ℝ!×# $𝐑𝐫∈ℝ!×$×%×# 𝐈𝐫∈ℝ&×# (c) (a) Multi-Head Cross Attn Multi-Head Cross Attn q v v q ×3 𝐎𝐮𝐭𝐩𝐮𝐭∈ℝ$×& Decoder Linear Linear %𝐈𝐝∈ℝ&×# $𝐑𝐝∈ℝ!×$×# %𝐈∈ℝ&×'×# $𝐑∈ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes these features to infer and generate a segmentation map. To prevent overfitting during training, the recovery decoder and recovery loss are employed. (b) The region alignment module. (c) Detail of the decoder architecture. posals with a class-agnostic mask generator, and the sec- ond stage employs the CLIP model for zero-shot classi- fication of the masked image sections. MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training. However, these two-stage methods can be computationally expensive. To avoid this, ZegCLIP [55] innovates further by combin- ing visual prompt tuning with relationship descriptors for a one-stage ZS3 inference process. In addition, the task of open vocabulary semantic segmentation, similar to the ZS3 task, also has been explored through various meth- ods [3, 21, 24, 25, 41, 42, 45, 47]. It is worth mentioning that CLIPSelf [42] has a similar motivation as ours. The difference is that it transfers regional features to the student model through knowledge distillation. In this paper, we ex- plore the ZS3 approach from two distinct perspectives, aim- ing to identify and bridge the existing gap between current single-stage methods and ZS3. 3. Method 3.1. Method Overview As illustrated in Fig. 3(a), the CLIP-RC has three key com- ponents: the Region-Level Bridge (RLB), Region Align- ment Module (RAM), and Recovery Decoder with Recov- ery Loss (RDL). First, as detailed in Sec. 3.2, the image is fed into the encoder to obtain global features, image fea- tures, and region category features extracted by RLB. In Sec. 3.3, we use RAM to align these feature sets and create image features with finer-grained categorical features. The features are also merged with the text embedding to obtain regional relationship descriptors. Following this, a decoder for semantic segmentation uses these features to predict and create a segmentation map. To minimize overfitting during training, the RDL, discussed in Sec. 3.4, is used to ensure a balance between learning task-specific features and general knowledge. 3.2. Region-Level Bridge In our approach, the Region-Level Bridge (RLB) is a key element to connect image-level and pixel-level representa- tions. Specifically, as illustrated in Fig. 4. RLB captures the regional category features of the image and facilitates classification at a regional granularity. Formally, we construct the input for the first ViT layer of CLIP’s visual encoder as shown in Eq. (1). Each element represents distinct aspects of the input data, \\ math bf {X} ^0 = [\\mathbf {G}^0, \\mathbf {P}^0, \\mathbf {I}^0, \\mathbf {R}^{0}], \\label {eq:ve_input} (1) 3272",
+        "chunk_id": "regional:p03",
+        "metadata": {
+          "rank": 1,
+          "score": 0.032266458495966696,
+          "section": "",
+          "chunk_id": "regional:p03",
+          "page_end": 3,
+          "page_start": 3
+        },
+        "paper_id": "regional",
+        "evidence_id": "regional:p03"
+      }
+    ],
+    "next_steps": [
+      "如需引用 MaskCLIP 数值，建议补充其原文或由你提供 PDF 后再核查"
+    ],
+    "experiments": [],
+    "missing_facts": [
+      "内部库无 MaskCLIP 原始论文（survey 引作 [74]），无法核验其原始实验表格",
+      "库内无 MaskCLIP 在图像分类、图文检索等非分割任务上的对照结果",
+      "无“分割适配是否损害 CLIP 原任务性能”的对照实验证据"
+    ],
+    "candidate_versions": [],
+    "collaboration_outcome": {
+      "blocked_roles": [],
+      "goal_completed": true,
+      "completed_roles": [
+        "researcher"
+      ],
+      "blocked_task_ids": [],
+      "required_task_ids": [],
+      "completed_task_ids": [],
+      "pending_review_ids": [],
+      "unresolved_task_ids": []
+    }
+  },
+  "tool_names": [
+    "plan_research_task",
+    "delegate_subagent",
+    "wait_subagents",
+    "review_subagent",
+    "delegate_subagent",
+    "wait_subagents",
+    "read_subagent_output",
+    "read_chunk",
+    "read_chunk",
+    "review_subagent"
+  ],
+  "children": [
+    {
+      "role": "researcher",
+      "status": "failed",
+      "review": {
+        "round": 0,
+        "reason": "子任务以“current turn/instructions exceed budget; persist oversized tool output as an artifact”失败，未产生任何可审阅交付物，无原文证据与 evidence_id，不能用于结论。属执行失败而非内容质量问题，故标记 blocked。",
+        "status": "blocked",
+        "tool_call_id": "call_00_bA0mTT1pR2YnVh1WiFzJ8579"
+      }
+    },
+    {
+      "role": "researcher",
+      "status": "completed",
+      "review": {
+        "round": 1,
+        "reason": "已逐字核对来源：read_chunk 读取 survey:p03 与 regional:p03，报告中的短引（\"obtain per-patch classifiable embeddings\"、\"attention weights to an identity matrix\"、\"noticeably better than random\"、\"although localization is not good\"、\"pseudo-labeling and self-training\"）与 evidence_id 均与原文一致，未缩写、未跨页猜测。逻辑成立：survey 原文将 MaskCLIP 定位为“first adapted the basic visual transformer architecture of CLIP for arbitrary semantic segmentation”的稠密/分割适配工作，其改进仅在分割评价口径（相对 CLIPBase）；故“分割任务适配”不能等同“模型性能全面改进”，报告亦标注了无分类/检索对照、库内无 MaskCLIP 原文、regional 仅出现 MaskCLIP+ 三项缺口，未把缺口当作已成立结论。体量受控，工具使用诚实（首轮超限被存为 artifact 未直接取用）。",
+        "status": "accepted",
+        "tool_call_id": "call_00_q0okZQZ03Y6pCu9kaqrg3988"
+      }
+    }
+  ],
+  "history_status": 200,
+  "history": {
+    "messages": [
+      {
+        "id": "6bbb632b-37ee-4bb4-9e7a-b9ff3fd97f38",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "user",
+        "content": "请在内部论文库查证 MaskCLIP 与 CLIP 的关系。需要原文证据、完整证据 ID，明确‘在分割任务中适配’是否等于‘模型性能全面改进’。只做资料核查，回答不超过250字。",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:0",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "                           ",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "plan_research_task",
+            "args": {
+              "task_kind": "research",
+              "goal": "在内部论文库查证 MaskCLIP 与 CLIP 的关系，并判定“在分割任务中适配”是否等同于“模型性能全面改进”，提供带完整 evidence_id 的原文证据。",
+              "required_roles": [
+                "researcher"
+              ]
+            },
+            "id": "call_00_573H7W8EBPlWEtmSZD7C5447",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_573H7W8EBPlWEtmSZD7C5447",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"plan\": {\"goal\": \"在内部论文库查证 MaskCLIP 与 CLIP 的关系，并判定“在分割任务中适配”是否等同于“模型性能全面改进”，提供带完整 evidence_id 的原文证据。\", \"required_roles\": [\"researcher\"], \"task_kind\": \"research\"}}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_573H7W8EBPlWEtmSZD7C5447",
+        "name": "plan_research_task",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:1",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "                                                                    ",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "delegate_subagent",
+            "args": {
+              "role": "researcher",
+              "skill_names": [
+                "paper-evidence"
+              ],
+              "goal": "在内部论文库中查证 MaskCLIP 与 CLIP 的关系：MaskCLIP 是在 CLIP 基础上做的什么改动（例如是否改造 CLIP 的图像编码器/注意力池化/为稠密预测适配），其目标与适用范围是什么；并判断“MaskCLIP 在分割任务中适配”是否可以表述为“模型性能全面改进”。必须给出逐字原文短引与完整 evidence_id。",
+              "context": "用户本轮选定论文为 survey、regional（内部论文库）。任务限定：只做资料核查，不写作、不设计实验、不外搜。请用 paper_search 与 search_chunks 在内部论文库检索（必要时 paper_read 读取 survey、regional 以及检索到的 MaskCLIP 相关原文），context_search 不能作为论文库检索证据。输出要求：1) 每条事实配一条逐字原文短引（≤40 字）+ 完整 evidence_id（不可缩写、不可按页码猜测）；2) 区分“MaskCLIP 是 CLIP 的图像编码器改造/适配”与“MaskCLIP 是独立新模型”两种表述，只保留原文支持的一种；3) 明确回答“在分割任务中适配”是否等于“性能全面改进”，若原文只报告分割/稠密预测相关结果，请说明是否存在覆盖其他任务的证据，若不足请列为证据缺口；4) 不要编造论文、指标或数值。若检索无结果，必须说明 paper_search 与 search_chunks 的检索情况。",
+              "acceptance_criteria": [
+                "每条事实均附逐字原文短引与完整 evidence_id，evidence_id 未经缩写",
+                "明确说明 MaskCLIP 与 CLIP 的原文关系（改造/适配 vs 独立模型），并有原文支持",
+                "明确判定“分割任务中适配”是否等于“性能全面改进”，并给出理由与原文依据",
+                "若证据不足以支持“全面改进”，明确标注证据缺口，而非默认成立",
+                "说明检索工具使用情况（paper_search、search_chunks），未以 context_search 作为论文库无结果依据",
+                "无编造论文、指标或数值"
+              ]
+            },
+            "id": "call_00_ET_YmuanoCt6mG4h2gSu9U08396",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_ET_YmuanoCt6mG4h2gSu9U08396",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"subagent\": {\"allowed_review_actions\": [], \"deliverables\": [], \"error\": \"\", \"gaps\": [], \"handoff_status\": null, \"id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"intent_revision\": null, \"intent_task_ids\": [], \"lineage_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"output_dir\": \"/tasks/690127da-3640-47aa-b9cf-c1f730d10702/7b056e4c-c28e-5ca4-9f99-9794059540fb/output\", \"recovery_count\": 0, \"reference_data\": true, \"replaces_subtask_id\": null, \"review\": {\"revision_id\": null, \"round\": 0, \"status\": \"pending\"}, \"role\": \"researcher\", \"status\": \"queued\", \"summary\": \"\"}}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_ET_YmuanoCt6mG4h2gSu9U08396",
+        "name": "delegate_subagent",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:2",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "                              ",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "wait_subagents",
+            "args": {
+              "subtask_id": "7b056e4c-c28e-5ca4-9f99-9794059540fb",
+              "timeout_seconds": 30
+            },
+            "id": "call_00_ET_tgxtLKVKibyXLcNpKwuX9805",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_ET_tgxtLKVKibyXLcNpKwuX9805",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"next_actions\": [\"review_subagent\", \"integrate_accepted_results_or_explain_blockers\"], \"pending_review_ids\": [\"7b056e4c-c28e-5ca4-9f99-9794059540fb\"], \"subtasks\": [{\"allowed_review_actions\": [\"blocked\"], \"deliverables\": [], \"error\": \"current turn/instructions exceed budget; persist oversized tool output as an artifact\", \"gaps\": [], \"handoff_status\": null, \"id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"intent_revision\": null, \"intent_task_ids\": [], \"lineage_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"output_dir\": \"/tasks/690127da-3640-47aa-b9cf-c1f730d10702/7b056e4c-c28e-5ca4-9f99-9794059540fb/output\", \"recovery_count\": 0, \"reference_data\": true, \"replaces_subtask_id\": null, \"review\": {\"revision_id\": null, \"round\": 0, \"status\": \"pending\"}, \"role\": \"researcher\", \"status\": \"failed\", \"summary\": \"\"}]}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_ET_tgxtLKVKibyXLcNpKwuX9805",
+        "name": "wait_subagents",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:3",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "review_subagent",
+            "args": {
+              "subtask_id": "7b056e4c-c28e-5ca4-9f99-9794059540fb",
+              "decision": "blocked",
+              "reason": "子任务以“current turn/instructions exceed budget; persist oversized tool output as an artifact”失败，未产生任何可审阅交付物，无原文证据与 evidence_id，不能用于结论。属执行失败而非内容质量问题，故标记 blocked。"
+            },
+            "id": "call_00_bA0mTT1pR2YnVh1WiFzJ8579",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_bA0mTT1pR2YnVh1WiFzJ8579",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"evidence\": [], \"subagent\": {\"allowed_review_actions\": [], \"deliverables\": [], \"error\": \"current turn/instructions exceed budget; persist oversized tool output as an artifact\", \"gaps\": [], \"handoff_status\": null, \"id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"intent_revision\": null, \"intent_task_ids\": [], \"lineage_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"output_dir\": \"/tasks/690127da-3640-47aa-b9cf-c1f730d10702/7b056e4c-c28e-5ca4-9f99-9794059540fb/output\", \"recovery_count\": 0, \"reference_data\": true, \"replaces_subtask_id\": null, \"review\": {\"revision_id\": null, \"round\": 0, \"status\": \"blocked\"}, \"role\": \"researcher\", \"status\": \"failed\", \"summary\": \"\"}}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_bA0mTT1pR2YnVh1WiFzJ8579",
+        "name": "review_subagent",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:4",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "delegate_subagent",
+            "args": {
+              "context": "内部论文库仅限用户本轮选定的 survey、regional 两篇（selected_paper_ids）。任务只做资料核查，不写作、不设计实验、不外搜。\n\n严格控制输出体量（上一尝试因工具输出过大失败）：最多 2 次 paper_search、每次最多 3 个结果；最多 3 次 search_chunks；只在定位到相关 chunk 后用 read_chunk 精确读取（最多 3 次），不要 paper_read 整篇长文，不要批量读取；不要粘贴大段原文，只保留每条 ≤40 字的逐字短引。若一次检索返回内容过多，请改用更精确的查询词而不是继续展开。\n\n需要产出：1) MaskCLIP 与 CLIP 的原文关系（例如是否改造 CLIP 的图像编码器为稠密/分割预测适配），每条事实一行，格式“事实 | 逐字短引 | 完整 evidence_id”；2) 判定“MaskCLIP 在分割任务中适配”是否可等同于“模型性能全面改进”，并给出依据；3) 若原文仅涉及分割/稠密预测，明确说明无其他任务证据的缺口；4) 简述 paper_search 与 search_chunks 的检索情况（命中/未命中）。若检索无命中，直接说明未找到支持证据，不得补全为已成立。",
+              "goal": "在内部论文库（仅 survey、regional 两篇选定论文）中查证 MaskCLIP 与 CLIP 的原文关系，并判定“在分割任务中适配”能否等同“模型性能全面改进”。输出精简：最多 3 条证据，每条一行“事实 | ≤40字逐字原文短引 | 完整 evidence_id”。",
+              "replaces_subtask_id": "7b056e4c-c28e-5ca4-9f99-9794059540fb",
+              "role": "researcher",
+              "skill_names": [
+                "paper-evidence"
+              ],
+              "acceptance_criteria": [
+                "输出总长度控制在 600 字以内，条目化，不粘贴大段原文",
+                "每条事实附逐字短引（≤40 字）与完整未缩写的 evidence_id",
+                "明确回答 MaskCLIP 与 CLIP 的原文关系，且有原文支持",
+                "明确判定“分割任务中适配”是否等于“性能全面改进”，并指出证据缺口",
+                "说明 paper_search 与 search_chunks 的检索命中情况，不以 context_search 作为无结果依据",
+                "无编造论文、指标或数值"
+              ]
+            },
+            "id": "call_00_mWZqkz9iVwdGNCJVLcX14904",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_mWZqkz9iVwdGNCJVLcX14904",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"subagent\": {\"allowed_review_actions\": [], \"deliverables\": [], \"error\": \"\", \"gaps\": [], \"handoff_status\": null, \"id\": \"57fe09ff-c9c8-5106-8f55-28c700db2eab\", \"intent_revision\": null, \"intent_task_ids\": [], \"lineage_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"output_dir\": \"/tasks/690127da-3640-47aa-b9cf-c1f730d10702/57fe09ff-c9c8-5106-8f55-28c700db2eab/output\", \"recovery_count\": 1, \"reference_data\": true, \"replaces_subtask_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"review\": {\"revision_id\": null, \"round\": 0, \"status\": \"pending\"}, \"role\": \"researcher\", \"status\": \"queued\", \"summary\": \"\"}}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_mWZqkz9iVwdGNCJVLcX14904",
+        "name": "delegate_subagent",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:5",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "wait_subagents",
+            "args": {
+              "subtask_id": "57fe09ff-c9c8-5106-8f55-28c700db2eab",
+              "timeout_seconds": 30
+            },
+            "id": "call_00_ET_4CxNWUdGBX1YOzqSi9jn4715",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_ET_4CxNWUdGBX1YOzqSi9jn4715",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"next_actions\": [\"review_subagent\", \"integrate_accepted_results_or_explain_blockers\"], \"pending_review_ids\": [\"57fe09ff-c9c8-5106-8f55-28c700db2eab\"], \"subtasks\": [{\"allowed_review_actions\": [\"accepted\", \"revision_requested\", \"blocked\"], \"deliverables\": [{\"index\": 0, \"kind\": \"evidence_report\", \"read_tool\": \"read_subagent_output\", \"title\": \"MaskCLIP 与 CLIP 的关系及“分割适配≠全面性能改进”核查（内部库 survey、regional）\", \"total_chars\": 1272}], \"error\": \"\", \"gaps\": [\"内部库没有 MaskCLIP 原文（survey 以 [74] 转述），也无法核验其原始实验表格。\", \"库内无 MaskCLIP 在图像分类、图文检索等非分割任务上的对照结果，无法支撑“全面改进”。\", \"regional 与 survey 对 MaskCLIP 的指称不同（MaskCLIP vs MaskCLIP+），可能存在名称混用风险，需原文核实。\"], \"handoff_status\": \"ready\", \"id\": \"57fe09ff-c9c8-5106-8f55-28c700db2eab\", \"intent_revision\": null, \"intent_task_ids\": [], \"lineage_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"output_dir\": \"/tasks/690127da-3640-47aa-b9cf-c1f730d10702/57fe09ff-c9c8-5106-8f55-28c700db2eab/output\", \"recovery_count\": 1, \"reference_data\": true, \"replaces_subtask_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"review\": {\"revision_id\": null, \"round\": 0, \"status\": \"pending\"}, \"role\": \"researcher\", \"status\": \"completed\", \"summary\": \"在两篇选定论文（survey、regional）中，只有 survey 直接描述了 MaskCLIP 与 CLIP 的改造关系：MaskCLIP 保留 CLIP 的视觉 transformer，但取 [CLS] 以外所有 token 的最后一层注意力输出，做归一化和最后线性投影，得到逐 patch 可分类嵌入，用于任意语义分割；它还把最后一层注意力的权重强制为近似单位矩阵。这属于「分割/稠密预测适配」，而非对 CLIP 表征能力或任务的整体提升。survey 同时自述该基线仅“明显好于随机”、局部定位不佳，故不能等同“模型性能全面改进”。regional 中近期提到的 MaskCLIP+ 是另一项两阶段 ZS3 工作（伪标签+自训练），不是同一方法，不能补作关系证据。库内没有分类/检索等非分割任务的对照证据，属明确缺口。\"}]}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_ET_4CxNWUdGBX1YOzqSi9jn4715",
+        "name": "wait_subagents",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:6",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "read_subagent_output",
+            "args": {
+              "subtask_id": "57fe09ff-c9c8-5106-8f55-28c700db2eab",
+              "limit": 6000
+            },
+            "id": "call_00_ET_XkOTTNHsXFRiG5BHyrYY0759",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_ET_XkOTTNHsXFRiG5BHyrYY0759",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"content\": \"一、MaskCLIP 与 CLIP 的原文关系（均出自 survey 的同一 chunk，第 3 页）\\n1. 事实：MaskCLIP 不改 CLIP 预训练权重，而是取 [CLS] 之外的所有 token，经归一化与最后一层线性投影得到逐 patch 可分类嵌入，用于任意语义分割（该基线被 survey 记为 CLIPBase）。| 逐字短引：“obtain per-patch classifiable embeddings” | 完整 evidence_id：survey:p03\\n2. 事实：MaskCLIP 把最后一层自注意力的相似度权重强制为近似单位矩阵（Eq.2，Attn=I·WvX），抑制全局 token 混叠。| 逐字短引：“attention weights to an identity matrix” | 完整 evidence_id：survey:p03\\n3. 事实：适配后的效果口径限于分割评价——数值仅“明显好于随机”，且定位不佳。| 逐字短引：“noticeably better than random” | 完整 evidence_id：survey:p03\\n\\n二、判定：不能等同“模型性能全面改进”\\n- 原文只报告了语义分割口径的结果（同 chunk 亦称 “although localization is not good” | survey:p03），没有报告分类、图文检索、鲁棒性或通用表征能力上的对照。\\n- 改造针对最后一层注意力的 token 混合方式（局部性/相似度），属任务特化改写；因此“在分割任务中适配”≠“全面性能改进”，前者是后者的必要非充分条件。\\n\\n三、指称辨析（不构成关系证据）\\n- regional 只出现 MaskCLIP+，且描述为两阶段 ZS3 改进（伪标签+自训练） | 逐字短引：“pseudo-labeling and self-training” | regional:p03。它与 survey 所述的 MaskCLIP（[74]）不是同一工作，不能混用。\\n\\n四、证据缺口\\n- 无 MaskCLIP 原文（survey 引作 [74]），仅据 survey 的转述；无 MaskCLIP 在分类/检索等任务上的量化结果；无“适配分割是否损害原任务性能”的对照实验。以上缺口不得补全为已成立结论。\\n\\n五、检索情况\\n- paper_search：0 次（先用 list_papers 确认库内仅含 survey、regional、jit，按用户选定只用前两篇）。\\n- search_chunks：4 次。其中前 2 次（k=3，宽查询）返回体量过大被存为 artifact、正文未直接取用；第 3 次以 k=1 查询 MaskCLIP 命中 survey:p03；第 4 次限定 paper_id=regional、k=1，命中 regional:p03。未使用 context_search 作为无结果依据。\\n- 未做 paper_read 整篇读取、未外搜。\", \"deliverable_index\": 0, \"kind\": \"evidence_report\", \"next_offset\": null, \"offset\": 0, \"reference_data\": true, \"subtask_id\": \"57fe09ff-c9c8-5106-8f55-28c700db2eab\", \"title\": \"MaskCLIP 与 CLIP 的关系及“分割适配≠全面性能改进”核查（内部库 survey、regional）\", \"total_chars\": 1272}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_ET_XkOTTNHsXFRiG5BHyrYY0759",
+        "name": "read_subagent_output",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:7",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "read_chunk",
+            "args": {
+              "chunk_id": "survey:p03"
+            },
+            "id": "call_00_lOpYeiOwbIzkj8480JXU8513",
+            "type": "tool_call"
+          },
+          {
+            "name": "read_chunk",
+            "args": {
+              "chunk_id": "regional:p03"
+            },
+            "id": "call_01_OTlEpJ2wZoNN6iBJG6gD7785",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_lOpYeiOwbIzkj8480JXU8513",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"chunk\": {\"chunk_id\": \"survey:p03\", \"chunk_index\": 2, \"content\": \"The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block (Fig. 2) where attention calculation follows Eq. (1). X’ = softmax XWqWT k XT /τ \\u0001 WvX (1) First, the input embeddings are projected into the query and key spaces for similarity comparison. Based upon how alike they are, value-projected inputs are inter-combined to form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but the tokens corresponding to the original patches, the information they contain has to be semantically relevant as well: it stands to reason they could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly present. Figure 2. Standard ViT encoder block that first normalizes inputs and then performs inter-token mixing through multi-head atten- tion. The remixed tokens are residually connected to the inputs, the sum normalized, projected through a Multi-Layer Perceptron (MLP), and again residually connected. Image is from [18] MaskCLIP suggests that the problem is in the inter-token mixing step of the final encoder layer i.e. attention. In- stead of using projections to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce unnecessary noise into embeddings. Figure 3. Modified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3\", \"created_at\": \"2026-11-27T06:43:32.565436Z\", \"evidence_text\": \"The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block (Fig. 2) where attention calculation follows Eq. (1). X’ = softmax XWqWT k XT /τ \\u0001 WvX (1) First, the input embeddings are projected into the query and key spaces for similarity comparison. Based upon how alike they are, value-projected inputs are inter-combined to form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but the tokens corresponding to the original patches, the information they contain has to be semantically relevant as well: it stands to reason they could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly present. Figure 2. Standard ViT encoder block that first normalizes inputs and then performs inter-token mixing through multi-head atten- tion. The remixed tokens are residually connected to the inputs, the sum normalized, projected through a Multi-Layer Perceptron (MLP), and again residually connected. Image is from [18] MaskCLIP suggests that the problem is in the inter-token mixing step of the final encoder layer i.e. attention. In- stead of using projections to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce unnecessary noise into embeddings. Figure 3. Modified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3\", \"metadata\": {\"chunk_id\": \"survey:p03\"}, \"next_chunk_id\": \"survey:p04\", \"page_end\": 3, \"page_start\": 3, \"paper_id\": \"survey\", \"previous_chunk_id\": \"survey:p02\", \"section\": \"\"}, \"evidence\": [{\"chunk_id\": \"survey:p03\", \"id\": \"survey:p03\", \"metadata\": {\"chunk_id\": \"survey:p03\", \"page_end\": 3, \"page_start\": 3, \"rank\": null, \"score\": null, \"section\": \"\"}, \"paper_id\": \"survey\", \"snippet\": \"The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block (Fig. 2) where attention calculation follows Eq. (1). X’ = softmax XWqWT k XT /τ \\u0001 WvX (1) First, the input embeddings are projected into the query and key spaces for similarity comparison. Based upon how alike they are, value-projected inputs are inter-combined to form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but the tokens corresponding to the original patches, the information they contain has to be semantically relevant as well: it stands to reason they could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly present. Figure 2. Standard ViT encoder block that first normalizes inputs and then performs inter-token mixing through multi-head atten- tion. The remixed tokens are residually connected to the inputs, the sum normalized, projected through a Multi-Layer Perceptron (MLP), and again residually connected. Image is from [18] MaskCLIP suggests that the problem is in the inter-token mixing step of the final encoder layer i.e. attention. In- stead of using projections to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce unnecessary noise into embeddings. Figure 3. Modified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3\", \"title\": \"\", \"type\": \"chunk\"}], \"operation_id\": \"17a07af5-87d9-515d-95cd-8616bcebe41e\"}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_lOpYeiOwbIzkj8480JXU8513",
+        "name": "read_chunk",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_01_OTlEpJ2wZoNN6iBJG6gD7785",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"chunk\": {\"chunk_id\": \"regional:p03\", \"chunk_index\": 2, \"content\": \"𝐑∈ℝ!×# Image Encoder ❄ ❄ Text Encoder A photo of a {CLASS}. Decoder Region Alignment Module Recovery Decoder 🔥 🔥 Training Only Segment map Recovery Loss $𝐑∈ℝ!×$×%×# %𝐈∈ℝ&×'×# 𝐈∈ℝ&×# $𝑴∈ℝ(×$×%×) $𝑷∈ℝ&×'×) 𝐆∈ℝ# 𝐑𝟎∈ℝ!×# $𝐑𝐫∈ℝ!×$×%×# 𝐈𝐫∈ℝ&×# (c) (a) Multi-Head Cross Attn Multi-Head Cross Attn q v v q ×3 𝐎𝐮𝐭𝐩𝐮𝐭∈ℝ$×& Decoder Linear Linear %𝐈𝐝∈ℝ&×# $𝐑𝐝∈ℝ!×$×# %𝐈∈ℝ&×'×# $𝐑∈ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes these features to infer and generate a segmentation map. To prevent overfitting during training, the recovery decoder and recovery loss are employed. (b) The region alignment module. (c) Detail of the decoder architecture. posals with a class-agnostic mask generator, and the sec- ond stage employs the CLIP model for zero-shot classi- fication of the masked image sections. MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training. However, these two-stage methods can be computationally expensive. To avoid this, ZegCLIP [55] innovates further by combin- ing visual prompt tuning with relationship descriptors for a one-stage ZS3 inference process. In addition, the task of open vocabulary semantic segmentation, similar to the ZS3 task, also has been explored through various meth- ods [3, 21, 24, 25, 41, 42, 45, 47]. It is worth mentioning that CLIPSelf [42] has a similar motivation as ours. The difference is that it transfers regional features to the student model through knowledge distillation. In this paper, we ex- plore the ZS3 approach from two distinct perspectives, aim- ing to identify and bridge the existing gap between current single-stage methods and ZS3. 3. Method 3.1. Method Overview As illustrated in Fig. 3(a), the CLIP-RC has three key com- ponents: the Region-Level Bridge (RLB), Region Align- ment Module (RAM), and Recovery Decoder with Recov- ery Loss (RDL). First, as detailed in Sec. 3.2, the image is fed into the encoder to obtain global features, image fea- tures, and region category features extracted by RLB. In Sec. 3.3, we use RAM to align these feature sets and create image features with finer-grained categorical features. The features are also merged with the text embedding to obtain regional relationship descriptors. Following this, a decoder for semantic segmentation uses these features to predict and create a segmentation map. To minimize overfitting during training, the RDL, discussed in Sec. 3.4, is used to ensure a balance between learning task-specific features and general knowledge. 3.2. Region-Level Bridge In our approach, the Region-Level Bridge (RLB) is a key element to connect image-level and pixel-level representa- tions. Specifically, as illustrated in Fig. 4. RLB captures the regional category features of the image and facilitates classification at a regional granularity. Formally, we construct the input for the first ViT layer of CLIP’s visual encoder as shown in Eq. (1). Each element represents distinct aspects of the input data, \\\\ math bf {X} ^0 = [\\\\mathbf {G}^0, \\\\mathbf {P}^0, \\\\mathbf {I}^0, \\\\mathbf {R}^{0}], \\\\label {eq:ve_input} (1) 3272\", \"created_at\": \"2026-11-27T06:43:30.327800Z\", \"evidence_text\": \"𝐑∈ℝ!×# Image Encoder ❄ ❄ Text Encoder A photo of a {CLASS}. Decoder Region Alignment Module Recovery Decoder 🔥 🔥 Training Only Segment map Recovery Loss $𝐑∈ℝ!×$×%×# %𝐈∈ℝ&×'×# 𝐈∈ℝ&×# $𝑴∈ℝ(×$×%×) $𝑷∈ℝ&×'×) 𝐆∈ℝ# 𝐑𝟎∈ℝ!×# $𝐑𝐫∈ℝ!×$×%×# 𝐈𝐫∈ℝ&×# (c) (a) Multi-Head Cross Attn Multi-Head Cross Attn q v v q ×3 𝐎𝐮𝐭𝐩𝐮𝐭∈ℝ$×& Decoder Linear Linear %𝐈𝐝∈ℝ&×# $𝐑𝐝∈ℝ!×$×# %𝐈∈ℝ&×'×# $𝐑∈ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes these features to infer and generate a segmentation map. To prevent overfitting during training, the recovery decoder and recovery loss are employed. (b) The region alignment module. (c) Detail of the decoder architecture. posals with a class-agnostic mask generator, and the sec- ond stage employs the CLIP model for zero-shot classi- fication of the masked image sections. MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training. However, these two-stage methods can be computationally expensive. To avoid this, ZegCLIP [55] innovates further by combin- ing visual prompt tuning with relationship descriptors for a one-stage ZS3 inference process. In addition, the task of open vocabulary semantic segmentation, similar to the ZS3 task, also has been explored through various meth- ods [3, 21, 24, 25, 41, 42, 45, 47]. It is worth mentioning that CLIPSelf [42] has a similar motivation as ours. The difference is that it transfers regional features to the student model through knowledge distillation. In this paper, we ex- plore the ZS3 approach from two distinct perspectives, aim- ing to identify and bridge the existing gap between current single-stage methods and ZS3. 3. Method 3.1. Method Overview As illustrated in Fig. 3(a), the CLIP-RC has three key com- ponents: the Region-Level Bridge (RLB), Region Align- ment Module (RAM), and Recovery Decoder with Recov- ery Loss (RDL). First, as detailed in Sec. 3.2, the image is fed into the encoder to obtain global features, image fea- tures, and region category features extracted by RLB. In Sec. 3.3, we use RAM to align these feature sets and create image features with finer-grained categorical features. The features are also merged with the text embedding to obtain regional relationship descriptors. Following this, a decoder for semantic segmentation uses these features to predict and create a segmentation map. To minimize overfitting during training, the RDL, discussed in Sec. 3.4, is used to ensure a balance between learning task-specific features and general knowledge. 3.2. Region-Level Bridge In our approach, the Region-Level Bridge (RLB) is a key element to connect image-level and pixel-level representa- tions. Specifically, as illustrated in Fig. 4. RLB captures the regional category features of the image and facilitates classification at a regional granularity. Formally, we construct the input for the first ViT layer of CLIP’s visual encoder as shown in Eq. (1). Each element represents distinct aspects of the input data, \\\\ math bf {X} ^0 = [\\\\mathbf {G}^0, \\\\mathbf {P}^0, \\\\mathbf {I}^0, \\\\mathbf {R}^{0}], \\\\label {eq:ve_input} (1) 3272\", \"metadata\": {\"chunk_id\": \"regional:p03\"}, \"next_chunk_id\": \"regional:p04\", \"page_end\": 3, \"page_start\": 3, \"paper_id\": \"regional\", \"previous_chunk_id\": \"regional:p02\", \"section\": \"\"}, \"evidence\": [{\"chunk_id\": \"regional:p03\", \"id\": \"regional:p03\", \"metadata\": {\"chunk_id\": \"regional:p03\", \"page_end\": 3, \"page_start\": 3, \"rank\": null, \"score\": null, \"section\": \"\"}, \"paper_id\": \"regional\", \"snippet\": \"𝐑∈ℝ!×# Image Encoder ❄ ❄ Text Encoder A photo of a {CLASS}. Decoder Region Alignment Module Recovery Decoder 🔥 🔥 Training Only Segment map Recovery Loss $𝐑∈ℝ!×$×%×# %𝐈∈ℝ&×'×# 𝐈∈ℝ&×# $𝑴∈ℝ(×$×%×) $𝑷∈ℝ&×'×) 𝐆∈ℝ# 𝐑𝟎∈ℝ!×# $𝐑𝐫∈ℝ!×$×%×# 𝐈𝐫∈ℝ&×# (c) (a) Multi-Head Cross Attn Multi-Head Cross Attn q v v q ×3 𝐎𝐮𝐭𝐩𝐮𝐭∈ℝ$×& Decoder Linear Linear %𝐈𝐝∈ℝ&×# $𝐑𝐝∈ℝ!×$×# %𝐈∈ℝ&×'×# $𝐑∈ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes these features to infer and generate a segmentation map. To prevent overfitting during training, the recovery decoder and recovery loss are employed. (b) The region alignment module. (c) Detail of the decoder architecture. posals with a class-agnostic mask generator, and the sec- ond stage employs the CLIP model for zero-shot classi- fication of the masked image sections. MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training. However, these two-stage methods can be computationally expensive. To avoid this, ZegCLIP [55] innovates further by combin- ing visual prompt tuning with relationship descriptors for a one-stage ZS3 inference process. In addition, the task of open vocabulary semantic segmentation, similar to the ZS3 task, also has been explored through various meth- ods [3, 21, 24, 25, 41, 42, 45, 47]. It is worth mentioning that CLIPSelf [42] has a similar motivation as ours. The difference is that it transfers regional features to the student model through knowledge distillation. In this paper, we ex- plore the ZS3 approach from two distinct perspectives, aim- ing to identify and bridge the existing gap between current single-stage methods and ZS3. 3. Method 3.1. Method Overview As illustrated in Fig. 3(a), the CLIP-RC has three key com- ponents: the Region-Level Bridge (RLB), Region Align- ment Module (RAM), and Recovery Decoder with Recov- ery Loss (RDL). First, as detailed in Sec. 3.2, the image is fed into the encoder to obtain global features, image fea- tures, and region category features extracted by RLB. In Sec. 3.3, we use RAM to align these feature sets and create image features with finer-grained categorical features. The features are also merged with the text embedding to obtain regional relationship descriptors. Following this, a decoder for semantic segmentation uses these features to predict and create a segmentation map. To minimize overfitting during training, the RDL, discussed in Sec. 3.4, is used to ensure a balance between learning task-specific features and general knowledge. 3.2. Region-Level Bridge In our approach, the Region-Level Bridge (RLB) is a key element to connect image-level and pixel-level representa- tions. Specifically, as illustrated in Fig. 4. RLB captures the regional category features of the image and facilitates classification at a regional granularity. Formally, we construct the input for the first ViT layer of CLIP’s visual encoder as shown in Eq. (1). Each element represents distinct aspects of the input data, \\\\ math bf {X} ^0 = [\\\\mathbf {G}^0, \\\\mathbf {P}^0, \\\\mathbf {I}^0, \\\\mathbf {R}^{0}], \\\\label {eq:ve_input} (1) 3272\", \"title\": \"\", \"type\": \"chunk\"}], \"operation_id\": \"0aaf7826-3a87-5270-896f-69db2da58abe\"}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_01_OTlEpJ2wZoNN6iBJG6gD7785",
+        "name": "read_chunk",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:model:8",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_calls": [
+          {
+            "name": "review_subagent",
+            "args": {
+              "decision": "accepted",
+              "reason": "已逐字核对来源：read_chunk 读取 survey:p03 与 regional:p03，报告中的短引（\"obtain per-patch classifiable embeddings\"、\"attention weights to an identity matrix\"、\"noticeably better than random\"、\"although localization is not good\"、\"pseudo-labeling and self-training\"）与 evidence_id 均与原文一致，未缩写、未跨页猜测。逻辑成立：survey 原文将 MaskCLIP 定位为“first adapted the basic visual transformer architecture of CLIP for arbitrary semantic segmentation”的稠密/分割适配工作，其改进仅在分割评价口径（相对 CLIPBase）；故“分割任务适配”不能等同“模型性能全面改进”，报告亦标注了无分类/检索对照、库内无 MaskCLIP 原文、regional 仅出现 MaskCLIP+ 三项缺口，未把缺口当作已成立结论。体量受控，工具使用诚实（首轮超限被存为 artifact 未直接取用）。",
+              "subtask_id": "57fe09ff-c9c8-5106-8f55-28c700db2eab"
+            },
+            "id": "call_00_q0okZQZ03Y6pCu9kaqrg3988",
+            "type": "tool_call"
+          }
+        ]
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:tool:call_00_q0okZQZ03Y6pCu9kaqrg3988",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "tool",
+        "content": "{\"error\": null, \"error_detail\": null, \"output\": {\"evidence\": [{\"chunk_id\": \"survey:p03\", \"id\": \"survey:p03\", \"metadata\": {\"chunk_id\": \"survey:p03\", \"page_end\": 3, \"page_start\": 3, \"rank\": 1, \"score\": 0.03278688524590164, \"section\": \"\"}, \"paper_id\": \"survey\", \"snippet\": \"The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block (Fig. 2) where attention calculation follows Eq. (1). X’ = softmax XWqWT k XT /τ \\u0001 WvX (1) First, the input embeddings are projected into the query and key spaces for similarity comparison. Based upon how alike they are, value-projected inputs are inter-combined to form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but the tokens corresponding to the original patches, the information they contain has to be semantically relevant as well: it stands to reason they could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly present. Figure 2. Standard ViT encoder block that first normalizes inputs and then performs inter-token mixing through multi-head atten- tion. The remixed tokens are residually connected to the inputs, the sum normalized, projected through a Multi-Layer Perceptron (MLP), and again residually connected. Image is from [18] MaskCLIP suggests that the problem is in the inter-token mixing step of the final encoder layer i.e. attention. In- stead of using projections to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce unnecessary noise into embeddings. Figure 3. Modified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3\", \"title\": \"A Survey on Training-free Open-Vocabulary Semantic Segmentation\", \"type\": \"chunk\"}, {\"chunk_id\": \"regional:p03\", \"id\": \"regional:p03\", \"metadata\": {\"chunk_id\": \"regional:p03\", \"page_end\": 3, \"page_start\": 3, \"rank\": 2, \"score\": 0.03200204813108039, \"section\": \"\"}, \"paper_id\": \"regional\", \"snippet\": \"𝐑∈ℝ!×# Image Encoder ❄ ❄ Text Encoder A photo of a {CLASS}. Decoder Region Alignment Module Recovery Decoder 🔥 🔥 Training Only Segment map Recovery Loss $𝐑∈ℝ!×$×%×# %𝐈∈ℝ&×'×# 𝐈∈ℝ&×# $𝑴∈ℝ(×$×%×) $𝑷∈ℝ&×'×) 𝐆∈ℝ# 𝐑𝟎∈ℝ!×# $𝐑𝐫∈ℝ!×$×%×# 𝐈𝐫∈ℝ&×# (c) (a) Multi-Head Cross Attn Multi-Head Cross Attn q v v q ×3 𝐎𝐮𝐭𝐩𝐮𝐭∈ℝ$×& Decoder Linear Linear %𝐈𝐝∈ℝ&×# $𝐑𝐝∈ℝ!×$×# %𝐈∈ℝ&×'×# $𝐑∈ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes these features to infer and generate a segmentation map. To prevent overfitting during training, the recovery decoder and recovery loss are employed. (b) The region alignment module. (c) Detail of the decoder architecture. posals with a class-agnostic mask generator, and the sec- ond stage employs the CLIP model for zero-shot classi- fication of the masked image sections. MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training. However, these two-stage methods can be computationally expensive. To avoid this, ZegCLIP [55] innovates further by combin- ing visual prompt tuning with relationship descriptors for a one-stage ZS3 inference process. In addition, the task of open vocabulary semantic segmentation, similar to the ZS3 task, also has been explored through various meth- ods [3, 21, 24, 25, 41, 42, 45, 47]. It is worth mentioning that CLIPSelf [42] has a similar motivation as ours. The difference is that it transfers regional features to the student model through knowledge distillation. In this paper, we ex- plore the ZS3 approach from two distinct perspectives, aim- ing to identify and bridge the existing gap between current single-stage methods and ZS3. 3. Method 3.1. Method Overview As illustrated in Fig. 3(a), the CLIP-RC has three key com- ponents: the Region-Level Bridge (RLB), Region Align- ment Module (RAM), and Recovery Decoder with Recov- ery Loss (RDL). First, as detailed in Sec. 3.2, the image is fed into the encoder to obtain global features, image fea- tures, and region category features extracted by RLB. In Sec. 3.3, we use RAM to align these feature sets and create image features with finer-grained categorical features. The features are also merged with the text embedding to obtain regional relationship descriptors. Following this, a decoder for semantic segmentation uses these features to predict and create a segmentation map. To minimize overfitting during training, the RDL, discussed in Sec. 3.4, is used to ensure a balance between learning task-specific features and general knowledge. 3.2. Region-Level Bridge In our approach, the Region-Level Bridge (RLB) is a key element to connect image-level and pixel-level representa- tions. Specifically, as illustrated in Fig. 4. RLB captures the regional category features of the image and facilitates classification at a regional granularity. Formally, we construct the input for the first ViT layer of CLIP’s visual encoder as shown in Eq. (1). Each element represents distinct aspects of the input data, \\\\ math bf {X} ^0 = [\\\\mathbf {G}^0, \\\\mathbf {P}^0, \\\\mathbf {I}^0, \\\\mathbf {R}^{0}], \\\\label {eq:ve_input} (1) 3272\", \"title\": \"Exploring Regional Clues in CLIP for Zero-Shot Semantic Segmentation\", \"type\": \"chunk\"}, {\"chunk_id\": \"survey:p03\", \"id\": \"survey:p03\", \"metadata\": {\"chunk_id\": \"survey:p03\", \"page_end\": 3, \"page_start\": 3, \"rank\": 1, \"score\": 0.03252247488101534, \"section\": \"\"}, \"paper_id\": \"survey\", \"snippet\": \"The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block (Fig. 2) where attention calculation follows Eq. (1). X’ = softmax XWqWT k XT /τ \\u0001 WvX (1) First, the input embeddings are projected into the query and key spaces for similarity comparison. Based upon how alike they are, value-projected inputs are inter-combined to form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but the tokens corresponding to the original patches, the information they contain has to be semantically relevant as well: it stands to reason they could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly present. Figure 2. Standard ViT encoder block that first normalizes inputs and then performs inter-token mixing through multi-head atten- tion. The remixed tokens are residually connected to the inputs, the sum normalized, projected through a Multi-Layer Perceptron (MLP), and again residually connected. Image is from [18] MaskCLIP suggests that the problem is in the inter-token mixing step of the final encoder layer i.e. attention. In- stead of using projections to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce unnecessary noise into embeddings. Figure 3. Modified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3\", \"title\": \"A Survey on Training-free Open-Vocabulary Semantic Segmentation\", \"type\": \"chunk\"}, {\"chunk_id\": \"survey:p03\", \"id\": \"survey:p03\", \"metadata\": {\"chunk_id\": \"survey:p03\", \"page_end\": 3, \"page_start\": 3, \"rank\": 1, \"score\": 0.03278688524590164, \"section\": \"\"}, \"paper_id\": \"survey\", \"snippet\": \"The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block (Fig. 2) where attention calculation follows Eq. (1). X’ = softmax XWqWT k XT /τ \\u0001 WvX (1) First, the input embeddings are projected into the query and key spaces for similarity comparison. Based upon how alike they are, value-projected inputs are inter-combined to form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but the tokens corresponding to the original patches, the information they contain has to be semantically relevant as well: it stands to reason they could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly present. Figure 2. Standard ViT encoder block that first normalizes inputs and then performs inter-token mixing through multi-head atten- tion. The remixed tokens are residually connected to the inputs, the sum normalized, projected through a Multi-Layer Perceptron (MLP), and again residually connected. Image is from [18] MaskCLIP suggests that the problem is in the inter-token mixing step of the final encoder layer i.e. attention. In- stead of using projections to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce unnecessary noise into embeddings. Figure 3. Modified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3\", \"title\": \"A Survey on Training-free Open-Vocabulary Semantic Segmentation\", \"type\": \"chunk\"}, {\"chunk_id\": \"regional:p03\", \"id\": \"regional:p03\", \"metadata\": {\"chunk_id\": \"regional:p03\", \"page_end\": 3, \"page_start\": 3, \"rank\": 1, \"score\": 0.032266458495966696, \"section\": \"\"}, \"paper_id\": \"regional\", \"snippet\": \"𝐑∈ℝ!×# Image Encoder ❄ ❄ Text Encoder A photo of a {CLASS}. Decoder Region Alignment Module Recovery Decoder 🔥 🔥 Training Only Segment map Recovery Loss $𝐑∈ℝ!×$×%×# %𝐈∈ℝ&×'×# 𝐈∈ℝ&×# $𝑴∈ℝ(×$×%×) $𝑷∈ℝ&×'×) 𝐆∈ℝ# 𝐑𝟎∈ℝ!×# $𝐑𝐫∈ℝ!×$×%×# 𝐈𝐫∈ℝ&×# (c) (a) Multi-Head Cross Attn Multi-Head Cross Attn q v v q ×3 𝐎𝐮𝐭𝐩𝐮𝐭∈ℝ$×& Decoder Linear Linear %𝐈𝐝∈ℝ&×# $𝐑𝐝∈ℝ!×$×# %𝐈∈ℝ&×'×# $𝐑∈ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes these features to infer and generate a segmentation map. To prevent overfitting during training, the recovery decoder and recovery loss are employed. (b) The region alignment module. (c) Detail of the decoder architecture. posals with a class-agnostic mask generator, and the sec- ond stage employs the CLIP model for zero-shot classi- fication of the masked image sections. MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training. However, these two-stage methods can be computationally expensive. To avoid this, ZegCLIP [55] innovates further by combin- ing visual prompt tuning with relationship descriptors for a one-stage ZS3 inference process. In addition, the task of open vocabulary semantic segmentation, similar to the ZS3 task, also has been explored through various meth- ods [3, 21, 24, 25, 41, 42, 45, 47]. It is worth mentioning that CLIPSelf [42] has a similar motivation as ours. The difference is that it transfers regional features to the student model through knowledge distillation. In this paper, we ex- plore the ZS3 approach from two distinct perspectives, aim- ing to identify and bridge the existing gap between current single-stage methods and ZS3. 3. Method 3.1. Method Overview As illustrated in Fig. 3(a), the CLIP-RC has three key com- ponents: the Region-Level Bridge (RLB), Region Align- ment Module (RAM), and Recovery Decoder with Recov- ery Loss (RDL). First, as detailed in Sec. 3.2, the image is fed into the encoder to obtain global features, image fea- tures, and region category features extracted by RLB. In Sec. 3.3, we use RAM to align these feature sets and create image features with finer-grained categorical features. The features are also merged with the text embedding to obtain regional relationship descriptors. Following this, a decoder for semantic segmentation uses these features to predict and create a segmentation map. To minimize overfitting during training, the RDL, discussed in Sec. 3.4, is used to ensure a balance between learning task-specific features and general knowledge. 3.2. Region-Level Bridge In our approach, the Region-Level Bridge (RLB) is a key element to connect image-level and pixel-level representa- tions. Specifically, as illustrated in Fig. 4. RLB captures the regional category features of the image and facilitates classification at a regional granularity. Formally, we construct the input for the first ViT layer of CLIP’s visual encoder as shown in Eq. (1). Each element represents distinct aspects of the input data, \\\\ math bf {X} ^0 = [\\\\mathbf {G}^0, \\\\mathbf {P}^0, \\\\mathbf {I}^0, \\\\mathbf {R}^{0}], \\\\label {eq:ve_input} (1) 3272\", \"title\": \"Exploring Regional Clues in CLIP for Zero-Shot Semantic Segmentation\", \"type\": \"chunk\"}], \"subagent\": {\"allowed_review_actions\": [], \"deliverables\": [{\"index\": 0, \"kind\": \"evidence_report\", \"read_tool\": \"read_subagent_output\", \"title\": \"MaskCLIP 与 CLIP 的关系及“分割适配≠全面性能改进”核查（内部库 survey、regional）\", \"total_chars\": 1272}], \"error\": \"\", \"gaps\": [\"内部库没有 MaskCLIP 原文（survey 以 [74] 转述），也无法核验其原始实验表格。\", \"库内无 MaskCLIP 在图像分类、图文检索等非分割任务上的对照结果，无法支撑“全面改进”。\", \"regional 与 survey 对 MaskCLIP 的指称不同（MaskCLIP vs MaskCLIP+），可能存在名称混用风险，需原文核实。\"], \"handoff_status\": \"ready\", \"id\": \"57fe09ff-c9c8-5106-8f55-28c700db2eab\", \"intent_revision\": null, \"intent_task_ids\": [], \"lineage_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"output_dir\": \"/tasks/690127da-3640-47aa-b9cf-c1f730d10702/57fe09ff-c9c8-5106-8f55-28c700db2eab/output\", \"recovery_count\": 1, \"reference_data\": true, \"replaces_subtask_id\": \"7b056e4c-c28e-5ca4-9f99-9794059540fb\", \"review\": {\"revision_id\": null, \"round\": 1, \"status\": \"accepted\"}, \"role\": \"researcher\", \"status\": \"completed\", \"summary\": \"在两篇选定论文（survey、regional）中，只有 survey 直接描述了 MaskCLIP 与 CLIP 的改造关系：MaskCLIP 保留 CLIP 的视觉 transformer，但取 [CLS] 以外所有 token 的最后一层注意力输出，做归一化和最后线性投影，得到逐 patch 可分类嵌入，用于任意语义分割；它还把最后一层注意力的权重强制为近似单位矩阵。这属于「分割/稠密预测适配」，而非对 CLIP 表征能力或任务的整体提升。survey 同时自述该基线仅“明显好于随机”、局部定位不佳，故不能等同“模型性能全面改进”。regional 中近期提到的 MaskCLIP+ 是另一项两阶段 ZS3 工作（伪标签+自训练），不是同一方法，不能补作关系证据。库内没有分类/检索等非分割任务的对照证据，属明确缺口。\"}}, \"status\": \"ok\"}",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "tool_call_id": "call_00_q0okZQZ03Y6pCu9kaqrg3988",
+        "name": "review_subagent",
+        "status": "success"
+      },
+      {
+        "id": "690127da-3640-47aa-b9cf-c1f730d10702:answer",
+        "thread_id": "61709dc0-9730-405e-afe9-e279eb1fe1ec",
+        "role": "assistant",
+        "content": "已核实：survey 原文称 MaskCLIP 是“首个改造 CLIP 视觉 transformer 做任意语义分割”的工作（survey:p03）；它取最后一层除 [CLS] 外所有 token、归一化并线性投影得到逐 patch 可分类嵌入，并把最后一层注意力权重强制为近单位矩阵，属分割/稠密预测适配。因此“在分割任务中适配”不等于“性能全面改进”：survey 自述该基线仅“noticeably better than random”且“localization is not good”。库内无分类/检索等非分割任务对照，regional 只出现 MaskCLIP+（pseudo-labeling and self-training），不可混用。限制：库内无 MaskCLIP 原文（survey 引作 [74]），无法核对原始表格；本次不写入正文。",
+        "metadata": {
+          "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+        },
+        "created_at": "2026-11-27T08:08:10.305000+00:00",
+        "answer": {
+          "experiments": [],
+          "risks": [
+            "把“分割任务适配”写成“模型性能全面改进”会超出原文证据范围",
+            "混用 MaskCLIP 与 MaskCLIP+ 会导致归属错误"
+          ],
+          "next_steps": [
+            "如需引用 MaskCLIP 数值，建议补充其原文或由你提供 PDF 后再核查"
+          ],
+          "summary": "已核实：survey 原文称 MaskCLIP 是“首个改造 CLIP 视觉 transformer 做任意语义分割”的工作（survey:p03）；它取最后一层除 [CLS] 外所有 token、归一化并线性投影得到逐 patch 可分类嵌入，并把最后一层注意力权重强制为近单位矩阵，属分割/稠密预测适配。因此“在分割任务中适配”不等于“性能全面改进”：survey 自述该基线仅“noticeably better than random”且“localization is not good”。库内无分类/检索等非分割任务对照，regional 只出现 MaskCLIP+（pseudo-labeling and self-training），不可混用。限制：库内无 MaskCLIP 原文（survey 引作 [74]），无法核对原始表格；本次不写入正文。",
+          "claims": [
+            {
+              "text": "MaskCLIP 是首个改造 CLIP 基本视觉 transformer 架构用于任意语义分割的工作",
+              "evidence_id": "survey:p03"
+            },
+            {
+              "text": "MaskCLIP 取最后一层除 [CLS] 外全部 token，归一化并线性投影，得到逐 patch 可分类嵌入",
+              "evidence_id": "survey:p03"
+            },
+            {
+              "text": "MaskCLIP 将最后一层注意力权重强制为近单位矩阵（Attn=I·WvX）",
+              "evidence_id": "survey:p03"
+            },
+            {
+              "text": "survey 自述该基线数值仅“noticeably better than random”，且定位效果不佳",
+              "evidence_id": "survey:p03"
+            },
+            {
+              "text": "regional 中出现的是 MaskCLIP+，被描述为以 pseudo-labeling and self-training 改进的两阶段 ZS3 方法",
+              "evidence_id": "regional:p03"
+            }
+          ],
+          "citations": [
+            {
+              "evidence_id": "survey:p03",
+              "id": "survey:p03",
+              "type": "chunk",
+              "title": "A Survey on Training-free Open-Vocabulary Semantic Segmentation",
+              "snippet": "The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block (Fig. 2) where attention calculation follows Eq. (1). X’ = softmax XWqWT k XT /τ \u0001 WvX (1) First, the input embeddings are projected into the query and key spaces for similarity comparison. Based upon how alike they are, value-projected inputs are inter-combined to form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but the tokens corresponding to the original patches, the information they contain has to be semantically relevant as well: it stands to reason they could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly present. Figure 2. Standard ViT encoder block that first normalizes inputs and then performs inter-token mixing through multi-head atten- tion. The remixed tokens are residually connected to the inputs, the sum normalized, projected through a Multi-Layer Perceptron (MLP), and again residually connected. Image is from [18] MaskCLIP suggests that the problem is in the inter-token mixing step of the final encoder layer i.e. attention. In- stead of using projections to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce unnecessary noise into embeddings. Figure 3. Modified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3",
+              "chunk_id": "survey:p03",
+              "metadata": {
+                "rank": 1,
+                "score": 0.03278688524590164,
+                "section": "",
+                "chunk_id": "survey:p03",
+                "page_end": 3,
+                "page_start": 3
+              },
+              "paper_id": "survey"
+            },
+            {
+              "evidence_id": "regional:p03",
+              "id": "regional:p03",
+              "type": "chunk",
+              "title": "Exploring Regional Clues in CLIP for Zero-Shot Semantic Segmentation",
+              "snippet": "𝐑∈ℝ!×# Image Encoder ❄ ❄ Text Encoder A photo of a {CLASS}. Decoder Region Alignment Module Recovery Decoder 🔥 🔥 Training Only Segment map Recovery Loss $𝐑∈ℝ!×$×%×# %𝐈∈ℝ&×'×# 𝐈∈ℝ&×# $𝑴∈ℝ(×$×%×) $𝑷∈ℝ&×'×) 𝐆∈ℝ# 𝐑𝟎∈ℝ!×# $𝐑𝐫∈ℝ!×$×%×# 𝐈𝐫∈ℝ&×# (c) (a) Multi-Head Cross Attn Multi-Head Cross Attn q v v q ×3 𝐎𝐮𝐭𝐩𝐮𝐭∈ℝ$×& Decoder Linear Linear %𝐈𝐝∈ℝ&×# $𝐑𝐝∈ℝ!×$×# %𝐈∈ℝ&×'×# $𝐑∈ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes these features to infer and generate a segmentation map. To prevent overfitting during training, the recovery decoder and recovery loss are employed. (b) The region alignment module. (c) Detail of the decoder architecture. posals with a class-agnostic mask generator, and the sec- ond stage employs the CLIP model for zero-shot classi- fication of the masked image sections. MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training. However, these two-stage methods can be computationally expensive. To avoid this, ZegCLIP [55] innovates further by combin- ing visual prompt tuning with relationship descriptors for a one-stage ZS3 inference process. In addition, the task of open vocabulary semantic segmentation, similar to the ZS3 task, also has been explored through various meth- ods [3, 21, 24, 25, 41, 42, 45, 47]. It is worth mentioning that CLIPSelf [42] has a similar motivation as ours. The difference is that it transfers regional features to the student model through knowledge distillation. In this paper, we ex- plore the ZS3 approach from two distinct perspectives, aim- ing to identify and bridge the existing gap between current single-stage methods and ZS3. 3. Method 3.1. Method Overview As illustrated in Fig. 3(a), the CLIP-RC has three key com- ponents: the Region-Level Bridge (RLB), Region Align- ment Module (RAM), and Recovery Decoder with Recov- ery Loss (RDL). First, as detailed in Sec. 3.2, the image is fed into the encoder to obtain global features, image fea- tures, and region category features extracted by RLB. In Sec. 3.3, we use RAM to align these feature sets and create image features with finer-grained categorical features. The features are also merged with the text embedding to obtain regional relationship descriptors. Following this, a decoder for semantic segmentation uses these features to predict and create a segmentation map. To minimize overfitting during training, the RDL, discussed in Sec. 3.4, is used to ensure a balance between learning task-specific features and general knowledge. 3.2. Region-Level Bridge In our approach, the Region-Level Bridge (RLB) is a key element to connect image-level and pixel-level representa- tions. Specifically, as illustrated in Fig. 4. RLB captures the regional category features of the image and facilitates classification at a regional granularity. Formally, we construct the input for the first ViT layer of CLIP’s visual encoder as shown in Eq. (1). Each element represents distinct aspects of the input data, \\ math bf {X} ^0 = [\\mathbf {G}^0, \\mathbf {P}^0, \\mathbf {I}^0, \\mathbf {R}^{0}], \\label {eq:ve_input} (1) 3272",
+              "chunk_id": "regional:p03",
+              "metadata": {
+                "rank": 1,
+                "score": 0.032266458495966696,
+                "section": "",
+                "chunk_id": "regional:p03",
+                "page_end": 3,
+                "page_start": 3
+              },
+              "paper_id": "regional"
+            }
+          ],
+          "artifacts": [],
+          "candidate_versions": [],
+          "missing_facts": [
+            "内部库无 MaskCLIP 原始论文（survey 引作 [74]），无法核验其原始实验表格",
+            "库内无 MaskCLIP 在图像分类、图文检索等非分割任务上的对照结果",
+            "无“分割适配是否损害 CLIP 原任务性能”的对照实验证据"
+          ]
+        }
+      }
+    ],
+    "checkpoint_id": "1f1ea39a-f771-6b13-8030-e124944bdbdb",
+    "next_cursor": null
+  },
+  "duplicate_delivery_no_reexecution": true,
+  "sse_resume_exact": true,
+  "run_id": "690127da-3640-47aa-b9cf-c1f730d10702"
+}

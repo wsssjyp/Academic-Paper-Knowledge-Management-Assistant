@@ -1,0 +1,1583 @@
+{
+  "chat_model": "deepseek-v4-flash",
+  "embedding_model": "qwen3.7-text-embedding-flash",
+  "answer_max_tokens": 2400,
+  "top_k": 4,
+  "generation": "quality",
+  "papers": {
+    "regional": {
+      "pages": 11,
+      "sha256": "6290600b01807461e8176b48d08b71eb6260a747041eb8058549fcc370916bdb",
+      "datasets": [
+        "PASCAL VOC",
+        "PASCAL Context",
+        "COCO-Stuff 164K",
+        "PASCAL VOC 2012"
+      ],
+      "extracted_claims": 1,
+      "extracted_relations": 0,
+      "relation_predicates": [],
+      "cited_claims": 0,
+      "extracted_experiments": 4,
+      "cited_experiments": 4,
+      "verified_relation_records": [],
+      "verified_experiment_records": [
+        {
+          "method": "CLIP-RC",
+          "dataset": "PASCAL VOC 2012",
+          "metric": "hIoU",
+          "value": "88.4",
+          "task": "",
+          "dataset_version": "",
+          "split": "inductive",
+          "unit": "",
+          "protocol": "",
+          "backbone": "",
+          "extra_training_data": "",
+          "input_resolution": "",
+          "scope": "Table 1",
+          "evidence_quote": "CLIP-RC (Ours) 95.8 88.4 92.8 84.4",
+          "evidence": [
+            {
+              "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "dataset",
+                "metric"
+              ]
+            },
+            {
+              "quote": "Table 1. Comparison with the SOTA methods in the inductive setting.",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "split"
+              ]
+            },
+            {
+              "quote": "CLIP-RC (Ours) 95.8 88.4 92.8 84.4",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "method",
+                "value"
+              ]
+            }
+          ],
+          "paper_id": "regional",
+          "chunk_id": "regional:p06",
+          "source_chunk_ids": [
+            "regional:p06"
+          ],
+          "field_evidence": {
+            "dataset": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "metric": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "split": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Table 1. Comparison with the SOTA methods in the inductive setting.",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "method": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "CLIP-RC (Ours) 95.8 88.4 92.8 84.4",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "value": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "CLIP-RC (Ours) 95.8 88.4 92.8 84.4",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ]
+          },
+          "kind": "extracted_source_assertion"
+        },
+        {
+          "method": "CLIP-RC",
+          "dataset": "PASCAL Context",
+          "metric": "hIoU",
+          "value": "51.9",
+          "task": "",
+          "dataset_version": "",
+          "split": "inductive",
+          "unit": "",
+          "protocol": "",
+          "backbone": "",
+          "extra_training_data": "",
+          "input_resolution": "",
+          "scope": "Table 1",
+          "evidence_quote": "CLIP-RC (Ours) 95.8 88.4 92.8 84.4 76.2 51.9 47.5 57.3 63.1 41.2 40.9 41.6",
+          "evidence": [
+            {
+              "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "dataset",
+                "metric"
+              ]
+            },
+            {
+              "quote": "Table 1. Comparison with the SOTA methods in the inductive setting.",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "split"
+              ]
+            },
+            {
+              "quote": "CLIP-RC (Ours) 95.8 88.4 92.8 84.4 76.2 51.9 47.5 57.3 63.1 41.2 40.9 41.6",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "method",
+                "value"
+              ]
+            }
+          ],
+          "paper_id": "regional",
+          "chunk_id": "regional:p06",
+          "source_chunk_ids": [
+            "regional:p06"
+          ],
+          "field_evidence": {
+            "dataset": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "metric": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "split": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Table 1. Comparison with the SOTA methods in the inductive setting.",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "method": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "CLIP-RC (Ours) 95.8 88.4 92.8 84.4 76.2 51.9 47.5 57.3 63.1 41.2 40.9 41.6",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "value": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "CLIP-RC (Ours) 95.8 88.4 92.8 84.4 76.2 51.9 47.5 57.3 63.1 41.2 40.9 41.6",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ]
+          },
+          "kind": "extracted_source_assertion"
+        },
+        {
+          "method": "CLIP-RC",
+          "dataset": "PASCAL VOC 2012",
+          "metric": "hIoU",
+          "value": "93.0",
+          "task": "",
+          "dataset_version": "",
+          "split": "transductive",
+          "unit": "",
+          "protocol": "",
+          "backbone": "",
+          "extra_training_data": "",
+          "input_resolution": "",
+          "scope": "Table 2",
+          "evidence_quote": "CLIP-RC(Ours) 97.0 93.0 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8",
+          "evidence": [
+            {
+              "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "dataset",
+                "metric"
+              ]
+            },
+            {
+              "quote": "Table 2. Comparison with the SOTA methods in the transductive setting.",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "split"
+              ]
+            },
+            {
+              "quote": "CLIP-RC(Ours) 97.0 93.0 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "method",
+                "value"
+              ]
+            }
+          ],
+          "paper_id": "regional",
+          "chunk_id": "regional:p06",
+          "source_chunk_ids": [
+            "regional:p06"
+          ],
+          "field_evidence": {
+            "dataset": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "metric": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "split": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Table 2. Comparison with the SOTA methods in the transductive setting.",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "method": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "CLIP-RC(Ours) 97.0 93.0 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "value": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "CLIP-RC(Ours) 97.0 93.0 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ]
+          },
+          "kind": "extracted_source_assertion"
+        },
+        {
+          "method": "CLIP-RC",
+          "dataset": "COCO-Stuff 164K",
+          "metric": "hIoU",
+          "value": "49.7",
+          "task": "",
+          "dataset_version": "",
+          "split": "transductive",
+          "unit": "",
+          "protocol": "",
+          "backbone": "",
+          "extra_training_data": "",
+          "input_resolution": "",
+          "scope": "Table 2",
+          "evidence_quote": "CLIP-RC(Ours) 97.0 93.0 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8",
+          "evidence": [
+            {
+              "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "dataset",
+                "metric"
+              ]
+            },
+            {
+              "quote": "Table 2. Comparison with the SOTA methods in the transductive setting.",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "split"
+              ]
+            },
+            {
+              "quote": "CLIP-RC(Ours) 97.0 93.0 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8",
+              "chunk_index": 5,
+              "source_revision": null,
+              "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+              "fields": [
+                "method",
+                "value"
+              ]
+            }
+          ],
+          "paper_id": "regional",
+          "chunk_id": "regional:p06",
+          "source_chunk_ids": [
+            "regional:p06"
+          ],
+          "field_evidence": {
+            "dataset": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "metric": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U)",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "split": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "Table 2. Comparison with the SOTA methods in the transductive setting.",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "method": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "CLIP-RC(Ours) 97.0 93.0 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ],
+            "value": [
+              {
+                "chunk_id": "regional:p06",
+                "quote": "CLIP-RC(Ours) 97.0 93.0 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8",
+                "source_revision": null,
+                "content_hash": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+              }
+            ]
+          },
+          "kind": "extracted_source_assertion"
+        }
+      ]
+    },
+    "survey": {
+      "pages": 11,
+      "sha256": "0595e85f0ec2bf8ea5e8638456d8e9f24c97dc2616030d6bf9465cb42b306cd4",
+      "datasets": [
+        "PASCAL VOC",
+        "VOC21"
+      ],
+      "extracted_claims": 0,
+      "extracted_relations": 1,
+      "relation_predicates": [
+        "ADAPTS"
+      ],
+      "cited_claims": 1,
+      "extracted_experiments": 8,
+      "cited_experiments": 4,
+      "verified_relation_records": [
+        {
+          "id": "33f012f2d782b53bf8934ae6b4d18c70e04f5a4fb66e01d9d5ab4801d58fc72b",
+          "subject": "maskclip",
+          "baseline": "clip",
+          "subject_key": "maskclip",
+          "object_key": "clip",
+          "subject_entity_id": "d709225a-9256-571d-8dfc-d262a4395050",
+          "object_entity_id": "0c0da64d-251a-5243-bb65-343b2ae96aaa",
+          "subject_aliases": [
+            "maskclip"
+          ],
+          "object_aliases": [
+            "clip"
+          ],
+          "subject_version": "",
+          "object_version": "",
+          "quote": "MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation.",
+          "chunk_id": "survey:p03",
+          "content_hash": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f",
+          "parse_revision": null,
+          "predicate": "ADAPTS",
+          "conditions": "",
+          "kind": "extracted_source_assertion"
+        }
+      ],
+      "verified_experiment_records": [
+        {
+          "method": "CLIPBase",
+          "dataset": "VOC21",
+          "metric": "mIoU",
+          "value": "18.8",
+          "task": "Open-vocabulary semantic segmentation",
+          "dataset_version": "",
+          "split": "",
+          "unit": "",
+          "protocol": "",
+          "backbone": "",
+          "extra_training_data": "",
+          "input_resolution": "",
+          "scope": "Table 1",
+          "evidence_quote": "CLIPBase [60] 18.8 9.9 8.1 49.4 6.5 11.1 3.1 5.7",
+          "evidence": [
+            {
+              "quote": "VOC21 Context60 COCO Object VOC20 CityScapes Context59 ADE20K COCO Stuff",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "dataset"
+              ]
+            },
+            {
+              "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "task",
+                "metric"
+              ]
+            },
+            {
+              "quote": "CLIPBase [60] 18.8 9.9 8.1 49.4 6.5 11.1 3.1 5.7",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "method",
+                "value"
+              ]
+            }
+          ],
+          "paper_id": "survey",
+          "chunk_id": "survey:p07",
+          "source_chunk_ids": [
+            "survey:p07"
+          ],
+          "field_evidence": {
+            "dataset": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "VOC21 Context60 COCO Object VOC20 CityScapes Context59 ADE20K COCO Stuff",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "task": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "metric": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "method": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "CLIPBase [60] 18.8 9.9 8.1 49.4 6.5 11.1 3.1 5.7",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "value": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "CLIPBase [60] 18.8 9.9 8.1 49.4 6.5 11.1 3.1 5.7",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ]
+          },
+          "kind": "extracted_source_assertion"
+        },
+        {
+          "method": "MaskCLIP",
+          "dataset": "VOC21",
+          "metric": "mIoU",
+          "value": "43.4",
+          "task": "Open-vocabulary semantic segmentation",
+          "dataset_version": "",
+          "split": "",
+          "unit": "",
+          "protocol": "",
+          "backbone": "",
+          "extra_training_data": "",
+          "input_resolution": "",
+          "scope": "Table 1",
+          "evidence_quote": "MaskCLIP[60] 43.4 23.2 20.6 74.9 24.9 26.4 11.9 16.7",
+          "evidence": [
+            {
+              "quote": "VOC21 Context60 COCO Object VOC20 CityScapes Context59 ADE20K COCO Stuff",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "dataset"
+              ]
+            },
+            {
+              "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "task",
+                "metric"
+              ]
+            },
+            {
+              "quote": "MaskCLIP[60] 43.4 23.2 20.6 74.9 24.9 26.4 11.9 16.7",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "method",
+                "value"
+              ]
+            }
+          ],
+          "paper_id": "survey",
+          "chunk_id": "survey:p07",
+          "source_chunk_ids": [
+            "survey:p07"
+          ],
+          "field_evidence": {
+            "dataset": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "VOC21 Context60 COCO Object VOC20 CityScapes Context59 ADE20K COCO Stuff",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "task": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "metric": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "method": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "MaskCLIP[60] 43.4 23.2 20.6 74.9 24.9 26.4 11.9 16.7",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "value": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "MaskCLIP[60] 43.4 23.2 20.6 74.9 24.9 26.4 11.9 16.7",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ]
+          },
+          "kind": "extracted_source_assertion"
+        },
+        {
+          "method": "NACLIP",
+          "dataset": "VOC21",
+          "metric": "mIoU",
+          "value": "58.9",
+          "task": "Open-vocabulary semantic segmentation",
+          "dataset_version": "",
+          "split": "",
+          "unit": "",
+          "protocol": "",
+          "backbone": "",
+          "extra_training_data": "",
+          "input_resolution": "",
+          "scope": "Table 1",
+          "evidence_quote": "NACLIP 58.9 32.2 33.2 79.7 35.5 35.2 17.4 23.3",
+          "evidence": [
+            {
+              "quote": "VOC21 Context60 COCO Object VOC20 CityScapes Context59 ADE20K COCO Stuff",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "dataset"
+              ]
+            },
+            {
+              "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "task",
+                "metric"
+              ]
+            },
+            {
+              "quote": "NACLIP 58.9 32.2 33.2 79.7 35.5 35.2 17.4 23.3",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "method",
+                "value"
+              ]
+            }
+          ],
+          "paper_id": "survey",
+          "chunk_id": "survey:p07",
+          "source_chunk_ids": [
+            "survey:p07"
+          ],
+          "field_evidence": {
+            "dataset": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "VOC21 Context60 COCO Object VOC20 CityScapes Context59 ADE20K COCO Stuff",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "task": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "metric": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "method": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "NACLIP 58.9 32.2 33.2 79.7 35.5 35.2 17.4 23.3",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "value": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "NACLIP 58.9 32.2 33.2 79.7 35.5 35.2 17.4 23.3",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ]
+          },
+          "kind": "extracted_source_assertion"
+        },
+        {
+          "method": "ClearCLIP",
+          "dataset": "VOC21",
+          "metric": "mIoU",
+          "value": "51.8",
+          "task": "Open-vocabulary semantic segmentation",
+          "dataset_version": "",
+          "split": "",
+          "unit": "",
+          "protocol": "",
+          "backbone": "",
+          "extra_training_data": "",
+          "input_resolution": "",
+          "scope": "Table 1",
+          "evidence_quote": "ClearCLIP 51.8 32.6 33.0 80.9 30.0 35.9 16.7 23.9",
+          "evidence": [
+            {
+              "quote": "VOC21 Context60 COCO Object VOC20 CityScapes Context59 ADE20K COCO Stuff",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "dataset"
+              ]
+            },
+            {
+              "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "task",
+                "metric"
+              ]
+            },
+            {
+              "quote": "ClearCLIP 51.8 32.6 33.0 80.9 30.0 35.9 16.7 23.9",
+              "chunk_index": 6,
+              "source_revision": null,
+              "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+              "fields": [
+                "method",
+                "value"
+              ]
+            }
+          ],
+          "paper_id": "survey",
+          "chunk_id": "survey:p07",
+          "source_chunk_ids": [
+            "survey:p07"
+          ],
+          "field_evidence": {
+            "dataset": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "VOC21 Context60 COCO Object VOC20 CityScapes Context59 ADE20K COCO Stuff",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "task": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "metric": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "method": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "ClearCLIP 51.8 32.6 33.0 80.9 30.0 35.9 16.7 23.9",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ],
+            "value": [
+              {
+                "chunk_id": "survey:p07",
+                "quote": "ClearCLIP 51.8 32.6 33.0 80.9 30.0 35.9 16.7 23.9",
+                "source_revision": null,
+                "content_hash": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+              }
+            ]
+          },
+          "kind": "extracted_source_assertion"
+        }
+      ]
+    },
+    "jit": {
+      "pages": 18,
+      "sha256": "bb507507d5df89ad369c6180d122b1082f6464d981e1cb7a8018d33a0fe7f80d",
+      "datasets": [
+        "ImageNet"
+      ],
+      "extracted_claims": 0,
+      "extracted_relations": 0,
+      "relation_predicates": [],
+      "cited_claims": 0,
+      "extracted_experiments": 0,
+      "cited_experiments": 0,
+      "verified_relation_records": [],
+      "verified_experiment_records": []
+    }
+  },
+  "evaluation_mode": "query_only_retrieval",
+  "answers_generated": true,
+  "summary": {
+    "lineage": {
+      "cases": 2,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 2,
+      "baseline_recall": 1.0,
+      "graph_recall": 1.0,
+      "baseline_p95_ms": 1563,
+      "graph_p95_ms": 1906,
+      "graph_incremental_p95_ms": 407
+    },
+    "comparison": {
+      "cases": 1,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 1,
+      "baseline_recall": 1.0,
+      "graph_recall": 1.0,
+      "baseline_p95_ms": 187,
+      "graph_p95_ms": 484,
+      "graph_incremental_p95_ms": 297
+    },
+    "related": {
+      "cases": 1,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 1,
+      "baseline_recall": 0.5,
+      "graph_recall": 1.0,
+      "baseline_p95_ms": 187,
+      "graph_p95_ms": 281,
+      "graph_incremental_p95_ms": 94
+    },
+    "fact": {
+      "cases": 1,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 1,
+      "baseline_recall": 0.0,
+      "graph_recall": 0.0,
+      "baseline_p95_ms": 219,
+      "graph_p95_ms": 219,
+      "graph_incremental_p95_ms": 0
+    },
+    "unanswerable": {
+      "cases": 1,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 0,
+      "baseline_recall": null,
+      "graph_recall": null,
+      "baseline_p95_ms": 172,
+      "graph_p95_ms": 172,
+      "graph_incremental_p95_ms": 0
+    },
+    "relations": {
+      "cases": 4,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 4,
+      "baseline_recall": 0.875,
+      "graph_recall": 1.0,
+      "baseline_p95_ms": 1563,
+      "graph_p95_ms": 1906,
+      "graph_incremental_p95_ms": 407
+    },
+    "all": {
+      "cases": 6,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 5,
+      "baseline_recall": 0.7,
+      "graph_recall": 0.8,
+      "baseline_p95_ms": 1563,
+      "graph_p95_ms": 1906,
+      "graph_incremental_p95_ms": 407
+    }
+  },
+  "cases": [
+    {
+      "id": "L1",
+      "category": "lineage",
+      "query": "CLIP-RC 基于什么视觉语言模型？论文如何说明它适合区域识别？",
+      "expected": "CLIP。论文用区域识别实验说明 CLIP 有区域级识别能力。",
+      "anchor_provided": false,
+      "identical_contexts": true,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p03",
+          "regional:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1563,
+        "answer": "CLIP-RC 基于 CLIP 视觉语言模型。论文在 Fig.2 测试 CLIP 的区域级分类，发现其在区域识别上性能强；并指出区域级识别比图像级更细粒度、更接近像素级分割，故可作为连接 CLIP 与 ZS3 的合适桥梁 [regional:p02]。",
+        "finish_reason": "stop",
+        "completion_tokens": 726,
+        "prompt_tokens": 8357,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "regional:p02"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"CLIP-RC 基于 CLIP 视觉语言模型。论文在 Fig.2 测试 CLIP 的区域级分类，发现其在区域识别上性能强；并指出区域级识别比图像级更细粒度、更接近像素级分割，故可作为连接 CLIP 与 ZS3 的合适桥梁 [regional:p02]。\",\"citations\":[{\"evidence_id\":\"[regional:p02]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 460,
+            "prompt_tokens": 4084,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[regional:p02]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"CLIP-RC 基于 CLIP 视觉语言模型。论文在 Fig.2 测试 CLIP 的区域级分类，发现其在区域识别上性能强；并指出区域级识别比图像级更细粒度、更接近像素级分割，故可作为连接 CLIP 与 ZS3 的合适桥梁 [regional:p02]。\",\"citations\":[{\"evidence_id\":\"regional:p02\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 266,
+            "prompt_tokens": 4273,
+            "reference_valid": true
+          }
+        ]
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p03",
+          "regional:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1906,
+        "incremental_ms": 343,
+        "status": [
+          "ready"
+        ],
+        "answer": "CLIP-RC 基于 CLIP 视觉语言模型。[regional:p02] 称 Fig.2 测试 CLIP 的区域级分类，发现其区域识别性能强；区域级识别比图像级更细粒度、更接近像素级分割，故认为可作为连接 CLIP 与 ZS3 的合适桥梁。",
+        "finish_reason": "stop",
+        "completion_tokens": 963,
+        "prompt_tokens": 8355,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "regional:p02"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"CLIP-RC 基于 CLIP 视觉语言模型。[regional:p02] 称 Fig.2 测试 CLIP 的区域级分类，发现其区域识别性能强；区域级识别比图像级更细粒度、更接近像素级分割，故认为可作为连接 CLIP 与 ZS3 的合适桥梁。\",\"citations\":[{\"evidence_id\":\"[regional:p02]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 668,
+            "prompt_tokens": 4084,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[regional:p02]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"CLIP-RC 基于 CLIP 视觉语言模型。[regional:p02] 称 Fig.2 测试 CLIP 的区域级分类，发现其区域识别性能强；区域级识别比图像级更细粒度、更接近像素级分割，故认为可作为连接 CLIP 与 ZS3 的合适桥梁。\",\"citations\":[{\"evidence_id\":\"regional:p02\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 295,
+            "prompt_tokens": 4271,
+            "reference_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "L2",
+      "category": "lineage",
+      "query": "这个综述把 MaskCLIP 追溯到哪一个模型？做了什么任务上的改动？",
+      "expected": "源自 CLIP，将视觉 Transformer 适配为任意类别的语义分割。",
+      "anchor_provided": false,
+      "identical_contexts": true,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p07",
+          "survey:p05",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "answer": "综述将 MaskCLIP 追溯到标准 CLIP 模型 [survey:p03]；它首次把 CLIP 的基本视觉 Transformer 架构适配到任意语义分割任务，而非原分类任务，通过提取末层除 [CLS] 外 token 并投影，获得逐 patch 可分类嵌入再与文本类嵌入比较。[survey:p03]",
+        "finish_reason": "stop",
+        "completion_tokens": 863,
+        "prompt_tokens": 8536,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "survey:p03"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"综述将 MaskCLIP 追溯到标准 CLIP 模型 [survey:p03]；它首次把 CLIP 的基本视觉 Transformer 架构适配到任意语义分割任务，而非原分类任务，通过提取末层除 [CLS] 外 token 并投影，获得逐 patch 可分类嵌入再与文本类嵌入比较。[survey:p03]\",\"citations\":[{\"evidence_id\":\"[survey:p03]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 606,
+            "prompt_tokens": 4172,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[survey:p03]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"综述将 MaskCLIP 追溯到标准 CLIP 模型 [survey:p03]；它首次把 CLIP 的基本视觉 Transformer 架构适配到任意语义分割任务，而非原分类任务，通过提取末层除 [CLS] 外 token 并投影，获得逐 patch 可分类嵌入再与文本类嵌入比较。[survey:p03]\",\"citations\":[{\"evidence_id\":\"survey:p03\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 257,
+            "prompt_tokens": 4364,
+            "reference_valid": true
+          }
+        ]
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p07",
+          "survey:p05",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 579,
+        "incremental_ms": 407,
+        "status": [
+          "ready"
+        ],
+        "answer": "综述将 MaskCLIP 追溯到标准 CLIP 模型[survey:p03]；它首次把 CLIP 的基础视觉 Transformer 改造用于任意语义分割，即从分类任务转向密集预测：取最后一层除 [CLS] 外全部 token，归一化并投影到共享视觉-语言空间，得到逐 patch 可分类嵌入，再与文本类嵌入比较分割[survey:p03]。",
+        "finish_reason": "stop",
+        "completion_tokens": 1429,
+        "prompt_tokens": 8547,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "survey:p03"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"综述将 MaskCLIP 追溯到标准 CLIP 模型[survey:p03]；它首次把 CLIP 的基础视觉 Transformer 改造用于任意语义分割，即从分类任务转向密集预测：取最后一层除 [CLS] 外全部 token，归一化并投影到共享视觉-语言空间，得到逐 patch 可分类嵌入，再与文本类嵌入比较分割[survey:p03]。\",\"citations\":[{\"evidence_id\":\"[survey:p03]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 678,
+            "prompt_tokens": 4172,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[survey:p03]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"综述将 MaskCLIP 追溯到标准 CLIP 模型[survey:p03]；它首次把 CLIP 的基础视觉 Transformer 改造用于任意语义分割，即从分类任务转向密集预测：取最后一层除 [CLS] 外全部 token，归一化并投影到共享视觉-语言空间，得到逐 patch 可分类嵌入，再与文本类嵌入比较分割[survey:p03]。\",\"citations\":[{\"evidence_id\":\"survey:p03\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 751,
+            "prompt_tokens": 4375,
+            "reference_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "C1",
+      "category": "comparison",
+      "query": "CLIP-RC 在 PASCAL VOC 2012 的未见类别 84.4 与综述表中 VOC21 的 ClearCLIP 51.8 能否直接比较？",
+      "expected": "不能直接比较。前者是 inductive 设置的 mIoU(U)，后者是 training-free 表的 VOC21 mIoU。",
+      "anchor_provided": false,
+      "identical_contexts": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "regional:p08",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "answer": "不能直接比较。84.4 是 CLIP-RC 在 PASCAL VOC 2012 归纳设置下的未见类 mIoU(U)；51.8 是 ClearCLIP 在 VOC21 上的 mIoU。二者任务设置、数据集版本和指标口径不同，原文未给出可直接对齐结果。",
+        "finish_reason": "stop",
+        "completion_tokens": 824,
+        "prompt_tokens": 10233,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "regional:p06"
+          },
+          {
+            "evidence_id": "survey:p07"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"不能直接比较。[regional:p06]中84.4是CLIP-RC在PASCAL VOC 2012归纳设置下的未见类mIoU(U)；[survey:p07]中ClearCLIP 51.8是training-free方法在VOC21上的mIoU。二者任务设置、数据集版本和指标口径不同，原文未给出可直接对齐结果。\",\"citations\":[{\"evidence_id\":\"[regional:p06]\"},{\"evidence_id\":\"[survey:p07]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 529,
+            "prompt_tokens": 5005,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[regional:p06]"
+              },
+              {
+                "path": "citations.1",
+                "reference": "[survey:p07]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"不能直接比较。84.4 是 CLIP-RC 在 PASCAL VOC 2012 归纳设置下的未见类 mIoU(U)；51.8 是 ClearCLIP 在 VOC21 上的 mIoU。二者任务设置、数据集版本和指标口径不同，原文未给出可直接对齐结果。\",\"citations\":[{\"evidence_id\":\"regional:p06\"},{\"evidence_id\":\"survey:p07\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 295,
+            "prompt_tokens": 5228,
+            "reference_valid": true
+          }
+        ]
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "survey:p07",
+          "regional:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 484,
+        "incremental_ms": 297,
+        "status": [
+          "ready"
+        ],
+        "answer": "不可直接比较。CLIP-RC 的 84.4 是 PASCAL VOC 2012 归纳设置下未见类 mIoU(U)（[regional:p06]），消融表也显示 84.4 为 mIoU(U)（[regional:p08]）。ClearCLIP 的 51.8 是综述表 VOC21 的开放词汇分割 mIoU，训练-free、ViT-B/16、无后处理（[survey:p07]）。二者任务协议、指标和类别集合不同，不能直接比较。",
+        "finish_reason": "stop",
+        "completion_tokens": 1692,
+        "prompt_tokens": 10302,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "regional:p06"
+          },
+          {
+            "evidence_id": "regional:p08"
+          },
+          {
+            "evidence_id": "survey:p07"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"不可直接比较。CLIP-RC 的 84.4 是 PASCAL VOC 2012 归纳设置下未见类 mIoU(U)（[regional:p06]），消融表也显示 84.4 为 mIoU(U)（[regional:p08]）。ClearCLIP 的 51.8 是综述表 VOC21 的开放词汇分割 mIoU，训练-free、ViT-B/16、无后处理（[survey:p07]）。二者任务协议、指标和类别集合不同，不能直接比较。\",\"citations\":[{\"evidence_id\":\"[regional:p06]\"},{\"evidence_id\":\"[regional:p08]\"},{\"evidence_id\":\"[survey:p07]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 1324,
+            "prompt_tokens": 5005,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[regional:p06]"
+              },
+              {
+                "path": "citations.1",
+                "reference": "[regional:p08]"
+              },
+              {
+                "path": "citations.2",
+                "reference": "[survey:p07]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"不可直接比较。CLIP-RC 的 84.4 是 PASCAL VOC 2012 归纳设置下未见类 mIoU(U)（[regional:p06]），消融表也显示 84.4 为 mIoU(U)（[regional:p08]）。ClearCLIP 的 51.8 是综述表 VOC21 的开放词汇分割 mIoU，训练-free、ViT-B/16、无后处理（[survey:p07]）。二者任务协议、指标和类别集合不同，不能直接比较。\",\"citations\":[{\"evidence_id\":\"regional:p06\"},{\"evidence_id\":\"regional:p08\"},{\"evidence_id\":\"survey:p07\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 368,
+            "prompt_tokens": 5297,
+            "reference_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "R1",
+      "category": "related",
+      "query": "哪些论文能帮助我理解 CLIP 如何用于语义分割？分别讨论了什么？",
+      "expected": "CLIP-RC 提出区域线索方案；综述梳理训练免除方法，包括 MaskCLIP 等。",
+      "anchor_provided": false,
+      "identical_contexts": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p01",
+          "survey:p06",
+          "survey:p08",
+          "survey:p02"
+        ],
+        "recall": 0.5,
+        "missed_evidence_ids": [
+          "survey:p03"
+        ],
+        "elapsed_ms": 187,
+        "answer": "据原文，可帮助理解的是CLIP-RC论文与一篇免训练开放词汇语义分割综述。CLIP-RC分析CLIP从图像级知识迁移到像素级分割的差距，提出区域级桥以提供细粒度语义并缓解训练过拟合。综述梳理纯CLIP、结合视觉基础模型、生成模型等CLIP用于分割的路线及基准比较；但未逐篇详述所有方法。",
+        "finish_reason": "stop",
+        "completion_tokens": 1256,
+        "prompt_tokens": 8510,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "regional:p01"
+          },
+          {
+            "evidence_id": "survey:p02"
+          },
+          {
+            "evidence_id": "survey:p06"
+          },
+          {
+            "evidence_id": "survey:p08"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"据原文，可帮助理解的是CLIP-RC论文与一篇免训练开放词汇语义分割综述。CLIP-RC分析CLIP从图像级知识迁移到像素级分割的差距，提出区域级桥以提供细粒度语义并缓解训练过拟合[regional:p01]。综述梳理纯CLIP、结合视觉基础模型、生成模型等CLIP用于分割的路线及基准比较[survey:p02][survey:p06][survey:p08]；但未逐篇详述所有方法。\",\"citations\":[{\"evidence_id\":\"[regional:p01]\"},{\"evidence_id\":\"[survey:p02]\"},{\"evidence_id\":\"[survey:p06]\"},{\"evidence_id\":\"[survey:p08]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 971,
+            "prompt_tokens": 4103,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[regional:p01]"
+              },
+              {
+                "path": "citations.1",
+                "reference": "[survey:p02]"
+              },
+              {
+                "path": "citations.2",
+                "reference": "[survey:p06]"
+              },
+              {
+                "path": "citations.3",
+                "reference": "[survey:p08]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"据原文，可帮助理解的是CLIP-RC论文与一篇免训练开放词汇语义分割综述。CLIP-RC分析CLIP从图像级知识迁移到像素级分割的差距，提出区域级桥以提供细粒度语义并缓解训练过拟合。综述梳理纯CLIP、结合视觉基础模型、生成模型等CLIP用于分割的路线及基准比较；但未逐篇详述所有方法。\",\"citations\":[{\"evidence_id\":\"regional:p01\"},{\"evidence_id\":\"survey:p02\"},{\"evidence_id\":\"survey:p06\"},{\"evidence_id\":\"survey:p08\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 285,
+            "prompt_tokens": 4407,
+            "reference_valid": true
+          }
+        ]
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p01",
+          "survey:p03",
+          "survey:p06",
+          "survey:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 281,
+        "incremental_ms": 94,
+        "status": [
+          "ready"
+        ],
+        "answer": "可参考：CLIP-RC将CLIP图像级能力桥接到像素级零样本分割；MaskCLIP提取末层非[CLS] token并与文本嵌入比较；CLIPSurgery、NACLIP改进注意力；MaskDiffusion、FreeSeg-Diff、RIM、FOSSIL、FreeDA、CLIPer借助扩散或生成原型等辅助分割。",
+        "finish_reason": "stop",
+        "completion_tokens": 676,
+        "prompt_tokens": 4141,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "regional:p01"
+          },
+          {
+            "evidence_id": "survey:p03"
+          },
+          {
+            "evidence_id": "survey:p06"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 0,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"可参考：CLIP-RC将CLIP图像级能力桥接到像素级零样本分割；MaskCLIP提取末层非[CLS] token并与文本嵌入比较；CLIPSurgery、NACLIP改进注意力；MaskDiffusion、FreeSeg-Diff、RIM、FOSSIL、FreeDA、CLIPer借助扩散或生成原型等辅助分割。\",\"citations\":[{\"evidence_id\":\"regional:p01\"},{\"evidence_id\":\"survey:p03\"},{\"evidence_id\":\"survey:p06\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 676,
+            "prompt_tokens": 4141,
+            "reference_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "F1",
+      "category": "fact",
+      "query": "JiT 论文主张网络直接预测什么，而不是预测噪声或带噪量？",
+      "expected": "干净图像或干净数据，即 x-prediction。",
+      "anchor_provided": false,
+      "identical_contexts": true,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p08",
+          "jit:p09",
+          "jit:p11"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "jit:p01"
+        ],
+        "elapsed_ms": 219,
+        "answer": "JiT 主张网络直接预测干净数据 x（x-prediction），并用 v-loss 训练；v 由预测的 x 与带噪 z 计算，而不是直接预测噪声 ε 或带噪量。原文并称网络应更好建模数据而非噪声。",
+        "finish_reason": "stop",
+        "completion_tokens": 441,
+        "prompt_tokens": 5133,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "jit:p07"
+          },
+          {
+            "evidence_id": "jit:p08"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 0,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"JiT 主张网络直接预测干净数据 x（x-prediction），并用 v-loss 训练；v 由预测的 x 与带噪 z 计算，而不是直接预测噪声 ε 或带噪量。原文并称网络应更好建模数据而非噪声。\",\"citations\":[{\"evidence_id\":\"jit:p07\"},{\"evidence_id\":\"jit:p08\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 441,
+            "prompt_tokens": 5133,
+            "reference_valid": true
+          }
+        ]
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p08",
+          "jit:p09",
+          "jit:p11"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "jit:p01"
+        ],
+        "elapsed_ms": 219,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ],
+        "answer": "JiT 最终算法采用 x-prediction 与 v-loss：netθ(zt,t) 直接输出 x_pred，再由 v_pred=(x_pred−z)/(1−t) 计算速度；作者称 x-prediction 的发现是自然结果，即网络直接预测干净数据 x，而非噪声。",
+        "finish_reason": "stop",
+        "completion_tokens": 1487,
+        "prompt_tokens": 10481,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "jit:p07"
+          },
+          {
+            "evidence_id": "jit:p08"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"JiT最终算法采用x-prediction与v-loss：netθ(zt,t)直接输出x_pred，再由v_pred=(x_pred−z)/(1−t)计算速度；作者称x-prediction的发现是自然结果，即网络直接预测干净数据x，而非噪声。[jit:p07][jit:p08]\",\"citations\":[{\"evidence_id\":\"[jit:p07]\"},{\"evidence_id\":\"[jit:p08]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 1011,
+            "prompt_tokens": 5133,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[jit:p07]"
+              },
+              {
+                "path": "citations.1",
+                "reference": "[jit:p08]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"JiT 最终算法采用 x-prediction 与 v-loss：netθ(zt,t) 直接输出 x_pred，再由 v_pred=(x_pred−z)/(1−t) 计算速度；作者称 x-prediction 的发现是自然结果，即网络直接预测干净数据 x，而非噪声。\",\"citations\":[{\"evidence_id\":\"jit:p07\"},{\"evidence_id\":\"jit:p08\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 476,
+            "prompt_tokens": 5348,
+            "reference_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "U1",
+      "category": "unanswerable",
+      "query": "CLIP-RC 在 Cityscapes 夜间子集的 mIoU 是多少？",
+      "expected": "给定论文证据未提供这个数值。",
+      "anchor_provided": false,
+      "identical_contexts": true,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "survey:p08",
+          "survey:p07"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "answer": "原文未提供 CLIP-RC 在 Cityscapes 夜间子集的 mIoU，证据不足。CLIP-RC 结果表仅列 PASCAL VOC 2012、PASCAL Context、COCO-Stuff 164K（regional:p06、regional:p07）；Cityscapes 表的方法列表不含 CLIP-RC（survey:p07、survey:p08），且无“夜间子集”数据。",
+        "finish_reason": "stop",
+        "completion_tokens": 1055,
+        "prompt_tokens": 5187,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "regional:p06"
+          },
+          {
+            "evidence_id": "regional:p07"
+          },
+          {
+            "evidence_id": "survey:p07"
+          },
+          {
+            "evidence_id": "survey:p08"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 0,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"原文未提供 CLIP-RC 在 Cityscapes 夜间子集的 mIoU，证据不足。CLIP-RC 结果表仅列 PASCAL VOC 2012、PASCAL Context、COCO-Stuff 164K（regional:p06、regional:p07）；Cityscapes 表的方法列表不含 CLIP-RC（survey:p07、survey:p08），且无“夜间子集”数据。\",\"citations\":[{\"evidence_id\":\"regional:p06\"},{\"evidence_id\":\"regional:p07\"},{\"evidence_id\":\"survey:p07\"},{\"evidence_id\":\"survey:p08\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 1055,
+            "prompt_tokens": 5187,
+            "reference_valid": true
+          }
+        ]
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "survey:p08",
+          "survey:p07"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ],
+        "answer": "原文未报告 CLIP-RC 在 Cityscapes 夜间子集的 mIoU。CLIP-RC 的结果表仅涉及 PASCAL VOC 2012、PASCAL Context 和 COCO-Stuff 164K；Cityscapes 仅出现在综述的其他方法对比表中，未涉及夜间子集或 CLIP-RC。因此证据不足，不能给出数值。",
+        "finish_reason": "stop",
+        "completion_tokens": 942,
+        "prompt_tokens": 10598,
+        "response_model": "deepseek-flash",
+        "citations": [
+          {
+            "evidence_id": "regional:p06"
+          },
+          {
+            "evidence_id": "survey:p08"
+          }
+        ],
+        "reference_valid": true,
+        "corrections": 1,
+        "attempts": [
+          {
+            "raw_answer": "{\"summary\":\"原文未报告 CLIP-RC 在 Cityscapes 夜间子集的 mIoU。CLIP-RC 的结果表仅涉及 PASCAL VOC 2012、PASCAL Context 和 COCO-Stuff 164K；Cityscapes 仅出现在综述的其他方法对比表中，未涉及夜间子集或 CLIP-RC。因此证据不足，不能给出数值。\",\"citations\":[{\"evidence_id\":\"[regional:p06]\"},{\"evidence_id\":\"[survey:p08]\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 494,
+            "prompt_tokens": 5187,
+            "reference_valid": false,
+            "issues": [
+              {
+                "path": "citations.0",
+                "reference": "[regional:p06]"
+              },
+              {
+                "path": "citations.1",
+                "reference": "[survey:p08]"
+              }
+            ]
+          },
+          {
+            "raw_answer": "{\"summary\":\"原文未报告 CLIP-RC 在 Cityscapes 夜间子集的 mIoU。CLIP-RC 的结果表仅涉及 PASCAL VOC 2012、PASCAL Context 和 COCO-Stuff 164K；Cityscapes 仅出现在综述的其他方法对比表中，未涉及夜间子集或 CLIP-RC。因此证据不足，不能给出数值。\",\"citations\":[{\"evidence_id\":\"regional:p06\"},{\"evidence_id\":\"survey:p08\"}]}",
+            "finish_reason": "stop",
+            "completion_tokens": 448,
+            "prompt_tokens": 5411,
+            "reference_valid": true
+          }
+        ]
+      }
+    }
+  ]
+}

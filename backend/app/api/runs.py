@@ -28,7 +28,6 @@ from app.schemas import (
     BudgetRetryRequest,
     RunResponse,
 )
-from app.services.redis_streams import publish
 from app.services.run_event_wakeups import run_event_wakeups
 
 router = APIRouter(prefix="/api/v2", tags=["runs"])
@@ -181,11 +180,6 @@ async def create_run(
             raise HTTPException(status_code=404, detail="Run not found")
         return _run_dict(loaded)
 
-    try:
-        await publish(settings.agent_run_stream, {"run_id": run.id, "kind": kind})
-    except Exception as exc:
-        # The committed queue row remains retryable under the same key.
-        raise HTTPException(status_code=503, detail={"message": "Agent queue is unavailable; run remains queued", "run_id": run.id}) from exc
     return _run_dict(run)
 
 

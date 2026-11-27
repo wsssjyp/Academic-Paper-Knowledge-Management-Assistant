@@ -233,7 +233,7 @@ async def test_recovery_does_not_requeue_run_that_completed_after_scan(monkeypat
     from unittest.mock import AsyncMock
     publisher, updater = AsyncMock(), AsyncMock()
     monkeypatch.setattr(module, "session_scope", sessions)
-    monkeypatch.setattr(module, "publish", publisher)
+    monkeypatch.setattr(module, "schedule", publisher)
     monkeypatch.setattr(module.conversation_repository, "get_run", get)
     monkeypatch.setattr(module.conversation_repository, "update_run", updater)
     manager = module.RunManager(AgentRuntime(model=Model(), tools=ToolRegistry(), checkpointer=InMemorySaver()))

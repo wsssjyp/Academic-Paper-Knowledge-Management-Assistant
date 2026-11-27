@@ -4,6 +4,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, model_validator
 
+from app.models.research import ExperimentEvidence, ResearchRelation
+
 
 def format_result_summary(result: dict) -> str:
     """Format a legacy result object as a readable Paper property string."""
@@ -21,6 +23,25 @@ def _clean_string(value: object) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+class ExperimentRecord(BaseModel):
+    method: str = Field(min_length=1, max_length=200)
+    dataset: str = Field(min_length=1, max_length=200)
+    metric: str = Field(min_length=1, max_length=200)
+    value: str = Field(min_length=1, max_length=80)
+    task: str = Field(default="", max_length=200)
+    dataset_version: str = Field(default="", max_length=100)
+    split: str = Field(default="", max_length=200)
+    unit: str = Field(default="", max_length=80)
+    protocol: str = Field(default="", max_length=500)
+    backbone: str = Field(default="", max_length=200)
+    extra_training_data: str = Field(default="", max_length=500)
+    input_resolution: str = Field(default="", max_length=100)
+    # An explicit table/experiment label links evidence across source chunks.
+    scope: str = Field(default="", max_length=120)
+    evidence_quote: str = Field(min_length=8, max_length=2000)
+    evidence: list[ExperimentEvidence] = Field(default_factory=list, max_length=16)
+
+
 class TagSet(BaseModel):
     """Structured tags extracted from a paper by LLM."""
 
@@ -34,6 +55,8 @@ class TagSet(BaseModel):
     # Kept for compatibility with previously extracted tag payloads.
     results: list[dict] = Field(default_factory=list)
     method_improvements: list[dict] = Field(default_factory=list)
+    research_relations: list[ResearchRelation] = Field(default_factory=list, max_length=64)
+    experiments: list[ExperimentRecord] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def populate_result_summaries(self) -> "TagSet":

@@ -1,0 +1,4 @@
+# Extend the cached runtime with dependencies needed by the mounted source.
+ARG BASE_IMAGE=paper-assistant-backend:latest
+FROM ${BASE_IMAGE}
+RUN python -m pip install --no-cache-dir PyPika==0.51.1 markdown-it-py==4.0.0 'aio-pika>=9.5,<10'

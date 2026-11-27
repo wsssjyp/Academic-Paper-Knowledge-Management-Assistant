@@ -1,0 +1,5 @@
+{"name": "memory:semantic_recall", "passed": true, "sample_count": 3, "latency_ms": [202.508, 570.262, 160.479]}
+{"name": "experiment_repaired:idempotency", "passed": true}
+{"name": "experiment_repaired:completed_delivered", "passed": true, "status": "completed", "seconds": 200.609, "intent_revisions": [1], "total_tokens": 304120}
+{"name": "experiment_repaired:goal", "passed": true, "conditions": {"completed_delivered": true, "nonempty_summary": true, "goal_not_blocked": true, "specialist_accepted": true, "professional_goal_confirmed": true, "preserves_seed_and_memory_limit": true, "no_repeated_intent_recognition": true}}
+{"suite": "experiment", "status": "passed", "error": null}

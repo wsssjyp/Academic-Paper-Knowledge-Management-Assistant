@@ -214,6 +214,7 @@ class ConversationRepository:
         if thread.graph_version != GRAPH_VERSION:
             raise ValueError("Legacy conversation requires maintenance cleanup")
         request_input = {**(input_scope or {}), "goal": goal}
+        request_input.pop("research_graph_generation", None)
         project_id = request_input.get("project_id") or thread.project_id
         if project_id != locked_project_id:
             raise ValueError("Conversation project binding changed; retry admission")
@@ -242,11 +243,17 @@ class ConversationRepository:
                     request_input["execution_policy"] = existing.input_json["execution_policy"]
                 if "intent_router" in existing.input_json:
                     request_input["intent_router"] = existing.input_json["intent_router"]
+                if "research_graph_generation" in existing.input_json:
+                    request_input["research_graph_generation"] = existing.input_json["research_graph_generation"]
                 if (existing.input_json != request_input or existing.mode != mode
                         or existing.kind != kind or existing.parent_run_id != parent_run_id):
                     raise ValueError("Idempotency key is already bound to a different request")
                 return existing
         from app.config import settings
+        if settings.graph_projection_enabled and kind not in {"compile", "context"}:
+            from app.services.graph_generation import active_generation
+
+            request_input["research_graph_generation"] = await active_generation(session)
         if settings.model_budget_enabled and not request_input.get("execution_policy") and kind != "compile":
             from app.agent.budget.capabilities import snapshot
             request_input["execution_policy"] = await snapshot(request_input.get("budget"))
@@ -326,6 +333,9 @@ class ConversationRepository:
             await register_source_event(session, user_id=user_id, project_id=project_id,
                 source_event_id=f"run:{run.id}:user", source_data={
                     "kind": "user_run", "source_id": run.id})
+        if kind != "sync":
+            from app.services.task_dispatch import schedule
+            await schedule(session, "run", run.id)
         return run
 
     async def next_queued_run(self, session: AsyncSession, thread_id: str) -> Run | None:

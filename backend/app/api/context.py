@@ -13,7 +13,6 @@ from app.agent.resources import agent_resources
 from app.agent.service import agent_service
 from app.agent.state import GRAPH_VERSION
 from app.api.runs import _run_dict, _event_dict
-from app.services.redis_streams import publish
 
 router = APIRouter(prefix="/api/v2/threads/{thread_id}/context", tags=["context"])
 
@@ -86,11 +85,6 @@ async def compact_context(thread_id: str, payload: ContextMutation,
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     await session.commit()
-    if run.status == "queued":
-        try:
-            await publish(settings.agent_run_stream, {"run_id": run.id, "kind": "context"})
-        except Exception as exc:
-            raise HTTPException(503, detail={"message": "Run remains in durable queue", "run_id": run.id}) from exc
     return _run_dict(run)
 
 

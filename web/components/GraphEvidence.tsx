@@ -9,11 +9,12 @@ const strings = (value: unknown) => Array.isArray(value) ? value.map(text).filte
 const conditionLabels: Record<string, string> = {
   task: "任务", dataset: "数据集", dataset_version: "数据集版本", split: "数据划分",
   metric: "指标", unit: "单位", protocol: "实验协议",
+  backbone: "骨干网络", extra_training_data: "额外训练数据", input_resolution: "输入分辨率",
 };
 const coverageLabels: Record<string, string> = {
   graph_unavailable: "图索引暂不可用。",
   expansion_unavailable: "跨论文扩展暂不可用，已保留来源论文断言。",
-  no_indexed_evidence: "图索引中暂无可引用的改进断言。",
+  no_indexed_evidence: "图索引中暂无可引用的方法关系。",
   no_current_evidence: "图索引中的断言暂无可核对的当前原文。",
   no_current_experiments: "这篇论文暂无可引用的实验记录。",
   no_verified_peers: "暂无可引用的同数据集实验。",
@@ -24,6 +25,10 @@ const comparisonLabels: Record<string, string> = {
   unknown_conditions: "实验条件未报告完整",
 };
 const tagLabels: Record<string, string> = { dataset: "数据集", method: "方法", direction: "方向" };
+const relationLabels: Record<string, string> = {
+  BASED_ON: "基于", USES_COMPONENT: "使用组件", ADAPTS: "改编或扩展",
+  IMPROVES_ON: "论文声称改进", COMPARES_WITH: "对比",
+};
 
 export default function GraphEvidence({ output }: { output: unknown }) {
   const result = record(output);
@@ -31,9 +36,10 @@ export default function GraphEvidence({ output }: { output: unknown }) {
   const lineage = record(graph.method_lineage);
   const experiments = record(graph.experiment_comparison);
   const retrieval = record(result.graph_retrieval);
-  const claims = rows(lineage.claims);
+  const claims = [...new Map([...rows(lineage.claims), ...rows(retrieval.claims)]
+    .map((claim) => [text(claim.id), claim])).values()];
   const claimsById = new Map(claims.map((claim) => [text(claim.id), claim]));
-  const paths = rows(lineage.paths).flatMap((path) => {
+  const paths = [...rows(lineage.paths), ...rows(retrieval.paths)].flatMap((path) => {
     const steps = strings(path.claim_ids).map((id) => claimsById.get(id));
     const methods = strings(path.methods);
     return methods.length === 3 && steps.length === 2 && steps[0] && steps[1]
@@ -47,6 +53,7 @@ export default function GraphEvidence({ output }: { output: unknown }) {
     .map((item) => [text(item.chunk_id), item]));
   const notices = [...new Set([lineage, experiments, retrieval]
     .map((item) => coverageLabels[text(item.status)]).filter(Boolean))];
+  if (retrieval.truncated) notices.push("关系证据已达到本次检索上限，结果可能不完整。");
 
   if (!claims.length && !comparisons.length && !sourceExperiments.length && !tags.length && !notices.length) return null;
 
@@ -86,6 +93,15 @@ export default function GraphEvidence({ output }: { output: unknown }) {
         )}
       </dl>
       {supportingQuote(row, "evidence_quote")}
+      {!!Object.keys(record(row.field_evidence)).length && <details className="pt-1 text-xs text-slate-600">
+        <summary className="w-fit cursor-pointer py-1">字段来源</summary>
+        <div className="mt-1 space-y-2">{Object.entries(record(row.field_evidence))
+          .filter(([key]) => conditionLabels[key])
+          .map(([key, value]) => <div key={key}>
+            <p className="mb-1 font-medium">{conditionLabels[key]}</p>
+            {rows(value).map((span, index) => <div key={index}>{supportingQuote({ ...span, paper_id: row.paper_id }, "quote")}</div>)}
+          </div>)}</div>
+      </details>}
     </div>;
   }
 
@@ -98,10 +114,15 @@ export default function GraphEvidence({ output }: { output: unknown }) {
         <h4 className="font-medium text-slate-800">方法演进</h4>
         {paths.map(({ methods, steps }, index) => <div className="space-y-2" key={index}>
           <p className="font-medium text-slate-800 [overflow-wrap:anywhere]">{methods.join(" → ")}</p>
-          {steps.map((step) => <div key={text(step.id)}>{supportingQuote(step, "quote")}</div>)}
+          <p className="text-xs text-slate-600">各跳关系来自来源论文，不代表跨论文的整体性能排名。</p>
+          {steps.map((step) => <div key={text(step.id)}>
+            {relationLabels[text(step.predicate)] && <p className="mb-1 text-xs text-slate-600">{text(step.subject)} · {relationLabels[text(step.predicate)]} · {text(step.baseline)}</p>}
+            {supportingQuote(step, "quote")}
+          </div>)}
         </div>)}
         {claims.filter((claim) => !shown.has(text(claim.id))).map((claim, index) => <div className="space-y-1" key={index}>
           <p className="text-slate-800 [overflow-wrap:anywhere]">{text(claim.subject)} → {text(claim.baseline)}</p>
+          {relationLabels[text(claim.predicate)] && <p className="text-xs text-slate-600">关系：{relationLabels[text(claim.predicate)]}</p>}
           {supportingQuote(claim, "quote")}
         </div>)}
       </section>}

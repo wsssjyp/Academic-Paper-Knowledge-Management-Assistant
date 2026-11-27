@@ -126,7 +126,7 @@ class RunEventWakeups:
                     pass  # Hints are disposable and never delay the commit.
 
 
-run_event_wakeups = RunEventWakeups(settings.redis_url, f"{settings.agent_run_stream}:events:wakeup:v1")
+run_event_wakeups = RunEventWakeups(settings.redis_url, settings.run_event_wakeup_channel)
 
 
 def wake_run_after_commit(session: AsyncSession, run_id: str) -> None:

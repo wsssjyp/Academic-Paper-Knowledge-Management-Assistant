@@ -1,0 +1,21 @@
+{
+  "configured_model": "qwen3.7-text-rerank",
+  "embedding_model_unchanged": "qwen3.7-text-embedding-flash",
+  "test": "two_document_provider_smoke",
+  "status": "passed",
+  "results": [
+    {
+      "index": 1,
+      "relevance_score": 0.9999991768147019
+    },
+    {
+      "index": 0,
+      "relevance_score": 0.013595980995209145
+    }
+  ],
+  "response_model": "qwen3.7-text-rerank",
+  "usage": {
+    "prompt_tokens": 76,
+    "total_tokens": 76
+  }
+}

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import delete, or_, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy import cast, delete, func, or_, select
+from sqlalchemy.dialects.postgresql import JSONB, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.paper import ParsedPaper, TagSet
@@ -170,6 +170,8 @@ class PaperRepository:
             "innovations": tags.innovations if tags else [],
             "datasets": tags.datasets if tags else [],
             "result_summaries": tags.result_summaries if tags else [],
+            "experiments": [row.model_dump() for row in tags.experiments] if tags else [],
+            "research_relations": [row.model_dump() for row in tags.research_relations] if tags else [],
             "method_improvements": tags.method_improvements if tags else [],
         }
         statement = insert(Paper).values(**values)
@@ -206,6 +208,8 @@ class PaperRepository:
         paper.innovations = tags.innovations
         paper.datasets = tags.datasets
         paper.result_summaries = tags.result_summaries
+        paper.experiments = [row.model_dump() for row in tags.experiments]
+        paper.research_relations = [row.model_dump() for row in tags.research_relations]
         paper.method_improvements = tags.method_improvements
         paper.status = status
         paper.error = None
@@ -350,39 +354,40 @@ class PaperRepository:
                 )
             )
         )
-        for direction in tags.directions:
-            await session.merge(Direction(name=direction[:200]))
-            session.add(
-                PaperRelation(
+        for direction in dict.fromkeys(value[:200] for value in tags.directions):
+            await session.execute(insert(Direction).values(name=direction).on_conflict_do_nothing())
+            await session.execute(
+                insert(PaperRelation).values(
                     relation_type="BELONGS_TO",
                     source_type="Paper",
                     source_id=paper.paper_id,
                     target_type="Direction",
-                    target_id=direction[:200],
-                )
+                    target_id=direction,
+                ).on_conflict_do_nothing(constraint="uq_paper_relations_edge")
             )
-        for method in tags.proposed_methods:
-            await session.merge(Method(name=method[:200]))
-            session.add(
-                PaperRelation(
+        for method in dict.fromkeys(value[:200] for value in tags.proposed_methods):
+            await session.execute(insert(Method).values(name=method).on_conflict_do_nothing())
+            await session.execute(
+                insert(PaperRelation).values(
                     relation_type="PROPOSES",
                     source_type="Paper",
                     source_id=paper.paper_id,
                     target_type="Method",
-                    target_id=method[:200],
-                )
+                    target_id=method,
+                ).on_conflict_do_nothing(constraint="uq_paper_relations_edge")
             )
-        for method in tags.compared_methods:
-            await session.merge(Method(name=method[:200]))
-            session.add(
-                PaperRelation(
+        for method in dict.fromkeys(value[:200] for value in tags.compared_methods):
+            await session.execute(insert(Method).values(name=method).on_conflict_do_nothing())
+            await session.execute(
+                insert(PaperRelation).values(
                     relation_type="COMPARES_WITH",
                     source_type="Paper",
                     source_id=paper.paper_id,
                     target_type="Method",
-                    target_id=method[:200],
-                )
+                    target_id=method,
+                ).on_conflict_do_nothing(constraint="uq_paper_relations_edge")
             )
+        improvements: dict[tuple[str, str], list[str]] = {}
         for item in tags.method_improvements:
             if not isinstance(item, dict):
                 continue
@@ -390,18 +395,35 @@ class PaperRepository:
             baseline = str(item.get("baseline_method", "")).strip()
             if not improved or not baseline:
                 continue
-            await session.merge(Method(name=improved[:200]))
-            await session.merge(Method(name=baseline[:200]))
-            session.add(
-                PaperRelation(
-                    relation_type="IMPROVES_ON",
-                    source_type="Method",
-                    source_id=improved[:200],
-                    target_type="Method",
-                    target_id=baseline[:200],
-                    metadata_json={
-                        "description": str(item.get("description", ""))[:2000]
-                    },
+            descriptions = improvements.setdefault((improved[:200], baseline[:200]), [])
+            description = str(item.get("description", ""))[:2000]
+            if description not in descriptions:
+                descriptions.append(description)
+        for (improved, baseline), descriptions in improvements.items():
+            await session.execute(insert(Method).values(name=improved).on_conflict_do_nothing())
+            await session.execute(insert(Method).values(name=baseline).on_conflict_do_nothing())
+            statement = insert(PaperRelation).values(
+                relation_type="IMPROVES_ON",
+                source_type="Method",
+                source_id=improved,
+                target_type="Method",
+                target_id=baseline,
+                metadata_json={
+                    "description": descriptions[0],
+                    "sources": {paper.paper_id: descriptions},
+                },
+            )
+            # Merge provenance atomically: retries replace this paper's evidence,
+            # while concurrent papers and legacy metadata remain intact.
+            sources = func.coalesce(PaperRelation.metadata_json["sources"], cast({}, JSONB))
+            await session.execute(
+                statement.on_conflict_do_update(
+                    constraint="uq_paper_relations_edge",
+                    set_={"metadata": PaperRelation.metadata_json.op("||")(
+                        func.jsonb_build_object("sources", sources.op("||")(
+                            statement.excluded.metadata["sources"]
+                        ))
+                    )},
                 )
             )
         await session.flush()

@@ -1,0 +1,21 @@
+{
+  "first_run": {
+    "command": "python -m pytest backend/tests/test_intent_primary_normalization.py backend/tests/test_intent_router.py backend/tests/test_ingestion_batching.py backend/tests/test_ingestion_relations.py backend/tests/test_config.py backend/tests/test_structured_chunk_evidence.py backend/tests/test_mineru_ingestion.py backend/tests/test_tag_extraction.py -q",
+    "passed": 72,
+    "skipped": 1,
+    "failed": 0,
+    "elapsed_seconds": 15.1,
+    "warning": "Existing Qdrant API key over insecure HTTP warning"
+  },
+  "postgres_followup": {
+    "command": "python -m pytest backend/tests/test_ingestion_relations.py::test_postgres_duplicate_retry_cross_paper_and_concurrent_provenance -q",
+    "passed": 1,
+    "skipped": 0,
+    "failed": 0,
+    "elapsed_seconds": 3.04,
+    "database": "dedicated postgres:16-alpine container, ephemeral random schema"
+  },
+  "unique_tests_passed": 73,
+  "unresolved_skips": 0,
+  "evidence": "Results transcribed from tool execution; the initial console stream was not redirected to a log."
+}

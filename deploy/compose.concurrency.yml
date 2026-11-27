@@ -1,0 +1,73 @@
+# Standalone benchmark stack: no host ports or application volumes.
+name: paper-concurrency
+
+x-backend: &backend
+  image: ${CONCURRENCY_IMAGE:-paper-assistant-concurrency:local}
+  working_dir: /app
+  environment:
+    PYTHONPATH: /app
+    POSTGRES_URL: postgresql+asyncpg://bench:bench-only@postgres:5432/bench
+    REDIS_URL: redis://redis:6379/0
+    QDRANT_URL: http://qdrant:6333
+    QDRANT_API_KEY: ""
+    QDRANT_COLLECTION: concurrency_benchmark
+    EMBEDDING_BASE_URL: http://embedding:9000/v1
+    EMBEDDING_API_KEY: benchmark-only
+    EMBEDDING_DIM: "3"
+    CHAT_API_KEY: ""
+    OPENAI_API_KEY: ""
+    MCP_INTERNAL_URL: http://mcp-tools:8001/mcp
+    MCP_INTERNAL_SECRET: isolated-concurrency-benchmark-only
+    SERVICE_PROTECTION_ENABLED: "false"
+    ENABLE_WORKERS: "false"
+    ACCEPT_NEW_RUNS: "true"
+    SANDBOX_ENABLED: "false"
+    ALLOW_ANONYMOUS_DEFAULT_USER: "false"
+  volumes:
+    - ../backend/app:/app/app:ro
+    - ../backend/alembic:/app/alembic:ro
+    - ../backend/alembic.ini:/app/alembic.ini:ro
+    - ./reliability:/acceptance:ro
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_PASSWORD: bench-only
+      POSTGRES_DB: bench
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U bench -d bench"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    tmpfs: [/data]
+  qdrant:
+    image: qdrant/qdrant:v1.13.2
+    tmpfs: [/qdrant/storage]
+  embedding:
+    <<: *backend
+    command: [python, /acceptance/concurrency_embedding_stub.py]
+  bootstrap:
+    <<: *backend
+    command: [python, /acceptance/bootstrap.py]
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+  mcp-tools:
+    <<: *backend
+    command: [python, -m, uvicorn, app.mcp_tools.server:app, --host, 0.0.0.0, --port, "8001", --no-access-log]
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+  api:
+    <<: *backend
+    command: [python, -m, uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --no-access-log]
+    depends_on:
+      bootstrap: {condition: service_completed_successfully}
+  probe:
+    <<: *backend
+    profiles: [verify]
+    command: [python, /acceptance/concurrency_benchmark.py]

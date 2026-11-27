@@ -52,13 +52,15 @@ CONTRACTS = {c.name: c for c in [
             main_file=(str | None, None), reference_data=(bool, True), outline=(dict[str, Any] | None, None), path=(str | None, None), next_cursor=(int | None, None))),
     Contract("project_material_read", "Read a selected project material with source locations; independent of sandbox.", MaterialReadArgs, result_model("MaterialReadResult", material_id=(str, ...), filename=(str, ...), next_cursor=(str | None, None))),
     Contract("paper_search", "Search indexed papers with dense + BM25 retrieval.", SearchArgs, result_model("PaperSearchResult", results=ITEMS)),
-    Contract("search_chunks", "Search citable paper chunks.", ChunkSearchArgs, result_model("ChunkSearchResult", chunks=ITEMS)),
+    Contract("search_chunks", "Search citable paper chunks.", ChunkSearchArgs, result_model(
+        "ChunkSearchResult", chunks=ITEMS, graph_retrieval=(dict[str, Any] | None, None),
+    )),
     Contract("external_paper_search", "Search arXiv, OpenAlex and Semantic Scholar.", ExternalSearchArgs, result_model("ExternalSearchResult", papers=ITEMS, sources_used=(list[str], ...), errors=(dict[str, str], ...), error_details=(dict[str, dict[str, Any]], {}), partial=(bool, False), source_attempts=(dict[str, int], {})), timeout=45),
     Contract("read_chunk", "Read an exact chunk.", ChunkIdArgs, result_model("ReadChunkResult", chunk=OBJECT), visibility="intent", intents=("read", "search", "analyse")),
     Contract("get_chunk_context", "Read neighboring chunks.", ChunkContextArgs, result_model("ChunkContextResult", chunks=ITEMS), visibility="intent", intents=("read", "search", "analyse")),
     Contract("paper_read", "Read a paper and its source chunks.", PaperIdArgs, result_model("PaperReadResult", paper=OBJECT, chunks=ITEMS), visibility="intent", intents=("read", "search", "analyse")),
     Contract("list_papers", "List the shared paper library.", EmptyArgs, result_model("ListPapersResult", papers=ITEMS)),
-    Contract("postgres_graph_query", "Query bounded paper graph context.", GraphQueryArgs, result_model("GraphResult", graph=OBJECT)),
+    Contract("postgres_graph_query", "Query paper graph context, cited method lineage, and optional cited experiment comparisons when enabled. Matching reported conditions do not establish overall superiority.", GraphQueryArgs, result_model("GraphResult", graph=OBJECT)),
     Contract("paper_relation_create", "Create a paper relation after approval.", RelationCreateArgs, result_model("RelationResult", relation=OBJECT), read_only=False, visibility="mode", modes=("complex",)),
 ]}
 

@@ -19,6 +19,7 @@ class EmptyArgs(StrictArgs):
 class GraphQueryArgs(StrictArgs):
     paper_id: str = Field(min_length=1, max_length=300)
     depth: int = Field(default=2, ge=1, le=3)
+    compare_experiments: bool = False
 
 
 class ChunkSearchArgs(StrictArgs):

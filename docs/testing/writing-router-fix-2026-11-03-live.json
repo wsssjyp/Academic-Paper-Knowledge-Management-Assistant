@@ -1,0 +1,40 @@
+{
+  "scope": "original writing goal and scope, real Router model only; no application execution",
+  "model": "deepseek-v4-flash",
+  "prompt_version": "intent-router-v4",
+  "status": "passed",
+  "checks": {
+    "recognized": true,
+    "writer_required": true,
+    "no_clarification": true,
+    "range_preserved": true,
+    "restrictions_preserved": true
+  },
+  "attempts": 1,
+  "error": null,
+  "validation_failures": [],
+  "usage": [
+    {
+      "category": "intent_recognition",
+      "calls": 1,
+      "elapsed_ms": 8438.0,
+      "input_tokens": 6223,
+      "output_tokens": 1007,
+      "total_tokens": 7230,
+      "cache_hit_tokens": 256,
+      "cache_miss_tokens": 5967,
+      "cost": null,
+      "estimated_input": null
+    }
+  ],
+  "tasks": [
+    {
+      "intent": "revise_text",
+      "target_range": {
+        "start_line": 1,
+        "end_line": 4
+      }
+    }
+  ],
+  "money_cost": null
+}

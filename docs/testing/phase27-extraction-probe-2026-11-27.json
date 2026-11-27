@@ -1,0 +1,112 @@
+{
+  "payload": {
+    "candidates": [
+      {
+        "name": "CLIP",
+        "role": "related",
+        "evidence": "The standard CLIP [45] model, made for classification tasks, ends its visual encoder with a typical block",
+        "confidence": 0.9
+      },
+      {
+        "name": "MaskCLIP",
+        "role": "related",
+        "evidence": "The primeval work of exploring CLIP for such a task was MaskCLIP [74]",
+        "confidence": 0.9
+      },
+      {
+        "name": "CLIPBase",
+        "role": "baseline",
+        "evidence": "We refer to this baseline as CLIPBase.",
+        "confidence": 0.95
+      },
+      {
+        "name": "CLIPSurgery",
+        "role": "related",
+        "evidence": "The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks",
+        "confidence": 0.9
+      },
+      {
+        "name": "NACLIP",
+        "role": "related",
+        "evidence": "NACLIP [21] computes key-key similarity for attention",
+        "confidence": 0.9
+      },
+      {
+        "name": "ClearCLIP",
+        "role": "related",
+        "evidence": "ClearCLIP [33] modifies the last encoder layer",
+        "confidence": 0.9
+      },
+      {
+        "name": "GEM",
+        "role": "related",
+        "evidence": "GEM [6] uses successive self-self attention modules to refine embeddings",
+        "confidence": 0.9
+      }
+    ],
+    "experiments": [],
+    "research_relations": [
+      {
+        "predicate": "ADAPTS",
+        "subject": {
+          "name": "MaskCLIP",
+          "mention": "MaskCLIP",
+          "version": "",
+          "aliases": []
+        },
+        "object": {
+          "name": "CLIP",
+          "mention": "CLIP",
+          "version": "",
+          "aliases": []
+        },
+        "evidence": {
+          "quote": "MaskCLIP [74] which first adapted the basic visual transformer architecture of CLIP for arbitrary semantic segmentation.",
+          "chunk_index": 0
+        },
+        "conditions": ""
+      },
+      {
+        "predicate": "USES_COMPONENT",
+        "subject": {
+          "name": "CLIPSurgery",
+          "mention": "CLIPSurgery",
+          "version": "",
+          "aliases": []
+        },
+        "object": {
+          "name": "CLIP",
+          "mention": "CLIP",
+          "version": "",
+          "aliases": []
+        },
+        "evidence": {
+          "quote": "CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of corresponding standard CLIP blocks",
+          "chunk_index": 0
+        },
+        "conditions": ""
+      },
+      {
+        "predicate": "BASED_ON",
+        "subject": {
+          "name": "CLIPBase",
+          "mention": "CLIPBase",
+          "version": "",
+          "aliases": []
+        },
+        "object": {
+          "name": "MaskCLIP",
+          "mention": "MaskCLIP",
+          "version": "",
+          "aliases": []
+        },
+        "evidence": {
+          "quote": "By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normalizing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmentation. We refer to this baseline as CLIPBase.",
+          "chunk_index": 0
+        },
+        "conditions": ""
+      }
+    ]
+  },
+  "accepted": []
+}

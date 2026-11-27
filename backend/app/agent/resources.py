@@ -12,6 +12,7 @@ from langgraph.store.memory import InMemoryStore
 
 from app.config import settings
 from app.db import LANGGRAPH_DSN
+from pypika import PostgreSQLQuery
 
 logger = logging.getLogger(__name__)
 

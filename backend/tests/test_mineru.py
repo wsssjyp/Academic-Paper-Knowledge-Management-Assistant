@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from contextlib import asynccontextmanager
 
 import fitz
 import httpx
@@ -26,6 +27,14 @@ def config(monkeypatch, tmp_path, **kwargs):
                   mineru_batch_timeout=900, mineru_base_url="https://mineru.net")
     values.update(kwargs)
     monkeypatch.setattr(mineru, "settings", SimpleNamespace(**values))
+    original = mineru.parse_document
+    from app.services.parser_resources import ParserLimits
+    store = MemoryBatchStore()
+    async def parse(path, **kwargs):
+        return await original(path, resources=MemoryResources(), batch_store=store,
+            limits=ParserLimits(batch_pdf_bytes=values['mineru_max_bytes'], batch_pdf_pages=values['mineru_max_pages'],
+                poll_interval=values['mineru_poll_interval'], preprocess_strategy=values['pdf_preprocess_strategy']), **kwargs)
+    monkeypatch.setattr(mineru, 'parse_document', parse)
 
 
 def test_inspection_identity_has_no_body(tmp_path):
@@ -70,6 +79,41 @@ def test_compression_missing_executable_falls_back_once(monkeypatch, tmp_path):
     assert mineru._compress(path, tmp_path, state, manifest) == path
 
 
+@pytest.mark.parametrize('outcome', ['accepted', 'rejected', 'timeout'])
+def test_compression_validates_candidate_and_never_repeats(monkeypatch, tmp_path, outcome):
+    path = tmp_path/'uncompressed.pdf'
+    with fitz.open() as doc:
+        page = doc.new_page()
+        page.insert_text((40, 40), 'Original text')
+        content = page.get_contents()[0]
+        doc.update_stream(content, doc.xref_stream(content) + b' ' * 100_000, compress=False)
+        doc.save(path, deflate=False)
+    config(monkeypatch, tmp_path)
+    calls = []
+    def run(args, **kwargs):
+        calls.append(args)
+        if '--version' in args:
+            return SimpleNamespace(stdout='test-gs')
+        assert kwargs['timeout'] == 120
+        if outcome == 'timeout':
+            raise mineru.subprocess.TimeoutExpired(args, 120)
+        with fitz.open(path) as original:
+            if outcome == 'accepted':
+                original.save(tmp_path/'compressed.pdf', deflate=True, garbage=4)
+            else:
+                with fitz.open() as invalid:
+                    invalid.new_page().insert_text((40, 40), 'Changed text')
+                    invalid.save(tmp_path/'compressed.pdf')
+        return SimpleNamespace()
+    monkeypatch.setattr(mineru.subprocess, 'run', run)
+    state, manifest = {}, tmp_path/'manifest.json'
+    result = mineru._compress(path, tmp_path, state, manifest)
+    assert result == (tmp_path/'compressed.pdf' if outcome == 'accepted' else path)
+    assert state['compression']['status'] == ('failed' if outcome == 'timeout' else outcome)
+    assert mineru._compress(path, tmp_path, state, manifest) == result
+    assert len(calls) == 2
+
+
 @pytest.mark.asyncio
 async def test_signature_upload_poll_artifact_and_resume(monkeypatch, tmp_path):
     config(monkeypatch, tmp_path)
@@ -90,7 +134,7 @@ async def test_signature_upload_poll_artifact_and_resume(monkeypatch, tmp_path):
     original = httpx.AsyncClient
     monkeypatch.setattr(mineru.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(handler), **kwargs))
     result = await mineru.parse_document(path)
-    assert "Original content" in result.full_text
+    assert "Original content" in result.load_paper(upload_root=tmp_path).full_text
     assert len(seen) == 5
     await mineru.parse_document(path)
     assert len(seen) == 5
@@ -152,8 +196,10 @@ async def test_unknown_submission_is_never_reposted(monkeypatch, tmp_path):
         raise httpx.ReadTimeout("unknown outcome", request=request)
     original = httpx.AsyncClient
     monkeypatch.setattr(mineru.httpx, "AsyncClient", lambda **kwargs: original(transport=httpx.MockTransport(handler), **kwargs))
-    with pytest.raises(httpx.ReadTimeout):
+    with pytest.raises(httpx.ReadTimeout) as failure:
         await mineru.parse_document(path)
+    assert failure.value.keep_evidence is True
+    assert failure.value.parser_error_code == 'mineru_submission_unknown'
     with pytest.raises(ValueError, match="outcome unknown"):
         await mineru.parse_document(path)
     assert len(calls) == 1
@@ -168,3 +214,24 @@ def test_artifact_urls_reject_untrusted_destinations(url):
 def test_artifact_url_accepts_exact_mineru_oss_host():
     url = "https://mineru.oss-cn-shanghai.aliyuncs.com/input.pdf"
     assert mineru._trusted_url(url) == url
+
+
+class MemoryResources:
+    """Explicit offline injection, never a production fallback."""
+    @asynccontextmanager
+    async def capacity(self, *args):
+        yield SimpleNamespace(token='test', retain=lambda: None)
+
+    async def rate_limit(self, *args):
+        return None
+
+
+class MemoryBatchStore:
+    def __init__(self):
+        self.rows = {}
+
+    async def load(self, batch):
+        return self.rows.get(batch['ordinal'], batch)
+
+    async def save(self, batch, token=None):
+        self.rows[batch['ordinal']] = dict(batch)

@@ -17,11 +17,15 @@ async def test_upload_only_inspects_original_and_binds_upload(tmp_path, monkeypa
     with fitz.open() as doc:
         doc.new_page().insert_text((72, 72), "Original text")
         content = doc.tobytes()
+    from app.services import pdf_process
+    monkeypatch.setattr(pdf_process, "run_pdf", AsyncMock(
+        side_effect=lambda operation, path, **kwargs: ingestion.inspect_pdf(path)))
     papers = SimpleNamespace(find_by_dedup=AsyncMock(return_value=None),
         upsert_paper=AsyncMock(), create_upload=AsyncMock(), update_upload=AsyncMock())
     service = ingestion.IngestionService(papers=papers, vectors=SimpleNamespace())
+    monkeypatch.setattr(ingestion, "schedule", AsyncMock())
     paper, upload_id, path = await service.accept_upload(
-        object(), user_id="u", filename="sample.pdf", content=content)
+        SimpleNamespace(add=lambda job: None), user_id="u", filename="sample.pdf", content=content)
     import hashlib
     assert paper.paper_id == hashlib.sha256(content).hexdigest()
     assert not paper.chunks and not paper.full_text
@@ -33,12 +37,13 @@ async def test_upload_only_inspects_original_and_binds_upload(tmp_path, monkeypa
 async def test_external_processing_runs_without_database_scope(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "upload_dir", str(tmp_path))
     depth = 0
+    job = SimpleNamespace(stage="parse", status="running")
     @asynccontextmanager
     async def scope():
         nonlocal depth
         depth += 1
         try:
-            yield object()
+            yield SimpleNamespace(get=AsyncMock(return_value=job), execute=AsyncMock())
         finally:
             depth -= 1
     parsed = ParsedPaper(paper_id="a" * 64, title="Title", filename="a.pdf",
@@ -62,7 +67,15 @@ async def test_external_processing_runs_without_database_scope(tmp_path, monkeyp
     monkeypatch.setattr(ingestion, "parse_document", parse)
     monkeypatch.setattr(ingestion, "enrich_paper", enrich)
     monkeypatch.setattr(ingestion, "extract_tags", tags)
-    await ingestion.IngestionService(papers=papers, vectors=vectors).process(parsed.paper_id, "up", "file.pdf")
+    service = ingestion.IngestionService(papers=papers, vectors=vectors)
+    vectors.index_paper.side_effect = [TimeoutError(), None]
+    with pytest.raises(TimeoutError):
+        await service._run_stages(parsed.paper_id, "up", tmp_path / "file.pdf", parsed.file_hash)
+    assert job.stage == "index"
+    monkeypatch.setattr(ingestion, "parse_document", AsyncMock(side_effect=AssertionError("reparsed")))
+    await service._run_stages(parsed.paper_id, "up", tmp_path / "file.pdf", parsed.file_hash)
+    papers.replace_relations.assert_awaited_once()
+    assert vectors.index_paper.await_count == 2
     assert row.status == "ready"
     papers.mark_failed.assert_not_called()
 
@@ -77,7 +90,8 @@ async def test_deleted_source_delivery_is_ignored(tmp_path, monkeypatch):
     monkeypatch.setattr(ingestion, "session_scope", scope)
     monkeypatch.setattr(ingestion, "parse_document", parse)
     papers = SimpleNamespace(get=AsyncMock(return_value=None))
-    await ingestion.IngestionService(papers=papers, vectors=object()).process("a" * 64, "up", "file.pdf")
+    monkeypatch.setattr(ingestion, "consume_intent", AsyncMock(return_value=None))
+    await ingestion.IngestionService(papers=papers, vectors=object()).handle_dispatch("missing")
     parse.assert_not_called()
 
 

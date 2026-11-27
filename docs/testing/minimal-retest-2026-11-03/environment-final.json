@@ -1,0 +1,48 @@
+{
+  "time": "2026-11-03T07:54:23.353441+00:00",
+  "containers": [
+    {
+      "name": "paper-minimal-retest-20261103-api-1",
+      "status": "exited",
+      "exit_code": 0
+    },
+    {
+      "name": "paper-minimal-retest-20261103-mcp-1",
+      "status": "exited",
+      "exit_code": 0
+    },
+    {
+      "name": "paper-minimal-retest-20261103-bootstrap-1",
+      "status": "exited",
+      "exit_code": 0
+    },
+    {
+      "name": "paper-minimal-retest-20261103-postgres-1",
+      "status": "exited",
+      "exit_code": 0
+    },
+    {
+      "name": "paper-minimal-retest-20261103-redis-1",
+      "status": "exited",
+      "exit_code": 0
+    },
+    {
+      "name": "paper-minimal-retest-20261103-qdrant-1",
+      "status": "exited",
+      "exit_code": 143
+    },
+    {
+      "name": "paper-minimal-retest-20261103-sandbox-server-1",
+      "status": "exited",
+      "exit_code": 0
+    },
+    {
+      "name": "paper-minimal-regression-pg-20261103",
+      "status": "exited",
+      "exit_code": 0
+    }
+  ],
+  "all_stopped": true,
+  "volumes_retained": true,
+  "ordinary_application_changed": false
+}

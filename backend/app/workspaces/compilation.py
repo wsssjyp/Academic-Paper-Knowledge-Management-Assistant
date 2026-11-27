@@ -171,7 +171,6 @@ class CompilationService:
         from app.workspaces.drafts import draft_service
         from app.agent.runtime.run_manager import RunManager
         from app.models.workspace import WorkspaceProject
-        from app.services.redis_streams import publish
         if not settings.accept_new_runs:
             raise HTTPException(503, "New runs are disabled during maintenance")
         if not settings.sandbox_enabled:
@@ -198,7 +197,6 @@ class CompilationService:
                 if any(existing.input_json.get(key) != value for key, value in scope.items()) or (thread_id and existing.thread_id != thread_id):
                     raise HTTPException(409, "Idempotency key is bound to a different compilation")
                 result = RunManager._run_dict(existing)
-                run_id = existing.id
             else:
                 if thread_id:
                     thread = await conversation_repository.get_thread(session, thread_id, user_id=user_id)
@@ -218,11 +216,7 @@ class CompilationService:
                 await workspace_service.create_task_authorization(user_id, project_id, run.id,
                     "compile", target_path=main_file, session=session)
                 await workspace_service.approve_task(user_id, run.id, True, session=session)
-                result, run_id = RunManager._run_dict(run), run.id
-        try:
-            await publish(settings.agent_run_stream, {"run_id": run_id})
-        except Exception:
-            pass  # SQL queue is authoritative; dispatch_queued retries publication.
+                result = RunManager._run_dict(run)
         return result
 
     async def get(self, user_id, project_id, run_id):

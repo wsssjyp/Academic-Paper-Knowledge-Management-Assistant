@@ -31,6 +31,8 @@ class ToolContext(BaseModel):
     task_authorized: bool = False
     shared_write_authorized: bool = False
     research_options: dict[str, Any] = {}
+    research_graph_generation: str | None = None
+    submit_graph_shadow: Any = None
     skill_versions: list[dict[str, Any]] = []
     instruction_version: Any = None
     task_group_id: str = ""

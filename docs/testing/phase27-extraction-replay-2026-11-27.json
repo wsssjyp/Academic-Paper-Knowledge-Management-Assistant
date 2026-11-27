@@ -1,0 +1,30 @@
+{
+  "source": "cached real model response on survey page 3",
+  "sha256": "0595e85f0ec2bf8ea5e8638456d8e9f24c97dc2616030d6bf9465cb42b306cd4",
+  "accepted": [
+    {
+      "predicate": "ADAPTS",
+      "subject": {
+        "name": "MaskCLIP",
+        "mention": "MaskCLIP",
+        "version": "",
+        "aliases": [],
+        "alias_evidence": null
+      },
+      "object": {
+        "name": "CLIP",
+        "mention": "CLIP",
+        "version": "",
+        "aliases": [],
+        "alias_evidence": null
+      },
+      "evidence": {
+        "quote": "MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation.",
+        "chunk_index": 2,
+        "source_revision": null,
+        "content_hash": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f"
+      },
+      "conditions": ""
+    }
+  ]
+}

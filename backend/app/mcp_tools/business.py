@@ -4,6 +4,7 @@ from app.mcp_tools.arguments import (
     SearchArgs, PaperIdArgs, EmptyArgs, GraphQueryArgs,
 )
 from app.agent.tools.capabilities import ToolContext
+from app.config import settings
 from app.db import session_scope
 from app.repositories.paper import paper_repository, paper_to_dict, chunk_to_dict
 from app.services.paper_search import external_search_service
@@ -39,6 +40,8 @@ def _chunk_evidence(chunk: dict[str, Any]) -> dict[str, Any]:
             "section": chunk.get("section", ""),
             "rank": chunk.get("rank"),
             "score": chunk.get("score"),
+            **({"rerank": chunk["rerank"], "rerank_score": chunk.get("rerank_score"),
+                "rrf_score": chunk.get("rrf_score")} if "rerank" in chunk else {}),
         },
     }
 
@@ -87,6 +90,8 @@ async def _search_chunks(
     args: ChunkSearchArgs,
     context: ToolContext,
 ) -> dict[str, Any]:
+    from app.services.graph_retrieval import wants_relations
+
     async with session_scope() as session:
         results = await vector_store.hybrid_search(
             session,
@@ -94,9 +99,24 @@ async def _search_chunks(
             args.k,
             paper_id=args.paper_id,
         )
+        coverage = {}
+        relation_query = wants_relations(args.query)
+        if settings.effective_graph_rag_mode == "on" and args.paper_id is None and relation_query:
+            from app.services.graph_retrieval import expand_chunks
+
+            generation = context.research_graph_generation or settings.graph_read_generation
+            results, coverage = await expand_chunks(session, results, args.k, generation=generation, query=args.query)
+            coverage["generation"] = generation
+        elif (settings.effective_graph_rag_mode == "shadow" and args.paper_id is None and relation_query
+              and context.submit_graph_shadow is not None):
+            context.submit_graph_shadow(
+                context.run_id, context.research_graph_generation or settings.graph_read_generation,
+                args.k, results, query=args.query,
+            )
     return {
         "chunks": results,
         "evidence": [_chunk_evidence(result) for result in results],
+        **({"graph_retrieval": coverage} if coverage else {}),
     }
 
 
@@ -179,7 +199,27 @@ async def _graph_query(
             args.paper_id,
             depth=args.depth,
         )
-    evidence = []
+        cited_chunks = []
+        if settings.effective_graph_rag_mode == "on" and graph.get("paper"):
+            from app.services.graph_lineage import read_lineage
+
+            generation = context.research_graph_generation or settings.graph_read_generation
+            graph["method_lineage"], lineage_chunks = await read_lineage(
+                session, args.paper_id, depth=args.depth, generation=generation,
+            )
+            graph["method_lineage"]["generation"] = generation
+            cited_chunks.extend(lineage_chunks)
+            if args.compare_experiments:
+                from app.services.graph_experiments import read_comparison
+
+                graph["experiment_comparison"], experiment_chunks = await read_comparison(
+                    session, args.paper_id, generation=generation,
+                )
+                graph["experiment_comparison"]["generation"] = generation
+                cited_chunks.extend(experiment_chunks)
+    evidence = [_chunk_evidence(chunk) for chunk in {
+        chunk["chunk_id"]: chunk for chunk in cited_chunks
+    }.values()]
     if graph.get("paper"):
         evidence.append(_paper_evidence(graph["paper"]))
     return {"graph": graph, "evidence": evidence}

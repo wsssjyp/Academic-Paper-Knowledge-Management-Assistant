@@ -47,6 +47,10 @@ async def prepare_runtime_context(runtime, state, *, config=None, reserved_input
         projected = {**projected, "messages": [*refreshed["messages"],
             *[m for m in projected.get("messages", []) if m.id not in {"runtime-context", "runtime-instructions"}]]}
     messages = list(projected.get("messages", []))
+    current_run = str(projected.get("control", {}).get("run_id", ""))
+    messages = [message for message in messages if not (
+        isinstance(message, SystemMessage) and str(message.id or "").endswith(":answer-format")
+        and message.id != f"{current_run}:answer-format")]
     if not settings.context_management_enabled:
         from app.agent.memory.context import build_model_context
         view, delta = await build_model_context(messages, projected.get("memory", {}), runtime.model,

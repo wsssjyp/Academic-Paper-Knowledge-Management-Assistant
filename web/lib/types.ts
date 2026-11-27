@@ -11,6 +11,7 @@ export type AuthUser = {
 };
 
 export type Paper = {
+  ingestion?: { stage: string; batches_total: number; batches_completed: number; error_code?: string | null } | null;
   paper_id: string;
   title: string;
   authors: string[];

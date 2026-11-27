@@ -1,0 +1,6 @@
+{
+  "upgrade_from": "0026_graph_watermark",
+  "upgrade_to": "0027_research_relations",
+  "existing_row_preserved": true,
+  "new_relations_default": []
+}

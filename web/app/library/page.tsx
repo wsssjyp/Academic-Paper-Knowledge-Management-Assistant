@@ -50,6 +50,7 @@ export default function LibraryPage() {
       setFeedback(`正在上传 ${index + 1}/${files.length}：${file.name}`);
       try {
         if (!file.name.toLowerCase().endsWith(".pdf")) throw new Error("请选择 PDF 文件");
+        if (file.size > 1024 ** 3) throw new Error("单份 PDF 最大支持 1 GiB");
         await api.uploadPaper(file);
       } catch (cause) { failures.push(`${file.name}：${cause instanceof Error ? cause.message : "上传失败"}`); }
     }
@@ -84,7 +85,7 @@ export default function LibraryPage() {
       <div className="page-heading">
         <div>
           <h1 className="text-xl font-semibold">论文库</h1>
-          <p className="page-description">你的研究依据，从每一篇论文积累。</p>
+          <p className="page-description">你的研究依据，从每一篇论文积累。单份 PDF 最大 1 GiB。</p>
         </div>
         <div className="flex gap-2">
           <input
@@ -170,6 +171,8 @@ export default function LibraryPage() {
                   <span className="rounded bg-slate-100 px-2 py-1 text-xs text-slate-700">
                     {({ ready: "已索引", indexed: "已索引", queued: "等待处理", processing: "正在解析", indexing: "正在索引", failed: "处理失败" } as Record<string, string>)[paper.status] ?? paper.status}
                   </span>
+                  {!!paper.ingestion?.batches_total && <p className="mt-2 text-xs text-slate-500" aria-live="polite">解析批次 {paper.ingestion.batches_completed}/{paper.ingestion.batches_total}</p>}
+                  {paper.ingestion?.error_code && <p className="mt-1 text-xs text-amber-700">处理代码：{paper.ingestion.error_code}</p>}
                   {paper.error && <p className="mt-2 text-xs text-rose-700">{paper.error}。请重新上传重试。</p>}
                 </td>
                 <td className="px-4 py-3">

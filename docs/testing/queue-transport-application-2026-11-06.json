@@ -1,0 +1,31 @@
+{
+  "owner": "d9eb2934cd",
+  "started_at_utc": "2026-11-06T02:59:35.962386+00:00",
+  "workers_disabled_for_http_load": true,
+  "cases": {
+    "redis": {
+      "project": "paper-queue-api-d9eb2934cd-redis",
+      "phases": {},
+      "faults": []
+    }
+  },
+  "cleanup": [
+    {
+      "project": "paper-queue-api-d9eb2934cd-redis",
+      "remaining_containers": []
+    }
+  ],
+  "docker": {
+    "cpus": 4,
+    "memory_bytes": 8330498048
+  },
+  "source_sha256": {
+    "deploy/reliability/queue_application_probe.py": "a031c023c2b98eec2b28cd1d589077b07ea70de2889bf17695ac20da3d8915c8",
+    "deploy/reliability/performance_reliability.py": "ced9b9693df05a4b34020395dc87bd024514f6885edc46b0b93fa48e51849632",
+    "backend/app/agent/runtime/core.py": "edbee04fe5030e03850fa93029bbb3334085c0064841cda64d898bf2ca0f9dbb",
+    "backend/app/agent/runtime/run_manager.py": "ce1ba37e524389f94c664c9806de391c4734e2c2f12772eef466de4e02df6244",
+    "backend/app/services/task_dispatch.py": "ffe83f7f59e06b5ccec4058d0ff5cf2becefa3d6138d19acd8ca3bfe2831270c",
+    "backend/app/services/redis_streams.py": "7408021004a13f66fd4df72fd6759a0c82c6ebfe3c00aaae767a7e9a9d2163bc"
+  },
+  "error": "redis/execution failed; inspect raw logs"
+}

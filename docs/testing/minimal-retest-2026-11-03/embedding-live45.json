@@ -1,0 +1,14 @@
+{
+  "configured_batch_size": 32,
+  "configured_cap": 20,
+  "batches": [
+    20,
+    20,
+    5
+  ],
+  "money_cost": null,
+  "embedding_usage": "not_aggregated",
+  "status": "passed",
+  "vector_count": 45,
+  "dimension": 1024
+}

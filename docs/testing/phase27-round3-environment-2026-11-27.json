@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-27",
+  "label": "paper-assistant.acceptance=phase27-r2-393269de",
+  "database": "phase27_quality",
+  "data_retained": true,
+  "original_application_changed": false,
+  "services": {
+    "postgres": {
+      "port_during_test": 64350,
+      "id": "0e39f9016782b4b8370a75f9d1f9e268061aae87b4a15eb9dd646bccd2c51e9a",
+      "name": "phase27-r2-393269de-postgres",
+      "image": "postgres:16",
+      "status": "exited"
+    },
+    "neo4j": {
+      "port_during_test": 64351,
+      "id": "ab6cabaee94a47564b4cbf4a607fc2f2f8e265734759a24499b5cb166b191995",
+      "name": "phase27-r2-393269de-neo4j",
+      "image": "neo4j:5.26.33-community",
+      "status": "exited"
+    },
+    "qdrant": {
+      "port_during_test": 64356,
+      "id": "6a0d64193b79e4fe8427cf73bcc696d52b61968d17d1c95ff03f43e18da1d32f",
+      "name": "phase27-r2-393269de-qdrant",
+      "image": "qdrant/qdrant:v1.13.2",
+      "status": "exited"
+    },
+    "rabbitmq": {
+      "port_during_test": 64355,
+      "id": "a11df5eca2a2af520dae02d99cc3a8bec8ad9cf83b2c5f0a4e2380f266bd19b1",
+      "name": "phase27-r2-393269de-rabbitmq",
+      "image": "rabbitmq:4.4.0-management",
+      "status": "exited"
+    }
+  }
+}

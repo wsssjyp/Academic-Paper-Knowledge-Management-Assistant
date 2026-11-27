@@ -1,0 +1,3 @@
+# Compatibility include: RabbitMQ and shared task transport configuration now
+# live in docker-compose.yml. Existing -f compose.rabbitmq.yml commands work.
+services: {}

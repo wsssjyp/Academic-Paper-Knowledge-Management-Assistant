@@ -1,0 +1,3770 @@
+{
+  "project": "paper-rag-retest-20261105",
+  "started_at_utc": "2026-11-05T08:20:45.394519+00:00",
+  "docker": {
+    "cpus": 4,
+    "memory_bytes": 8330498048,
+    "version": "29.9.2"
+  },
+  "git_base": "a12a638",
+  "source_sha256": {
+    "backend\\app\\mcp_tools\\server.py": "deac70633d03b8691d9871f0daebd87159d75943062efec589f82a81fc7f4619",
+    "backend\\app\\mcp_tools\\business.py": "645daf0baaf6e62debf69fdff1d03cf30fc90f8a7d4644f750bfbcb9138d79f8",
+    "backend\\app\\services\\vector_store.py": "b57b51d6a508ea6ca5d992a07719ed5cae54af1df1cd028a3e5f915145c3f898",
+    "backend\\app\\db.py": "0090a2bf04e237e2af86ec620f654934dff31c93e998099b59741c79eb1a7500"
+  },
+  "phases": {
+    "metadata": {
+      "measured_at_utc": "2026-11-05T08:20:54.039103+00:00",
+      "result": {
+        "readiness": {
+          "status": "ok",
+          "service": "paper-assistant",
+          "dependencies": {
+            "postgres": "ok",
+            "redis": "ok",
+            "qdrant": "ok",
+            "models": "missing_credentials",
+            "mcp": "ok"
+          }
+        },
+        "postgres": "16.15",
+        "mcp": "1.27.0",
+        "papers": 12,
+        "indexed_chunks": 144,
+        "bm25_documents": 144,
+        "relational_chunks": 0,
+        "embedding": "fixed 3D vector, 20ms delay",
+        "client_deadline_seconds": 8,
+        "duration_seconds_below_32": 15
+      },
+      "host_elapsed_seconds": 9.972
+    },
+    "round_1": {
+      "measured_at_utc": "2026-11-05T08:22:18.033755+00:00",
+      "result": {
+        "levels": [
+          {
+            "concurrency": 1,
+            "issue_window_seconds": 15,
+            "elapsed_seconds": 15.133,
+            "requests": 49,
+            "outcomes": {
+              "ok": 49
+            },
+            "success_qps": 3.24,
+            "error_percent": 0.0,
+            "all_latency_ms": {
+              "p50": 246.67,
+              "p95": 414.95,
+              "max": 1751.96
+            },
+            "success_latency_ms": {
+              "p50": 246.67,
+              "p95": 414.95,
+              "max": 1751.96
+            },
+            "database_observations": 56,
+            "database_peak": {
+              "idle_tools": 1,
+              "idle_transactions": 2,
+              "active": 2,
+              "connections": 7
+            },
+            "observation_errors": {}
+          },
+          {
+            "concurrency": 4,
+            "issue_window_seconds": 15,
+            "elapsed_seconds": 15.435,
+            "requests": 78,
+            "outcomes": {
+              "ok": 78
+            },
+            "success_qps": 5.05,
+            "error_percent": 0.0,
+            "all_latency_ms": {
+              "p50": 795.65,
+              "p95": 958.49,
+              "max": 1131.35
+            },
+            "success_latency_ms": {
+              "p50": 795.65,
+              "p95": 958.49,
+              "max": 1131.35
+            },
+            "database_observations": 54,
+            "database_peak": {
+              "idle_tools": 4,
+              "idle_transactions": 5,
+              "active": 4,
+              "connections": 13
+            },
+            "observation_errors": {}
+          },
+          {
+            "concurrency": 8,
+            "issue_window_seconds": 15,
+            "elapsed_seconds": 15.254,
+            "requests": 72,
+            "outcomes": {
+              "ok": 72
+            },
+            "success_qps": 4.72,
+            "error_percent": 0.0,
+            "all_latency_ms": {
+              "p50": 1534.61,
+              "p95": 2998.4,
+              "max": 3188.91
+            },
+            "success_latency_ms": {
+              "p50": 1534.61,
+              "p95": 2998.4,
+              "max": 3188.91
+            },
+            "database_observations": 47,
+            "database_peak": {
+              "idle_tools": 8,
+              "idle_transactions": 12,
+              "active": 6,
+              "connections": 19
+            },
+            "observation_errors": {}
+          },
+          {
+            "concurrency": 16,
+            "issue_window_seconds": 15,
+            "elapsed_seconds": 16.702,
+            "requests": 32,
+            "outcomes": {
+              "TimeoutError": 32
+            },
+            "success_qps": 0.0,
+            "error_percent": 100.0,
+            "all_latency_ms": {
+              "p50": 8003.2,
+              "p95": 8125.57,
+              "max": 8129.33
+            },
+            "success_latency_ms": null,
+            "database_observations": 62,
+            "database_peak": {
+              "idle_tools": 15,
+              "idle_transactions": 15,
+              "active": 5,
+              "connections": 20
+            },
+            "observation_errors": {}
+          }
+        ],
+        "post_load_single_request": {
+          "concurrency": 1,
+          "issue_window_seconds": null,
+          "elapsed_seconds": 8.004,
+          "requests": 1,
+          "outcomes": {
+            "TimeoutError": 1
+          },
+          "success_qps": 0.0,
+          "error_percent": 100.0,
+          "all_latency_ms": {
+            "p50": 8003.98,
+            "p95": 8003.982727999983,
+            "max": 8003.98
+          },
+          "success_latency_ms": null
+        },
+        "observed_exception_types": {},
+        "stop_policy": "stop increasing concurrency after >5% errors; 8s client deadline",
+        "checks": "five chunks and five evidence records, unique tool call IDs"
+      },
+      "host_elapsed_seconds": 84.216
+    },
+    "round_2": {
+      "measured_at_utc": "2026-11-05T08:24:03.645967+00:00",
+      "result": {
+        "levels": [
+          {
+            "concurrency": 1,
+            "issue_window_seconds": 15,
+            "elapsed_seconds": 15.242,
+            "requests": 65,
+            "outcomes": {
+              "ok": 65
+            },
+            "success_qps": 4.26,
+            "error_percent": 0.0,
+            "all_latency_ms": {
+              "p50": 228.08,
+              "p95": 276.11,
+              "max": 371.32
+            },
+            "success_latency_ms": {
+              "p50": 228.08,
+              "p95": 276.11,
+              "max": 371.32
+            },
+            "database_observations": 59,
+            "database_peak": {
+              "idle_tools": 1,
+              "idle_transactions": 2,
+              "active": 2,
+              "connections": 7
+            },
+            "observation_errors": {}
+          },
+          {
+            "concurrency": 4,
+            "issue_window_seconds": 15,
+            "elapsed_seconds": 15.447,
+            "requests": 80,
+            "outcomes": {
+              "ok": 80
+            },
+            "success_qps": 5.18,
+            "error_percent": 0.0,
+            "all_latency_ms": {
+              "p50": 751.19,
+              "p95": 918.9,
+              "max": 972.23
+            },
+            "success_latency_ms": {
+              "p50": 751.19,
+              "p95": 918.9,
+              "max": 972.23
+            },
+            "database_observations": 55,
+            "database_peak": {
+              "idle_tools": 4,
+              "idle_transactions": 6,
+              "active": 3,
+              "connections": 13
+            },
+            "observation_errors": {}
+          },
+          {
+            "concurrency": 8,
+            "issue_window_seconds": 15,
+            "elapsed_seconds": 15.686,
+            "requests": 88,
+            "outcomes": {
+              "ok": 88
+            },
+            "success_qps": 5.61,
+            "error_percent": 0.0,
+            "all_latency_ms": {
+              "p50": 1421.07,
+              "p95": 1699.29,
+              "max": 1830.63
+            },
+            "success_latency_ms": {
+              "p50": 1421.07,
+              "p95": 1699.29,
+              "max": 1830.63
+            },
+            "database_observations": 54,
+            "database_peak": {
+              "idle_tools": 8,
+              "idle_transactions": 11,
+              "active": 5,
+              "connections": 20
+            },
+            "observation_errors": {}
+          },
+          {
+            "concurrency": 16,
+            "issue_window_seconds": 15,
+            "elapsed_seconds": 16.256,
+            "requests": 111,
+            "outcomes": {
+              "ok": 111
+            },
+            "success_qps": 6.83,
+            "error_percent": 0.0,
+            "all_latency_ms": {
+              "p50": 2219.14,
+              "p95": 2744.18,
+              "max": 3276.78
+            },
+            "success_latency_ms": {
+              "p50": 2219.14,
+              "p95": 2744.18,
+              "max": 3276.78
+            },
+            "database_observations": 56,
+            "database_peak": {
+              "idle_tools": 11,
+              "idle_transactions": 13,
+              "active": 5,
+              "connections": 20
+            },
+            "observation_errors": {}
+          },
+          {
+            "concurrency": 32,
+            "issue_window_seconds": null,
+            "elapsed_seconds": 17.547,
+            "requests": 64,
+            "outcomes": {
+              "ok": 6,
+              "TimeoutError": 58
+            },
+            "success_qps": 0.34,
+            "error_percent": 90.62,
+            "all_latency_ms": {
+              "p50": 8002.24,
+              "p95": 8303.66,
+              "max": 8309.92
+            },
+            "success_latency_ms": {
+              "p50": 3045.5,
+              "p95": 3256.19,
+              "max": 3311.28
+            },
+            "database_observations": 61,
+            "database_peak": {
+              "idle_tools": 15,
+              "idle_transactions": 15,
+              "active": 4,
+              "connections": 20
+            },
+            "observation_errors": {}
+          }
+        ],
+        "post_load_single_request": {
+          "concurrency": 1,
+          "issue_window_seconds": null,
+          "elapsed_seconds": 8.011,
+          "requests": 1,
+          "outcomes": {
+            "TimeoutError": 1
+          },
+          "success_qps": 0.0,
+          "error_percent": 100.0,
+          "all_latency_ms": {
+            "p50": 8010.95,
+            "p95": 8010.953884999935,
+            "max": 8010.95
+          },
+          "success_latency_ms": null
+        },
+        "observed_exception_types": {},
+        "stop_policy": "stop increasing concurrency after >5% errors; 8s client deadline",
+        "checks": "five chunks and five evidence records, unique tool call IDs"
+      },
+      "host_elapsed_seconds": 100.92
+    }
+  },
+  "docker_samples": [
+    {
+      "at_utc": "2026-11-05T08:20:47.847589+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.22%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "58.7kB / 28.7kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.20%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.16%",
+          "MemUsage": "171.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "7.48kB / 31.3kB",
+          "PIDs": "8"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "5.82%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.36%",
+          "MemUsage": "108.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "323kB / 562kB",
+          "PIDs": "10"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.62%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.473MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "6.12kB / 2.86kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.10%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.43%",
+          "MemUsage": "34.14MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "353kB / 81kB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.15%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.90%",
+          "MemUsage": "71.51MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "19.8kB / 14.2kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:20:52.024026+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.18%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "58.7kB / 28.7kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.18%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.16%",
+          "MemUsage": "171.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "7.56kB / 31.3kB",
+          "PIDs": "8"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "6.44%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.36%",
+          "MemUsage": "108.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "323kB / 562kB",
+          "PIDs": "10"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.56%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.473MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "6.21kB / 2.86kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.09%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.43%",
+          "MemUsage": "34.37MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "353kB / 81kB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.15%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.90%",
+          "MemUsage": "71.51MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "19.8kB / 14.2kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:20:56.210956+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.77%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "76.9kB / 34.5kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.18%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.17%",
+          "MemUsage": "172.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "10.5kB / 46.9kB",
+          "PIDs": "8"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "5.91%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.36%",
+          "MemUsage": "108.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "328kB / 566kB",
+          "PIDs": "10"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.62%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.016MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "7.31kB / 3.62kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.07%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.46%",
+          "MemUsage": "36.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "354kB / 82.3kB",
+          "PIDs": "28"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.17%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.32MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "20kB / 14.2kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:00.409899+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.18%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "77.3kB / 34.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.15%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.17%",
+          "MemUsage": "172.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "10.7kB / 46.9kB",
+          "PIDs": "8"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "1.80%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.36%",
+          "MemUsage": "108.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "328kB / 566kB",
+          "PIDs": "10"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.51%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.27MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "7.48kB / 3.66kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.10%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.46%",
+          "MemUsage": "36.71MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "355kB / 82.4kB",
+          "PIDs": "28"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.17%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.32MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "20.1kB / 14.2kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:04.583918+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "12.82%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "318.1MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.6kB / 40.4kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "38.36%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.21%",
+          "MemUsage": "175.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "49.9kB / 106kB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.26%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.36%",
+          "MemUsage": "108.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "328kB / 566kB",
+          "PIDs": "10"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.58%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.773MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.64kB / 4.43kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "4.78%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.44MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "357kB / 86.7kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.38%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.82MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "21.4kB / 14.9kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:09.027295+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "1.86%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.6kB / 40.4kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "26.08%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.21%",
+          "MemUsage": "175.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "420kB / 561kB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "14.96%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.45%",
+          "MemUsage": "115.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "483kB / 914kB",
+          "PIDs": "13"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "2.60%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.273MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.64kB / 4.43kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "1.92%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "40.07MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "380kB / 136kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.71%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.04MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "32.4kB / 20.9kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:13.358692+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.21%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.8kB / 40.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "101.87%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.22%",
+          "MemUsage": "176MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "787kB / 999kB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "7.36%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.46%",
+          "MemUsage": "115.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "581kB / 1.14MB",
+          "PIDs": "13"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.59%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.023MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.77kB / 4.56kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.10%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "40.08MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "397kB / 171kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.17%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.78MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "43.6kB / 26.9kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:17.563491+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.17%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.8kB / 40.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "26.99%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.21%",
+          "MemUsage": "175.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "1.28MB / 1.62MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "13.21%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.46%",
+          "MemUsage": "115.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "732kB / 1.5MB",
+          "PIDs": "13"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.81%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.023MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.77kB / 4.56kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "3.11%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.57MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "424kB / 227kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.70%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.61MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "59.2kB / 35.3kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:21.799482+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.24%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.8kB / 40.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "33.58%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.23%",
+          "MemUsage": "177.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "1.86MB / 2.29MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "17.57%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.54%",
+          "MemUsage": "122.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "913kB / 1.92MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.63%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.773MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.77kB / 4.56kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "3.34%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "454kB / 291kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.39%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.63MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "71.9kB / 41.8kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:25.982424+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.8kB / 40.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "35.08%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.23%",
+          "MemUsage": "177.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "2.49MB / 3.09MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "19.13%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.54%",
+          "MemUsage": "122.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "1.14MB / 2.38MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.54%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.773MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.77kB / 4.56kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "3.66%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "39.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "487kB / 363kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.02%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.85MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "89kB / 51.5kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:30.276497+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.8kB / 40.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "35.12%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.24%",
+          "MemUsage": "178.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "3.19MB / 3.92MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "17.59%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.58%",
+          "MemUsage": "125.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "1.38MB / 2.91MB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.56%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.023MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.77kB / 4.56kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "3.29%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "38.75MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "521kB / 436kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.21%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.88MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "115kB / 65.6kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:34.484084+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.8kB / 40.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "44.42%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.23%",
+          "MemUsage": "177.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "3.95MB / 4.87MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "10.96%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.55%",
+          "MemUsage": "123.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "1.64MB / 3.47MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.63%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.773MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.77kB / 4.56kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "4.14%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "39.26MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "557kB / 517kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.00%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.83MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "131kB / 73.7kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:38.703198+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.19%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.8kB / 40.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "34.77%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.25%",
+          "MemUsage": "178.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "4.64MB / 5.7MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "19.87%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.52%",
+          "MemUsage": "121.1MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "1.88MB / 3.96MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.51%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.023MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.77kB / 4.56kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.59%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "39.25MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "590kB / 588kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.12%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.61MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "152kB / 86.2kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:42.861369+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.18%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.8kB / 40.7kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "6.19%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.25%",
+          "MemUsage": "179.1MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "5.14MB / 6.34MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "5.40%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.53%",
+          "MemUsage": "121.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.07MB / 4.35MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.54%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.016MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.84kB / 4.62kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.08%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "38.82MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "614kB / 643kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.24%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.38MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "168kB / 94.9kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:47.029390+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.23%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.9kB / 40.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "30.21%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.26%",
+          "MemUsage": "179.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "5.89MB / 7.1MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "25.91%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.75%",
+          "MemUsage": "138.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.34MB / 4.91MB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.58%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.773MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.92kB / 4.71kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "3.01%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "38.97MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "640kB / 699kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.02%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.61MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "190kB / 107kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:51.201509+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.18%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.9kB / 40.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "28.45%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.26%",
+          "MemUsage": "179.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.53MB / 8.01MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "8.16%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.54%",
+          "MemUsage": "122.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.58MB / 5.35MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.55%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.773MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.92kB / 4.71kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.16%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "38.65MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "678kB / 784kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.21%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.08MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "205kB / 115kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:55.353592+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.21%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.9kB / 40.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.17%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.27%",
+          "MemUsage": "180.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.62MB / 8.09MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "1.82%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.82%",
+          "MemUsage": "144.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.65MB / 5.42MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.57%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.773MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.92kB / 4.71kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.12%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.47%",
+          "MemUsage": "37.42MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "692kB / 812kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.17%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.61MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "220kB / 123kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:21:59.507500+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.19%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.9kB / 40.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "28.70%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.28%",
+          "MemUsage": "181.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.68MB / 8.11MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.45%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.82%",
+          "MemUsage": "144.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.66MB / 5.43MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.57%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.023MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.92kB / 4.71kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.14%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.47%",
+          "MemUsage": "37.01MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "692kB / 812kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.20%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "220kB / 124kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:03.650348+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.21%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.9kB / 40.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.16%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.28%",
+          "MemUsage": "181.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.68MB / 8.11MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.64%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.82%",
+          "MemUsage": "144.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.67MB / 5.44MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.52%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.773MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.92kB / 4.71kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.18%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.46%",
+          "MemUsage": "36.88MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "692kB / 812kB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.17%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.57MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "220kB / 124kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:07.792104+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.22%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "95.9kB / 40.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.31%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.29%",
+          "MemUsage": "181.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.69MB / 8.11MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "8.65%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.82%",
+          "MemUsage": "144.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.68MB / 5.44MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.50%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.012MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.92kB / 4.71kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.10%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.45%",
+          "MemUsage": "36.13MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "692kB / 812kB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.15%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.36MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "220kB / 124kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:11.940482+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "96kB / 40.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.17%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.29%",
+          "MemUsage": "181.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.69MB / 8.11MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "4.90%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.82%",
+          "MemUsage": "144.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.68MB / 5.44MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.80%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.008MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "8.99kB / 4.78kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.10%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.45%",
+          "MemUsage": "35.76MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "692kB / 812kB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.16%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.36MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "220kB / 124kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:16.079825+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.19%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "96kB / 40.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.15%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.29%",
+          "MemUsage": "181.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.69MB / 8.11MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.02%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.82%",
+          "MemUsage": "144.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.68MB / 5.44MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.53%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "9.03kB / 4.82kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.11%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.45%",
+          "MemUsage": "35.69MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "692kB / 812kB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.18%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.36MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "220kB / 124kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:20.242916+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "96kB / 40.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "6.22MB / 0B",
+          "CPUPerc": "0.16%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.28%",
+          "MemUsage": "181.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.69MB / 8.11MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.00%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.79%",
+          "MemUsage": "142.1MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.68MB / 5.44MB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.57%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.023MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "9.03kB / 4.82kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.08%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.44%",
+          "MemUsage": "35.27MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "692kB / 812kB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.16%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.36MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "220kB / 124kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:24.403551+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.19%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "96.1kB / 40.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.00%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "0.20%",
+          "MemUsage": "16.15MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "152B / 42B",
+          "PIDs": "1"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "4.80%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.37%",
+          "MemUsage": "109.1MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.88MB / 5.89MB",
+          "PIDs": "10"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.54%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.023MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "9.07kB / 4.82kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.16%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "38.85MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "721kB / 876kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.55%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.76MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "238kB / 135kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:28.618234+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.18%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "96.3kB / 40.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "93.36%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "1.36%",
+          "MemUsage": "108.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "998B / 126B",
+          "PIDs": "1"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.03%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.38%",
+          "MemUsage": "109.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.88MB / 5.89MB",
+          "PIDs": "10"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.55%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.273MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "9.28kB / 4.82kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.23%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.48%",
+          "MemUsage": "38.48MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "721kB / 876kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.15%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.66MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "239kB / 135kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:32.802443+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "28.25%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "318.1MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "25.69%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.08%",
+          "MemUsage": "164.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "77.5kB / 102kB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "10.30%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.47%",
+          "MemUsage": "116.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "2.91MB / 5.95MB",
+          "PIDs": "13"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.62%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.777MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.5kB / 5.58kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.19%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.52%",
+          "MemUsage": "41.21MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "726kB / 883kB",
+          "PIDs": "32"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.14%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.65MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "239kB / 135kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:36.934633+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.6kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "21.71%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.08%",
+          "MemUsage": "165.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "630kB / 783kB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "3.06%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.47%",
+          "MemUsage": "117MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "3.08MB / 6.35MB",
+          "PIDs": "13"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.50%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.5kB / 5.58kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.46%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.51%",
+          "MemUsage": "40.77MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "756kB / 948kB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.65%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "254kB / 143kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:41.090464+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.8kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "25.74%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.08%",
+          "MemUsage": "165.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "1.15MB / 1.42MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "12.49%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.47%",
+          "MemUsage": "116.7MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "3.2MB / 6.64MB",
+          "PIDs": "13"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.58%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.777MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.5kB / 5.62kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.50%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.52%",
+          "MemUsage": "40.93MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "783kB / 1.01MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.67%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.17MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "274kB / 153kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:45.235585+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.16%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "22.59%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.08%",
+          "MemUsage": "165.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "1.57MB / 1.91MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "3.03%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.47%",
+          "MemUsage": "116.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "3.4MB / 7.14MB",
+          "PIDs": "13"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.59%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.6kB / 5.69kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.22%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "40.02MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "813kB / 1.07MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.80%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "291kB / 162kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:49.382383+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "23.46%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.09%",
+          "MemUsage": "166.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "2.11MB / 2.54MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "12.87%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.55%",
+          "MemUsage": "123.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "3.6MB / 7.57MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.56%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.6kB / 5.69kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.85%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "844kB / 1.14MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.68%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.18MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "308kB / 172kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:53.526237+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.15%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "31.08%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.10%",
+          "MemUsage": "167.1MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "2.82MB / 3.47MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "14.68%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.58%",
+          "MemUsage": "125.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "3.85MB / 8.11MB",
+          "PIDs": "17"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.50%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.6kB / 5.69kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "3.56%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "38.93MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "880kB / 1.21MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.07%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.39MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "330kB / 184kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:22:57.682639+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.19%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "28.44%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.11%",
+          "MemUsage": "167.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "3.73MB / 4.55MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "12.60%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.54%",
+          "MemUsage": "122.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "4.1MB / 8.63MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.72%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.6kB / 5.69kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.79%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "39.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "915kB / 1.29MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.75%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.93MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "345kB / 192kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:01.837022+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.16%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "32.26%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.10%",
+          "MemUsage": "167.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "4.39MB / 5.39MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "12.71%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.53%",
+          "MemUsage": "121.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "4.33MB / 9.12MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.52%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.777MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.6kB / 5.69kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.35%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.41MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "947kB / 1.36MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.67%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.95MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "363kB / 202kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:05.996439+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.16%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "29.87%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.11%",
+          "MemUsage": "167.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "5.17MB / 6.15MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "22.28%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.75%",
+          "MemUsage": "138.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "4.61MB / 9.7MB",
+          "PIDs": "24"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.55%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.277MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.6kB / 5.69kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "4.50%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.48MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "984kB / 1.44MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.54%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.93MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "382kB / 212kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:10.131713+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.19%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "42.78%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.12%",
+          "MemUsage": "168.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "5.89MB / 7.09MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "16.40%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.73%",
+          "MemUsage": "137.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "4.89MB / 10.2MB",
+          "PIDs": "23"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.59%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.023MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.6kB / 5.69kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.44%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.71MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.02MB / 1.52MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.86%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "409kB / 227kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:14.271247+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.18%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 46.9kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "36.76%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.12%",
+          "MemUsage": "168.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "6.42MB / 7.74MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "12.93%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.55%",
+          "MemUsage": "123.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "5.16MB / 10.8MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.43%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.7kB / 5.75kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.87%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.48MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.05MB / 1.59MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.77%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "72.95MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "423kB / 235kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:18.420803+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.24%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "50.95%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.12%",
+          "MemUsage": "168.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "7.44MB / 9.09MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "4.79%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.60%",
+          "MemUsage": "127.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "5.43MB / 11.4MB",
+          "PIDs": "17"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.62%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.7kB / 5.84kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "2.96%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.1MB / 1.68MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.06%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "449kB / 250kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:22.587352+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.17%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "48.36%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.13%",
+          "MemUsage": "169.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "8.28MB / 10MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "15.84%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.69%",
+          "MemUsage": "133.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "5.64MB / 11.8MB",
+          "PIDs": "20"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.59%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.777MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.7kB / 5.84kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "3.70%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "39.16MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.14MB / 1.77MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.05%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.16MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "477kB / 265kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:26.738478+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.21%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "45.78%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.13%",
+          "MemUsage": "169.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "9.19MB / 11.2MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "8.42%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.63%",
+          "MemUsage": "129.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.01MB / 12.6MB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.50%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.777MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.7kB / 5.84kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "3.62%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.47MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.18MB / 1.87MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.64%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.19MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "503kB / 280kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:30.896246+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.19%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "40.59%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.14%",
+          "MemUsage": "169.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "10.1MB / 12.3MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "7.77%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.64%",
+          "MemUsage": "130.1MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.28MB / 13.3MB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.68%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.7kB / 5.84kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "4.04%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.41MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.23MB / 1.98MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "1.08%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.18MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "531kB / 295kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:35.044551+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.18%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "44.11%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.13%",
+          "MemUsage": "169.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "11MB / 13.5MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "6.35%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.58%",
+          "MemUsage": "125.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.58MB / 14MB",
+          "PIDs": "16"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.59%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.777MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.7kB / 5.84kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "4.15%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.49%",
+          "MemUsage": "38.98MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.28MB / 2.08MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.74%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.18MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "558kB / 310kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:39.201178+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.20%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "10.70%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.16%",
+          "MemUsage": "171.9MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "11.4MB / 13.9MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "20.95%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.85%",
+          "MemUsage": "147.3MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.69MB / 14.2MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.68%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.277MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.7kB / 5.84kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "1.29%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.50%",
+          "MemUsage": "39.64MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.3MB / 2.13MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.65%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.92%",
+          "MemUsage": "73.18MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "577kB / 321kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:43.333277+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.21%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.99%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.17%",
+          "MemUsage": "172.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "11.4MB / 13.9MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.59%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.86%",
+          "MemUsage": "147.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.71MB / 14.2MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.66%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.277MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.8kB / 5.9kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.09%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.47%",
+          "MemUsage": "37.57MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.3MB / 2.13MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.30%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.68MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "578kB / 321kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:47.467315+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.18%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47.1kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.22%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.18%",
+          "MemUsage": "173.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "11.5MB / 13.9MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "5.83%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.86%",
+          "MemUsage": "147.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.72MB / 14.2MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.50%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.07%",
+          "MemUsage": "5.523MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.8kB / 5.9kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.08%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.46%",
+          "MemUsage": "36.86MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.3MB / 2.13MB",
+          "PIDs": "31"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.18%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.68MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "578kB / 321kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:51.606834+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.17%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47.1kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.30%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.18%",
+          "MemUsage": "173.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "11.5MB / 13.9MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.64%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.85%",
+          "MemUsage": "147.4MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.73MB / 14.2MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.57%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.9kB / 5.95kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.11%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.46%",
+          "MemUsage": "36.2MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.3MB / 2.13MB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.19%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.68MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "578kB / 321kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:55.735254+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.19%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47.1kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.98%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.18%",
+          "MemUsage": "173.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "11.5MB / 13.9MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.02%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.86%",
+          "MemUsage": "147.8MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.73MB / 14.2MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.63%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "4.777MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.9kB / 5.95kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.08%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.45%",
+          "MemUsage": "35.83MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.3MB / 2.13MB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.18%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.68MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "578kB / 321kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:23:59.882264+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.17%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47.1kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.22%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.18%",
+          "MemUsage": "173.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "11.5MB / 13.9MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "6.60%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.86%",
+          "MemUsage": "147.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.73MB / 14.2MB",
+          "PIDs": "26"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.67%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.9kB / 5.95kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.10%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.45%",
+          "MemUsage": "35.67MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.3MB / 2.13MB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.19%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.67MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "578kB / 321kB",
+          "PIDs": "5"
+        }
+      ]
+    },
+    {
+      "at_utc": "2026-11-05T08:24:04.023918+00:00",
+      "containers": [
+        {
+          "BlockIO": "141MB / 123kB",
+          "CPUPerc": "0.23%",
+          "Container": "f8ec9b9e3dd6964637a99ee64a7ad36a23df63c37e7611b47d60f56f70ebc73d",
+          "ID": "f8ec9b9e3dd6",
+          "MemPerc": "4.00%",
+          "MemUsage": "317.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-api-1",
+          "NetIO": "115kB / 47.1kB",
+          "PIDs": "18"
+        },
+        {
+          "BlockIO": "0B / 0B",
+          "CPUPerc": "0.18%",
+          "Container": "cd9f812e49cf08a220e09e5643e1441c898c95a90d431dcb4bdcfe70e1e616b1",
+          "ID": "cd9f812e49cf",
+          "MemPerc": "2.18%",
+          "MemUsage": "173.6MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-mcp-tools-1",
+          "NetIO": "11.5MB / 13.9MB",
+          "PIDs": "9"
+        },
+        {
+          "BlockIO": "62.4MB / 8.19kB",
+          "CPUPerc": "0.54%",
+          "Container": "2a9b5cc75672d00197efb0f37a0a8ebdf92cc9caa3cdddd3619df4d42ee2f619",
+          "ID": "2a9b5cc75672",
+          "MemPerc": "1.83%",
+          "MemUsage": "145.5MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-postgres-1",
+          "NetIO": "6.73MB / 14.2MB",
+          "PIDs": "25"
+        },
+        {
+          "BlockIO": "23.7MB / 0B",
+          "CPUPerc": "0.61%",
+          "Container": "ab40b6dd1b7aca0f8f764725d05822e10b3fc66d9e63ed212543540cbf41ebaf",
+          "ID": "ab40b6dd1b7a",
+          "MemPerc": "0.06%",
+          "MemUsage": "5.027MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-redis-1",
+          "NetIO": "10.9kB / 5.95kB",
+          "PIDs": "6"
+        },
+        {
+          "BlockIO": "78MB / 0B",
+          "CPUPerc": "0.19%",
+          "Container": "333a5f2b7a63438e62269cfe9c43a2383f8cd8bbd814b8f59c52692c3887a3a5",
+          "ID": "333a5f2b7a63",
+          "MemPerc": "0.45%",
+          "MemUsage": "35.65MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-qdrant-1",
+          "NetIO": "1.3MB / 2.13MB",
+          "PIDs": "27"
+        },
+        {
+          "BlockIO": "57.4MB / 0B",
+          "CPUPerc": "0.18%",
+          "Container": "eaf7e80061d07c196eb2d7d188f7c46b64eb34a948a540188c96f751b945379f",
+          "ID": "eaf7e80061d0",
+          "MemPerc": "0.91%",
+          "MemUsage": "72.67MiB / 7.758GiB",
+          "Name": "paper-rag-retest-20261105-embedding-1",
+          "NetIO": "578kB / 321kB",
+          "PIDs": "5"
+        }
+      ]
+    }
+  ],
+  "sampling_errors": [],
+  "finished_at_utc": "2026-11-05T08:24:04.795900+00:00"
+}

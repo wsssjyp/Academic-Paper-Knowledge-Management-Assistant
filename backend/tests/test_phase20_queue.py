@@ -69,7 +69,8 @@ async def test_enqueue_allocates_sequence_and_stable_message_without_history_wri
     assert session.add.call_count == 2 and session.add.call_args_list[0].args[0] is run
     assert isinstance(session.add.call_args_list[1].args[0], Event)
     assert run.lifecycle_revision == 1
-    assert "FOR UPDATE" in str(session.execute.call_args.args[0])
+    assert any("FOR UPDATE" in str(call.args[0]) for call in session.execute.call_args_list)
+    assert "task_dispatches" in str(session.execute.call_args.args[0])
 
 
 @pytest.mark.asyncio
@@ -216,6 +217,8 @@ def test_fresh_database_initial_migration_does_not_create_future_columns(monkeyp
     runs = next(sql for sql in emitted if "CREATE TABLE" in sql and ".runs" in sql)
     assert "project_id" not in threads and "graph_version" not in threads
     assert "queue_sequence" not in runs and "idempotency_key" not in runs
+    papers = next(sql for sql in emitted if "CREATE TABLE" in sql and ".papers" in sql)
+    assert "experiments" not in papers and "research_relations" not in papers
     assert not any("CREATE TABLE" in sql and ".memory_" in sql for sql in emitted)
     assert not any("CREATE TABLE" in sql and any(name in sql for name in
         (".context_history_", ".structured_memory_", ".agent_subtasks", ".user_sandboxes")) for sql in emitted)
@@ -237,23 +240,23 @@ async def test_run_get_has_no_execution_or_delivery_side_effect(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_queue_publish_failure_keeps_committed_run_retryable(monkeypatch):
+async def test_async_admission_does_not_wait_for_broker(monkeypatch):
     from app.api import runs
     from app.schemas import RunCreate
-    from fastapi import HTTPException
+    from app.services import task_dispatch
     thread = new_thread()
     run = Run(id="first", status="queued")
     monkeypatch.setattr(runs.conversation_repository, "get_thread", AsyncMock(return_value=thread))
     enqueue = AsyncMock(return_value=run)
     monkeypatch.setattr(runs.conversation_repository, "create_run", enqueue)
-    monkeypatch.setattr(runs, "publish", AsyncMock(side_effect=RuntimeError("offline")))
+    publish = AsyncMock(side_effect=RuntimeError("offline"))
+    monkeypatch.setattr(task_dispatch.broker, "publish", publish)
     monkeypatch.setattr(runs.settings, "accept_new_runs", True)
     session = SimpleNamespace(commit=AsyncMock())
-    with pytest.raises(HTTPException) as failure:
-        await runs.create_run("thread", RunCreate(goal="first", idempotency_key="request"),
-            idempotency_key=None, session=session, current_user=SimpleNamespace(id="user"))
-    assert failure.value.status_code == 503 and run.status == "queued"
-    assert failure.value.detail["run_id"] == "first"
+    await runs.create_run("thread", RunCreate(goal="first", idempotency_key="request"),
+        idempotency_key=None, session=session, current_user=SimpleNamespace(id="user"))
+    assert run.status == "queued"
+    publish.assert_not_awaited()
     session.commit.assert_awaited_once()
 
 

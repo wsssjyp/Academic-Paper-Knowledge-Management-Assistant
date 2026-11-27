@@ -1,18 +1,23 @@
 """Application configuration via Pydantic Settings."""
 
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from pydantic import Field, model_validator
 import math
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+GRAPH_GENERATION_PATTERN = r"^[a-z][a-z0-9_]{0,31}$"
+GraphGeneration = Annotated[str, Field(pattern=GRAPH_GENERATION_PATTERN, max_length=32)]
+
+
 class Settings(BaseSettings):
     """Central configuration loaded from .env file."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=BACKEND_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -29,6 +34,16 @@ class Settings(BaseSettings):
     embedding_model: str = "qwen3.7-text-embedding-flash"
     embedding_dim: int | None = None
 
+    # Optional second-stage ranking; never generates or replaces dense vectors.
+    rerank_enabled: bool = False
+    rerank_model: str = "qwen3.7-text-rerank"
+    rerank_url: str | None = None
+    rerank_api_key: str | None = None
+    rerank_timeout_seconds: float = Field(default=8, gt=0, le=30, allow_inf_nan=False)
+    rerank_candidate_limit: int = Field(default=40, ge=1, le=100)
+    rerank_max_document_chars: int = Field(default=8000, ge=256, le=30000)
+    rerank_max_request_chars: int = Field(default=120000, ge=1000, le=300000)
+
     # Chat model (OpenAI-compatible providers such as DeepSeek)
     chat_api_key: str | None = None
     chat_base_url: str | None = None
@@ -42,6 +57,24 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
     qdrant_collection: str = "papers"
+    graph_rag_enabled: bool = False
+    graph_rag_mode: Literal["off", "shadow", "on"] | None = None
+    graph_shadow_sample_rate: float = Field(default=0.1, ge=0, le=1)
+    graph_shadow_project_ids: list[str] = Field(default_factory=list)
+    graph_read_generation: GraphGeneration = "legacy"
+    graph_mirror_generation: GraphGeneration | None = None
+    neo4j_uri: str = "bolt://localhost:7687"
+    neo4j_database: str = "neo4j"
+    neo4j_user: str = "neo4j"
+    neo4j_password: str = ""
+
+    @property
+    def effective_graph_rag_mode(self) -> str:
+        return self.graph_rag_mode or ("on" if self.graph_rag_enabled else "off")
+
+    @property
+    def graph_projection_enabled(self) -> bool:
+        return self.effective_graph_rag_mode != "off"
 
     # Storage
     upload_dir: str = "./uploads"
@@ -109,13 +142,35 @@ class Settings(BaseSettings):
     mineru_poll_interval: float = Field(default=3, gt=0, le=60, allow_inf_nan=False)
     mineru_batch_timeout: float = Field(default=900, gt=0, allow_inf_nan=False)
     mineru_language: str = "ch"
-    mineru_concurrency: int = Field(default=1, ge=1)
+    mineru_concurrency: int = Field(default=2, ge=1)
+    paper_worker_enabled: bool = False
+    parser_uploads: int = Field(default=2, ge=1)
+    parser_unfinished: int = Field(default=4, ge=1)
+    parser_documents: int = Field(default=2, ge=1)
+    parser_cpu_processes: int = Field(default=2, ge=1)
+    parser_remote_batches: int = Field(default=4, ge=1)
+    parser_batches_per_document: int = Field(default=2, ge=1)
+    parser_batch_window: int = Field(default=4, ge=1)
+    parser_max_pages: int = Field(default=5000, ge=1)
+    parser_max_batches: int = Field(default=1024, ge=1)
+    parser_batch_markdown_bytes: int = Field(default=4 * 1024**2, ge=1)
+    parser_markdown_bytes: int = Field(default=16 * 1024**2, ge=1)
+    parser_image_bytes: int = Field(default=32 * 1024**2, ge=1)
+    parser_images_bytes: int = Field(default=2 * 1024**3, ge=1)
+    parser_workspace_bytes: int = Field(default=8 * 1024**3, ge=1)
+    parser_total_workspace_bytes: int = Field(default=32 * 1024**3, ge=1)
+    parser_min_free_bytes: int = Field(default=8 * 1024**3, ge=0)
+    parser_pdf_timeout: float = Field(default=900, gt=0)
+    parser_pdf_rss_bytes: int = Field(default=1536 * 1024**2, ge=1)
+    parser_submit_per_minute: float = Field(default=6, gt=0)
+    parser_poll_per_second: float = Field(default=2, gt=0)
     semantic_chunk_target_chars: int = Field(default=3000, ge=1, le=6000)
     semantic_chunk_max_chars: int = Field(default=6000, ge=1, le=6000)
     index_max_chars: int = Field(default=8000, ge=1000, le=8000)
     chunk_max_chars: int = 8000
     chunk_overlap: int = 500
-    embedding_batch_size: int = 32
+    embedding_batch_size: int = Field(default=20, ge=1)
+    embedding_max_batch_size: int = Field(default=20, ge=1)
     langgraph_pool_min_size: int = 1
     langgraph_pool_max_size: int = 10
     mcp_servers: str = ""
@@ -134,14 +189,16 @@ class Settings(BaseSettings):
     accept_new_runs: bool = True
     otel_service_name: str = "paper-assistant"
     otel_exporter_otlp_endpoint: str | None = None
-    paper_ingestion_stream: str = "paper_ingestion"
-    agent_run_stream: str = "agent_run"
-    agent_run_consumer_group: str = "agent-workers"
+    rabbitmq_url: str = ""
+    task_queue_health_timeout_seconds: float = Field(default=3, gt=0, le=10)
+    task_queue_backlog_warning_seconds: int = Field(default=900, ge=1)
+    accept_new_uploads: bool = True
+    run_event_wakeup_channel: str = "agent_run:events:wakeup:v1"
     allow_anonymous_default_user: bool = False
     auth_cookie_name: str = "paper_assistant_session"
     auth_session_ttl_seconds: int = 7 * 24 * 60 * 60
     auth_cookie_secure: bool = False
-    max_upload_bytes: int = 50 * 1024 * 1024
+    max_upload_bytes: int = Field(default=1024**3, ge=1, le=1024**3)
     external_search_timeout_seconds: float = 20.0
     external_search_concurrency: int = 4
     openalex_api_key: str | None = None
@@ -169,6 +226,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_service_protection(self):
+        if self.rerank_enabled and (not self.rerank_url or not self.rerank_url.startswith(("https://", "http://"))):
+            raise ValueError("Enabled reranking requires an explicit RERANK_URL")
         if self.semantic_chunk_target_chars > self.semantic_chunk_max_chars:
             raise ValueError("semantic chunk target cannot exceed hard limit")
         if self.semantic_chunk_max_chars + 1000 > self.index_max_chars:
@@ -176,6 +235,8 @@ class Settings(BaseSettings):
         if self.service_protection_enabled:
             required = {"mcp:global", "mcp:user", "mcp:client", "mcp:recovery", "embedding",
                 "external:arxiv", "external:openalex", "external:semantic_scholar"}
+            if self.rerank_enabled:
+                required.add("rerank")
             if not required <= self.service_protection_limits.keys():
                 raise ValueError("Enabled service protection requires explicit quotas for every dependency")
             for rate, burst in self.service_protection_limits.values():

@@ -10,6 +10,7 @@ from sqlalchemy import text
 
 from app.config import settings
 from app.db import engine
+from app.services.task_queue_health import snapshot as task_queue_snapshot
 
 router = APIRouter(prefix="/api/v2", tags=["system"])
 
@@ -74,6 +75,9 @@ async def readiness() -> dict:
     except Exception:
         mcp_status = "unavailable"
         status = "degraded"
+    queues = await task_queue_snapshot()
+    if queues["status"] != "ok":
+        status = "degraded"
     payload = {
         "status": status,
         "service": "paper-assistant",
@@ -83,7 +87,10 @@ async def readiness() -> dict:
             "qdrant": qdrant_status,
             "models": model_status,
             "mcp": mcp_status,
+            "rabbitmq": queues["broker"]["status"],
+            "task_queue": queues["status"],
         },
+        "task_queue": queues,
     }
     if status != "ok":
         return JSONResponse(status_code=503, content=payload)

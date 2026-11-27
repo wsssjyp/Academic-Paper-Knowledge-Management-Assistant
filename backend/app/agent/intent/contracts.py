@@ -28,21 +28,35 @@ class SourceSlots(AnswerSlots):
     pass
 
 
+class TargetRange(StrictModel):
+    start_line: int = Field(ge=1)
+    end_line: int = Field(ge=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def legacy_keys(cls, value):
+        # Read old Router checkpoints, but always emit the workspace contract.
+        if isinstance(value, dict) and set(value) == {"start", "end"}:
+            return {"start_line": value["start"], "end_line": value["end"]}
+        return value
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.end_line < self.start_line:
+            raise ValueError("end_line must be greater than or equal to start_line")
+        return self
+
+
 class WritingSlots(SourceSlots):
     FORMAL: ClassVar[bool] = True
     target_path: str | None = Field(default=None, max_length=300)
-    target_range: dict[str, int] | None = None
+    target_range: TargetRange | None = None
     entire_file: bool = False
 
     @model_validator(mode="after")
     def safe_target(self):
         if self.target_path:
             validate_path(self.target_path, formal=self.FORMAL)
-        if self.target_range is not None:
-            if (set(self.target_range) != {"start", "end"}
-                    or any(isinstance(v, bool) or v < 1 for v in self.target_range.values())
-                    or self.target_range["end"] < self.target_range["start"]):
-                raise ValueError("target_range requires positive ordered start/end lines")
         return self
 
 
@@ -157,6 +171,30 @@ class IntentDecision(StrictModel):
         if roles:
             return {"researcher": "research", "writer": "writing", "experimenter": "experiment"}[roles[0]]
         return "execution" if any(t.intent in {"workspace_analyze", "compile_document"} for t in self.tasks) else "conversation"
+
+
+def parse_model_decision(content: str) -> tuple[IntentDecision, list[dict]]:
+    """Repair only a redundant primary label after strict task validation."""
+    import json
+    from pydantic import ValidationError
+
+    try:
+        return IntentDecision.model_validate_json(content), []
+    except ValidationError as original:
+        errors = original.errors(include_url=False, include_context=False)
+        if len(errors) != 1 or errors[0]["loc"] != () or errors[0]["msg"] != "Value error, primary_intent must agree with tasks":
+            raise
+        payload = json.loads(content)
+        primary = payload["primary_intent"]
+        intents = [task["intent"] for task in payload["tasks"]]
+        # Contradictory classifications and unsupported requests remain errors.
+        if "unsupported" in intents or primary == "unsupported" or (primary not in intents and primary != "composite"):
+            raise
+        expected = intents[0] if len(intents) == 1 else "composite"
+        payload["primary_intent"] = expected
+        decision = IntentDecision.model_validate(payload)
+        return decision, [{"field": "primary_intent", "original": primary,
+                           "normalized": expected, "reason": "derived_from_validated_tasks"}]
 
 
 SEARCH_TOOLS = frozenset({"paper_search", "search_chunks", "external_paper_search", "list_papers",

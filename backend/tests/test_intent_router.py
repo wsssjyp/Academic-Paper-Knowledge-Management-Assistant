@@ -3,6 +3,7 @@ import asyncio
 import json
 from copy import deepcopy
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -12,7 +13,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.config import settings
 from app.agent.intent.contracts import IntentDecision, restrict_tools, validate_plan
-from app.agent.intent.router import build_input, validate_context
+from app.agent.intent.router import build_input, source_message_hashes, validate_context
 from app.agent.runtime.core import AgentRuntime
 from app.agent.state.definitions import interruption_status, route_context
 from app.agent.tools.capabilities import ToolContext, ToolRegistry, ToolSpec
@@ -155,6 +156,79 @@ async def test_cached_decision_is_invalidated_before_it_can_reenter_model_input(
     assert result["intent_state"]["status"] == "pending"
     assert result["intent_state"]["decision"] is None
     assert "FORGOTTEN" not in str(result["context_input"])
+
+
+@pytest.mark.asyncio
+async def test_specialist_delivery_keeps_intent_when_progress_changes_governance(monkeypatch):
+    monkeypatch.setattr(settings, "context_management_enabled", True)
+    async def scope(user_id, thread_id, messages, **kwargs):
+        return {"governance_revision": f"progress-{sum(isinstance(m, ToolMessage) for m in messages)}"}
+    monkeypatch.setattr("app.agent.context.history.history_service", SimpleNamespace(
+        governance_scope=scope, sync_subtask_review=AsyncMock(),
+        project_messages=AsyncMock(return_value={"refs": {}, "coverage": {"complete": True}})))
+    async def prepared(runtime, state, **kwargs):
+        messages = state["messages"]
+        return {"context_input": messages, "context_state": await scope("u1", "thread", messages)}
+    monkeypatch.setattr("app.agent.context.integration.prepare_runtime_context", prepared)
+    research_plan = {"task_kind": "research", "goal": "阅读材料", "required_roles": ["researcher"]}
+    child = {"id": "child", "role": "researcher", "intent_revision": 1,
+             "status": "completed", "review": {"status": "accepted"},
+             "result": {"handoff": {"status": "ready"}}}
+    router = Model(decision("read_sources", {"source_refs": ["material:m1"]}))
+    agent = runtime(router, call("plan_research_task", research_plan),
+                    call("review_subagent", {}, "review"), ANSWER)
+    agent.specialist_policy = True
+    class Empty(BaseModel):
+        pass
+    async def review(args, context):
+        return {"subagent": child}
+    agent.tools.register(ToolSpec(name="review_subagent", description="Review", args_schema=Empty, handler=review))
+    agent.subtask_scheduler = SimpleNamespace(list=AsyncMock(return_value=[child]), cancel=AsyncMock())
+    result = await invoke(agent, research_options={"selected_material_ids": ["m1"]})
+    assert result["final_answer"]["summary"] == ANSWER["summary"]
+    assert len(router.inputs) == 1
+    assert result["intent_state"]["revision"] == 1
+    assert result["control"]["collaboration_plan_intent_revision"] == 1
+    assert result["intent_state"]["source_message_hashes"]
+    agent.subtask_scheduler.cancel.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change", ["content", "visibility"])
+async def test_cached_intent_still_invalidates_changed_or_denied_sources(monkeypatch, change):
+    monkeypatch.setattr(settings, "context_management_enabled", True)
+    agent = runtime(Model())
+    source = HumanMessage(id="user", content="原始要求", additional_kwargs={"run_id": "r1"})
+    visible = [source.model_copy(update={"content": "更正后的要求"})] if change == "content" else []
+    async def prepared(*args, **kwargs):
+        return {"context_input": visible, "context_state": {"governance_revision": "unchanged"}}
+    monkeypatch.setattr("app.agent.context.integration.prepare_runtime_context", prepared)
+    agent.subtask_scheduler = SimpleNamespace(cancel=AsyncMock())
+    state = {"messages": [source], "control": {"run_id": "r1", "intent_router_mode": "on"},
+             "intent_state": {"status": "recognized", "revision": 1, "decision": decision(),
+                 "source_message_ids": ["user"], "source_message_hashes": source_message_hashes([source], ["user"]),
+                 "source_governance_revision": "unchanged"}}
+    result = await agent._prepare_context_node(state, agent._config("thread"))
+    assert result["intent_state"]["revision"] == 2
+    assert result["intent_state"]["decision"] is None
+    assert result["intent_state"]["status"] == "pending"
+    agent.subtask_scheduler.cancel.assert_awaited_once_with("r1")
+
+
+@pytest.mark.asyncio
+async def test_legacy_intent_rechecks_changed_governance_without_fingerprints(monkeypatch):
+    monkeypatch.setattr(settings, "context_management_enabled", True)
+    agent = runtime(Model())
+    source = HumanMessage(id="user", content="继续", additional_kwargs={"run_id": "r1"})
+    async def prepared(*args, **kwargs):
+        return {"context_input": [source], "context_state": {"governance_revision": "new"}}
+    monkeypatch.setattr("app.agent.context.integration.prepare_runtime_context", prepared)
+    state = {"messages": [source], "control": {"run_id": "r1", "intent_router_mode": "on"},
+             "intent_state": {"status": "recognized", "revision": 1, "decision": decision(),
+                 "source_message_ids": ["user"], "source_governance_revision": "old"}}
+    result = await agent._prepare_context_node(state, agent._config("thread"))
+    assert result["intent_state"]["revision"] == 2
+    assert result["intent_state"]["status"] == "pending"
 
 
 @pytest.mark.asyncio

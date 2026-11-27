@@ -56,7 +56,10 @@ def fixture_paper(key, method, baseline, score):
 
 
 async def wait_for_projection():
-    async with asyncio.timeout(20):
+    # A cold first projection can use its 10s budget and then enter a 10s
+    # persistent retry. The harness must allow that recovery before declaring
+    # the queue broken; production retry/time limits remain unchanged.
+    async with asyncio.timeout(60):
         while True:
             async with session_scope() as session:
                 remaining = await session.scalar(select(func.count()).select_from(TaskDispatch).where(

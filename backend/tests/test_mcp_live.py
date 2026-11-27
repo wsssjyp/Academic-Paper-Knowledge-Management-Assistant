@@ -214,31 +214,11 @@ async def test_live_model_run_and_postgres_checkpoints(data, monkeypatch):
         finally:
             await service.close()
 
-async def test_live_redis_roundtrip_and_sse_reconnect_ownership(data):
-    from app.services.redis_streams import publish, consume, redis_client
+async def test_live_sse_reconnect_ownership(data):
     from app.agent.runtime.run_manager import DatabaseEventSink
     from app.auth import issue_session
     from app.main import app
     identifier, _ = data
-    stream = "mcp_acceptance_" + identifier
-    stop = asyncio.Event()
-    received = []
-    async def handler(payload):
-        received.append(payload)
-        stop.set()
-    consumer = asyncio.create_task(consume(stream=stream, group=stream, consumer="acceptance",
-                                          handler=handler, stop_event=stop, block_ms=200))
-    try:
-        await publish(stream, {"run_id": identifier})
-        await asyncio.wait_for(consumer, 5)
-        assert received == [{"run_id": identifier}]
-    finally:
-        if not consumer.done():
-            consumer.cancel()
-            await asyncio.gather(consumer, return_exceptions=True)
-        client = redis_client()
-        await client.delete(stream)
-        await client.aclose()
     other = str(uuid4())
     async with session_scope() as session:
         session.add(User(id=other))

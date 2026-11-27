@@ -43,7 +43,6 @@ async def test_service_rejects_unconfirmed_before_reading_draft(monkeypatch):
 @pytest.mark.parametrize("grant_fails", [False, True])
 async def test_new_run_and_exact_compile_grant_share_admission_transaction(monkeypatch, grant_fails):
     from app.agent.runtime.run_manager import RunManager
-    from app.services import redis_streams
     from app.workspaces.drafts import draft_service
     monkeypatch.setattr(compilation.settings, "sandbox_enabled", True)
     monkeypatch.setattr(compilation.settings, "accept_new_runs", True)
@@ -60,7 +59,12 @@ async def test_new_run_and_exact_compile_grant_share_admission_transaction(monke
             inside = False
     monkeypatch.setattr(compilation, "session_scope", scope)
     monkeypatch.setattr(compilation.conversation_repository, "create_thread", AsyncMock(return_value=SimpleNamespace(id="t")))
-    monkeypatch.setattr(compilation.conversation_repository, "create_run", AsyncMock(return_value=SimpleNamespace(id="r")))
+    async def create_run(transaction, **kwargs):
+        assert inside and transaction is session
+        assert kwargs["kind"] == "compile"
+        return SimpleNamespace(id="r")
+    admission = AsyncMock(side_effect=create_run)
+    monkeypatch.setattr(compilation.conversation_repository, "create_run", admission)
     async def grant(*args, **kwargs):
         assert inside and kwargs["session"] is session
         assert args == ("u", "p", "r", "compile")
@@ -76,21 +80,16 @@ async def test_new_run_and_exact_compile_grant_share_admission_transaction(monke
     monkeypatch.setattr(compilation.workspace_service, "create_task_authorization", grant_call)
     monkeypatch.setattr(compilation.workspace_service, "approve_task", approval)
     monkeypatch.setattr(RunManager, "_run_dict", staticmethod(lambda run: {"id": run.id}))
-    async def publish(*_args, **_kwargs):
-        assert not inside
-    publication = AsyncMock(side_effect=publish)
-    monkeypatch.setattr(redis_streams, "publish", publication)
     request = dict(draft_revision=3, main_file="chosen.tex", idempotency_key="key", confirmed=True)
     if grant_fails:
         with pytest.raises(HTTPException):
             await compilation.compilation_service.create("u", "p", **request)
-        publication.assert_not_awaited()
         approval.assert_not_awaited()
     else:
         assert await compilation.compilation_service.create("u", "p", **request) == {"id": "r"}
         grant_call.assert_awaited_once()
         approval.assert_awaited_once()
-        publication.assert_awaited_once()
+    admission.assert_awaited_once()
 
 
 @pytest.mark.asyncio

@@ -77,6 +77,21 @@ def runtime(model, saver=None, tools=None):
 
 
 @pytest.mark.asyncio
+async def test_answer_reference_repair_survives_governed_preparation(context_enabled):
+    from test_phase22_runtime import runtime_for, invoke, lookup_call
+    from test_answer_references import output
+    instance, _ = runtime_for([lookup_call(), output("结果 [p06]"), output("结果 [ev-1]")])
+    result = await invoke(instance)
+    assert result["validation"]["valid"]
+    assert result["control"]["answer_format_corrections"] == 1
+    assert not instance._allowed_tools(result["control"])
+    instance.model.responses.append(output("继续"))
+    await instance.invoke(run_id="next", thread_id="research-thread", user_id="user", goal="继续下一题",
+        research_options={})
+    assert not any(str(m.id).endswith(":answer-format") for m in instance.model.messages[-1])
+
+
+@pytest.mark.asyncio
 async def test_preparation_committed_before_answer_and_reused_after_crash(context_enabled, monkeypatch):
     import app.agent.context.integration as integration
     monkeypatch.setattr(integration, "explicit_token_counter", lambda *args, **kwargs: lambda text: len(text) // 4)

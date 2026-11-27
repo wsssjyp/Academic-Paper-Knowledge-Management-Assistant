@@ -1,0 +1,7182 @@
+{
+  "started_at_utc": "2026-11-06T02:41:56.176451+00:00",
+  "owner": "3f556b4dcc",
+  "comparison": "Current code in both arms; only task transport differs",
+  "docker": {
+    "cpus": 4,
+    "memory_bytes": 8330498048
+  },
+  "cases": {
+    "wait-redis-1": {
+      "arm": "after",
+      "case": "wait-redis-1",
+      "fixtures": [
+        {
+          "name": "source-0.pdf",
+          "pages": 80,
+          "bytes": 15784394,
+          "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+        },
+        {
+          "name": "source-1.pdf",
+          "pages": 80,
+          "bytes": 15784409,
+          "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+        }
+      ],
+      "transport": "redis",
+      "remote_delay_seconds": 30.0,
+      "external_mineru": false,
+      "external_models": false,
+      "upload_http_auth_tested": false,
+      "initial_rss": 287375360,
+      "limits": {
+        "upload_bytes": 1073741824,
+        "io_chunk_bytes": 1048576,
+        "uploads": 2,
+        "unfinished": 4,
+        "documents": 2,
+        "cpu_processes": 2,
+        "remote_batches": 4,
+        "batches_per_document": 2,
+        "batch_window": 4,
+        "max_pages": 5000,
+        "max_batches": 1024,
+        "batch_pdf_bytes": 10000000,
+        "batch_pdf_pages": 20,
+        "batch_markdown_bytes": 4194304,
+        "markdown_bytes": 16777216,
+        "image_bytes": 33554432,
+        "images_bytes": 2147483648,
+        "workspace_bytes": 8589934592,
+        "total_workspace_bytes": 34359738368,
+        "min_free_bytes": 8589934592,
+        "pdf_timeout": 900.0,
+        "pdf_rss_bytes": 1610612736,
+        "submit_per_minute": 6.0,
+        "poll_per_second": 2.0,
+        "batch_timeout": 900.0,
+        "poll_interval": 3.0,
+        "language": "ch",
+        "preprocess_strategy": "split_only",
+        "ghostscript_timeout": 120.0,
+        "ghostscript_executable": "gs"
+      },
+      "dispatch_wait_ms": [
+        {
+          "kind": "paper_parse",
+          "milliseconds": 321.913
+        },
+        {
+          "kind": "paper_parse",
+          "milliseconds": 176.224
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 173.848
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 1944.241
+        }
+      ],
+      "redis_task_stream_types": {
+        "paper_ingestion": "stream",
+        "paper_parsing": "stream"
+      },
+      "passed": true,
+      "elapsed_seconds": 133.209,
+      "upload_seconds": 5.152,
+      "processing_seconds": 128.056,
+      "accepted": [
+        {
+          "paper_id": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a",
+          "upload_id": "1612849f-cedd-4f0e-9b03-237afab87fae",
+          "accept_seconds": 4.922
+        },
+        {
+          "paper_id": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543",
+          "upload_id": "563a6ca5-f365-41cf-a24e-1161fab69b7c",
+          "accept_seconds": 5.099
+        }
+      ],
+      "completion_seconds": {
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 116.652,
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 133.008
+      },
+      "full_text_hashes": {
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "da6ebef9755deff9298768739255430446d9fa675267f461d34000cff7ed1970",
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "c7c032ff7f646bdb07f19e638b545afc066e306b53dea35aa24d0509bc829a92"
+      },
+      "chunk_counts": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 8,
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 8
+      },
+      "chunk_payload_hashes": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "d7a0ec60ef2e49b403fe6570ed0fe423904d2c4cab15157e38ee1ec645abbb27",
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "8fb04791c683532b908def9b4220c83c249ab9b11b627272f11480a7bbdda8df"
+      },
+      "remote": {
+        "delay_seconds": 30.0,
+        "peak_remote": 4,
+        "events": [
+          {
+            "kind": "submit",
+            "task_id": "task-0000",
+            "at_seconds": 24.799,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0000",
+            "at_seconds": 25.057,
+            "active_remote": 1
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0001",
+            "at_seconds": 34.827,
+            "active_remote": 2
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0001",
+            "at_seconds": 34.925,
+            "active_remote": 2
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0002",
+            "at_seconds": 45.132,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0002",
+            "at_seconds": 45.247,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0003",
+            "at_seconds": 55.204,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0003",
+            "at_seconds": 55.304,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0001",
+            "at_seconds": 65.268,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0004",
+            "at_seconds": 65.473,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0004",
+            "at_seconds": 68.656,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0002",
+            "at_seconds": 75.586,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0005",
+            "at_seconds": 75.798,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0005",
+            "at_seconds": 78.97,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0000",
+            "at_seconds": 80.119,
+            "active_remote": 3
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0003",
+            "at_seconds": 85.66,
+            "active_remote": 2
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0006",
+            "at_seconds": 85.883,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0006",
+            "at_seconds": 88.02,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0007",
+            "at_seconds": 96.405,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0004",
+            "at_seconds": 99.03,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0007",
+            "at_seconds": 102.65,
+            "active_remote": 3
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0005",
+            "at_seconds": 110.341,
+            "active_remote": 2
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0006",
+            "at_seconds": 118.363,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0007",
+            "at_seconds": 132.999,
+            "active_remote": 0
+          }
+        ],
+        "tasks": {
+          "task-0000": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 170.817412197,
+            "labels": [
+              "AB source 1 page 001",
+              "AB source 1 page 002",
+              "AB source 1 page 003",
+              "AB source 1 page 004",
+              "AB source 1 page 005",
+              "AB source 1 page 006",
+              "AB source 1 page 007",
+              "AB source 1 page 008",
+              "AB source 1 page 009",
+              "AB source 1 page 010",
+              "AB source 1 page 011",
+              "AB source 1 page 012",
+              "AB source 1 page 013",
+              "AB source 1 page 014",
+              "AB source 1 page 015",
+              "AB source 1 page 016",
+              "AB source 1 page 017",
+              "AB source 1 page 018",
+              "AB source 1 page 019",
+              "AB source 1 page 020"
+            ],
+            "uploaded_bytes": 3948269
+          },
+          "task-0001": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 180.686176208,
+            "labels": [
+              "AB source 1 page 021",
+              "AB source 1 page 022",
+              "AB source 1 page 023",
+              "AB source 1 page 024",
+              "AB source 1 page 025",
+              "AB source 1 page 026",
+              "AB source 1 page 027",
+              "AB source 1 page 028",
+              "AB source 1 page 029",
+              "AB source 1 page 030",
+              "AB source 1 page 031",
+              "AB source 1 page 032",
+              "AB source 1 page 033",
+              "AB source 1 page 034",
+              "AB source 1 page 035",
+              "AB source 1 page 036",
+              "AB source 1 page 037",
+              "AB source 1 page 038",
+              "AB source 1 page 039",
+              "AB source 1 page 040"
+            ],
+            "uploaded_bytes": 3948275
+          },
+          "task-0002": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 191.007429478,
+            "labels": [
+              "AB source 0 page 001",
+              "AB source 0 page 002",
+              "AB source 0 page 003",
+              "AB source 0 page 004",
+              "AB source 0 page 005",
+              "AB source 0 page 006",
+              "AB source 0 page 007",
+              "AB source 0 page 008",
+              "AB source 0 page 009",
+              "AB source 0 page 010",
+              "AB source 0 page 011",
+              "AB source 0 page 012",
+              "AB source 0 page 013",
+              "AB source 0 page 014",
+              "AB source 0 page 015",
+              "AB source 0 page 016",
+              "AB source 0 page 017",
+              "AB source 0 page 018",
+              "AB source 0 page 019",
+              "AB source 0 page 020"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0003": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 201.065076979,
+            "labels": [
+              "AB source 0 page 021",
+              "AB source 0 page 022",
+              "AB source 0 page 023",
+              "AB source 0 page 024",
+              "AB source 0 page 025",
+              "AB source 0 page 026",
+              "AB source 0 page 027",
+              "AB source 0 page 028",
+              "AB source 0 page 029",
+              "AB source 0 page 030",
+              "AB source 0 page 031",
+              "AB source 0 page 032",
+              "AB source 0 page 033",
+              "AB source 0 page 034",
+              "AB source 0 page 035",
+              "AB source 0 page 036",
+              "AB source 0 page 037",
+              "AB source 0 page 038",
+              "AB source 0 page 039",
+              "AB source 0 page 040"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0004": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 214.417082318,
+            "labels": [
+              "AB source 1 page 041",
+              "AB source 1 page 042",
+              "AB source 1 page 043",
+              "AB source 1 page 044",
+              "AB source 1 page 045",
+              "AB source 1 page 046",
+              "AB source 1 page 047",
+              "AB source 1 page 048",
+              "AB source 1 page 049",
+              "AB source 1 page 050",
+              "AB source 1 page 051",
+              "AB source 1 page 052",
+              "AB source 1 page 053",
+              "AB source 1 page 054",
+              "AB source 1 page 055",
+              "AB source 1 page 056",
+              "AB source 1 page 057",
+              "AB source 1 page 058",
+              "AB source 1 page 059",
+              "AB source 1 page 060"
+            ],
+            "uploaded_bytes": 3948281
+          },
+          "task-0005": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 224.730446382,
+            "labels": [
+              "AB source 0 page 041",
+              "AB source 0 page 042",
+              "AB source 0 page 043",
+              "AB source 0 page 044",
+              "AB source 0 page 045",
+              "AB source 0 page 046",
+              "AB source 0 page 047",
+              "AB source 0 page 048",
+              "AB source 0 page 049",
+              "AB source 0 page 050",
+              "AB source 0 page 051",
+              "AB source 0 page 052",
+              "AB source 0 page 053",
+              "AB source 0 page 054",
+              "AB source 0 page 055",
+              "AB source 0 page 056",
+              "AB source 0 page 057",
+              "AB source 0 page 058",
+              "AB source 0 page 059",
+              "AB source 0 page 060"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0006": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 233.781046765,
+            "labels": [
+              "AB source 0 page 061",
+              "AB source 0 page 062",
+              "AB source 0 page 063",
+              "AB source 0 page 064",
+              "AB source 0 page 065",
+              "AB source 0 page 066",
+              "AB source 0 page 067",
+              "AB source 0 page 068",
+              "AB source 0 page 069",
+              "AB source 0 page 070",
+              "AB source 0 page 071",
+              "AB source 0 page 072",
+              "AB source 0 page 073",
+              "AB source 0 page 074",
+              "AB source 0 page 075",
+              "AB source 0 page 076",
+              "AB source 0 page 077",
+              "AB source 0 page 078",
+              "AB source 0 page 079",
+              "AB source 0 page 080"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0007": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 248.410327844,
+            "labels": [
+              "AB source 1 page 061",
+              "AB source 1 page 062",
+              "AB source 1 page 063",
+              "AB source 1 page 064",
+              "AB source 1 page 065",
+              "AB source 1 page 066",
+              "AB source 1 page 067",
+              "AB source 1 page 068",
+              "AB source 1 page 069",
+              "AB source 1 page 070",
+              "AB source 1 page 071",
+              "AB source 1 page 072",
+              "AB source 1 page 073",
+              "AB source 1 page 074",
+              "AB source 1 page 075",
+              "AB source 1 page 076",
+              "AB source 1 page 077",
+              "AB source 1 page 078",
+              "AB source 1 page 079",
+              "AB source 1 page 080"
+            ],
+            "uploaded_bytes": 3948278
+          }
+        },
+        "samples": [
+          {
+            "name": "source-0.pdf",
+            "pages": 80,
+            "bytes": 15784394,
+            "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+          },
+          {
+            "name": "source-1.pdf",
+            "pages": 80,
+            "bytes": 15784409,
+            "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+          }
+        ]
+      },
+      "release": {
+        "released": 2,
+        "leases_remaining": 0
+      },
+      "phases": [
+        {
+          "kind": "parse",
+          "start": 5.329839511000003,
+          "end": 129.507527925
+        },
+        {
+          "kind": "parse",
+          "start": 5.372383974000002,
+          "end": 114.76866730200001
+        }
+      ],
+      "rss_peaks": {
+        "parent": 317120512,
+        "tree": 800362496,
+        "upload_parent": 292655104,
+        "upload_tree": 767737856
+      },
+      "upload_parent_rss_delta": 5279744,
+      "memory_samples": [
+        {
+          "seconds": 0.001,
+          "rss": 287395840,
+          "tree_rss": 287395840
+        },
+        {
+          "seconds": 1.01,
+          "rss": 292302848,
+          "tree_rss": 365412352
+        },
+        {
+          "seconds": 2.028,
+          "rss": 292302848,
+          "tree_rss": 443256832
+        },
+        {
+          "seconds": 3.048,
+          "rss": 292311040,
+          "tree_rss": 520687616
+        },
+        {
+          "seconds": 4.048,
+          "rss": 292311040,
+          "tree_rss": 679964672
+        },
+        {
+          "seconds": 5.058,
+          "rss": 292605952,
+          "tree_rss": 539332608
+        },
+        {
+          "seconds": 6.073,
+          "rss": 293797888,
+          "tree_rss": 370450432
+        },
+        {
+          "seconds": 7.074,
+          "rss": 293801984,
+          "tree_rss": 454311936
+        },
+        {
+          "seconds": 8.095,
+          "rss": 295374848,
+          "tree_rss": 524984320
+        },
+        {
+          "seconds": 9.103,
+          "rss": 295374848,
+          "tree_rss": 683470848
+        },
+        {
+          "seconds": 10.117,
+          "rss": 295477248,
+          "tree_rss": 351756288
+        },
+        {
+          "seconds": 11.138,
+          "rss": 295477248,
+          "tree_rss": 432017408
+        },
+        {
+          "seconds": 12.153,
+          "rss": 295538688,
+          "tree_rss": 500158464
+        },
+        {
+          "seconds": 13.166,
+          "rss": 295538688,
+          "tree_rss": 640946176
+        },
+        {
+          "seconds": 14.172,
+          "rss": 295538688,
+          "tree_rss": 754487296
+        },
+        {
+          "seconds": 15.18,
+          "rss": 295538688,
+          "tree_rss": 771620864
+        },
+        {
+          "seconds": 16.185,
+          "rss": 295583744,
+          "tree_rss": 772726784
+        },
+        {
+          "seconds": 17.198,
+          "rss": 295583744,
+          "tree_rss": 774021120
+        },
+        {
+          "seconds": 18.206,
+          "rss": 295641088,
+          "tree_rss": 783884288
+        },
+        {
+          "seconds": 19.211,
+          "rss": 295649280,
+          "tree_rss": 793563136
+        },
+        {
+          "seconds": 20.213,
+          "rss": 295661568,
+          "tree_rss": 786960384
+        },
+        {
+          "seconds": 21.217,
+          "rss": 299134976,
+          "tree_rss": 315514880
+        },
+        {
+          "seconds": 22.225,
+          "rss": 299134976,
+          "tree_rss": 315514880
+        },
+        {
+          "seconds": 23.228,
+          "rss": 299171840,
+          "tree_rss": 315551744
+        },
+        {
+          "seconds": 24.243,
+          "rss": 299171840,
+          "tree_rss": 315551744
+        },
+        {
+          "seconds": 25.259,
+          "rss": 299171840,
+          "tree_rss": 315551744
+        },
+        {
+          "seconds": 26.265,
+          "rss": 299171840,
+          "tree_rss": 315551744
+        },
+        {
+          "seconds": 27.267,
+          "rss": 299171840,
+          "tree_rss": 315551744
+        },
+        {
+          "seconds": 28.277,
+          "rss": 299171840,
+          "tree_rss": 315551744
+        },
+        {
+          "seconds": 29.286,
+          "rss": 299171840,
+          "tree_rss": 315551744
+        },
+        {
+          "seconds": 30.298,
+          "rss": 299175936,
+          "tree_rss": 315555840
+        },
+        {
+          "seconds": 31.302,
+          "rss": 299212800,
+          "tree_rss": 315592704
+        },
+        {
+          "seconds": 32.306,
+          "rss": 299212800,
+          "tree_rss": 315592704
+        },
+        {
+          "seconds": 33.313,
+          "rss": 299266048,
+          "tree_rss": 315645952
+        },
+        {
+          "seconds": 34.323,
+          "rss": 299282432,
+          "tree_rss": 315662336
+        },
+        {
+          "seconds": 35.341,
+          "rss": 299339776,
+          "tree_rss": 315719680
+        },
+        {
+          "seconds": 36.355,
+          "rss": 299339776,
+          "tree_rss": 315719680
+        },
+        {
+          "seconds": 37.373,
+          "rss": 299376640,
+          "tree_rss": 315756544
+        },
+        {
+          "seconds": 38.381,
+          "rss": 299376640,
+          "tree_rss": 315756544
+        },
+        {
+          "seconds": 39.396,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 40.41,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 41.424,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 42.438,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 43.453,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 44.456,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 45.467,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 46.477,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 47.481,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 48.486,
+          "rss": 299393024,
+          "tree_rss": 315772928
+        },
+        {
+          "seconds": 49.506,
+          "rss": 299401216,
+          "tree_rss": 315781120
+        },
+        {
+          "seconds": 50.519,
+          "rss": 299401216,
+          "tree_rss": 315781120
+        },
+        {
+          "seconds": 51.531,
+          "rss": 299405312,
+          "tree_rss": 315785216
+        },
+        {
+          "seconds": 52.543,
+          "rss": 299405312,
+          "tree_rss": 315785216
+        },
+        {
+          "seconds": 53.56,
+          "rss": 299405312,
+          "tree_rss": 315785216
+        },
+        {
+          "seconds": 54.579,
+          "rss": 299405312,
+          "tree_rss": 315785216
+        },
+        {
+          "seconds": 55.583,
+          "rss": 299409408,
+          "tree_rss": 315789312
+        },
+        {
+          "seconds": 56.592,
+          "rss": 299409408,
+          "tree_rss": 315789312
+        },
+        {
+          "seconds": 57.608,
+          "rss": 299425792,
+          "tree_rss": 315805696
+        },
+        {
+          "seconds": 58.622,
+          "rss": 299425792,
+          "tree_rss": 315805696
+        },
+        {
+          "seconds": 59.64,
+          "rss": 299470848,
+          "tree_rss": 315850752
+        },
+        {
+          "seconds": 60.651,
+          "rss": 299474944,
+          "tree_rss": 315854848
+        },
+        {
+          "seconds": 61.661,
+          "rss": 299986944,
+          "tree_rss": 316366848
+        },
+        {
+          "seconds": 62.674,
+          "rss": 299995136,
+          "tree_rss": 316375040
+        },
+        {
+          "seconds": 63.686,
+          "rss": 300015616,
+          "tree_rss": 316395520
+        },
+        {
+          "seconds": 64.692,
+          "rss": 300015616,
+          "tree_rss": 316395520
+        },
+        {
+          "seconds": 65.709,
+          "rss": 300015616,
+          "tree_rss": 316395520
+        },
+        {
+          "seconds": 66.721,
+          "rss": 300019712,
+          "tree_rss": 316399616
+        },
+        {
+          "seconds": 67.733,
+          "rss": 300036096,
+          "tree_rss": 316416000
+        },
+        {
+          "seconds": 68.754,
+          "rss": 300044288,
+          "tree_rss": 316424192
+        },
+        {
+          "seconds": 69.766,
+          "rss": 300052480,
+          "tree_rss": 316432384
+        },
+        {
+          "seconds": 70.783,
+          "rss": 300097536,
+          "tree_rss": 316477440
+        },
+        {
+          "seconds": 71.788,
+          "rss": 300253184,
+          "tree_rss": 316633088
+        },
+        {
+          "seconds": 72.793,
+          "rss": 300322816,
+          "tree_rss": 316702720
+        },
+        {
+          "seconds": 73.809,
+          "rss": 300339200,
+          "tree_rss": 316719104
+        },
+        {
+          "seconds": 74.812,
+          "rss": 300376064,
+          "tree_rss": 316755968
+        },
+        {
+          "seconds": 75.825,
+          "rss": 300376064,
+          "tree_rss": 316755968
+        },
+        {
+          "seconds": 76.842,
+          "rss": 300453888,
+          "tree_rss": 316833792
+        },
+        {
+          "seconds": 77.853,
+          "rss": 300453888,
+          "tree_rss": 316833792
+        },
+        {
+          "seconds": 78.871,
+          "rss": 300457984,
+          "tree_rss": 316837888
+        },
+        {
+          "seconds": 79.875,
+          "rss": 300453888,
+          "tree_rss": 316833792
+        },
+        {
+          "seconds": 80.891,
+          "rss": 300453888,
+          "tree_rss": 316833792
+        },
+        {
+          "seconds": 81.893,
+          "rss": 300519424,
+          "tree_rss": 316899328
+        },
+        {
+          "seconds": 82.897,
+          "rss": 300519424,
+          "tree_rss": 316899328
+        },
+        {
+          "seconds": 83.906,
+          "rss": 300531712,
+          "tree_rss": 316911616
+        },
+        {
+          "seconds": 84.923,
+          "rss": 300519424,
+          "tree_rss": 316899328
+        },
+        {
+          "seconds": 85.944,
+          "rss": 300519424,
+          "tree_rss": 316899328
+        },
+        {
+          "seconds": 86.961,
+          "rss": 300531712,
+          "tree_rss": 316911616
+        },
+        {
+          "seconds": 87.972,
+          "rss": 300531712,
+          "tree_rss": 316911616
+        },
+        {
+          "seconds": 88.991,
+          "rss": 300531712,
+          "tree_rss": 316911616
+        },
+        {
+          "seconds": 90.006,
+          "rss": 300535808,
+          "tree_rss": 316915712
+        },
+        {
+          "seconds": 91.023,
+          "rss": 300531712,
+          "tree_rss": 316911616
+        },
+        {
+          "seconds": 92.043,
+          "rss": 300531712,
+          "tree_rss": 316911616
+        },
+        {
+          "seconds": 93.054,
+          "rss": 300539904,
+          "tree_rss": 316919808
+        },
+        {
+          "seconds": 94.073,
+          "rss": 300539904,
+          "tree_rss": 316919808
+        },
+        {
+          "seconds": 95.081,
+          "rss": 300752896,
+          "tree_rss": 317132800
+        },
+        {
+          "seconds": 96.086,
+          "rss": 300752896,
+          "tree_rss": 317132800
+        },
+        {
+          "seconds": 97.107,
+          "rss": 300789760,
+          "tree_rss": 317169664
+        },
+        {
+          "seconds": 98.124,
+          "rss": 300789760,
+          "tree_rss": 317169664
+        },
+        {
+          "seconds": 99.142,
+          "rss": 300793856,
+          "tree_rss": 317173760
+        },
+        {
+          "seconds": 100.152,
+          "rss": 300793856,
+          "tree_rss": 317173760
+        },
+        {
+          "seconds": 101.167,
+          "rss": 300793856,
+          "tree_rss": 317173760
+        },
+        {
+          "seconds": 102.178,
+          "rss": 300793856,
+          "tree_rss": 317173760
+        },
+        {
+          "seconds": 103.179,
+          "rss": 300793856,
+          "tree_rss": 317173760
+        },
+        {
+          "seconds": 104.19,
+          "rss": 300793856,
+          "tree_rss": 317173760
+        },
+        {
+          "seconds": 105.202,
+          "rss": 300797952,
+          "tree_rss": 317177856
+        },
+        {
+          "seconds": 106.228,
+          "rss": 300802048,
+          "tree_rss": 317181952
+        },
+        {
+          "seconds": 107.239,
+          "rss": 300941312,
+          "tree_rss": 317321216
+        },
+        {
+          "seconds": 108.241,
+          "rss": 300941312,
+          "tree_rss": 317321216
+        },
+        {
+          "seconds": 109.26,
+          "rss": 300941312,
+          "tree_rss": 317321216
+        },
+        {
+          "seconds": 110.27,
+          "rss": 300941312,
+          "tree_rss": 317321216
+        },
+        {
+          "seconds": 111.288,
+          "rss": 300941312,
+          "tree_rss": 317321216
+        },
+        {
+          "seconds": 112.294,
+          "rss": 300941312,
+          "tree_rss": 317321216
+        },
+        {
+          "seconds": 113.308,
+          "rss": 300941312,
+          "tree_rss": 317321216
+        },
+        {
+          "seconds": 114.329,
+          "rss": 301035520,
+          "tree_rss": 317415424
+        },
+        {
+          "seconds": 115.35,
+          "rss": 304893952,
+          "tree_rss": 321273856
+        },
+        {
+          "seconds": 116.37,
+          "rss": 306073600,
+          "tree_rss": 322453504
+        },
+        {
+          "seconds": 117.373,
+          "rss": 306835456,
+          "tree_rss": 323215360
+        },
+        {
+          "seconds": 118.385,
+          "rss": 306835456,
+          "tree_rss": 323215360
+        },
+        {
+          "seconds": 119.386,
+          "rss": 306835456,
+          "tree_rss": 323215360
+        },
+        {
+          "seconds": 120.4,
+          "rss": 306851840,
+          "tree_rss": 323231744
+        },
+        {
+          "seconds": 121.414,
+          "rss": 306888704,
+          "tree_rss": 323268608
+        },
+        {
+          "seconds": 122.429,
+          "rss": 306888704,
+          "tree_rss": 323268608
+        },
+        {
+          "seconds": 123.433,
+          "rss": 306913280,
+          "tree_rss": 323293184
+        },
+        {
+          "seconds": 124.443,
+          "rss": 306913280,
+          "tree_rss": 323293184
+        },
+        {
+          "seconds": 125.451,
+          "rss": 306913280,
+          "tree_rss": 323293184
+        },
+        {
+          "seconds": 126.462,
+          "rss": 306913280,
+          "tree_rss": 323293184
+        },
+        {
+          "seconds": 127.465,
+          "rss": 306921472,
+          "tree_rss": 323301376
+        },
+        {
+          "seconds": 128.477,
+          "rss": 306921472,
+          "tree_rss": 323301376
+        },
+        {
+          "seconds": 129.501,
+          "rss": 313475072,
+          "tree_rss": 329854976
+        },
+        {
+          "seconds": 130.518,
+          "rss": 313479168,
+          "tree_rss": 329859072
+        },
+        {
+          "seconds": 131.53,
+          "rss": 313479168,
+          "tree_rss": 329859072
+        },
+        {
+          "seconds": 132.544,
+          "rss": 313761792,
+          "tree_rss": 330141696
+        },
+        {
+          "seconds": 133.553,
+          "rss": 314007552,
+          "tree_rss": 330387456
+        }
+      ]
+    },
+    "wait-rabbit-1": {
+      "arm": "after",
+      "case": "wait-rabbit-1",
+      "fixtures": [
+        {
+          "name": "source-0.pdf",
+          "pages": 80,
+          "bytes": 15784394,
+          "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+        },
+        {
+          "name": "source-1.pdf",
+          "pages": 80,
+          "bytes": 15784409,
+          "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+        }
+      ],
+      "transport": "rabbitmq",
+      "remote_delay_seconds": 30.0,
+      "external_mineru": false,
+      "external_models": false,
+      "upload_http_auth_tested": false,
+      "initial_rss": 287232000,
+      "limits": {
+        "upload_bytes": 1073741824,
+        "io_chunk_bytes": 1048576,
+        "uploads": 2,
+        "unfinished": 4,
+        "documents": 2,
+        "cpu_processes": 2,
+        "remote_batches": 4,
+        "batches_per_document": 2,
+        "batch_window": 4,
+        "max_pages": 5000,
+        "max_batches": 1024,
+        "batch_pdf_bytes": 10000000,
+        "batch_pdf_pages": 20,
+        "batch_markdown_bytes": 4194304,
+        "markdown_bytes": 16777216,
+        "image_bytes": 33554432,
+        "images_bytes": 2147483648,
+        "workspace_bytes": 8589934592,
+        "total_workspace_bytes": 34359738368,
+        "min_free_bytes": 8589934592,
+        "pdf_timeout": 900.0,
+        "pdf_rss_bytes": 1610612736,
+        "submit_per_minute": 6.0,
+        "poll_per_second": 2.0,
+        "batch_timeout": 900.0,
+        "poll_interval": 3.0,
+        "language": "ch",
+        "preprocess_strategy": "split_only",
+        "ghostscript_timeout": 120.0,
+        "ghostscript_executable": "gs"
+      },
+      "dispatch_wait_ms": [
+        {
+          "kind": "paper_parse",
+          "milliseconds": 819.283
+        },
+        {
+          "kind": "paper_parse",
+          "milliseconds": 647.073
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 960.745
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 832.783
+        }
+      ],
+      "redis_task_stream_types": {
+        "paper_ingestion": "none",
+        "paper_parsing": "none"
+      },
+      "broker_after": {
+        "status": "ok",
+        "queues": {
+          "paper.ingest.normal.queue": {
+            "role": "work",
+            "ready": 0,
+            "consumers": 1
+          },
+          "paper.parse.normal.queue": {
+            "role": "work",
+            "ready": 0,
+            "consumers": 1
+          },
+          "paper.ingest.dead.queue": {
+            "role": "dead",
+            "ready": 0,
+            "consumers": 0
+          },
+          "paper.parse.dead.queue": {
+            "role": "dead",
+            "ready": 0,
+            "consumers": 0
+          },
+          "agent.default.queue": {
+            "role": "unrouted",
+            "ready": 0,
+            "consumers": 0
+          }
+        },
+        "issues": [],
+        "alerts": []
+      },
+      "passed": true,
+      "elapsed_seconds": 128.892,
+      "upload_seconds": 5.918,
+      "processing_seconds": 122.975,
+      "accepted": [
+        {
+          "paper_id": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543",
+          "upload_id": "3319f2d3-68ba-4dec-8f61-cdf98582bc41",
+          "accept_seconds": 5.588
+        },
+        {
+          "paper_id": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a",
+          "upload_id": "464dcb7d-af5e-4760-b378-e5fce4eda534",
+          "accept_seconds": 5.868
+        }
+      ],
+      "completion_seconds": {
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 108.162,
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 128.692
+      },
+      "full_text_hashes": {
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "da6ebef9755deff9298768739255430446d9fa675267f461d34000cff7ed1970",
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "c7c032ff7f646bdb07f19e638b545afc066e306b53dea35aa24d0509bc829a92"
+      },
+      "chunk_counts": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 8,
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 8
+      },
+      "chunk_payload_hashes": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "d7a0ec60ef2e49b403fe6570ed0fe423904d2c4cab15157e38ee1ec645abbb27",
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "8fb04791c683532b908def9b4220c83c249ab9b11b627272f11480a7bbdda8df"
+      },
+      "remote": {
+        "delay_seconds": 30.0,
+        "peak_remote": 4,
+        "events": [
+          {
+            "kind": "submit",
+            "task_id": "task-0000",
+            "at_seconds": 28.225,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0000",
+            "at_seconds": 28.486,
+            "active_remote": 1
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0001",
+            "at_seconds": 38.25,
+            "active_remote": 2
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0001",
+            "at_seconds": 38.35,
+            "active_remote": 2
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0002",
+            "at_seconds": 48.813,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0002",
+            "at_seconds": 48.975,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0003",
+            "at_seconds": 58.91,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0000",
+            "at_seconds": 58.912,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0003",
+            "at_seconds": 61.182,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0004",
+            "at_seconds": 69.221,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0004",
+            "at_seconds": 69.354,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0001",
+            "at_seconds": 73.889,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0005",
+            "at_seconds": 79.273,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0005",
+            "at_seconds": 79.385,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0002",
+            "at_seconds": 81.483,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0006",
+            "at_seconds": 89.769,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0006",
+            "at_seconds": 90.907,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0003",
+            "at_seconds": 92.615,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0007",
+            "at_seconds": 99.916,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0007",
+            "at_seconds": 100.027,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0004",
+            "at_seconds": 102.075,
+            "active_remote": 3
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0005",
+            "at_seconds": 109.796,
+            "active_remote": 2
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0006",
+            "at_seconds": 122.519,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0007",
+            "at_seconds": 130.509,
+            "active_remote": 0
+          }
+        ],
+        "tasks": {
+          "task-0000": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 423.835197588,
+            "labels": [
+              "AB source 0 page 001",
+              "AB source 0 page 002",
+              "AB source 0 page 003",
+              "AB source 0 page 004",
+              "AB source 0 page 005",
+              "AB source 0 page 006",
+              "AB source 0 page 007",
+              "AB source 0 page 008",
+              "AB source 0 page 009",
+              "AB source 0 page 010",
+              "AB source 0 page 011",
+              "AB source 0 page 012",
+              "AB source 0 page 013",
+              "AB source 0 page 014",
+              "AB source 0 page 015",
+              "AB source 0 page 016",
+              "AB source 0 page 017",
+              "AB source 0 page 018",
+              "AB source 0 page 019",
+              "AB source 0 page 020"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0001": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 433.699571743,
+            "labels": [
+              "AB source 0 page 021",
+              "AB source 0 page 022",
+              "AB source 0 page 023",
+              "AB source 0 page 024",
+              "AB source 0 page 025",
+              "AB source 0 page 026",
+              "AB source 0 page 027",
+              "AB source 0 page 028",
+              "AB source 0 page 029",
+              "AB source 0 page 030",
+              "AB source 0 page 031",
+              "AB source 0 page 032",
+              "AB source 0 page 033",
+              "AB source 0 page 034",
+              "AB source 0 page 035",
+              "AB source 0 page 036",
+              "AB source 0 page 037",
+              "AB source 0 page 038",
+              "AB source 0 page 039",
+              "AB source 0 page 040"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0002": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 444.32456531,
+            "labels": [
+              "AB source 1 page 001",
+              "AB source 1 page 002",
+              "AB source 1 page 003",
+              "AB source 1 page 004",
+              "AB source 1 page 005",
+              "AB source 1 page 006",
+              "AB source 1 page 007",
+              "AB source 1 page 008",
+              "AB source 1 page 009",
+              "AB source 1 page 010",
+              "AB source 1 page 011",
+              "AB source 1 page 012",
+              "AB source 1 page 013",
+              "AB source 1 page 014",
+              "AB source 1 page 015",
+              "AB source 1 page 016",
+              "AB source 1 page 017",
+              "AB source 1 page 018",
+              "AB source 1 page 019",
+              "AB source 1 page 020"
+            ],
+            "uploaded_bytes": 3948269
+          },
+          "task-0003": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 456.530708375,
+            "labels": [
+              "AB source 1 page 021",
+              "AB source 1 page 022",
+              "AB source 1 page 023",
+              "AB source 1 page 024",
+              "AB source 1 page 025",
+              "AB source 1 page 026",
+              "AB source 1 page 027",
+              "AB source 1 page 028",
+              "AB source 1 page 029",
+              "AB source 1 page 030",
+              "AB source 1 page 031",
+              "AB source 1 page 032",
+              "AB source 1 page 033",
+              "AB source 1 page 034",
+              "AB source 1 page 035",
+              "AB source 1 page 036",
+              "AB source 1 page 037",
+              "AB source 1 page 038",
+              "AB source 1 page 039",
+              "AB source 1 page 040"
+            ],
+            "uploaded_bytes": 3948275
+          },
+          "task-0004": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 464.703166762,
+            "labels": [
+              "AB source 0 page 041",
+              "AB source 0 page 042",
+              "AB source 0 page 043",
+              "AB source 0 page 044",
+              "AB source 0 page 045",
+              "AB source 0 page 046",
+              "AB source 0 page 047",
+              "AB source 0 page 048",
+              "AB source 0 page 049",
+              "AB source 0 page 050",
+              "AB source 0 page 051",
+              "AB source 0 page 052",
+              "AB source 0 page 053",
+              "AB source 0 page 054",
+              "AB source 0 page 055",
+              "AB source 0 page 056",
+              "AB source 0 page 057",
+              "AB source 0 page 058",
+              "AB source 0 page 059",
+              "AB source 0 page 060"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0005": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 474.734416749,
+            "labels": [
+              "AB source 0 page 061",
+              "AB source 0 page 062",
+              "AB source 0 page 063",
+              "AB source 0 page 064",
+              "AB source 0 page 065",
+              "AB source 0 page 066",
+              "AB source 0 page 067",
+              "AB source 0 page 068",
+              "AB source 0 page 069",
+              "AB source 0 page 070",
+              "AB source 0 page 071",
+              "AB source 0 page 072",
+              "AB source 0 page 073",
+              "AB source 0 page 074",
+              "AB source 0 page 075",
+              "AB source 0 page 076",
+              "AB source 0 page 077",
+              "AB source 0 page 078",
+              "AB source 0 page 079",
+              "AB source 0 page 080"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0006": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 486.256322419,
+            "labels": [
+              "AB source 1 page 041",
+              "AB source 1 page 042",
+              "AB source 1 page 043",
+              "AB source 1 page 044",
+              "AB source 1 page 045",
+              "AB source 1 page 046",
+              "AB source 1 page 047",
+              "AB source 1 page 048",
+              "AB source 1 page 049",
+              "AB source 1 page 050",
+              "AB source 1 page 051",
+              "AB source 1 page 052",
+              "AB source 1 page 053",
+              "AB source 1 page 054",
+              "AB source 1 page 055",
+              "AB source 1 page 056",
+              "AB source 1 page 057",
+              "AB source 1 page 058",
+              "AB source 1 page 059",
+              "AB source 1 page 060"
+            ],
+            "uploaded_bytes": 3948281
+          },
+          "task-0007": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 495.375854006,
+            "labels": [
+              "AB source 1 page 061",
+              "AB source 1 page 062",
+              "AB source 1 page 063",
+              "AB source 1 page 064",
+              "AB source 1 page 065",
+              "AB source 1 page 066",
+              "AB source 1 page 067",
+              "AB source 1 page 068",
+              "AB source 1 page 069",
+              "AB source 1 page 070",
+              "AB source 1 page 071",
+              "AB source 1 page 072",
+              "AB source 1 page 073",
+              "AB source 1 page 074",
+              "AB source 1 page 075",
+              "AB source 1 page 076",
+              "AB source 1 page 077",
+              "AB source 1 page 078",
+              "AB source 1 page 079",
+              "AB source 1 page 080"
+            ],
+            "uploaded_bytes": 3948278
+          }
+        },
+        "samples": [
+          {
+            "name": "source-0.pdf",
+            "pages": 80,
+            "bytes": 15784394,
+            "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+          },
+          {
+            "name": "source-1.pdf",
+            "pages": 80,
+            "bytes": 15784409,
+            "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+          }
+        ]
+      },
+      "release": {
+        "released": 2,
+        "leases_remaining": 0
+      },
+      "phases": [
+        {
+          "kind": "parse",
+          "start": 6.479185850999954,
+          "end": 105.38444659999999
+        },
+        {
+          "kind": "parse",
+          "start": 6.586341876999995,
+          "end": 126.11381096499997
+        }
+      ],
+      "rss_peaks": {
+        "parent": 322277376,
+        "tree": 803192832,
+        "upload_parent": 294596608,
+        "upload_tree": 767393792
+      },
+      "upload_parent_rss_delta": 7364608,
+      "memory_samples": [
+        {
+          "seconds": 0.002,
+          "rss": 287256576,
+          "tree_rss": 287256576
+        },
+        {
+          "seconds": 1.016,
+          "rss": 294187008,
+          "tree_rss": 365735936
+        },
+        {
+          "seconds": 2.025,
+          "rss": 294187008,
+          "tree_rss": 438493184
+        },
+        {
+          "seconds": 3.045,
+          "rss": 294187008,
+          "tree_rss": 495820800
+        },
+        {
+          "seconds": 4.057,
+          "rss": 294187008,
+          "tree_rss": 627830784
+        },
+        {
+          "seconds": 5.062,
+          "rss": 294203392,
+          "tree_rss": 721846272
+        },
+        {
+          "seconds": 6.084,
+          "rss": 296972288,
+          "tree_rss": 313339904
+        },
+        {
+          "seconds": 7.105,
+          "rss": 299302912,
+          "tree_rss": 366821376
+        },
+        {
+          "seconds": 8.108,
+          "rss": 299327488,
+          "tree_rss": 433762304
+        },
+        {
+          "seconds": 9.11,
+          "rss": 299487232,
+          "tree_rss": 491073536
+        },
+        {
+          "seconds": 10.128,
+          "rss": 299487232,
+          "tree_rss": 630616064
+        },
+        {
+          "seconds": 11.13,
+          "rss": 299601920,
+          "tree_rss": 733966336
+        },
+        {
+          "seconds": 12.131,
+          "rss": 299618304,
+          "tree_rss": 374788096
+        },
+        {
+          "seconds": 13.131,
+          "rss": 299708416,
+          "tree_rss": 438169600
+        },
+        {
+          "seconds": 14.136,
+          "rss": 299704320,
+          "tree_rss": 505860096
+        },
+        {
+          "seconds": 15.158,
+          "rss": 299704320,
+          "tree_rss": 672104448
+        },
+        {
+          "seconds": 16.16,
+          "rss": 299704320,
+          "tree_rss": 760991744
+        },
+        {
+          "seconds": 17.181,
+          "rss": 299757568,
+          "tree_rss": 776122368
+        },
+        {
+          "seconds": 18.198,
+          "rss": 299757568,
+          "tree_rss": 777441280
+        },
+        {
+          "seconds": 19.203,
+          "rss": 299786240,
+          "tree_rss": 779808768
+        },
+        {
+          "seconds": 20.226,
+          "rss": 299794432,
+          "tree_rss": 786911232
+        },
+        {
+          "seconds": 21.24,
+          "rss": 299798528,
+          "tree_rss": 795373568
+        },
+        {
+          "seconds": 22.256,
+          "rss": 299868160,
+          "tree_rss": 801939456
+        },
+        {
+          "seconds": 23.274,
+          "rss": 300224512,
+          "tree_rss": 548626432
+        },
+        {
+          "seconds": 24.289,
+          "rss": 302489600,
+          "tree_rss": 318857216
+        },
+        {
+          "seconds": 25.306,
+          "rss": 302489600,
+          "tree_rss": 318857216
+        },
+        {
+          "seconds": 26.321,
+          "rss": 302489600,
+          "tree_rss": 318857216
+        },
+        {
+          "seconds": 27.34,
+          "rss": 302497792,
+          "tree_rss": 318865408
+        },
+        {
+          "seconds": 28.359,
+          "rss": 302505984,
+          "tree_rss": 318873600
+        },
+        {
+          "seconds": 29.36,
+          "rss": 302505984,
+          "tree_rss": 318873600
+        },
+        {
+          "seconds": 30.373,
+          "rss": 302555136,
+          "tree_rss": 318922752
+        },
+        {
+          "seconds": 31.38,
+          "rss": 302555136,
+          "tree_rss": 318922752
+        },
+        {
+          "seconds": 32.391,
+          "rss": 302624768,
+          "tree_rss": 318992384
+        },
+        {
+          "seconds": 33.411,
+          "rss": 302678016,
+          "tree_rss": 319045632
+        },
+        {
+          "seconds": 34.429,
+          "rss": 302768128,
+          "tree_rss": 319135744
+        },
+        {
+          "seconds": 35.44,
+          "rss": 302768128,
+          "tree_rss": 319135744
+        },
+        {
+          "seconds": 36.459,
+          "rss": 302882816,
+          "tree_rss": 319250432
+        },
+        {
+          "seconds": 37.472,
+          "rss": 302882816,
+          "tree_rss": 319250432
+        },
+        {
+          "seconds": 38.495,
+          "rss": 302923776,
+          "tree_rss": 319291392
+        },
+        {
+          "seconds": 39.503,
+          "rss": 302919680,
+          "tree_rss": 319287296
+        },
+        {
+          "seconds": 40.512,
+          "rss": 302919680,
+          "tree_rss": 319287296
+        },
+        {
+          "seconds": 41.517,
+          "rss": 302919680,
+          "tree_rss": 319287296
+        },
+        {
+          "seconds": 42.534,
+          "rss": 302919680,
+          "tree_rss": 319287296
+        },
+        {
+          "seconds": 43.544,
+          "rss": 302919680,
+          "tree_rss": 319287296
+        },
+        {
+          "seconds": 44.544,
+          "rss": 302919680,
+          "tree_rss": 319287296
+        },
+        {
+          "seconds": 45.557,
+          "rss": 302923776,
+          "tree_rss": 319291392
+        },
+        {
+          "seconds": 46.568,
+          "rss": 302923776,
+          "tree_rss": 319291392
+        },
+        {
+          "seconds": 47.576,
+          "rss": 302923776,
+          "tree_rss": 319291392
+        },
+        {
+          "seconds": 48.595,
+          "rss": 302927872,
+          "tree_rss": 319295488
+        },
+        {
+          "seconds": 49.6,
+          "rss": 302927872,
+          "tree_rss": 319295488
+        },
+        {
+          "seconds": 50.616,
+          "rss": 302931968,
+          "tree_rss": 319299584
+        },
+        {
+          "seconds": 51.634,
+          "rss": 302952448,
+          "tree_rss": 319320064
+        },
+        {
+          "seconds": 52.636,
+          "rss": 302972928,
+          "tree_rss": 319340544
+        },
+        {
+          "seconds": 53.643,
+          "rss": 302972928,
+          "tree_rss": 319340544
+        },
+        {
+          "seconds": 54.657,
+          "rss": 304168960,
+          "tree_rss": 320536576
+        },
+        {
+          "seconds": 55.668,
+          "rss": 304168960,
+          "tree_rss": 320536576
+        },
+        {
+          "seconds": 56.688,
+          "rss": 304177152,
+          "tree_rss": 320544768
+        },
+        {
+          "seconds": 57.704,
+          "rss": 304177152,
+          "tree_rss": 320544768
+        },
+        {
+          "seconds": 58.704,
+          "rss": 304177152,
+          "tree_rss": 320544768
+        },
+        {
+          "seconds": 59.717,
+          "rss": 304177152,
+          "tree_rss": 320544768
+        },
+        {
+          "seconds": 60.727,
+          "rss": 304177152,
+          "tree_rss": 320544768
+        },
+        {
+          "seconds": 61.728,
+          "rss": 304185344,
+          "tree_rss": 320552960
+        },
+        {
+          "seconds": 62.73,
+          "rss": 304189440,
+          "tree_rss": 320557056
+        },
+        {
+          "seconds": 63.737,
+          "rss": 304189440,
+          "tree_rss": 320557056
+        },
+        {
+          "seconds": 64.75,
+          "rss": 304205824,
+          "tree_rss": 320573440
+        },
+        {
+          "seconds": 65.765,
+          "rss": 304205824,
+          "tree_rss": 320573440
+        },
+        {
+          "seconds": 66.779,
+          "rss": 304205824,
+          "tree_rss": 320573440
+        },
+        {
+          "seconds": 67.781,
+          "rss": 304205824,
+          "tree_rss": 320573440
+        },
+        {
+          "seconds": 68.782,
+          "rss": 304205824,
+          "tree_rss": 320573440
+        },
+        {
+          "seconds": 69.787,
+          "rss": 304480256,
+          "tree_rss": 320847872
+        },
+        {
+          "seconds": 70.807,
+          "rss": 304484352,
+          "tree_rss": 320851968
+        },
+        {
+          "seconds": 71.817,
+          "rss": 304500736,
+          "tree_rss": 320868352
+        },
+        {
+          "seconds": 72.831,
+          "rss": 304504832,
+          "tree_rss": 320872448
+        },
+        {
+          "seconds": 73.852,
+          "rss": 304508928,
+          "tree_rss": 320876544
+        },
+        {
+          "seconds": 74.87,
+          "rss": 304541696,
+          "tree_rss": 320909312
+        },
+        {
+          "seconds": 75.873,
+          "rss": 304562176,
+          "tree_rss": 320929792
+        },
+        {
+          "seconds": 76.878,
+          "rss": 304701440,
+          "tree_rss": 321069056
+        },
+        {
+          "seconds": 77.88,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 78.891,
+          "rss": 304742400,
+          "tree_rss": 321110016
+        },
+        {
+          "seconds": 79.895,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 80.901,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 81.916,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 82.931,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 83.934,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 84.946,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 85.966,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 86.971,
+          "rss": 304738304,
+          "tree_rss": 321105920
+        },
+        {
+          "seconds": 87.977,
+          "rss": 304898048,
+          "tree_rss": 321265664
+        },
+        {
+          "seconds": 88.978,
+          "rss": 304898048,
+          "tree_rss": 321265664
+        },
+        {
+          "seconds": 89.984,
+          "rss": 304898048,
+          "tree_rss": 321265664
+        },
+        {
+          "seconds": 90.994,
+          "rss": 304898048,
+          "tree_rss": 321265664
+        },
+        {
+          "seconds": 92.012,
+          "rss": 304906240,
+          "tree_rss": 321273856
+        },
+        {
+          "seconds": 93.027,
+          "rss": 304898048,
+          "tree_rss": 321265664
+        },
+        {
+          "seconds": 94.048,
+          "rss": 304902144,
+          "tree_rss": 321269760
+        },
+        {
+          "seconds": 95.06,
+          "rss": 304910336,
+          "tree_rss": 321277952
+        },
+        {
+          "seconds": 96.067,
+          "rss": 304902144,
+          "tree_rss": 321269760
+        },
+        {
+          "seconds": 97.091,
+          "rss": 304902144,
+          "tree_rss": 321269760
+        },
+        {
+          "seconds": 98.103,
+          "rss": 305037312,
+          "tree_rss": 321404928
+        },
+        {
+          "seconds": 99.108,
+          "rss": 305037312,
+          "tree_rss": 321404928
+        },
+        {
+          "seconds": 100.125,
+          "rss": 305037312,
+          "tree_rss": 321404928
+        },
+        {
+          "seconds": 101.138,
+          "rss": 305037312,
+          "tree_rss": 321404928
+        },
+        {
+          "seconds": 102.144,
+          "rss": 305053696,
+          "tree_rss": 321421312
+        },
+        {
+          "seconds": 103.163,
+          "rss": 305074176,
+          "tree_rss": 321441792
+        },
+        {
+          "seconds": 104.176,
+          "rss": 305074176,
+          "tree_rss": 321441792
+        },
+        {
+          "seconds": 105.194,
+          "rss": 308326400,
+          "tree_rss": 324694016
+        },
+        {
+          "seconds": 106.199,
+          "rss": 308391936,
+          "tree_rss": 324759552
+        },
+        {
+          "seconds": 107.215,
+          "rss": 309358592,
+          "tree_rss": 325726208
+        },
+        {
+          "seconds": 108.215,
+          "rss": 311173120,
+          "tree_rss": 327540736
+        },
+        {
+          "seconds": 109.231,
+          "rss": 311181312,
+          "tree_rss": 327548928
+        },
+        {
+          "seconds": 110.233,
+          "rss": 311189504,
+          "tree_rss": 327557120
+        },
+        {
+          "seconds": 111.253,
+          "rss": 311230464,
+          "tree_rss": 327598080
+        },
+        {
+          "seconds": 112.258,
+          "rss": 311226368,
+          "tree_rss": 327593984
+        },
+        {
+          "seconds": 113.267,
+          "rss": 311226368,
+          "tree_rss": 327593984
+        },
+        {
+          "seconds": 114.269,
+          "rss": 311226368,
+          "tree_rss": 327593984
+        },
+        {
+          "seconds": 115.279,
+          "rss": 311238656,
+          "tree_rss": 327606272
+        },
+        {
+          "seconds": 116.285,
+          "rss": 311238656,
+          "tree_rss": 327606272
+        },
+        {
+          "seconds": 117.303,
+          "rss": 311250944,
+          "tree_rss": 327618560
+        },
+        {
+          "seconds": 118.318,
+          "rss": 315404288,
+          "tree_rss": 331771904
+        },
+        {
+          "seconds": 119.321,
+          "rss": 315428864,
+          "tree_rss": 331796480
+        },
+        {
+          "seconds": 120.334,
+          "rss": 315437056,
+          "tree_rss": 331804672
+        },
+        {
+          "seconds": 121.345,
+          "rss": 315478016,
+          "tree_rss": 331845632
+        },
+        {
+          "seconds": 122.349,
+          "rss": 315478016,
+          "tree_rss": 331845632
+        },
+        {
+          "seconds": 123.356,
+          "rss": 315539456,
+          "tree_rss": 331907072
+        },
+        {
+          "seconds": 124.357,
+          "rss": 315539456,
+          "tree_rss": 331907072
+        },
+        {
+          "seconds": 125.373,
+          "rss": 315629568,
+          "tree_rss": 331997184
+        },
+        {
+          "seconds": 126.387,
+          "rss": 316596224,
+          "tree_rss": 332963840
+        },
+        {
+          "seconds": 127.388,
+          "rss": 316645376,
+          "tree_rss": 333012992
+        },
+        {
+          "seconds": 128.404,
+          "rss": 316653568,
+          "tree_rss": 333021184
+        },
+        {
+          "seconds": 129.407,
+          "rss": 316858368,
+          "tree_rss": 333225984
+        }
+      ]
+    },
+    "wait-rabbit-2": {
+      "arm": "after",
+      "case": "wait-rabbit-2",
+      "fixtures": [
+        {
+          "name": "source-0.pdf",
+          "pages": 80,
+          "bytes": 15784394,
+          "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+        },
+        {
+          "name": "source-1.pdf",
+          "pages": 80,
+          "bytes": 15784409,
+          "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+        }
+      ],
+      "transport": "rabbitmq",
+      "remote_delay_seconds": 30.0,
+      "external_mineru": false,
+      "external_models": false,
+      "upload_http_auth_tested": false,
+      "initial_rss": 287191040,
+      "limits": {
+        "upload_bytes": 1073741824,
+        "io_chunk_bytes": 1048576,
+        "uploads": 2,
+        "unfinished": 4,
+        "documents": 2,
+        "cpu_processes": 2,
+        "remote_batches": 4,
+        "batches_per_document": 2,
+        "batch_window": 4,
+        "max_pages": 5000,
+        "max_batches": 1024,
+        "batch_pdf_bytes": 10000000,
+        "batch_pdf_pages": 20,
+        "batch_markdown_bytes": 4194304,
+        "markdown_bytes": 16777216,
+        "image_bytes": 33554432,
+        "images_bytes": 2147483648,
+        "workspace_bytes": 8589934592,
+        "total_workspace_bytes": 34359738368,
+        "min_free_bytes": 8589934592,
+        "pdf_timeout": 900.0,
+        "pdf_rss_bytes": 1610612736,
+        "submit_per_minute": 6.0,
+        "poll_per_second": 2.0,
+        "batch_timeout": 900.0,
+        "poll_interval": 3.0,
+        "language": "ch",
+        "preprocess_strategy": "split_only",
+        "ghostscript_timeout": 120.0,
+        "ghostscript_executable": "gs"
+      },
+      "dispatch_wait_ms": [
+        {
+          "kind": "paper_parse",
+          "milliseconds": 728.819
+        },
+        {
+          "kind": "paper_parse",
+          "milliseconds": 497.863
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 319.792
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 990.124
+        }
+      ],
+      "redis_task_stream_types": {
+        "paper_ingestion": "none",
+        "paper_parsing": "none"
+      },
+      "broker_after": {
+        "status": "ok",
+        "queues": {
+          "paper.ingest.normal.queue": {
+            "role": "work",
+            "ready": 0,
+            "consumers": 1
+          },
+          "paper.parse.normal.queue": {
+            "role": "work",
+            "ready": 0,
+            "consumers": 1
+          },
+          "paper.ingest.dead.queue": {
+            "role": "dead",
+            "ready": 0,
+            "consumers": 0
+          },
+          "paper.parse.dead.queue": {
+            "role": "dead",
+            "ready": 0,
+            "consumers": 0
+          },
+          "agent.default.queue": {
+            "role": "unrouted",
+            "ready": 0,
+            "consumers": 0
+          }
+        },
+        "issues": [],
+        "alerts": []
+      },
+      "passed": true,
+      "elapsed_seconds": 127.286,
+      "upload_seconds": 5.111,
+      "processing_seconds": 122.175,
+      "accepted": [
+        {
+          "paper_id": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a",
+          "upload_id": "2e78e0f8-f8fc-40dc-b05f-82db677058d1",
+          "accept_seconds": 4.823
+        },
+        {
+          "paper_id": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543",
+          "upload_id": "5e76b7a1-5866-4ded-98be-1a83db2b98d0",
+          "accept_seconds": 5.083
+        }
+      ],
+      "completion_seconds": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 117.068,
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 127.085
+      },
+      "full_text_hashes": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "c7c032ff7f646bdb07f19e638b545afc066e306b53dea35aa24d0509bc829a92",
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "da6ebef9755deff9298768739255430446d9fa675267f461d34000cff7ed1970"
+      },
+      "chunk_counts": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 8,
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 8
+      },
+      "chunk_payload_hashes": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "d7a0ec60ef2e49b403fe6570ed0fe423904d2c4cab15157e38ee1ec645abbb27",
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "8fb04791c683532b908def9b4220c83c249ab9b11b627272f11480a7bbdda8df"
+      },
+      "remote": {
+        "delay_seconds": 30.0,
+        "peak_remote": 4,
+        "events": [
+          {
+            "kind": "submit",
+            "task_id": "task-0000",
+            "at_seconds": 24.809,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0000",
+            "at_seconds": 24.967,
+            "active_remote": 1
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0001",
+            "at_seconds": 34.834,
+            "active_remote": 2
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0001",
+            "at_seconds": 34.975,
+            "active_remote": 2
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0002",
+            "at_seconds": 44.911,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0002",
+            "at_seconds": 45.024,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0003",
+            "at_seconds": 54.977,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0003",
+            "at_seconds": 55.07,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0001",
+            "at_seconds": 65.286,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0004",
+            "at_seconds": 65.509,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0004",
+            "at_seconds": 68.714,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0000",
+            "at_seconds": 71.765,
+            "active_remote": 3
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0002",
+            "at_seconds": 75.348,
+            "active_remote": 2
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0005",
+            "at_seconds": 75.553,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0005",
+            "at_seconds": 76.691,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0006",
+            "at_seconds": 86.093,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0003",
+            "at_seconds": 86.517,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0006",
+            "at_seconds": 87.221,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0007",
+            "at_seconds": 96.825,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0007",
+            "at_seconds": 97.945,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0004",
+            "at_seconds": 100.22,
+            "active_remote": 3
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0005",
+            "at_seconds": 108.146,
+            "active_remote": 2
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0006",
+            "at_seconds": 118.689,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0007",
+            "at_seconds": 128.4,
+            "active_remote": 0
+          }
+        ],
+        "tasks": {
+          "task-0000": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 578.027184945,
+            "labels": [
+              "AB source 1 page 001",
+              "AB source 1 page 002",
+              "AB source 1 page 003",
+              "AB source 1 page 004",
+              "AB source 1 page 005",
+              "AB source 1 page 006",
+              "AB source 1 page 007",
+              "AB source 1 page 008",
+              "AB source 1 page 009",
+              "AB source 1 page 010",
+              "AB source 1 page 011",
+              "AB source 1 page 012",
+              "AB source 1 page 013",
+              "AB source 1 page 014",
+              "AB source 1 page 015",
+              "AB source 1 page 016",
+              "AB source 1 page 017",
+              "AB source 1 page 018",
+              "AB source 1 page 019",
+              "AB source 1 page 020"
+            ],
+            "uploaded_bytes": 3948269
+          },
+          "task-0001": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 588.035135072,
+            "labels": [
+              "AB source 1 page 021",
+              "AB source 1 page 022",
+              "AB source 1 page 023",
+              "AB source 1 page 024",
+              "AB source 1 page 025",
+              "AB source 1 page 026",
+              "AB source 1 page 027",
+              "AB source 1 page 028",
+              "AB source 1 page 029",
+              "AB source 1 page 030",
+              "AB source 1 page 031",
+              "AB source 1 page 032",
+              "AB source 1 page 033",
+              "AB source 1 page 034",
+              "AB source 1 page 035",
+              "AB source 1 page 036",
+              "AB source 1 page 037",
+              "AB source 1 page 038",
+              "AB source 1 page 039",
+              "AB source 1 page 040"
+            ],
+            "uploaded_bytes": 3948275
+          },
+          "task-0002": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 598.084450576,
+            "labels": [
+              "AB source 0 page 021",
+              "AB source 0 page 022",
+              "AB source 0 page 023",
+              "AB source 0 page 024",
+              "AB source 0 page 025",
+              "AB source 0 page 026",
+              "AB source 0 page 027",
+              "AB source 0 page 028",
+              "AB source 0 page 029",
+              "AB source 0 page 030",
+              "AB source 0 page 031",
+              "AB source 0 page 032",
+              "AB source 0 page 033",
+              "AB source 0 page 034",
+              "AB source 0 page 035",
+              "AB source 0 page 036",
+              "AB source 0 page 037",
+              "AB source 0 page 038",
+              "AB source 0 page 039",
+              "AB source 0 page 040"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0003": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 608.130057864,
+            "labels": [
+              "AB source 0 page 001",
+              "AB source 0 page 002",
+              "AB source 0 page 003",
+              "AB source 0 page 004",
+              "AB source 0 page 005",
+              "AB source 0 page 006",
+              "AB source 0 page 007",
+              "AB source 0 page 008",
+              "AB source 0 page 009",
+              "AB source 0 page 010",
+              "AB source 0 page 011",
+              "AB source 0 page 012",
+              "AB source 0 page 013",
+              "AB source 0 page 014",
+              "AB source 0 page 015",
+              "AB source 0 page 016",
+              "AB source 0 page 017",
+              "AB source 0 page 018",
+              "AB source 0 page 019",
+              "AB source 0 page 020"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0004": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 621.773850957,
+            "labels": [
+              "AB source 1 page 041",
+              "AB source 1 page 042",
+              "AB source 1 page 043",
+              "AB source 1 page 044",
+              "AB source 1 page 045",
+              "AB source 1 page 046",
+              "AB source 1 page 047",
+              "AB source 1 page 048",
+              "AB source 1 page 049",
+              "AB source 1 page 050",
+              "AB source 1 page 051",
+              "AB source 1 page 052",
+              "AB source 1 page 053",
+              "AB source 1 page 054",
+              "AB source 1 page 055",
+              "AB source 1 page 056",
+              "AB source 1 page 057",
+              "AB source 1 page 058",
+              "AB source 1 page 059",
+              "AB source 1 page 060"
+            ],
+            "uploaded_bytes": 3948281
+          },
+          "task-0005": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 629.750652312,
+            "labels": [
+              "AB source 0 page 041",
+              "AB source 0 page 042",
+              "AB source 0 page 043",
+              "AB source 0 page 044",
+              "AB source 0 page 045",
+              "AB source 0 page 046",
+              "AB source 0 page 047",
+              "AB source 0 page 048",
+              "AB source 0 page 049",
+              "AB source 0 page 050",
+              "AB source 0 page 051",
+              "AB source 0 page 052",
+              "AB source 0 page 053",
+              "AB source 0 page 054",
+              "AB source 0 page 055",
+              "AB source 0 page 056",
+              "AB source 0 page 057",
+              "AB source 0 page 058",
+              "AB source 0 page 059",
+              "AB source 0 page 060"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0006": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 640.280797328,
+            "labels": [
+              "AB source 1 page 061",
+              "AB source 1 page 062",
+              "AB source 1 page 063",
+              "AB source 1 page 064",
+              "AB source 1 page 065",
+              "AB source 1 page 066",
+              "AB source 1 page 067",
+              "AB source 1 page 068",
+              "AB source 1 page 069",
+              "AB source 1 page 070",
+              "AB source 1 page 071",
+              "AB source 1 page 072",
+              "AB source 1 page 073",
+              "AB source 1 page 074",
+              "AB source 1 page 075",
+              "AB source 1 page 076",
+              "AB source 1 page 077",
+              "AB source 1 page 078",
+              "AB source 1 page 079",
+              "AB source 1 page 080"
+            ],
+            "uploaded_bytes": 3948278
+          },
+          "task-0007": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 651.004537614,
+            "labels": [
+              "AB source 0 page 061",
+              "AB source 0 page 062",
+              "AB source 0 page 063",
+              "AB source 0 page 064",
+              "AB source 0 page 065",
+              "AB source 0 page 066",
+              "AB source 0 page 067",
+              "AB source 0 page 068",
+              "AB source 0 page 069",
+              "AB source 0 page 070",
+              "AB source 0 page 071",
+              "AB source 0 page 072",
+              "AB source 0 page 073",
+              "AB source 0 page 074",
+              "AB source 0 page 075",
+              "AB source 0 page 076",
+              "AB source 0 page 077",
+              "AB source 0 page 078",
+              "AB source 0 page 079",
+              "AB source 0 page 080"
+            ],
+            "uploaded_bytes": 3948273
+          }
+        },
+        "samples": [
+          {
+            "name": "source-0.pdf",
+            "pages": 80,
+            "bytes": 15784394,
+            "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+          },
+          {
+            "name": "source-1.pdf",
+            "pages": 80,
+            "bytes": 15784409,
+            "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+          }
+        ]
+      },
+      "release": {
+        "released": 2,
+        "leases_remaining": 0
+      },
+      "phases": [
+        {
+          "kind": "parse",
+          "start": 5.613133394999977,
+          "end": 114.818518885
+        },
+        {
+          "kind": "parse",
+          "start": 5.646031752999988,
+          "end": 124.48224682399996
+        }
+      ],
+      "rss_peaks": {
+        "parent": 333066240,
+        "tree": 800272384,
+        "upload_parent": 292458496,
+        "upload_tree": 767053824
+      },
+      "upload_parent_rss_delta": 5267456,
+      "memory_samples": [
+        {
+          "seconds": 0.002,
+          "rss": 287215616,
+          "tree_rss": 287215616
+        },
+        {
+          "seconds": 1.018,
+          "rss": 292044800,
+          "tree_rss": 367157248
+        },
+        {
+          "seconds": 2.023,
+          "rss": 292044800,
+          "tree_rss": 441221120
+        },
+        {
+          "seconds": 3.025,
+          "rss": 292044800,
+          "tree_rss": 510779392
+        },
+        {
+          "seconds": 4.032,
+          "rss": 292057088,
+          "tree_rss": 679837696
+        },
+        {
+          "seconds": 5.045,
+          "rss": 292421632,
+          "tree_rss": 308879360
+        },
+        {
+          "seconds": 6.062,
+          "rss": 295706624,
+          "tree_rss": 363372544
+        },
+        {
+          "seconds": 7.062,
+          "rss": 297115648,
+          "tree_rss": 444063744
+        },
+        {
+          "seconds": 8.076,
+          "rss": 297279488,
+          "tree_rss": 510615552
+        },
+        {
+          "seconds": 9.095,
+          "rss": 297279488,
+          "tree_rss": 646889472
+        },
+        {
+          "seconds": 10.113,
+          "rss": 297410560,
+          "tree_rss": 555581440
+        },
+        {
+          "seconds": 11.115,
+          "rss": 297422848,
+          "tree_rss": 392581120
+        },
+        {
+          "seconds": 12.136,
+          "rss": 297488384,
+          "tree_rss": 463241216
+        },
+        {
+          "seconds": 13.153,
+          "rss": 297488384,
+          "tree_rss": 570507264
+        },
+        {
+          "seconds": 14.165,
+          "rss": 297492480,
+          "tree_rss": 726773760
+        },
+        {
+          "seconds": 15.179,
+          "rss": 297492480,
+          "tree_rss": 773234688
+        },
+        {
+          "seconds": 16.194,
+          "rss": 297541632,
+          "tree_rss": 775147520
+        },
+        {
+          "seconds": 17.204,
+          "rss": 297541632,
+          "tree_rss": 778350592
+        },
+        {
+          "seconds": 18.209,
+          "rss": 297578496,
+          "tree_rss": 785190912
+        },
+        {
+          "seconds": 19.222,
+          "rss": 297586688,
+          "tree_rss": 793350144
+        },
+        {
+          "seconds": 20.255,
+          "rss": 297873408,
+          "tree_rss": 557346816
+        },
+        {
+          "seconds": 21.269,
+          "rss": 300240896,
+          "tree_rss": 316698624
+        },
+        {
+          "seconds": 22.29,
+          "rss": 300277760,
+          "tree_rss": 316735488
+        },
+        {
+          "seconds": 23.309,
+          "rss": 300339200,
+          "tree_rss": 316796928
+        },
+        {
+          "seconds": 24.318,
+          "rss": 300339200,
+          "tree_rss": 316796928
+        },
+        {
+          "seconds": 25.325,
+          "rss": 300339200,
+          "tree_rss": 316796928
+        },
+        {
+          "seconds": 26.339,
+          "rss": 300339200,
+          "tree_rss": 316796928
+        },
+        {
+          "seconds": 27.358,
+          "rss": 300343296,
+          "tree_rss": 316801024
+        },
+        {
+          "seconds": 28.361,
+          "rss": 300343296,
+          "tree_rss": 316801024
+        },
+        {
+          "seconds": 29.378,
+          "rss": 300351488,
+          "tree_rss": 316809216
+        },
+        {
+          "seconds": 30.387,
+          "rss": 300388352,
+          "tree_rss": 316846080
+        },
+        {
+          "seconds": 31.388,
+          "rss": 300433408,
+          "tree_rss": 316891136
+        },
+        {
+          "seconds": 32.395,
+          "rss": 300433408,
+          "tree_rss": 316891136
+        },
+        {
+          "seconds": 33.416,
+          "rss": 300507136,
+          "tree_rss": 316964864
+        },
+        {
+          "seconds": 34.423,
+          "rss": 300539904,
+          "tree_rss": 316997632
+        },
+        {
+          "seconds": 35.437,
+          "rss": 300593152,
+          "tree_rss": 317050880
+        },
+        {
+          "seconds": 36.444,
+          "rss": 300617728,
+          "tree_rss": 317075456
+        },
+        {
+          "seconds": 37.451,
+          "rss": 300687360,
+          "tree_rss": 317145088
+        },
+        {
+          "seconds": 38.461,
+          "rss": 300687360,
+          "tree_rss": 317145088
+        },
+        {
+          "seconds": 39.47,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 40.478,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 41.48,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 42.492,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 43.503,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 44.512,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 45.514,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 46.515,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 47.531,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 48.546,
+          "rss": 300736512,
+          "tree_rss": 317194240
+        },
+        {
+          "seconds": 49.563,
+          "rss": 300748800,
+          "tree_rss": 317206528
+        },
+        {
+          "seconds": 50.581,
+          "rss": 300748800,
+          "tree_rss": 317206528
+        },
+        {
+          "seconds": 51.589,
+          "rss": 300765184,
+          "tree_rss": 317222912
+        },
+        {
+          "seconds": 52.592,
+          "rss": 300773376,
+          "tree_rss": 317231104
+        },
+        {
+          "seconds": 53.592,
+          "rss": 300781568,
+          "tree_rss": 317239296
+        },
+        {
+          "seconds": 54.602,
+          "rss": 300781568,
+          "tree_rss": 317239296
+        },
+        {
+          "seconds": 55.619,
+          "rss": 300781568,
+          "tree_rss": 317239296
+        },
+        {
+          "seconds": 56.625,
+          "rss": 300781568,
+          "tree_rss": 317239296
+        },
+        {
+          "seconds": 57.637,
+          "rss": 300781568,
+          "tree_rss": 317239296
+        },
+        {
+          "seconds": 58.646,
+          "rss": 300781568,
+          "tree_rss": 317239296
+        },
+        {
+          "seconds": 59.647,
+          "rss": 300781568,
+          "tree_rss": 317239296
+        },
+        {
+          "seconds": 60.654,
+          "rss": 300781568,
+          "tree_rss": 317239296
+        },
+        {
+          "seconds": 61.663,
+          "rss": 302112768,
+          "tree_rss": 318570496
+        },
+        {
+          "seconds": 62.665,
+          "rss": 302125056,
+          "tree_rss": 318582784
+        },
+        {
+          "seconds": 63.678,
+          "rss": 302141440,
+          "tree_rss": 318599168
+        },
+        {
+          "seconds": 64.69,
+          "rss": 302145536,
+          "tree_rss": 318603264
+        },
+        {
+          "seconds": 65.702,
+          "rss": 302149632,
+          "tree_rss": 318607360
+        },
+        {
+          "seconds": 66.708,
+          "rss": 302145536,
+          "tree_rss": 318603264
+        },
+        {
+          "seconds": 67.717,
+          "rss": 302252032,
+          "tree_rss": 318709760
+        },
+        {
+          "seconds": 68.721,
+          "rss": 302252032,
+          "tree_rss": 318709760
+        },
+        {
+          "seconds": 69.729,
+          "rss": 302252032,
+          "tree_rss": 318709760
+        },
+        {
+          "seconds": 70.744,
+          "rss": 302252032,
+          "tree_rss": 318709760
+        },
+        {
+          "seconds": 71.757,
+          "rss": 302313472,
+          "tree_rss": 318771200
+        },
+        {
+          "seconds": 72.764,
+          "rss": 302333952,
+          "tree_rss": 318791680
+        },
+        {
+          "seconds": 73.772,
+          "rss": 302350336,
+          "tree_rss": 318808064
+        },
+        {
+          "seconds": 74.791,
+          "rss": 302407680,
+          "tree_rss": 318865408
+        },
+        {
+          "seconds": 75.802,
+          "rss": 302407680,
+          "tree_rss": 318865408
+        },
+        {
+          "seconds": 76.803,
+          "rss": 302411776,
+          "tree_rss": 318869504
+        },
+        {
+          "seconds": 77.814,
+          "rss": 302411776,
+          "tree_rss": 318869504
+        },
+        {
+          "seconds": 78.826,
+          "rss": 302411776,
+          "tree_rss": 318869504
+        },
+        {
+          "seconds": 79.837,
+          "rss": 302411776,
+          "tree_rss": 318869504
+        },
+        {
+          "seconds": 80.856,
+          "rss": 302411776,
+          "tree_rss": 318869504
+        },
+        {
+          "seconds": 81.871,
+          "rss": 302411776,
+          "tree_rss": 318869504
+        },
+        {
+          "seconds": 82.874,
+          "rss": 302567424,
+          "tree_rss": 319025152
+        },
+        {
+          "seconds": 83.888,
+          "rss": 302567424,
+          "tree_rss": 319025152
+        },
+        {
+          "seconds": 84.903,
+          "rss": 302571520,
+          "tree_rss": 319029248
+        },
+        {
+          "seconds": 85.915,
+          "rss": 302571520,
+          "tree_rss": 319029248
+        },
+        {
+          "seconds": 86.93,
+          "rss": 302571520,
+          "tree_rss": 319029248
+        },
+        {
+          "seconds": 87.932,
+          "rss": 302575616,
+          "tree_rss": 319033344
+        },
+        {
+          "seconds": 88.952,
+          "rss": 302624768,
+          "tree_rss": 319082496
+        },
+        {
+          "seconds": 89.96,
+          "rss": 302637056,
+          "tree_rss": 319094784
+        },
+        {
+          "seconds": 90.974,
+          "rss": 302649344,
+          "tree_rss": 319107072
+        },
+        {
+          "seconds": 91.985,
+          "rss": 302649344,
+          "tree_rss": 319107072
+        },
+        {
+          "seconds": 92.987,
+          "rss": 302653440,
+          "tree_rss": 319111168
+        },
+        {
+          "seconds": 94.003,
+          "rss": 302653440,
+          "tree_rss": 319111168
+        },
+        {
+          "seconds": 95.021,
+          "rss": 302653440,
+          "tree_rss": 319111168
+        },
+        {
+          "seconds": 96.04,
+          "rss": 302841856,
+          "tree_rss": 319299584
+        },
+        {
+          "seconds": 97.057,
+          "rss": 302841856,
+          "tree_rss": 319299584
+        },
+        {
+          "seconds": 98.072,
+          "rss": 302841856,
+          "tree_rss": 319299584
+        },
+        {
+          "seconds": 99.089,
+          "rss": 302841856,
+          "tree_rss": 319299584
+        },
+        {
+          "seconds": 100.099,
+          "rss": 302841856,
+          "tree_rss": 319299584
+        },
+        {
+          "seconds": 101.102,
+          "rss": 302845952,
+          "tree_rss": 319303680
+        },
+        {
+          "seconds": 102.112,
+          "rss": 302845952,
+          "tree_rss": 319303680
+        },
+        {
+          "seconds": 103.122,
+          "rss": 302845952,
+          "tree_rss": 319303680
+        },
+        {
+          "seconds": 104.125,
+          "rss": 302956544,
+          "tree_rss": 319414272
+        },
+        {
+          "seconds": 105.141,
+          "rss": 302956544,
+          "tree_rss": 319414272
+        },
+        {
+          "seconds": 106.149,
+          "rss": 302956544,
+          "tree_rss": 319414272
+        },
+        {
+          "seconds": 107.157,
+          "rss": 302956544,
+          "tree_rss": 319414272
+        },
+        {
+          "seconds": 108.17,
+          "rss": 302956544,
+          "tree_rss": 319414272
+        },
+        {
+          "seconds": 109.181,
+          "rss": 302956544,
+          "tree_rss": 319414272
+        },
+        {
+          "seconds": 110.188,
+          "rss": 302964736,
+          "tree_rss": 319422464
+        },
+        {
+          "seconds": 111.196,
+          "rss": 302964736,
+          "tree_rss": 319422464
+        },
+        {
+          "seconds": 112.204,
+          "rss": 302964736,
+          "tree_rss": 319422464
+        },
+        {
+          "seconds": 113.224,
+          "rss": 302972928,
+          "tree_rss": 319430656
+        },
+        {
+          "seconds": 114.23,
+          "rss": 302977024,
+          "tree_rss": 319434752
+        },
+        {
+          "seconds": 115.239,
+          "rss": 306360320,
+          "tree_rss": 322818048
+        },
+        {
+          "seconds": 116.254,
+          "rss": 307384320,
+          "tree_rss": 323842048
+        },
+        {
+          "seconds": 117.264,
+          "rss": 308867072,
+          "tree_rss": 325324800
+        },
+        {
+          "seconds": 118.282,
+          "rss": 308891648,
+          "tree_rss": 325349376
+        },
+        {
+          "seconds": 119.287,
+          "rss": 308891648,
+          "tree_rss": 325349376
+        },
+        {
+          "seconds": 120.302,
+          "rss": 308891648,
+          "tree_rss": 325349376
+        },
+        {
+          "seconds": 121.308,
+          "rss": 308895744,
+          "tree_rss": 325353472
+        },
+        {
+          "seconds": 122.32,
+          "rss": 308912128,
+          "tree_rss": 325369856
+        },
+        {
+          "seconds": 123.329,
+          "rss": 308912128,
+          "tree_rss": 325369856
+        },
+        {
+          "seconds": 124.342,
+          "rss": 316260352,
+          "tree_rss": 332718080
+        },
+        {
+          "seconds": 125.351,
+          "rss": 316260352,
+          "tree_rss": 332718080
+        },
+        {
+          "seconds": 126.37,
+          "rss": 316493824,
+          "tree_rss": 332951552
+        },
+        {
+          "seconds": 127.382,
+          "rss": 316653568,
+          "tree_rss": 333111296
+        }
+      ]
+    },
+    "wait-redis-2": {
+      "arm": "after",
+      "case": "wait-redis-2",
+      "fixtures": [
+        {
+          "name": "source-0.pdf",
+          "pages": 80,
+          "bytes": 15784394,
+          "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+        },
+        {
+          "name": "source-1.pdf",
+          "pages": 80,
+          "bytes": 15784409,
+          "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+        }
+      ],
+      "transport": "redis",
+      "remote_delay_seconds": 30.0,
+      "external_mineru": false,
+      "external_models": false,
+      "upload_http_auth_tested": false,
+      "initial_rss": 285933568,
+      "limits": {
+        "upload_bytes": 1073741824,
+        "io_chunk_bytes": 1048576,
+        "uploads": 2,
+        "unfinished": 4,
+        "documents": 2,
+        "cpu_processes": 2,
+        "remote_batches": 4,
+        "batches_per_document": 2,
+        "batch_window": 4,
+        "max_pages": 5000,
+        "max_batches": 1024,
+        "batch_pdf_bytes": 10000000,
+        "batch_pdf_pages": 20,
+        "batch_markdown_bytes": 4194304,
+        "markdown_bytes": 16777216,
+        "image_bytes": 33554432,
+        "images_bytes": 2147483648,
+        "workspace_bytes": 8589934592,
+        "total_workspace_bytes": 34359738368,
+        "min_free_bytes": 8589934592,
+        "pdf_timeout": 900.0,
+        "pdf_rss_bytes": 1610612736,
+        "submit_per_minute": 6.0,
+        "poll_per_second": 2.0,
+        "batch_timeout": 900.0,
+        "poll_interval": 3.0,
+        "language": "ch",
+        "preprocess_strategy": "split_only",
+        "ghostscript_timeout": 120.0,
+        "ghostscript_executable": "gs"
+      },
+      "dispatch_wait_ms": [
+        {
+          "kind": "paper_parse",
+          "milliseconds": 566.007
+        },
+        {
+          "kind": "paper_parse",
+          "milliseconds": 183.973
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 318.895
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 1062.229
+        }
+      ],
+      "redis_task_stream_types": {
+        "paper_ingestion": "stream",
+        "paper_parsing": "stream"
+      },
+      "passed": true,
+      "elapsed_seconds": 129.507,
+      "upload_seconds": 5.291,
+      "processing_seconds": 124.215,
+      "accepted": [
+        {
+          "paper_id": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543",
+          "upload_id": "2557c996-29b6-4f72-8d4e-d447deb2e36f",
+          "accept_seconds": 4.852
+        },
+        {
+          "paper_id": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a",
+          "upload_id": "944af0f0-a952-46c3-90aa-71f0ced45719",
+          "accept_seconds": 5.257
+        }
+      ],
+      "completion_seconds": {
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 117.004,
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 129.306
+      },
+      "full_text_hashes": {
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "da6ebef9755deff9298768739255430446d9fa675267f461d34000cff7ed1970",
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "c7c032ff7f646bdb07f19e638b545afc066e306b53dea35aa24d0509bc829a92"
+      },
+      "chunk_counts": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 8,
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 8
+      },
+      "chunk_payload_hashes": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "d7a0ec60ef2e49b403fe6570ed0fe423904d2c4cab15157e38ee1ec645abbb27",
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "8fb04791c683532b908def9b4220c83c249ab9b11b627272f11480a7bbdda8df"
+      },
+      "remote": {
+        "delay_seconds": 30.0,
+        "peak_remote": 4,
+        "events": [
+          {
+            "kind": "submit",
+            "task_id": "task-0000",
+            "at_seconds": 25.024,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0000",
+            "at_seconds": 25.31,
+            "active_remote": 1
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0001",
+            "at_seconds": 35.06,
+            "active_remote": 2
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0001",
+            "at_seconds": 35.153,
+            "active_remote": 2
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0002",
+            "at_seconds": 45.332,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0002",
+            "at_seconds": 45.442,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0003",
+            "at_seconds": 55.406,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0003",
+            "at_seconds": 55.508,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0001",
+            "at_seconds": 65.497,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0004",
+            "at_seconds": 65.706,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0004",
+            "at_seconds": 68.901,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0002",
+            "at_seconds": 75.784,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0005",
+            "at_seconds": 75.992,
+            "active_remote": 4
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0005",
+            "at_seconds": 79.181,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0000",
+            "at_seconds": 83.383,
+            "active_remote": 3
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0003",
+            "at_seconds": 85.862,
+            "active_remote": 2
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0006",
+            "at_seconds": 86.11,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0006",
+            "at_seconds": 88.299,
+            "active_remote": 3
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0007",
+            "at_seconds": 96.694,
+            "active_remote": 4
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0004",
+            "at_seconds": 99.289,
+            "active_remote": 3
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0007",
+            "at_seconds": 99.875,
+            "active_remote": 3
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0005",
+            "at_seconds": 110.637,
+            "active_remote": 2
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0006",
+            "at_seconds": 118.667,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0007",
+            "at_seconds": 130.304,
+            "active_remote": 0
+          }
+        ],
+        "tasks": {
+          "task-0000": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 732.792833101,
+            "labels": [
+              "AB source 1 page 001",
+              "AB source 1 page 002",
+              "AB source 1 page 003",
+              "AB source 1 page 004",
+              "AB source 1 page 005",
+              "AB source 1 page 006",
+              "AB source 1 page 007",
+              "AB source 1 page 008",
+              "AB source 1 page 009",
+              "AB source 1 page 010",
+              "AB source 1 page 011",
+              "AB source 1 page 012",
+              "AB source 1 page 013",
+              "AB source 1 page 014",
+              "AB source 1 page 015",
+              "AB source 1 page 016",
+              "AB source 1 page 017",
+              "AB source 1 page 018",
+              "AB source 1 page 019",
+              "AB source 1 page 020"
+            ],
+            "uploaded_bytes": 3948269
+          },
+          "task-0001": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 742.635228814,
+            "labels": [
+              "AB source 1 page 021",
+              "AB source 1 page 022",
+              "AB source 1 page 023",
+              "AB source 1 page 024",
+              "AB source 1 page 025",
+              "AB source 1 page 026",
+              "AB source 1 page 027",
+              "AB source 1 page 028",
+              "AB source 1 page 029",
+              "AB source 1 page 030",
+              "AB source 1 page 031",
+              "AB source 1 page 032",
+              "AB source 1 page 033",
+              "AB source 1 page 034",
+              "AB source 1 page 035",
+              "AB source 1 page 036",
+              "AB source 1 page 037",
+              "AB source 1 page 038",
+              "AB source 1 page 039",
+              "AB source 1 page 040"
+            ],
+            "uploaded_bytes": 3948275
+          },
+          "task-0002": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 752.924777296,
+            "labels": [
+              "AB source 0 page 001",
+              "AB source 0 page 002",
+              "AB source 0 page 003",
+              "AB source 0 page 004",
+              "AB source 0 page 005",
+              "AB source 0 page 006",
+              "AB source 0 page 007",
+              "AB source 0 page 008",
+              "AB source 0 page 009",
+              "AB source 0 page 010",
+              "AB source 0 page 011",
+              "AB source 0 page 012",
+              "AB source 0 page 013",
+              "AB source 0 page 014",
+              "AB source 0 page 015",
+              "AB source 0 page 016",
+              "AB source 0 page 017",
+              "AB source 0 page 018",
+              "AB source 0 page 019",
+              "AB source 0 page 020"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0003": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 762.990517569,
+            "labels": [
+              "AB source 0 page 021",
+              "AB source 0 page 022",
+              "AB source 0 page 023",
+              "AB source 0 page 024",
+              "AB source 0 page 025",
+              "AB source 0 page 026",
+              "AB source 0 page 027",
+              "AB source 0 page 028",
+              "AB source 0 page 029",
+              "AB source 0 page 030",
+              "AB source 0 page 031",
+              "AB source 0 page 032",
+              "AB source 0 page 033",
+              "AB source 0 page 034",
+              "AB source 0 page 035",
+              "AB source 0 page 036",
+              "AB source 0 page 037",
+              "AB source 0 page 038",
+              "AB source 0 page 039",
+              "AB source 0 page 040"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0004": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 776.383100689,
+            "labels": [
+              "AB source 1 page 041",
+              "AB source 1 page 042",
+              "AB source 1 page 043",
+              "AB source 1 page 044",
+              "AB source 1 page 045",
+              "AB source 1 page 046",
+              "AB source 1 page 047",
+              "AB source 1 page 048",
+              "AB source 1 page 049",
+              "AB source 1 page 050",
+              "AB source 1 page 051",
+              "AB source 1 page 052",
+              "AB source 1 page 053",
+              "AB source 1 page 054",
+              "AB source 1 page 055",
+              "AB source 1 page 056",
+              "AB source 1 page 057",
+              "AB source 1 page 058",
+              "AB source 1 page 059",
+              "AB source 1 page 060"
+            ],
+            "uploaded_bytes": 3948281
+          },
+          "task-0005": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 786.66336276,
+            "labels": [
+              "AB source 0 page 041",
+              "AB source 0 page 042",
+              "AB source 0 page 043",
+              "AB source 0 page 044",
+              "AB source 0 page 045",
+              "AB source 0 page 046",
+              "AB source 0 page 047",
+              "AB source 0 page 048",
+              "AB source 0 page 049",
+              "AB source 0 page 050",
+              "AB source 0 page 051",
+              "AB source 0 page 052",
+              "AB source 0 page 053",
+              "AB source 0 page 054",
+              "AB source 0 page 055",
+              "AB source 0 page 056",
+              "AB source 0 page 057",
+              "AB source 0 page 058",
+              "AB source 0 page 059",
+              "AB source 0 page 060"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0006": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 795.78101257,
+            "labels": [
+              "AB source 0 page 061",
+              "AB source 0 page 062",
+              "AB source 0 page 063",
+              "AB source 0 page 064",
+              "AB source 0 page 065",
+              "AB source 0 page 066",
+              "AB source 0 page 067",
+              "AB source 0 page 068",
+              "AB source 0 page 069",
+              "AB source 0 page 070",
+              "AB source 0 page 071",
+              "AB source 0 page 072",
+              "AB source 0 page 073",
+              "AB source 0 page 074",
+              "AB source 0 page 075",
+              "AB source 0 page 076",
+              "AB source 0 page 077",
+              "AB source 0 page 078",
+              "AB source 0 page 079",
+              "AB source 0 page 080"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0007": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 807.35794377,
+            "labels": [
+              "AB source 1 page 061",
+              "AB source 1 page 062",
+              "AB source 1 page 063",
+              "AB source 1 page 064",
+              "AB source 1 page 065",
+              "AB source 1 page 066",
+              "AB source 1 page 067",
+              "AB source 1 page 068",
+              "AB source 1 page 069",
+              "AB source 1 page 070",
+              "AB source 1 page 071",
+              "AB source 1 page 072",
+              "AB source 1 page 073",
+              "AB source 1 page 074",
+              "AB source 1 page 075",
+              "AB source 1 page 076",
+              "AB source 1 page 077",
+              "AB source 1 page 078",
+              "AB source 1 page 079",
+              "AB source 1 page 080"
+            ],
+            "uploaded_bytes": 3948278
+          }
+        },
+        "samples": [
+          {
+            "name": "source-0.pdf",
+            "pages": 80,
+            "bytes": 15784394,
+            "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+          },
+          {
+            "name": "source-1.pdf",
+            "pages": 80,
+            "bytes": 15784409,
+            "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+          }
+        ]
+      },
+      "release": {
+        "released": 2,
+        "leases_remaining": 0
+      },
+      "phases": [
+        {
+          "kind": "parse",
+          "start": 5.476544003999948,
+          "end": 114.91931812799999
+        },
+        {
+          "kind": "parse",
+          "start": 5.513057308999919,
+          "end": 126.57789275899995
+        }
+      ],
+      "rss_peaks": {
+        "parent": 331243520,
+        "tree": 801591296,
+        "upload_parent": 292179968,
+        "upload_tree": 763785216
+      },
+      "upload_parent_rss_delta": 6246400,
+      "memory_samples": [
+        {
+          "seconds": 0.001,
+          "rss": 285954048,
+          "tree_rss": 285954048
+        },
+        {
+          "seconds": 1.016,
+          "rss": 291852288,
+          "tree_rss": 362754048
+        },
+        {
+          "seconds": 2.017,
+          "rss": 291852288,
+          "tree_rss": 440983552
+        },
+        {
+          "seconds": 3.038,
+          "rss": 291856384,
+          "tree_rss": 506232832
+        },
+        {
+          "seconds": 4.051,
+          "rss": 291856384,
+          "tree_rss": 678076416
+        },
+        {
+          "seconds": 5.051,
+          "rss": 292147200,
+          "tree_rss": 537341952
+        },
+        {
+          "seconds": 6.062,
+          "rss": 293322752,
+          "tree_rss": 362536960
+        },
+        {
+          "seconds": 7.068,
+          "rss": 293330944,
+          "tree_rss": 440225792
+        },
+        {
+          "seconds": 8.088,
+          "rss": 294936576,
+          "tree_rss": 509661184
+        },
+        {
+          "seconds": 9.107,
+          "rss": 294936576,
+          "tree_rss": 677216256
+        },
+        {
+          "seconds": 10.109,
+          "rss": 294981632,
+          "tree_rss": 557895680
+        },
+        {
+          "seconds": 11.115,
+          "rss": 295006208,
+          "tree_rss": 402759680
+        },
+        {
+          "seconds": 12.116,
+          "rss": 295059456,
+          "tree_rss": 472616960
+        },
+        {
+          "seconds": 13.129,
+          "rss": 295059456,
+          "tree_rss": 596148224
+        },
+        {
+          "seconds": 14.137,
+          "rss": 295067648,
+          "tree_rss": 759599104
+        },
+        {
+          "seconds": 15.143,
+          "rss": 295059456,
+          "tree_rss": 771321856
+        },
+        {
+          "seconds": 16.145,
+          "rss": 295063552,
+          "tree_rss": 772280320
+        },
+        {
+          "seconds": 17.154,
+          "rss": 295149568,
+          "tree_rss": 775221248
+        },
+        {
+          "seconds": 18.161,
+          "rss": 295149568,
+          "tree_rss": 783855616
+        },
+        {
+          "seconds": 19.167,
+          "rss": 295243776,
+          "tree_rss": 794464256
+        },
+        {
+          "seconds": 20.18,
+          "rss": 295243776,
+          "tree_rss": 787496960
+        },
+        {
+          "seconds": 21.184,
+          "rss": 297988096,
+          "tree_rss": 314368000
+        },
+        {
+          "seconds": 22.2,
+          "rss": 297988096,
+          "tree_rss": 314368000
+        },
+        {
+          "seconds": 23.216,
+          "rss": 297988096,
+          "tree_rss": 314368000
+        },
+        {
+          "seconds": 24.227,
+          "rss": 297988096,
+          "tree_rss": 314368000
+        },
+        {
+          "seconds": 25.242,
+          "rss": 297988096,
+          "tree_rss": 314368000
+        },
+        {
+          "seconds": 26.25,
+          "rss": 297988096,
+          "tree_rss": 314368000
+        },
+        {
+          "seconds": 27.269,
+          "rss": 297992192,
+          "tree_rss": 314372096
+        },
+        {
+          "seconds": 28.272,
+          "rss": 297992192,
+          "tree_rss": 314372096
+        },
+        {
+          "seconds": 29.284,
+          "rss": 298008576,
+          "tree_rss": 314388480
+        },
+        {
+          "seconds": 30.297,
+          "rss": 298008576,
+          "tree_rss": 314388480
+        },
+        {
+          "seconds": 31.297,
+          "rss": 298098688,
+          "tree_rss": 314478592
+        },
+        {
+          "seconds": 32.304,
+          "rss": 298098688,
+          "tree_rss": 314478592
+        },
+        {
+          "seconds": 33.319,
+          "rss": 298192896,
+          "tree_rss": 314572800
+        },
+        {
+          "seconds": 34.335,
+          "rss": 298201088,
+          "tree_rss": 314580992
+        },
+        {
+          "seconds": 35.344,
+          "rss": 298225664,
+          "tree_rss": 314605568
+        },
+        {
+          "seconds": 36.361,
+          "rss": 298237952,
+          "tree_rss": 314617856
+        },
+        {
+          "seconds": 37.375,
+          "rss": 298254336,
+          "tree_rss": 314634240
+        },
+        {
+          "seconds": 38.382,
+          "rss": 298254336,
+          "tree_rss": 314634240
+        },
+        {
+          "seconds": 39.393,
+          "rss": 298254336,
+          "tree_rss": 314634240
+        },
+        {
+          "seconds": 40.403,
+          "rss": 298254336,
+          "tree_rss": 314634240
+        },
+        {
+          "seconds": 41.403,
+          "rss": 298258432,
+          "tree_rss": 314638336
+        },
+        {
+          "seconds": 42.414,
+          "rss": 298258432,
+          "tree_rss": 314638336
+        },
+        {
+          "seconds": 43.434,
+          "rss": 298258432,
+          "tree_rss": 314638336
+        },
+        {
+          "seconds": 44.441,
+          "rss": 298258432,
+          "tree_rss": 314638336
+        },
+        {
+          "seconds": 45.445,
+          "rss": 298258432,
+          "tree_rss": 314638336
+        },
+        {
+          "seconds": 46.46,
+          "rss": 298258432,
+          "tree_rss": 314638336
+        },
+        {
+          "seconds": 47.475,
+          "rss": 298258432,
+          "tree_rss": 314638336
+        },
+        {
+          "seconds": 48.49,
+          "rss": 298258432,
+          "tree_rss": 314638336
+        },
+        {
+          "seconds": 49.501,
+          "rss": 298311680,
+          "tree_rss": 314691584
+        },
+        {
+          "seconds": 50.516,
+          "rss": 298332160,
+          "tree_rss": 314712064
+        },
+        {
+          "seconds": 51.525,
+          "rss": 298352640,
+          "tree_rss": 314732544
+        },
+        {
+          "seconds": 52.546,
+          "rss": 298348544,
+          "tree_rss": 314728448
+        },
+        {
+          "seconds": 53.555,
+          "rss": 298348544,
+          "tree_rss": 314728448
+        },
+        {
+          "seconds": 54.559,
+          "rss": 298348544,
+          "tree_rss": 314728448
+        },
+        {
+          "seconds": 55.576,
+          "rss": 298352640,
+          "tree_rss": 314732544
+        },
+        {
+          "seconds": 56.592,
+          "rss": 298352640,
+          "tree_rss": 314732544
+        },
+        {
+          "seconds": 57.607,
+          "rss": 298352640,
+          "tree_rss": 314732544
+        },
+        {
+          "seconds": 58.625,
+          "rss": 298352640,
+          "tree_rss": 314732544
+        },
+        {
+          "seconds": 59.637,
+          "rss": 298356736,
+          "tree_rss": 314736640
+        },
+        {
+          "seconds": 60.66,
+          "rss": 298356736,
+          "tree_rss": 314736640
+        },
+        {
+          "seconds": 61.674,
+          "rss": 300191744,
+          "tree_rss": 316571648
+        },
+        {
+          "seconds": 62.692,
+          "rss": 300191744,
+          "tree_rss": 316571648
+        },
+        {
+          "seconds": 63.697,
+          "rss": 300191744,
+          "tree_rss": 316571648
+        },
+        {
+          "seconds": 64.699,
+          "rss": 300191744,
+          "tree_rss": 316571648
+        },
+        {
+          "seconds": 65.715,
+          "rss": 300191744,
+          "tree_rss": 316571648
+        },
+        {
+          "seconds": 66.726,
+          "rss": 300195840,
+          "tree_rss": 316575744
+        },
+        {
+          "seconds": 67.741,
+          "rss": 300191744,
+          "tree_rss": 316571648
+        },
+        {
+          "seconds": 68.758,
+          "rss": 300191744,
+          "tree_rss": 316571648
+        },
+        {
+          "seconds": 69.778,
+          "rss": 300191744,
+          "tree_rss": 316571648
+        },
+        {
+          "seconds": 70.791,
+          "rss": 300199936,
+          "tree_rss": 316579840
+        },
+        {
+          "seconds": 71.797,
+          "rss": 300359680,
+          "tree_rss": 316739584
+        },
+        {
+          "seconds": 72.817,
+          "rss": 300388352,
+          "tree_rss": 316768256
+        },
+        {
+          "seconds": 73.83,
+          "rss": 300412928,
+          "tree_rss": 316792832
+        },
+        {
+          "seconds": 74.838,
+          "rss": 300417024,
+          "tree_rss": 316796928
+        },
+        {
+          "seconds": 75.858,
+          "rss": 300412928,
+          "tree_rss": 316792832
+        },
+        {
+          "seconds": 76.873,
+          "rss": 300412928,
+          "tree_rss": 316792832
+        },
+        {
+          "seconds": 77.882,
+          "rss": 300412928,
+          "tree_rss": 316792832
+        },
+        {
+          "seconds": 78.901,
+          "rss": 300412928,
+          "tree_rss": 316792832
+        },
+        {
+          "seconds": 79.914,
+          "rss": 300527616,
+          "tree_rss": 316907520
+        },
+        {
+          "seconds": 80.915,
+          "rss": 300527616,
+          "tree_rss": 316907520
+        },
+        {
+          "seconds": 81.925,
+          "rss": 300568576,
+          "tree_rss": 316948480
+        },
+        {
+          "seconds": 82.929,
+          "rss": 300613632,
+          "tree_rss": 316993536
+        },
+        {
+          "seconds": 83.943,
+          "rss": 300613632,
+          "tree_rss": 316993536
+        },
+        {
+          "seconds": 84.945,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 85.957,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 86.978,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 87.993,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 88.996,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 90.007,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 91.018,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 92.024,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 93.042,
+          "rss": 300646400,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 94.059,
+          "rss": 300650496,
+          "tree_rss": 317030400
+        },
+        {
+          "seconds": 95.068,
+          "rss": 300867584,
+          "tree_rss": 317247488
+        },
+        {
+          "seconds": 96.083,
+          "rss": 300871680,
+          "tree_rss": 317251584
+        },
+        {
+          "seconds": 97.085,
+          "rss": 300912640,
+          "tree_rss": 317292544
+        },
+        {
+          "seconds": 98.098,
+          "rss": 300912640,
+          "tree_rss": 317292544
+        },
+        {
+          "seconds": 99.103,
+          "rss": 300916736,
+          "tree_rss": 317296640
+        },
+        {
+          "seconds": 100.121,
+          "rss": 300916736,
+          "tree_rss": 317296640
+        },
+        {
+          "seconds": 101.122,
+          "rss": 300916736,
+          "tree_rss": 317296640
+        },
+        {
+          "seconds": 102.123,
+          "rss": 300916736,
+          "tree_rss": 317296640
+        },
+        {
+          "seconds": 103.14,
+          "rss": 300916736,
+          "tree_rss": 317296640
+        },
+        {
+          "seconds": 104.15,
+          "rss": 300916736,
+          "tree_rss": 317296640
+        },
+        {
+          "seconds": 105.168,
+          "rss": 300916736,
+          "tree_rss": 317296640
+        },
+        {
+          "seconds": 106.18,
+          "rss": 300916736,
+          "tree_rss": 317296640
+        },
+        {
+          "seconds": 107.19,
+          "rss": 301060096,
+          "tree_rss": 317440000
+        },
+        {
+          "seconds": 108.195,
+          "rss": 301060096,
+          "tree_rss": 317440000
+        },
+        {
+          "seconds": 109.206,
+          "rss": 301072384,
+          "tree_rss": 317452288
+        },
+        {
+          "seconds": 110.215,
+          "rss": 301064192,
+          "tree_rss": 317444096
+        },
+        {
+          "seconds": 111.22,
+          "rss": 301068288,
+          "tree_rss": 317448192
+        },
+        {
+          "seconds": 112.223,
+          "rss": 301068288,
+          "tree_rss": 317448192
+        },
+        {
+          "seconds": 113.231,
+          "rss": 301068288,
+          "tree_rss": 317448192
+        },
+        {
+          "seconds": 114.246,
+          "rss": 301117440,
+          "tree_rss": 317497344
+        },
+        {
+          "seconds": 115.249,
+          "rss": 304455680,
+          "tree_rss": 320835584
+        },
+        {
+          "seconds": 116.27,
+          "rss": 305332224,
+          "tree_rss": 321712128
+        },
+        {
+          "seconds": 117.28,
+          "rss": 306262016,
+          "tree_rss": 322641920
+        },
+        {
+          "seconds": 118.301,
+          "rss": 306262016,
+          "tree_rss": 322641920
+        },
+        {
+          "seconds": 119.308,
+          "rss": 306262016,
+          "tree_rss": 322641920
+        },
+        {
+          "seconds": 120.31,
+          "rss": 306270208,
+          "tree_rss": 322650112
+        },
+        {
+          "seconds": 121.323,
+          "rss": 306270208,
+          "tree_rss": 322650112
+        },
+        {
+          "seconds": 122.343,
+          "rss": 306294784,
+          "tree_rss": 322674688
+        },
+        {
+          "seconds": 123.358,
+          "rss": 306302976,
+          "tree_rss": 322682880
+        },
+        {
+          "seconds": 124.372,
+          "rss": 306348032,
+          "tree_rss": 322727936
+        },
+        {
+          "seconds": 125.381,
+          "rss": 306348032,
+          "tree_rss": 322727936
+        },
+        {
+          "seconds": 126.383,
+          "rss": 314462208,
+          "tree_rss": 330842112
+        },
+        {
+          "seconds": 127.395,
+          "rss": 314462208,
+          "tree_rss": 330842112
+        },
+        {
+          "seconds": 128.408,
+          "rss": 314552320,
+          "tree_rss": 330932224
+        },
+        {
+          "seconds": 129.428,
+          "rss": 315019264,
+          "tree_rss": 331399168
+        }
+      ]
+    },
+    "fast-redis": {
+      "arm": "after",
+      "case": "fast-redis",
+      "fixtures": [
+        {
+          "name": "source-0.pdf",
+          "pages": 80,
+          "bytes": 15784394,
+          "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+        },
+        {
+          "name": "source-1.pdf",
+          "pages": 80,
+          "bytes": 15784409,
+          "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+        }
+      ],
+      "transport": "redis",
+      "remote_delay_seconds": 0.0,
+      "external_mineru": false,
+      "external_models": false,
+      "upload_http_auth_tested": false,
+      "initial_rss": 287375360,
+      "limits": {
+        "upload_bytes": 1073741824,
+        "io_chunk_bytes": 1048576,
+        "uploads": 2,
+        "unfinished": 4,
+        "documents": 2,
+        "cpu_processes": 2,
+        "remote_batches": 4,
+        "batches_per_document": 2,
+        "batch_window": 4,
+        "max_pages": 5000,
+        "max_batches": 1024,
+        "batch_pdf_bytes": 10000000,
+        "batch_pdf_pages": 20,
+        "batch_markdown_bytes": 4194304,
+        "markdown_bytes": 16777216,
+        "image_bytes": 33554432,
+        "images_bytes": 2147483648,
+        "workspace_bytes": 8589934592,
+        "total_workspace_bytes": 34359738368,
+        "min_free_bytes": 8589934592,
+        "pdf_timeout": 900.0,
+        "pdf_rss_bytes": 1610612736,
+        "submit_per_minute": 6.0,
+        "poll_per_second": 2.0,
+        "batch_timeout": 900.0,
+        "poll_interval": 3.0,
+        "language": "ch",
+        "preprocess_strategy": "split_only",
+        "ghostscript_timeout": 120.0,
+        "ghostscript_executable": "gs"
+      },
+      "dispatch_wait_ms": [
+        {
+          "kind": "paper_parse",
+          "milliseconds": 650.701
+        },
+        {
+          "kind": "paper_parse",
+          "milliseconds": 201.777
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 508.552
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 768.452
+        }
+      ],
+      "redis_task_stream_types": {
+        "paper_ingestion": "stream",
+        "paper_parsing": "stream"
+      },
+      "passed": true,
+      "elapsed_seconds": 98.645,
+      "upload_seconds": 5.301,
+      "processing_seconds": 93.343,
+      "accepted": [
+        {
+          "paper_id": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543",
+          "upload_id": "7352556e-b634-435e-9069-a932ad2e3e5e",
+          "accept_seconds": 4.803
+        },
+        {
+          "paper_id": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a",
+          "upload_id": "bd655de9-7e17-477e-9134-40e36e2c668d",
+          "accept_seconds": 5.269
+        }
+      ],
+      "completion_seconds": {
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 88.339,
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 98.444
+      },
+      "full_text_hashes": {
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "da6ebef9755deff9298768739255430446d9fa675267f461d34000cff7ed1970",
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "c7c032ff7f646bdb07f19e638b545afc066e306b53dea35aa24d0509bc829a92"
+      },
+      "chunk_counts": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 8,
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 8
+      },
+      "chunk_payload_hashes": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "d7a0ec60ef2e49b403fe6570ed0fe423904d2c4cab15157e38ee1ec645abbb27",
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "8fb04791c683532b908def9b4220c83c249ab9b11b627272f11480a7bbdda8df"
+      },
+      "remote": {
+        "delay_seconds": 0.0,
+        "peak_remote": 1,
+        "events": [
+          {
+            "kind": "submit",
+            "task_id": "task-0000",
+            "at_seconds": 26.006,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0000",
+            "at_seconds": 26.186,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0000",
+            "at_seconds": 29.27,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0001",
+            "at_seconds": 36.035,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0001",
+            "at_seconds": 36.171,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0001",
+            "at_seconds": 39.242,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0002",
+            "at_seconds": 46.11,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0002",
+            "at_seconds": 46.233,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0002",
+            "at_seconds": 49.299,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0003",
+            "at_seconds": 56.193,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0003",
+            "at_seconds": 56.292,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0003",
+            "at_seconds": 59.361,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0004",
+            "at_seconds": 66.685,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0004",
+            "at_seconds": 66.912,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0004",
+            "at_seconds": 69.999,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0005",
+            "at_seconds": 76.769,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0005",
+            "at_seconds": 76.936,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0005",
+            "at_seconds": 80.016,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0006",
+            "at_seconds": 86.86,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0006",
+            "at_seconds": 86.993,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0006",
+            "at_seconds": 90.081,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0007",
+            "at_seconds": 96.942,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0007",
+            "at_seconds": 97.033,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0007",
+            "at_seconds": 100.119,
+            "active_remote": 0
+          }
+        ],
+        "tasks": {
+          "task-0000": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 858.875237277,
+            "labels": [
+              "AB source 0 page 001",
+              "AB source 0 page 002",
+              "AB source 0 page 003",
+              "AB source 0 page 004",
+              "AB source 0 page 005",
+              "AB source 0 page 006",
+              "AB source 0 page 007",
+              "AB source 0 page 008",
+              "AB source 0 page 009",
+              "AB source 0 page 010",
+              "AB source 0 page 011",
+              "AB source 0 page 012",
+              "AB source 0 page 013",
+              "AB source 0 page 014",
+              "AB source 0 page 015",
+              "AB source 0 page 016",
+              "AB source 0 page 017",
+              "AB source 0 page 018",
+              "AB source 0 page 019",
+              "AB source 0 page 020"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0001": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 868.860474756,
+            "labels": [
+              "AB source 0 page 021",
+              "AB source 0 page 022",
+              "AB source 0 page 023",
+              "AB source 0 page 024",
+              "AB source 0 page 025",
+              "AB source 0 page 026",
+              "AB source 0 page 027",
+              "AB source 0 page 028",
+              "AB source 0 page 029",
+              "AB source 0 page 030",
+              "AB source 0 page 031",
+              "AB source 0 page 032",
+              "AB source 0 page 033",
+              "AB source 0 page 034",
+              "AB source 0 page 035",
+              "AB source 0 page 036",
+              "AB source 0 page 037",
+              "AB source 0 page 038",
+              "AB source 0 page 039",
+              "AB source 0 page 040"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0002": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 878.922469749,
+            "labels": [
+              "AB source 1 page 001",
+              "AB source 1 page 002",
+              "AB source 1 page 003",
+              "AB source 1 page 004",
+              "AB source 1 page 005",
+              "AB source 1 page 006",
+              "AB source 1 page 007",
+              "AB source 1 page 008",
+              "AB source 1 page 009",
+              "AB source 1 page 010",
+              "AB source 1 page 011",
+              "AB source 1 page 012",
+              "AB source 1 page 013",
+              "AB source 1 page 014",
+              "AB source 1 page 015",
+              "AB source 1 page 016",
+              "AB source 1 page 017",
+              "AB source 1 page 018",
+              "AB source 1 page 019",
+              "AB source 1 page 020"
+            ],
+            "uploaded_bytes": 3948269
+          },
+          "task-0003": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 888.981340582,
+            "labels": [
+              "AB source 1 page 021",
+              "AB source 1 page 022",
+              "AB source 1 page 023",
+              "AB source 1 page 024",
+              "AB source 1 page 025",
+              "AB source 1 page 026",
+              "AB source 1 page 027",
+              "AB source 1 page 028",
+              "AB source 1 page 029",
+              "AB source 1 page 030",
+              "AB source 1 page 031",
+              "AB source 1 page 032",
+              "AB source 1 page 033",
+              "AB source 1 page 034",
+              "AB source 1 page 035",
+              "AB source 1 page 036",
+              "AB source 1 page 037",
+              "AB source 1 page 038",
+              "AB source 1 page 039",
+              "AB source 1 page 040"
+            ],
+            "uploaded_bytes": 3948275
+          },
+          "task-0004": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 899.601701633,
+            "labels": [
+              "AB source 1 page 041",
+              "AB source 1 page 042",
+              "AB source 1 page 043",
+              "AB source 1 page 044",
+              "AB source 1 page 045",
+              "AB source 1 page 046",
+              "AB source 1 page 047",
+              "AB source 1 page 048",
+              "AB source 1 page 049",
+              "AB source 1 page 050",
+              "AB source 1 page 051",
+              "AB source 1 page 052",
+              "AB source 1 page 053",
+              "AB source 1 page 054",
+              "AB source 1 page 055",
+              "AB source 1 page 056",
+              "AB source 1 page 057",
+              "AB source 1 page 058",
+              "AB source 1 page 059",
+              "AB source 1 page 060"
+            ],
+            "uploaded_bytes": 3948281
+          },
+          "task-0005": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 909.625292258,
+            "labels": [
+              "AB source 0 page 061",
+              "AB source 0 page 062",
+              "AB source 0 page 063",
+              "AB source 0 page 064",
+              "AB source 0 page 065",
+              "AB source 0 page 066",
+              "AB source 0 page 067",
+              "AB source 0 page 068",
+              "AB source 0 page 069",
+              "AB source 0 page 070",
+              "AB source 0 page 071",
+              "AB source 0 page 072",
+              "AB source 0 page 073",
+              "AB source 0 page 074",
+              "AB source 0 page 075",
+              "AB source 0 page 076",
+              "AB source 0 page 077",
+              "AB source 0 page 078",
+              "AB source 0 page 079",
+              "AB source 0 page 080"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0006": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 919.682865123,
+            "labels": [
+              "AB source 0 page 041",
+              "AB source 0 page 042",
+              "AB source 0 page 043",
+              "AB source 0 page 044",
+              "AB source 0 page 045",
+              "AB source 0 page 046",
+              "AB source 0 page 047",
+              "AB source 0 page 048",
+              "AB source 0 page 049",
+              "AB source 0 page 050",
+              "AB source 0 page 051",
+              "AB source 0 page 052",
+              "AB source 0 page 053",
+              "AB source 0 page 054",
+              "AB source 0 page 055",
+              "AB source 0 page 056",
+              "AB source 0 page 057",
+              "AB source 0 page 058",
+              "AB source 0 page 059",
+              "AB source 0 page 060"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0007": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 929.722095354,
+            "labels": [
+              "AB source 1 page 061",
+              "AB source 1 page 062",
+              "AB source 1 page 063",
+              "AB source 1 page 064",
+              "AB source 1 page 065",
+              "AB source 1 page 066",
+              "AB source 1 page 067",
+              "AB source 1 page 068",
+              "AB source 1 page 069",
+              "AB source 1 page 070",
+              "AB source 1 page 071",
+              "AB source 1 page 072",
+              "AB source 1 page 073",
+              "AB source 1 page 074",
+              "AB source 1 page 075",
+              "AB source 1 page 076",
+              "AB source 1 page 077",
+              "AB source 1 page 078",
+              "AB source 1 page 079",
+              "AB source 1 page 080"
+            ],
+            "uploaded_bytes": 3948278
+          }
+        },
+        "samples": [
+          {
+            "name": "source-0.pdf",
+            "pages": 80,
+            "bytes": 15784394,
+            "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+          },
+          {
+            "name": "source-1.pdf",
+            "pages": 80,
+            "bytes": 15784409,
+            "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+          }
+        ]
+      },
+      "release": {
+        "released": 2,
+        "leases_remaining": 0
+      },
+      "phases": [
+        {
+          "kind": "parse",
+          "start": 5.514002502000039,
+          "end": 86.02016632000004
+        },
+        {
+          "kind": "parse",
+          "start": 5.567436821999991,
+          "end": 96.05371835899996
+        }
+      ],
+      "rss_peaks": {
+        "parent": 318066688,
+        "tree": 802398208,
+        "upload_parent": 293695488,
+        "upload_tree": 755277824
+      },
+      "upload_parent_rss_delta": 6320128,
+      "memory_samples": [
+        {
+          "seconds": 0.001,
+          "rss": 287399936,
+          "tree_rss": 287399936
+        },
+        {
+          "seconds": 1.019,
+          "rss": 293273600,
+          "tree_rss": 367718400
+        },
+        {
+          "seconds": 2.02,
+          "rss": 293273600,
+          "tree_rss": 441921536
+        },
+        {
+          "seconds": 3.039,
+          "rss": 293273600,
+          "tree_rss": 510578688
+        },
+        {
+          "seconds": 4.054,
+          "rss": 293289984,
+          "tree_rss": 681369600
+        },
+        {
+          "seconds": 5.064,
+          "rss": 293658624,
+          "tree_rss": 540860416
+        },
+        {
+          "seconds": 6.065,
+          "rss": 294817792,
+          "tree_rss": 362168320
+        },
+        {
+          "seconds": 7.074,
+          "rss": 296300544,
+          "tree_rss": 427024384
+        },
+        {
+          "seconds": 8.076,
+          "rss": 296476672,
+          "tree_rss": 493699072
+        },
+        {
+          "seconds": 9.079,
+          "rss": 296484864,
+          "tree_rss": 668651520
+        },
+        {
+          "seconds": 10.082,
+          "rss": 296587264,
+          "tree_rss": 769216512
+        },
+        {
+          "seconds": 11.082,
+          "rss": 296603648,
+          "tree_rss": 381456384
+        },
+        {
+          "seconds": 12.086,
+          "rss": 296620032,
+          "tree_rss": 458694656
+        },
+        {
+          "seconds": 13.099,
+          "rss": 296620032,
+          "tree_rss": 538427392
+        },
+        {
+          "seconds": 14.104,
+          "rss": 296624128,
+          "tree_rss": 683167744
+        },
+        {
+          "seconds": 15.104,
+          "rss": 296620032,
+          "tree_rss": 770297856
+        },
+        {
+          "seconds": 16.111,
+          "rss": 296620032,
+          "tree_rss": 773705728
+        },
+        {
+          "seconds": 17.114,
+          "rss": 296652800,
+          "tree_rss": 773738496
+        },
+        {
+          "seconds": 18.121,
+          "rss": 296652800,
+          "tree_rss": 783876096
+        },
+        {
+          "seconds": 19.123,
+          "rss": 296738816,
+          "tree_rss": 790163456
+        },
+        {
+          "seconds": 20.142,
+          "rss": 296738816,
+          "tree_rss": 797093888
+        },
+        {
+          "seconds": 21.149,
+          "rss": 297078784,
+          "tree_rss": 313475072
+        },
+        {
+          "seconds": 22.159,
+          "rss": 299528192,
+          "tree_rss": 315924480
+        },
+        {
+          "seconds": 23.167,
+          "rss": 299528192,
+          "tree_rss": 315924480
+        },
+        {
+          "seconds": 24.176,
+          "rss": 299528192,
+          "tree_rss": 315924480
+        },
+        {
+          "seconds": 25.179,
+          "rss": 299950080,
+          "tree_rss": 316346368
+        },
+        {
+          "seconds": 26.189,
+          "rss": 299950080,
+          "tree_rss": 316346368
+        },
+        {
+          "seconds": 27.194,
+          "rss": 299966464,
+          "tree_rss": 316362752
+        },
+        {
+          "seconds": 28.2,
+          "rss": 299966464,
+          "tree_rss": 316362752
+        },
+        {
+          "seconds": 29.213,
+          "rss": 299966464,
+          "tree_rss": 316362752
+        },
+        {
+          "seconds": 30.229,
+          "rss": 299966464,
+          "tree_rss": 316362752
+        },
+        {
+          "seconds": 31.232,
+          "rss": 299999232,
+          "tree_rss": 316395520
+        },
+        {
+          "seconds": 32.234,
+          "rss": 300085248,
+          "tree_rss": 316481536
+        },
+        {
+          "seconds": 33.251,
+          "rss": 300158976,
+          "tree_rss": 316555264
+        },
+        {
+          "seconds": 34.253,
+          "rss": 300158976,
+          "tree_rss": 316555264
+        },
+        {
+          "seconds": 35.263,
+          "rss": 300347392,
+          "tree_rss": 316743680
+        },
+        {
+          "seconds": 36.267,
+          "rss": 300347392,
+          "tree_rss": 316743680
+        },
+        {
+          "seconds": 37.277,
+          "rss": 300347392,
+          "tree_rss": 316743680
+        },
+        {
+          "seconds": 38.285,
+          "rss": 300347392,
+          "tree_rss": 316743680
+        },
+        {
+          "seconds": 39.293,
+          "rss": 300347392,
+          "tree_rss": 316743680
+        },
+        {
+          "seconds": 40.296,
+          "rss": 300347392,
+          "tree_rss": 316743680
+        },
+        {
+          "seconds": 41.302,
+          "rss": 300347392,
+          "tree_rss": 316743680
+        },
+        {
+          "seconds": 42.32,
+          "rss": 300351488,
+          "tree_rss": 316747776
+        },
+        {
+          "seconds": 43.324,
+          "rss": 300355584,
+          "tree_rss": 316751872
+        },
+        {
+          "seconds": 44.333,
+          "rss": 300355584,
+          "tree_rss": 316751872
+        },
+        {
+          "seconds": 45.349,
+          "rss": 300511232,
+          "tree_rss": 316907520
+        },
+        {
+          "seconds": 46.361,
+          "rss": 300511232,
+          "tree_rss": 316907520
+        },
+        {
+          "seconds": 47.364,
+          "rss": 300568576,
+          "tree_rss": 316964864
+        },
+        {
+          "seconds": 48.373,
+          "rss": 300568576,
+          "tree_rss": 316964864
+        },
+        {
+          "seconds": 49.375,
+          "rss": 300630016,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 50.381,
+          "rss": 300630016,
+          "tree_rss": 317026304
+        },
+        {
+          "seconds": 51.395,
+          "rss": 300695552,
+          "tree_rss": 317091840
+        },
+        {
+          "seconds": 52.407,
+          "rss": 300752896,
+          "tree_rss": 317149184
+        },
+        {
+          "seconds": 53.414,
+          "rss": 300756992,
+          "tree_rss": 317153280
+        },
+        {
+          "seconds": 54.425,
+          "rss": 300756992,
+          "tree_rss": 317153280
+        },
+        {
+          "seconds": 55.428,
+          "rss": 300883968,
+          "tree_rss": 317280256
+        },
+        {
+          "seconds": 56.437,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 57.44,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 58.455,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 59.469,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 60.488,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 61.507,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 62.509,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 63.529,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 64.534,
+          "rss": 300879872,
+          "tree_rss": 317276160
+        },
+        {
+          "seconds": 65.535,
+          "rss": 301015040,
+          "tree_rss": 317411328
+        },
+        {
+          "seconds": 66.555,
+          "rss": 301010944,
+          "tree_rss": 317407232
+        },
+        {
+          "seconds": 67.568,
+          "rss": 301010944,
+          "tree_rss": 317407232
+        },
+        {
+          "seconds": 68.582,
+          "rss": 301031424,
+          "tree_rss": 317427712
+        },
+        {
+          "seconds": 69.59,
+          "rss": 301031424,
+          "tree_rss": 317427712
+        },
+        {
+          "seconds": 70.604,
+          "rss": 301051904,
+          "tree_rss": 317448192
+        },
+        {
+          "seconds": 71.608,
+          "rss": 301051904,
+          "tree_rss": 317448192
+        },
+        {
+          "seconds": 72.621,
+          "rss": 301051904,
+          "tree_rss": 317448192
+        },
+        {
+          "seconds": 73.632,
+          "rss": 301051904,
+          "tree_rss": 317448192
+        },
+        {
+          "seconds": 74.646,
+          "rss": 301051904,
+          "tree_rss": 317448192
+        },
+        {
+          "seconds": 75.663,
+          "rss": 301170688,
+          "tree_rss": 317566976
+        },
+        {
+          "seconds": 76.679,
+          "rss": 301170688,
+          "tree_rss": 317566976
+        },
+        {
+          "seconds": 77.688,
+          "rss": 301170688,
+          "tree_rss": 317566976
+        },
+        {
+          "seconds": 78.701,
+          "rss": 301170688,
+          "tree_rss": 317566976
+        },
+        {
+          "seconds": 79.709,
+          "rss": 301170688,
+          "tree_rss": 317566976
+        },
+        {
+          "seconds": 80.722,
+          "rss": 301170688,
+          "tree_rss": 317566976
+        },
+        {
+          "seconds": 81.73,
+          "rss": 301170688,
+          "tree_rss": 317566976
+        },
+        {
+          "seconds": 82.748,
+          "rss": 301187072,
+          "tree_rss": 317583360
+        },
+        {
+          "seconds": 83.76,
+          "rss": 301187072,
+          "tree_rss": 317583360
+        },
+        {
+          "seconds": 84.772,
+          "rss": 301236224,
+          "tree_rss": 317632512
+        },
+        {
+          "seconds": 85.791,
+          "rss": 304566272,
+          "tree_rss": 320962560
+        },
+        {
+          "seconds": 86.796,
+          "rss": 304680960,
+          "tree_rss": 321077248
+        },
+        {
+          "seconds": 87.804,
+          "rss": 305704960,
+          "tree_rss": 322101248
+        },
+        {
+          "seconds": 88.807,
+          "rss": 306487296,
+          "tree_rss": 322883584
+        },
+        {
+          "seconds": 89.809,
+          "rss": 306487296,
+          "tree_rss": 322883584
+        },
+        {
+          "seconds": 90.819,
+          "rss": 306491392,
+          "tree_rss": 322887680
+        },
+        {
+          "seconds": 91.822,
+          "rss": 306491392,
+          "tree_rss": 322887680
+        },
+        {
+          "seconds": 92.829,
+          "rss": 308400128,
+          "tree_rss": 324796416
+        },
+        {
+          "seconds": 93.835,
+          "rss": 308396032,
+          "tree_rss": 324792320
+        },
+        {
+          "seconds": 94.844,
+          "rss": 308396032,
+          "tree_rss": 324792320
+        },
+        {
+          "seconds": 95.858,
+          "rss": 315674624,
+          "tree_rss": 332070912
+        },
+        {
+          "seconds": 96.878,
+          "rss": 315674624,
+          "tree_rss": 332070912
+        },
+        {
+          "seconds": 97.896,
+          "rss": 315830272,
+          "tree_rss": 332226560
+        },
+        {
+          "seconds": 98.913,
+          "rss": 315932672,
+          "tree_rss": 332328960
+        }
+      ]
+    },
+    "fast-rabbit": {
+      "arm": "after",
+      "case": "fast-rabbit",
+      "fixtures": [
+        {
+          "name": "source-0.pdf",
+          "pages": 80,
+          "bytes": 15784394,
+          "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+        },
+        {
+          "name": "source-1.pdf",
+          "pages": 80,
+          "bytes": 15784409,
+          "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+        }
+      ],
+      "transport": "rabbitmq",
+      "remote_delay_seconds": 0.0,
+      "external_mineru": false,
+      "external_models": false,
+      "upload_http_auth_tested": false,
+      "initial_rss": 287674368,
+      "limits": {
+        "upload_bytes": 1073741824,
+        "io_chunk_bytes": 1048576,
+        "uploads": 2,
+        "unfinished": 4,
+        "documents": 2,
+        "cpu_processes": 2,
+        "remote_batches": 4,
+        "batches_per_document": 2,
+        "batch_window": 4,
+        "max_pages": 5000,
+        "max_batches": 1024,
+        "batch_pdf_bytes": 10000000,
+        "batch_pdf_pages": 20,
+        "batch_markdown_bytes": 4194304,
+        "markdown_bytes": 16777216,
+        "image_bytes": 33554432,
+        "images_bytes": 2147483648,
+        "workspace_bytes": 8589934592,
+        "total_workspace_bytes": 34359738368,
+        "min_free_bytes": 8589934592,
+        "pdf_timeout": 900.0,
+        "pdf_rss_bytes": 1610612736,
+        "submit_per_minute": 6.0,
+        "poll_per_second": 2.0,
+        "batch_timeout": 900.0,
+        "poll_interval": 3.0,
+        "language": "ch",
+        "preprocess_strategy": "split_only",
+        "ghostscript_timeout": 120.0,
+        "ghostscript_executable": "gs"
+      },
+      "dispatch_wait_ms": [
+        {
+          "kind": "paper_parse",
+          "milliseconds": 707.125
+        },
+        {
+          "kind": "paper_parse",
+          "milliseconds": 648.883
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 1339.124
+        },
+        {
+          "kind": "paper",
+          "milliseconds": 1691.068
+        }
+      ],
+      "redis_task_stream_types": {
+        "paper_ingestion": "none",
+        "paper_parsing": "none"
+      },
+      "broker_after": {
+        "status": "ok",
+        "queues": {
+          "paper.ingest.normal.queue": {
+            "role": "work",
+            "ready": 0,
+            "consumers": 1
+          },
+          "paper.parse.normal.queue": {
+            "role": "work",
+            "ready": 0,
+            "consumers": 1
+          },
+          "paper.ingest.dead.queue": {
+            "role": "dead",
+            "ready": 0,
+            "consumers": 0
+          },
+          "paper.parse.dead.queue": {
+            "role": "dead",
+            "ready": 0,
+            "consumers": 0
+          },
+          "agent.default.queue": {
+            "role": "unrouted",
+            "ready": 0,
+            "consumers": 0
+          }
+        },
+        "issues": [],
+        "alerts": []
+      },
+      "passed": true,
+      "elapsed_seconds": 100.904,
+      "upload_seconds": 5.459,
+      "processing_seconds": 95.445,
+      "accepted": [
+        {
+          "paper_id": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543",
+          "upload_id": "6745c54a-e173-4703-bc63-468f470fcb58",
+          "accept_seconds": 5.225
+        },
+        {
+          "paper_id": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a",
+          "upload_id": "c576c7cb-a88a-4aa0-a0a9-726d1312fb2f",
+          "accept_seconds": 5.428
+        }
+      ],
+      "completion_seconds": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 80.182,
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 100.703
+      },
+      "full_text_hashes": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "c7c032ff7f646bdb07f19e638b545afc066e306b53dea35aa24d0509bc829a92",
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "da6ebef9755deff9298768739255430446d9fa675267f461d34000cff7ed1970"
+      },
+      "chunk_counts": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": 8,
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": 8
+      },
+      "chunk_payload_hashes": {
+        "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a": "d7a0ec60ef2e49b403fe6570ed0fe423904d2c4cab15157e38ee1ec645abbb27",
+        "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543": "8fb04791c683532b908def9b4220c83c249ab9b11b627272f11480a7bbdda8df"
+      },
+      "remote": {
+        "delay_seconds": 0.0,
+        "peak_remote": 1,
+        "events": [
+          {
+            "kind": "submit",
+            "task_id": "task-0000",
+            "at_seconds": 27.328,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0000",
+            "at_seconds": 27.63,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0000",
+            "at_seconds": 30.744,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0001",
+            "at_seconds": 37.374,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0001",
+            "at_seconds": 37.473,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0001",
+            "at_seconds": 40.546,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0002",
+            "at_seconds": 47.712,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0002",
+            "at_seconds": 47.832,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0002",
+            "at_seconds": 50.896,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0003",
+            "at_seconds": 57.787,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0003",
+            "at_seconds": 57.9,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0003",
+            "at_seconds": 60.97,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0004",
+            "at_seconds": 67.871,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0004",
+            "at_seconds": 67.965,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0004",
+            "at_seconds": 71.033,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0005",
+            "at_seconds": 78.09,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0005",
+            "at_seconds": 78.199,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0005",
+            "at_seconds": 81.302,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0006",
+            "at_seconds": 88.245,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0006",
+            "at_seconds": 88.355,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0006",
+            "at_seconds": 91.432,
+            "active_remote": 0
+          },
+          {
+            "kind": "submit",
+            "task_id": "task-0007",
+            "at_seconds": 98.357,
+            "active_remote": 1
+          },
+          {
+            "kind": "upload",
+            "task_id": "task-0007",
+            "at_seconds": 98.461,
+            "active_remote": 1
+          },
+          {
+            "kind": "done",
+            "task_id": "task-0007",
+            "at_seconds": 101.553,
+            "active_remote": 0
+          }
+        ],
+        "tasks": {
+          "task-0000": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 988.351568091,
+            "labels": [
+              "AB source 1 page 001",
+              "AB source 1 page 002",
+              "AB source 1 page 003",
+              "AB source 1 page 004",
+              "AB source 1 page 005",
+              "AB source 1 page 006",
+              "AB source 1 page 007",
+              "AB source 1 page 008",
+              "AB source 1 page 009",
+              "AB source 1 page 010",
+              "AB source 1 page 011",
+              "AB source 1 page 012",
+              "AB source 1 page 013",
+              "AB source 1 page 014",
+              "AB source 1 page 015",
+              "AB source 1 page 016",
+              "AB source 1 page 017",
+              "AB source 1 page 018",
+              "AB source 1 page 019",
+              "AB source 1 page 020"
+            ],
+            "uploaded_bytes": 3948269
+          },
+          "task-0001": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 998.194750072,
+            "labels": [
+              "AB source 1 page 021",
+              "AB source 1 page 022",
+              "AB source 1 page 023",
+              "AB source 1 page 024",
+              "AB source 1 page 025",
+              "AB source 1 page 026",
+              "AB source 1 page 027",
+              "AB source 1 page 028",
+              "AB source 1 page 029",
+              "AB source 1 page 030",
+              "AB source 1 page 031",
+              "AB source 1 page 032",
+              "AB source 1 page 033",
+              "AB source 1 page 034",
+              "AB source 1 page 035",
+              "AB source 1 page 036",
+              "AB source 1 page 037",
+              "AB source 1 page 038",
+              "AB source 1 page 039",
+              "AB source 1 page 040"
+            ],
+            "uploaded_bytes": 3948275
+          },
+          "task-0002": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0000.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 1008.553012551,
+            "labels": [
+              "AB source 0 page 001",
+              "AB source 0 page 002",
+              "AB source 0 page 003",
+              "AB source 0 page 004",
+              "AB source 0 page 005",
+              "AB source 0 page 006",
+              "AB source 0 page 007",
+              "AB source 0 page 008",
+              "AB source 0 page 009",
+              "AB source 0 page 010",
+              "AB source 0 page 011",
+              "AB source 0 page 012",
+              "AB source 0 page 013",
+              "AB source 0 page 014",
+              "AB source 0 page 015",
+              "AB source 0 page 016",
+              "AB source 0 page 017",
+              "AB source 0 page 018",
+              "AB source 0 page 019",
+              "AB source 0 page 020"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0003": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0001.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 1018.621556476,
+            "labels": [
+              "AB source 0 page 021",
+              "AB source 0 page 022",
+              "AB source 0 page 023",
+              "AB source 0 page 024",
+              "AB source 0 page 025",
+              "AB source 0 page 026",
+              "AB source 0 page 027",
+              "AB source 0 page 028",
+              "AB source 0 page 029",
+              "AB source 0 page 030",
+              "AB source 0 page 031",
+              "AB source 0 page 032",
+              "AB source 0 page 033",
+              "AB source 0 page 034",
+              "AB source 0 page 035",
+              "AB source 0 page 036",
+              "AB source 0 page 037",
+              "AB source 0 page 038",
+              "AB source 0 page 039",
+              "AB source 0 page 040"
+            ],
+            "uploaded_bytes": 3948271
+          },
+          "task-0004": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 1028.686843936,
+            "labels": [
+              "AB source 1 page 061",
+              "AB source 1 page 062",
+              "AB source 1 page 063",
+              "AB source 1 page 064",
+              "AB source 1 page 065",
+              "AB source 1 page 066",
+              "AB source 1 page 067",
+              "AB source 1 page 068",
+              "AB source 1 page 069",
+              "AB source 1 page 070",
+              "AB source 1 page 071",
+              "AB source 1 page 072",
+              "AB source 1 page 073",
+              "AB source 1 page 074",
+              "AB source 1 page 075",
+              "AB source 1 page 076",
+              "AB source 1 page 077",
+              "AB source 1 page 078",
+              "AB source 1 page 079",
+              "AB source 1 page 080"
+            ],
+            "uploaded_bytes": 3948278
+          },
+          "task-0005": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 1038.920046624,
+            "labels": [
+              "AB source 1 page 041",
+              "AB source 1 page 042",
+              "AB source 1 page 043",
+              "AB source 1 page 044",
+              "AB source 1 page 045",
+              "AB source 1 page 046",
+              "AB source 1 page 047",
+              "AB source 1 page 048",
+              "AB source 1 page 049",
+              "AB source 1 page 050",
+              "AB source 1 page 051",
+              "AB source 1 page 052",
+              "AB source 1 page 053",
+              "AB source 1 page 054",
+              "AB source 1 page 055",
+              "AB source 1 page 056",
+              "AB source 1 page 057",
+              "AB source 1 page 058",
+              "AB source 1 page 059",
+              "AB source 1 page 060"
+            ],
+            "uploaded_bytes": 3948281
+          },
+          "task-0006": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0002.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 1049.076838431,
+            "labels": [
+              "AB source 0 page 041",
+              "AB source 0 page 042",
+              "AB source 0 page 043",
+              "AB source 0 page 044",
+              "AB source 0 page 045",
+              "AB source 0 page 046",
+              "AB source 0 page 047",
+              "AB source 0 page 048",
+              "AB source 0 page 049",
+              "AB source 0 page 050",
+              "AB source 0 page 051",
+              "AB source 0 page 052",
+              "AB source 0 page 053",
+              "AB source 0 page 054",
+              "AB source 0 page 055",
+              "AB source 0 page 056",
+              "AB source 0 page 057",
+              "AB source 0 page 058",
+              "AB source 0 page 059",
+              "AB source 0 page 060"
+            ],
+            "uploaded_bytes": 3948273
+          },
+          "task-0007": {
+            "state": "done",
+            "parameters": {
+              "file_name": "batch-0003.pdf",
+              "language": "ch",
+              "enable_table": true,
+              "enable_formula": true,
+              "is_ocr": false
+            },
+            "ready_at": 1059.182704719,
+            "labels": [
+              "AB source 0 page 061",
+              "AB source 0 page 062",
+              "AB source 0 page 063",
+              "AB source 0 page 064",
+              "AB source 0 page 065",
+              "AB source 0 page 066",
+              "AB source 0 page 067",
+              "AB source 0 page 068",
+              "AB source 0 page 069",
+              "AB source 0 page 070",
+              "AB source 0 page 071",
+              "AB source 0 page 072",
+              "AB source 0 page 073",
+              "AB source 0 page 074",
+              "AB source 0 page 075",
+              "AB source 0 page 076",
+              "AB source 0 page 077",
+              "AB source 0 page 078",
+              "AB source 0 page 079",
+              "AB source 0 page 080"
+            ],
+            "uploaded_bytes": 3948273
+          }
+        },
+        "samples": [
+          {
+            "name": "source-0.pdf",
+            "pages": 80,
+            "bytes": 15784394,
+            "sha256": "f4845f756b2f61b558b97b4375e2ca0a080e1147629574a2f8c4dc35c03a0543"
+          },
+          {
+            "name": "source-1.pdf",
+            "pages": 80,
+            "bytes": 15784409,
+            "sha256": "688565625be49155683e1b7858f88913f6d8fc27f617bbe1addb045e1412784a"
+          }
+        ]
+      },
+      "release": {
+        "released": 2,
+        "leases_remaining": 0
+      },
+      "phases": [
+        {
+          "kind": "parse",
+          "start": 6.013354402999994,
+          "end": 97.40620984499992
+        },
+        {
+          "kind": "parse",
+          "start": 6.155180442999949,
+          "end": 77.11948896900003
+        }
+      ],
+      "rss_peaks": {
+        "parent": 319496192,
+        "tree": 802824192,
+        "upload_parent": 292950016,
+        "upload_tree": 770068480
+      },
+      "upload_parent_rss_delta": 5275648,
+      "memory_samples": [
+        {
+          "seconds": 0.001,
+          "rss": 287698944,
+          "tree_rss": 287698944
+        },
+        {
+          "seconds": 1.011,
+          "rss": 292536320,
+          "tree_rss": 367833088
+        },
+        {
+          "seconds": 2.012,
+          "rss": 292536320,
+          "tree_rss": 441593856
+        },
+        {
+          "seconds": 3.029,
+          "rss": 292536320,
+          "tree_rss": 506433536
+        },
+        {
+          "seconds": 4.053,
+          "rss": 292540416,
+          "tree_rss": 677089280
+        },
+        {
+          "seconds": 5.074,
+          "rss": 292552704,
+          "tree_rss": 769871872
+        },
+        {
+          "seconds": 6.075,
+          "rss": 296017920,
+          "tree_rss": 312438784
+        },
+        {
+          "seconds": 7.077,
+          "rss": 297607168,
+          "tree_rss": 379187200
+        },
+        {
+          "seconds": 8.08,
+          "rss": 297615360,
+          "tree_rss": 453025792
+        },
+        {
+          "seconds": 9.086,
+          "rss": 297762816,
+          "tree_rss": 514449408
+        },
+        {
+          "seconds": 10.09,
+          "rss": 297762816,
+          "tree_rss": 673705984
+        },
+        {
+          "seconds": 11.11,
+          "rss": 297865216,
+          "tree_rss": 773496832
+        },
+        {
+          "seconds": 12.13,
+          "rss": 297873408,
+          "tree_rss": 377266176
+        },
+        {
+          "seconds": 13.151,
+          "rss": 297885696,
+          "tree_rss": 441655296
+        },
+        {
+          "seconds": 14.16,
+          "rss": 297885696,
+          "tree_rss": 509652992
+        },
+        {
+          "seconds": 15.175,
+          "rss": 297906176,
+          "tree_rss": 680538112
+        },
+        {
+          "seconds": 16.18,
+          "rss": 297906176,
+          "tree_rss": 765820928
+        },
+        {
+          "seconds": 17.2,
+          "rss": 298024960,
+          "tree_rss": 773894144
+        },
+        {
+          "seconds": 18.203,
+          "rss": 298024960,
+          "tree_rss": 775626752
+        },
+        {
+          "seconds": 19.204,
+          "rss": 298119168,
+          "tree_rss": 778858496
+        },
+        {
+          "seconds": 20.214,
+          "rss": 298119168,
+          "tree_rss": 787849216
+        },
+        {
+          "seconds": 21.223,
+          "rss": 298188800,
+          "tree_rss": 797741056
+        },
+        {
+          "seconds": 22.246,
+          "rss": 298344448,
+          "tree_rss": 559362048
+        },
+        {
+          "seconds": 23.253,
+          "rss": 301801472,
+          "tree_rss": 318222336
+        },
+        {
+          "seconds": 24.258,
+          "rss": 301801472,
+          "tree_rss": 318222336
+        },
+        {
+          "seconds": 25.275,
+          "rss": 301801472,
+          "tree_rss": 318222336
+        },
+        {
+          "seconds": 26.286,
+          "rss": 302530560,
+          "tree_rss": 318951424
+        },
+        {
+          "seconds": 27.295,
+          "rss": 302538752,
+          "tree_rss": 318959616
+        },
+        {
+          "seconds": 28.303,
+          "rss": 302538752,
+          "tree_rss": 318959616
+        },
+        {
+          "seconds": 29.31,
+          "rss": 302538752,
+          "tree_rss": 318959616
+        },
+        {
+          "seconds": 30.329,
+          "rss": 302538752,
+          "tree_rss": 318959616
+        },
+        {
+          "seconds": 31.345,
+          "rss": 302563328,
+          "tree_rss": 318984192
+        },
+        {
+          "seconds": 32.35,
+          "rss": 302563328,
+          "tree_rss": 318984192
+        },
+        {
+          "seconds": 33.368,
+          "rss": 302690304,
+          "tree_rss": 319111168
+        },
+        {
+          "seconds": 34.377,
+          "rss": 302690304,
+          "tree_rss": 319111168
+        },
+        {
+          "seconds": 35.385,
+          "rss": 302764032,
+          "tree_rss": 319184896
+        },
+        {
+          "seconds": 36.401,
+          "rss": 302931968,
+          "tree_rss": 319352832
+        },
+        {
+          "seconds": 37.408,
+          "rss": 302931968,
+          "tree_rss": 319352832
+        },
+        {
+          "seconds": 38.415,
+          "rss": 302931968,
+          "tree_rss": 319352832
+        },
+        {
+          "seconds": 39.431,
+          "rss": 302931968,
+          "tree_rss": 319352832
+        },
+        {
+          "seconds": 40.44,
+          "rss": 302931968,
+          "tree_rss": 319352832
+        },
+        {
+          "seconds": 41.448,
+          "rss": 302931968,
+          "tree_rss": 319352832
+        },
+        {
+          "seconds": 42.465,
+          "rss": 302931968,
+          "tree_rss": 319352832
+        },
+        {
+          "seconds": 43.483,
+          "rss": 302936064,
+          "tree_rss": 319356928
+        },
+        {
+          "seconds": 44.496,
+          "rss": 302936064,
+          "tree_rss": 319356928
+        },
+        {
+          "seconds": 45.505,
+          "rss": 302936064,
+          "tree_rss": 319356928
+        },
+        {
+          "seconds": 46.507,
+          "rss": 303104000,
+          "tree_rss": 319524864
+        },
+        {
+          "seconds": 47.511,
+          "rss": 303104000,
+          "tree_rss": 319524864
+        },
+        {
+          "seconds": 48.531,
+          "rss": 303181824,
+          "tree_rss": 319602688
+        },
+        {
+          "seconds": 49.534,
+          "rss": 303181824,
+          "tree_rss": 319602688
+        },
+        {
+          "seconds": 50.547,
+          "rss": 303226880,
+          "tree_rss": 319647744
+        },
+        {
+          "seconds": 51.561,
+          "rss": 303226880,
+          "tree_rss": 319647744
+        },
+        {
+          "seconds": 52.57,
+          "rss": 303271936,
+          "tree_rss": 319692800
+        },
+        {
+          "seconds": 53.59,
+          "rss": 303271936,
+          "tree_rss": 319692800
+        },
+        {
+          "seconds": 54.605,
+          "rss": 303271936,
+          "tree_rss": 319692800
+        },
+        {
+          "seconds": 55.609,
+          "rss": 303271936,
+          "tree_rss": 319692800
+        },
+        {
+          "seconds": 56.623,
+          "rss": 303403008,
+          "tree_rss": 319823872
+        },
+        {
+          "seconds": 57.63,
+          "rss": 303403008,
+          "tree_rss": 319823872
+        },
+        {
+          "seconds": 58.638,
+          "rss": 303403008,
+          "tree_rss": 319823872
+        },
+        {
+          "seconds": 59.652,
+          "rss": 303403008,
+          "tree_rss": 319823872
+        },
+        {
+          "seconds": 60.665,
+          "rss": 303411200,
+          "tree_rss": 319832064
+        },
+        {
+          "seconds": 61.685,
+          "rss": 303411200,
+          "tree_rss": 319832064
+        },
+        {
+          "seconds": 62.703,
+          "rss": 303435776,
+          "tree_rss": 319856640
+        },
+        {
+          "seconds": 63.709,
+          "rss": 303443968,
+          "tree_rss": 319864832
+        },
+        {
+          "seconds": 64.719,
+          "rss": 303468544,
+          "tree_rss": 319889408
+        },
+        {
+          "seconds": 65.724,
+          "rss": 303468544,
+          "tree_rss": 319889408
+        },
+        {
+          "seconds": 66.743,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 67.751,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 68.77,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 69.775,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 70.785,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 71.804,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 72.808,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 73.819,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 74.821,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 75.833,
+          "rss": 303702016,
+          "tree_rss": 320122880
+        },
+        {
+          "seconds": 76.836,
+          "rss": 306999296,
+          "tree_rss": 323420160
+        },
+        {
+          "seconds": 77.843,
+          "rss": 307064832,
+          "tree_rss": 323485696
+        },
+        {
+          "seconds": 78.872,
+          "rss": 307826688,
+          "tree_rss": 324247552
+        },
+        {
+          "seconds": 79.881,
+          "rss": 308498432,
+          "tree_rss": 324919296
+        },
+        {
+          "seconds": 80.891,
+          "rss": 309309440,
+          "tree_rss": 325730304
+        },
+        {
+          "seconds": 81.897,
+          "rss": 309309440,
+          "tree_rss": 325730304
+        },
+        {
+          "seconds": 82.907,
+          "rss": 309317632,
+          "tree_rss": 325738496
+        },
+        {
+          "seconds": 83.923,
+          "rss": 311209984,
+          "tree_rss": 327630848
+        },
+        {
+          "seconds": 84.936,
+          "rss": 311209984,
+          "tree_rss": 327630848
+        },
+        {
+          "seconds": 85.941,
+          "rss": 311209984,
+          "tree_rss": 327630848
+        },
+        {
+          "seconds": 86.945,
+          "rss": 313540608,
+          "tree_rss": 329961472
+        },
+        {
+          "seconds": 87.953,
+          "rss": 313540608,
+          "tree_rss": 329961472
+        },
+        {
+          "seconds": 88.962,
+          "rss": 313548800,
+          "tree_rss": 329969664
+        },
+        {
+          "seconds": 89.972,
+          "rss": 313548800,
+          "tree_rss": 329969664
+        },
+        {
+          "seconds": 90.985,
+          "rss": 313585664,
+          "tree_rss": 330006528
+        },
+        {
+          "seconds": 91.991,
+          "rss": 313585664,
+          "tree_rss": 330006528
+        },
+        {
+          "seconds": 92.999,
+          "rss": 313585664,
+          "tree_rss": 330006528
+        },
+        {
+          "seconds": 94.003,
+          "rss": 313614336,
+          "tree_rss": 330035200
+        },
+        {
+          "seconds": 95.01,
+          "rss": 313614336,
+          "tree_rss": 330035200
+        },
+        {
+          "seconds": 96.025,
+          "rss": 313659392,
+          "tree_rss": 330080256
+        },
+        {
+          "seconds": 97.047,
+          "rss": 313679872,
+          "tree_rss": 330100736
+        },
+        {
+          "seconds": 98.063,
+          "rss": 314634240,
+          "tree_rss": 331055104
+        },
+        {
+          "seconds": 99.073,
+          "rss": 314634240,
+          "tree_rss": 331055104
+        },
+        {
+          "seconds": 100.081,
+          "rss": 314724352,
+          "tree_rss": 331145216
+        },
+        {
+          "seconds": 101.1,
+          "rss": 314970112,
+          "tree_rss": 331390976
+        }
+      ]
+    }
+  },
+  "cleanup": [
+    {
+      "project": "paper-queue-perf-3f556b4dcc-wait-redis-1",
+      "remaining_containers": []
+    },
+    {
+      "project": "paper-queue-perf-3f556b4dcc-wait-rabbit-1",
+      "remaining_containers": []
+    },
+    {
+      "project": "paper-queue-perf-3f556b4dcc-wait-rabbit-1",
+      "remaining_containers": []
+    },
+    {
+      "project": "paper-queue-perf-3f556b4dcc-wait-rabbit-2",
+      "remaining_containers": []
+    },
+    {
+      "project": "paper-queue-perf-3f556b4dcc-wait-redis-2",
+      "remaining_containers": []
+    },
+    {
+      "project": "paper-queue-perf-3f556b4dcc-fast-redis",
+      "remaining_containers": []
+    },
+    {
+      "project": "paper-queue-perf-3f556b4dcc-fast-rabbit",
+      "remaining_containers": []
+    }
+  ],
+  "source_sha256": {
+    "backend/app/services/ingestion.py": "1827bb90a4ebb7ba1fe196ee653c70d76679881c003fc8cd0035f34f3aa2dd89",
+    "backend/app/services/mineru.py": "f58c264f148c96d30c91768ce6d81e9e72aa0fec7035fdb78b7724ecba1a3135",
+    "backend/app/services/paper_worker.py": "0fe5bb1f1e7721fcddbcac0ba274da7ed378c41972d3583edc0f5501bc122d96",
+    "backend/app/services/task_dispatch.py": "ffe83f7f59e06b5ccec4058d0ff5cf2becefa3d6138d19acd8ca3bfe2831270c",
+    "backend/app/services/redis_streams.py": "7408021004a13f66fd4df72fd6759a0c82c6ebfe3c00aaae767a7e9a9d2163bc",
+    "backend/app/services/parser_resources.py": "af6657ed29f08bc14c7bb2e31caaec340229c4430a1eac3a49d0c3f1ceb15bd4",
+    "backend/app/services/parser_observability.py": "7fc875a0c7d07a1b11ed8709f132089c1df374f0368fb3f716cd3cb092071a7e",
+    "backend/app/services/vector_store.py": "b57b51d6a508ea6ca5d992a07719ed5cae54af1df1cd028a3e5f915145c3f898",
+    "deploy/reliability/ingestion_ab.py": "1525323545985cdb5d762c28ebe6f3eb78a4a6df5f2a768d32956fec65962120",
+    "deploy/reliability/ingestion_ab_fixture.py": "7269d9f0c1b852adb1ef5d290fa0fb7405d35f52e960d23705df4f96c7e6069a"
+  },
+  "previous_errors": [
+    "['D:\\\\java\\\\Docker\\\\resources\\\\bin\\\\docker.exe', 'inspect', '']: invalid container name or ID: value is empty\n"
+  ],
+  "all_outputs_equal": true,
+  "finished_at_utc": "2026-11-06T02:58:12.854668+00:00"
+}

@@ -23,7 +23,8 @@ from app.db import session_scope, lease_engine
 from app.repositories.artifacts import artifact_repository
 from app.repositories.conversation import conversation_repository
 from app.repositories.events import event_repository
-from app.services.redis_streams import publish
+from app.services.task_dispatch import InvalidRoute, consume_intent, run_route, schedule, schedule_diagnostic
+from app.models.orm import utcnow
 from app.services.run_event_wakeups import wake_run_after_commit
 from app.reliability.errors import classify
 from app.repositories.tool_operations import has_uncertain_writes
@@ -154,12 +155,60 @@ class RunManager:
                 return {"control": {"status": "queued"}}
             return await self._execute_locked(run_id)
 
-    async def _execute_locked(self, run_id: str) -> dict[str, Any]:
+    async def execute_dispatch(self, dispatch_id, acknowledge=None, *, expected_route=None):
+        async with session_scope() as session:
+            intent = await consume_intent(session, "run", dispatch_id, lock=False)
+            if not intent or intent.routing_blocked:
+                return
+            run_id = intent.target_id
+            if not await conversation_repository.get_run(session, run_id):
+                intent = await consume_intent(session, "run", dispatch_id)
+                if intent:
+                    intent.consumed_at = utcnow()
+                return
+        async with self._execution_lock(run_id) as locked:
+            if locked:
+                await self._execute_locked(run_id, dispatch_id=dispatch_id, acknowledge=acknowledge,
+                                           expected_route=expected_route)
+            else:
+                await self._defer_dispatch(dispatch_id)
+
+    @staticmethod
+    async def _defer_dispatch(dispatch_id):
+        from datetime import timedelta
+        async with session_scope() as session:
+            intent = await consume_intent(session, "run", dispatch_id)
+            if intent:
+                intent.next_at = utcnow() + timedelta(seconds=5)
+
+    async def _execute_locked(self, run_id: str, *, dispatch_id=None, acknowledge=None,
+                              expected_route=None) -> dict[str, Any]:
+        claimed = False
         try:
             async with session_scope() as session:
                 run = await conversation_repository.get_run_for_update(session, run_id)
+                intent = await consume_intent(session, "run", dispatch_id) if dispatch_id else None
+                if dispatch_id and (not intent or intent.routing_blocked):
+                    return {}
                 if run is None:
+                    if intent:
+                        intent.consumed_at = utcnow()
+                        return {}
                     raise ValueError(f"run not found: {run_id}")
+                if intent:
+                    if expected_route and run_route(run).key != expected_route:
+                        raise InvalidRoute("Run does not belong to this queue")
+                    expected_status = "running" if intent.checkpoint_id else "queued"
+                    if run.status != expected_status or (run.state_json or {}).get("mcp_cutover_requires_restart"):
+                        intent.consumed_at = utcnow()
+                        return {}
+                    if intent.checkpoint_id:
+                        runtime = self._runtime_for(run_id)
+                        snapshot = await runtime.graph.aget_state(runtime._config(run.thread_id))
+                        if (snapshot.config.get("configurable", {}).get("checkpoint_id") != intent.checkpoint_id
+                                or snapshot.values.get("control", {}).get("run_id") != run_id or snapshot.interrupts):
+                            intent.consumed_at = utcnow()
+                            return {}
                 if run.status not in {"queued", "running"} or (run.state_json or {}).get("mcp_cutover_requires_restart"):
                     return {"control": {"status": run.status}, "final_answer": run.output_json}
                 thread = await conversation_repository.get_thread(
@@ -169,15 +218,26 @@ class RunManager:
                 if thread is None:
                     raise ValueError(f"thread not found: {run.thread_id}")
                 if thread.graph_version != GRAPH_VERSION:
+                    if intent:
+                        intent.consumed_at = utcnow()
                     return {"control": {"status": "legacy"}}
                 if run_execution_branch(run) == "workspace_compile" and run.status == "running":
+                    if intent:
+                        intent.consumed_at = utcnow()
                     await conversation_repository.transition_run(session, run_id, RunEvent.INTERRUPT)
                     await conversation_repository.update_run(session, run_id,
                         error="Compilation execution was interrupted; reconcile before a new explicit attempt")
                     await conversation_repository.release_run(session, run_id)
+                    await schedule_diagnostic(session, run_route(run), run_id,
+                                              stage="recovery", error_code="compile_outcome_unknown")
                     return {"control": {"status": "interrupted"}}
                 if not await conversation_repository.claim_run(session, run_id, observer=self._observe_checkpoint):
+                    if intent:
+                        from datetime import timedelta
+                        intent.next_at = utcnow() + timedelta(seconds=5)
                     return {"control": {"status": "queued"}}
+                if intent:
+                    intent.consumed_at = utcnow()
                 goal = str(run.input_json.get("goal", ""))
                 await conversation_repository.update_run(
                     session,
@@ -185,6 +245,12 @@ class RunManager:
                     state={**run.state_json, "checkpoint_thread_id": run.thread_id},
                 )
 
+            claimed = True
+            if acknowledge is not None:
+                try:
+                    await acknowledge()
+                except Exception:
+                    logger.warning("Run was claimed but broker acknowledgement failed: %s", run_id)
             sink = DatabaseEventSink(run_id)
             if run_execution_branch(run) == "workspace_compile":
                 return await self._execute_compilation(run, sink)
@@ -237,12 +303,17 @@ class RunManager:
         except RunTransitionConflict:
             raise
         except Exception as exc:
+            if dispatch_id and not claimed:
+                raise
             logger.exception("run execution failed run_id=%s", run_id)
             detail = classify(exc)
             async with session_scope() as session:
                 current = await conversation_repository.get_run_for_update(session, run_id)
                 if current is not None and current.status in {"queued", "running", "waiting_for_approval", "waiting_for_input"}:
                     await conversation_repository.transition_run(session, run_id, RunEvent.FAIL)
+                    if not detail.budget:
+                        await schedule_diagnostic(session, run_route(current), run_id,
+                                                  stage="execute", error_code="run_execution_failed")
                     await conversation_repository.update_run(session, run_id,
                         output=getattr(exc, "compilation_result", None),
                         state={**(current.state_json or {}), "error_detail": detail.model_dump(mode="json"),
@@ -379,6 +450,7 @@ class RunManager:
                 # Publication is performed after commit by the common retry caller.
                 await session.flush()
                 continuation_id = run.id
+                await schedule(session, "run", run.id)
             else:
                 continuation_id = None
             if continuation_id:
@@ -393,7 +465,6 @@ class RunManager:
                     user_id=run.user_id, goal=run.input_json["goal"], mode=run.mode, kind=run.kind,
                     input_scope=scope, idempotency_key=f"retry:{run_id}")
                 result = self._run_dict(retry)
-        await publish(settings.agent_run_stream, {"run_id": continuation_id or retry.id})
         return result
 
     async def reconcile_stale_runs(self, *, older_than_seconds: int = 0) -> dict[str, int]:
@@ -429,6 +500,8 @@ class RunManager:
                         await conversation_repository.update_run(session, run.id,
                             error="Compilation process stopped; no command was replayed; reconcile before retry")
                         await conversation_repository.release_run(session, run.id)
+                        await schedule_diagnostic(session, run_route(run), run.id,
+                                                  stage="recovery", error_code="compile_outcome_unknown")
                     reconciled += 1
                     continue
                 runtime = self._runtime_for(run.id)
@@ -440,7 +513,7 @@ class RunManager:
                     async with session_scope() as session:
                         await conversation_repository.transition_run(session, run.id, RunEvent.REQUEUE,
                             observer=self._observe_checkpoint)
-                    await publish(settings.agent_run_stream, {"run_id": run.id})
+                        await schedule(session, "run", run.id)
                     requeued += 1
                     continue
                 if snapshot.interrupts:
@@ -471,6 +544,8 @@ class RunManager:
                         await conversation_repository.update_run(session, run.id,
                             error="Unknown sandbox operation requires reconciliation; no command was replayed")
                         await conversation_repository.release_run(session, run.id)
+                        await schedule_diagnostic(session, run_route(run), run.id,
+                                                  stage="recovery", error_code="sandbox_outcome_unknown")
                     continue
                 if snapshot.values.get("final_answer") is not None and not snapshot.next:
                     await self._complete(run.id, run.thread_id, dict(snapshot.values))
@@ -479,7 +554,9 @@ class RunManager:
                 async with session_scope() as session:
                     await conversation_repository.transition_run(session, run.id, RunEvent.CONTINUE,
                         observer=self._observe_checkpoint)
-                await publish(settings.agent_run_stream, {"run_id": run.id})
+                    checkpoint_id = snapshot.config.get("configurable", {}).get("checkpoint_id")
+                    if checkpoint_id:
+                        await schedule(session, "run", run.id, checkpoint_id=checkpoint_id)
                 requeued += 1
         return {"reconciled": reconciled, "requeued": requeued}
 
@@ -610,6 +687,9 @@ class RunManager:
                 current = await conversation_repository.get_run_for_update(session, run_id)
                 if current is not None and current.status in {"queued", "running", "waiting_for_approval", "waiting_for_input"}:
                     await conversation_repository.transition_run(session, run_id, RunEvent.FAIL)
+                    if not detail.budget:
+                        await schedule_diagnostic(session, run_route(current), run_id,
+                                                  stage="resume", error_code="run_resume_failed")
                     await conversation_repository.update_run(session, run_id, error=detail.message,
                         state={**(current.state_json or {}), "error_detail": detail.model_dump(mode="json"),
                             **({"budget_state": exc.budget_state} if hasattr(exc, "budget_state") else {}),
@@ -958,18 +1038,10 @@ class RunManager:
                 .where(Thread.graph_version == GRAPH_VERSION,
                     (Thread.active_run_id.is_(None) | (Thread.active_run_id == Run.id)), Run.status == "queued")
                 .distinct(Run.thread_id).order_by(Run.thread_id, Run.queue_sequence).limit(limit))).scalars().all())
-        published = 0
-        threads: set[str] = set()
-        for run in candidates:
-            if run.thread_id in threads:
-                continue
-            threads.add(run.thread_id)
-            try:
-                await publish(settings.agent_run_stream, {"run_id": run.id})
-                published += 1
-            except Exception:
-                logger.warning("Run remains in durable queue: %s", run.id)
-        return published
+        async with session_scope() as session:
+            for run in candidates:
+                await schedule(session, "run", run.id)
+        return len(candidates)
 
     async def terminate_pending(self, *, limit: int = 100) -> int:
         """A failed checkpoint cleanup keeps its active identity until retried."""

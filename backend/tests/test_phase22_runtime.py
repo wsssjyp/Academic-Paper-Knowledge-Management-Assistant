@@ -111,7 +111,7 @@ async def test_verified_experiment_survives_checkpoint_reload_with_same_id():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("evidence_ids", [["invented-evidence"], []])
 async def test_experiment_without_valid_evidence_never_publishes_success(evidence_ids):
-    runtime, sink = runtime_for([lookup_call(), AIMessage(content=json.dumps(answer(evidence_ids=evidence_ids)))])
+    runtime, sink = runtime_for([lookup_call(), *[AIMessage(content=json.dumps(answer(evidence_ids=evidence_ids))) for _ in range(3)]])
     with pytest.raises(ValueError):
         await invoke(runtime)
     assert not any(kind == "run.completed" for kind, _ in sink.events)
@@ -119,7 +119,7 @@ async def test_experiment_without_valid_evidence_never_publishes_success(evidenc
 
 @pytest.mark.asyncio
 async def test_malformed_research_answer_fails_instead_of_saving_json_as_summary():
-    runtime, sink = runtime_for([AIMessage(content='{"summary": "unfinished')])
+    runtime, sink = runtime_for([AIMessage(content='{"summary": "unfinished') for _ in range(3)])
     with pytest.raises(ValueError):
         await invoke(runtime)
     assert not any(kind == "run.completed" for kind, _ in sink.events)
@@ -148,7 +148,7 @@ async def test_stream_emits_only_summary_with_generation_and_contiguous_offsets(
 
 @pytest.mark.asyncio
 async def test_invalid_stream_aborts_generation_and_does_not_complete():
-    runtime, sink = runtime_for([AIMessage(content='{"summary":"visible", "claims":INVALID}')],
+    runtime, sink = runtime_for([AIMessage(content='{"summary":"visible", "claims":INVALID}') for _ in range(3)],
                                 model_type=StreamingModel)
     with pytest.raises(ValueError):
         await invoke(runtime)

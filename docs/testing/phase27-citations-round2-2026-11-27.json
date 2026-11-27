@@ -1,0 +1,161 @@
+{
+  "checks": [
+    {
+      "id": "L1",
+      "baseline": {
+        "full_ids": [],
+        "shorthand_ids": [
+          "p02",
+          "p02",
+          "p02",
+          "p03"
+        ],
+        "unknown_full_ids": [],
+        "all_references_resolvable": false,
+        "finish_reason": "stop"
+      },
+      "graph": {
+        "full_ids": [
+          "regional:p01",
+          "regional:p02",
+          "regional:p02"
+        ],
+        "shorthand_ids": [],
+        "unknown_full_ids": [],
+        "all_references_resolvable": true,
+        "finish_reason": "stop"
+      }
+    },
+    {
+      "id": "L2",
+      "baseline": {
+        "full_ids": [
+          "survey:p03",
+          "survey:p03"
+        ],
+        "shorthand_ids": [],
+        "unknown_full_ids": [],
+        "all_references_resolvable": true,
+        "finish_reason": "stop"
+      },
+      "graph": {
+        "full_ids": [
+          "survey:p03",
+          "survey:p03",
+          "survey:p03"
+        ],
+        "shorthand_ids": [],
+        "unknown_full_ids": [],
+        "all_references_resolvable": true,
+        "finish_reason": "stop"
+      }
+    },
+    {
+      "id": "C1",
+      "baseline": {
+        "full_ids": [
+          "regional:p06",
+          "regional:p06",
+          "survey:p07",
+          "survey:p07"
+        ],
+        "shorthand_ids": [],
+        "unknown_full_ids": [],
+        "all_references_resolvable": true,
+        "finish_reason": "stop"
+      },
+      "graph": {
+        "full_ids": [
+          "survey:p07"
+        ],
+        "shorthand_ids": [
+          "p06"
+        ],
+        "unknown_full_ids": [],
+        "all_references_resolvable": false,
+        "finish_reason": "stop"
+      }
+    },
+    {
+      "id": "R1",
+      "baseline": {
+        "full_ids": [],
+        "shorthand_ids": [
+          "p01",
+          "p02",
+          "p06"
+        ],
+        "unknown_full_ids": [],
+        "all_references_resolvable": false,
+        "finish_reason": "stop"
+      },
+      "graph": {
+        "full_ids": [],
+        "shorthand_ids": [
+          "p01",
+          "p03",
+          "p03",
+          "p06",
+          "p08"
+        ],
+        "unknown_full_ids": [],
+        "all_references_resolvable": false,
+        "finish_reason": "stop"
+      }
+    },
+    {
+      "id": "F1",
+      "baseline": {
+        "full_ids": [
+          "jit:p07",
+          "jit:p08"
+        ],
+        "shorthand_ids": [],
+        "unknown_full_ids": [],
+        "all_references_resolvable": true,
+        "finish_reason": "stop"
+      },
+      "graph": {
+        "full_ids": [
+          "jit:p07",
+          "jit:p07",
+          "jit:p08"
+        ],
+        "shorthand_ids": [],
+        "unknown_full_ids": [],
+        "all_references_resolvable": true,
+        "finish_reason": "stop"
+      }
+    },
+    {
+      "id": "U1",
+      "baseline": {
+        "full_ids": [],
+        "shorthand_ids": [
+          "p06",
+          "p07",
+          "p08"
+        ],
+        "unknown_full_ids": [],
+        "all_references_resolvable": false,
+        "finish_reason": "stop"
+      },
+      "graph": {
+        "full_ids": [
+          "regional:p06",
+          "survey:p07",
+          "survey:p08"
+        ],
+        "shorthand_ids": [],
+        "unknown_full_ids": [],
+        "all_references_resolvable": true,
+        "finish_reason": "stop"
+      }
+    }
+  ],
+  "all_references_resolvable": {
+    "baseline": 3,
+    "graph": 4
+  },
+  "note": "Identifier format check only; this is not claim-level citation support evaluation."
+}

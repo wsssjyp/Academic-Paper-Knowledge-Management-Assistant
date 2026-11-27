@@ -8,7 +8,17 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class IngestionProgress(BaseModel):
+    batches_total: int = 0
+    batches_completed: int = 0
+    stage: str
+    attempts: int
+    next_retry_at: datetime | None = None
+    error_code: str | None = None
+
+
 class PaperResponse(BaseModel):
+    ingestion: IngestionProgress | None = None
     model_config = ConfigDict(from_attributes=True)
 
     paper_id: str

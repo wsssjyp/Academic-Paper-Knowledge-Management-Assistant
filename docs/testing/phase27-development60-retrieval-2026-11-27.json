@@ -1,0 +1,1963 @@
+{
+  "corpus_snapshot": "phase27-development-5170a1b25c0cc1c60505",
+  "generation": "quality",
+  "top_k": 4,
+  "evaluation_mode": "query_only_retrieval",
+  "dataset_sha256": "b10c51c095d4b937e35820c087e4acfff562e155ffe172088cf7d4ebe7e0bfae",
+  "evaluated_at": "2026-11-27T08:12:37.913387+00:00",
+  "category_shortfalls": {},
+  "summary": {
+    "lineage": {
+      "cases": 15,
+      "errors": 0,
+      "degraded": 3,
+      "scored": 15,
+      "baseline_recall": 1.0,
+      "graph_recall": 1.0,
+      "baseline_p95_ms": 1562,
+      "graph_p95_ms": 1688,
+      "graph_incremental_p95_ms": 1515
+    },
+    "comparison": {
+      "cases": 15,
+      "errors": 0,
+      "degraded": 4,
+      "scored": 15,
+      "baseline_recall": 0.8666666666666667,
+      "graph_recall": 0.8666666666666667,
+      "baseline_p95_ms": 297,
+      "graph_p95_ms": 1750,
+      "graph_incremental_p95_ms": 1516
+    },
+    "related": {
+      "cases": 10,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 10,
+      "baseline_recall": 1.0,
+      "graph_recall": 1.0,
+      "baseline_p95_ms": 219,
+      "graph_p95_ms": 219,
+      "graph_incremental_p95_ms": 16
+    },
+    "fact": {
+      "cases": 10,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 10,
+      "baseline_recall": 0.9,
+      "graph_recall": 0.9,
+      "baseline_p95_ms": 203,
+      "graph_p95_ms": 1578,
+      "graph_incremental_p95_ms": 1406
+    },
+    "unanswerable": {
+      "cases": 10,
+      "errors": 0,
+      "degraded": 0,
+      "scored": 0,
+      "baseline_recall": null,
+      "graph_recall": null,
+      "baseline_p95_ms": 188,
+      "graph_p95_ms": 188,
+      "graph_incremental_p95_ms": 0
+    },
+    "relations": {
+      "cases": 40,
+      "errors": 0,
+      "degraded": 7,
+      "scored": 40,
+      "baseline_recall": 0.95,
+      "graph_recall": 0.95,
+      "baseline_p95_ms": 234,
+      "graph_p95_ms": 1688,
+      "graph_incremental_p95_ms": 1515
+    },
+    "all": {
+      "cases": 60,
+      "errors": 0,
+      "degraded": 7,
+      "scored": 50,
+      "baseline_recall": 0.94,
+      "graph_recall": 0.94,
+      "baseline_p95_ms": 219,
+      "graph_p95_ms": 1672,
+      "graph_incremental_p95_ms": 1500
+    }
+  },
+  "cases": [
+    {
+      "id": "lineage-01",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p06",
+          "survey:p05",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1562
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p06",
+          "survey:p05",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1578,
+        "incremental_ms": 16,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-02",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p07",
+          "regional:p02",
+          "survey:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p07",
+          "regional:p02",
+          "survey:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-03",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p08",
+          "survey:p07",
+          "survey:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p08",
+          "survey:p07",
+          "survey:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1688,
+        "incremental_ms": 1500,
+        "status": [
+          "graph_unavailable"
+        ]
+      }
+    },
+    {
+      "id": "lineage-04",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p08",
+          "survey:p07",
+          "regional:p02"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p08",
+          "survey:p07",
+          "regional:p02"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-05",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p04",
+          "survey:p05",
+          "survey:p03",
+          "survey:p11"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p04",
+          "survey:p05",
+          "survey:p03",
+          "survey:p11"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-06",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p04",
+          "survey:p07",
+          "survey:p08",
+          "survey:p11"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p04",
+          "survey:p07",
+          "survey:p08",
+          "survey:p11"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-07",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p04",
+          "survey:p06",
+          "survey:p03",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p04",
+          "survey:p06",
+          "survey:p03",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-08",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p04",
+          "survey:p11",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 157
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p04",
+          "survey:p11",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 157,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-09",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p05",
+          "survey:p04",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 156
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p05",
+          "survey:p04",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1671,
+        "incremental_ms": 1515,
+        "status": [
+          "graph_unavailable"
+        ]
+      }
+    },
+    {
+      "id": "lineage-10",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p04",
+          "survey:p06",
+          "regional:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 157
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p04",
+          "survey:p06",
+          "regional:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1672,
+        "incremental_ms": 1515,
+        "status": [
+          "graph_unavailable"
+        ]
+      }
+    },
+    {
+      "id": "lineage-11",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p10",
+          "survey:p05",
+          "survey:p06",
+          "survey:p09"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p10",
+          "survey:p05",
+          "survey:p06",
+          "survey:p09"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-12",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p10",
+          "survey:p07",
+          "regional:p10"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 219
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p10",
+          "survey:p07",
+          "regional:p10"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 219,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-13",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p09",
+          "regional:p10",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 171
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p09",
+          "regional:p10",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 171,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-14",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p07",
+          "regional:p04",
+          "survey:p02"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 204
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p07",
+          "regional:p04",
+          "survey:p02"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 204,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "lineage-15",
+      "category": "lineage",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p08",
+          "survey:p02",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 218
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p08",
+          "survey:p02",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 218,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-01",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "regional:p06",
+          "regional:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "regional:p06",
+          "regional:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-02",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "regional:p07",
+          "survey:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 297
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "regional:p07",
+          "survey:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 297,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-03",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p08",
+          "survey:p05",
+          "survey:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 234
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p08",
+          "survey:p05",
+          "survey:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1750,
+        "incremental_ms": 1516,
+        "status": [
+          "graph_unavailable"
+        ]
+      }
+    },
+    {
+      "id": "comparison-04",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p08",
+          "jit:p17",
+          "jit:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p08",
+          "jit:p17",
+          "jit:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-05",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p03",
+          "survey:p04",
+          "survey:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p03",
+          "survey:p04",
+          "survey:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-06",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p08",
+          "regional:p01",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p08",
+          "regional:p01",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-07",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "survey:p03",
+          "regional:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "survey:p03",
+          "regional:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-08",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "regional:p06",
+          "jit:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "regional:p06",
+          "jit:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1359,
+        "incremental_ms": 1156,
+        "status": [
+          "graph_unavailable"
+        ]
+      }
+    },
+    {
+      "id": "comparison-09",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "survey:p04",
+          "regional:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "survey:p04",
+          "regional:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-10",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "regional:p08",
+          "survey:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "regional:p08",
+          "survey:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1703,
+        "incremental_ms": 1500,
+        "status": [
+          "graph_unavailable"
+        ]
+      }
+    },
+    {
+      "id": "comparison-11",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "regional:p01",
+          "regional:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "regional:p01",
+          "regional:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-12",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "regional:p08",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p06",
+          "regional:p07",
+          "regional:p08",
+          "survey:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1672,
+        "incremental_ms": 1500,
+        "status": [
+          "graph_unavailable"
+        ]
+      }
+    },
+    {
+      "id": "comparison-13",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p06",
+          "jit:p05",
+          "jit:p11",
+          "jit:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p06",
+          "jit:p05",
+          "jit:p11",
+          "jit:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-14",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p08",
+          "jit:p09",
+          "jit:p06",
+          "jit:p11"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "jit:p07"
+        ],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p08",
+          "jit:p09",
+          "jit:p06",
+          "jit:p11"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "jit:p07"
+        ],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "comparison-15",
+      "category": "comparison",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p10",
+          "survey:p08",
+          "jit:p06",
+          "survey:p07"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "jit:p07"
+        ],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p10",
+          "survey:p08",
+          "jit:p06",
+          "survey:p07"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "jit:p07"
+        ],
+        "elapsed_ms": 188,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-01",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p02",
+          "survey:p01",
+          "survey:p09",
+          "survey:p11"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p02",
+          "survey:p01",
+          "survey:p09",
+          "survey:p11"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-02",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p02",
+          "survey:p05",
+          "survey:p06",
+          "jit:p10"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p02",
+          "survey:p05",
+          "survey:p06",
+          "jit:p10"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-03",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p04",
+          "survey:p08",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p04",
+          "survey:p08",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-04",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p08",
+          "survey:p07",
+          "survey:p09"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p08",
+          "survey:p07",
+          "survey:p09"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-05",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p09",
+          "survey:p07",
+          "regional:p10"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 219
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p06",
+          "survey:p09",
+          "survey:p07",
+          "regional:p10"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 219,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-06",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p03",
+          "regional:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 219
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p03",
+          "regional:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 219,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-07",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p07",
+          "regional:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p07",
+          "regional:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-08",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p06",
+          "jit:p11",
+          "jit:p05",
+          "jit:p01"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p06",
+          "jit:p11",
+          "jit:p05",
+          "jit:p01"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-09",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p05",
+          "jit:p08",
+          "jit:p09"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p05",
+          "jit:p08",
+          "jit:p09"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 219,
+        "incremental_ms": 16,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "related-10",
+      "category": "related",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p09",
+          "jit:p05",
+          "jit:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p09",
+          "jit:p05",
+          "jit:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "fact-01",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p11",
+          "survey:p10",
+          "regional:p09",
+          "survey:p01"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "survey:p02"
+        ],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p11",
+          "survey:p10",
+          "regional:p09",
+          "survey:p01"
+        ],
+        "recall": 0.0,
+        "missed_evidence_ids": [
+          "survey:p02"
+        ],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "fact-02",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p03",
+          "regional:p04",
+          "survey:p07",
+          "survey:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 157
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p03",
+          "regional:p04",
+          "survey:p07",
+          "survey:p04"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 157,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "fact-03",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p08",
+          "regional:p07",
+          "regional:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p08",
+          "regional:p07",
+          "regional:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "fact-04",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "regional:p07",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 156
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p08",
+          "survey:p07",
+          "regional:p07",
+          "survey:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 156,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "fact-05",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p07",
+          "regional:p03"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p01",
+          "regional:p07",
+          "regional:p03"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "fact-06",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p06",
+          "regional:p08",
+          "regional:p03"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p02",
+          "regional:p06",
+          "regional:p08",
+          "regional:p03"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "fact-07",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p09",
+          "jit:p06",
+          "jit:p08",
+          "jit:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p09",
+          "jit:p06",
+          "jit:p08",
+          "jit:p07"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1578,
+        "incremental_ms": 1406,
+        "status": [
+          "ready"
+        ]
+      }
+    },
+    {
+      "id": "fact-08",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p11",
+          "jit:p05",
+          "jit:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p11",
+          "jit:p05",
+          "jit:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 1000,
+        "incremental_ms": 828,
+        "status": [
+          "ready"
+        ]
+      }
+    },
+    {
+      "id": "fact-09",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p09",
+          "jit:p11",
+          "jit:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p07",
+          "jit:p09",
+          "jit:p11",
+          "jit:p06"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "fact-10",
+      "category": "fact",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p09",
+          "jit:p07",
+          "jit:p18",
+          "jit:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p09",
+          "jit:p07",
+          "jit:p18",
+          "jit:p08"
+        ],
+        "recall": 1.0,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 203,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-01",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p06",
+          "survey:p07",
+          "regional:p07",
+          "survey:p05"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p06",
+          "survey:p07",
+          "regional:p07",
+          "survey:p05"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-02",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p01",
+          "regional:p07",
+          "regional:p02",
+          "regional:p06"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 140
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p01",
+          "regional:p07",
+          "regional:p02",
+          "regional:p06"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 140,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-03",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p08",
+          "jit:p09",
+          "jit:p18",
+          "jit:p05"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p08",
+          "jit:p09",
+          "jit:p18",
+          "jit:p05"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 188,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-04",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "jit:p18",
+          "survey:p11",
+          "survey:p02"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 156
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "jit:p18",
+          "survey:p11",
+          "survey:p02"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 156,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-05",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p07",
+          "regional:p02",
+          "regional:p01",
+          "regional:p06"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p07",
+          "regional:p02",
+          "regional:p01",
+          "regional:p06"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-06",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p18",
+          "jit:p07",
+          "jit:p06",
+          "jit:p11"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 140
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p18",
+          "jit:p07",
+          "jit:p06",
+          "jit:p11"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 140,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-07",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p05",
+          "survey:p06",
+          "regional:p06"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 157
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p07",
+          "survey:p05",
+          "survey:p06",
+          "regional:p06"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 157,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-08",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "regional:p03",
+          "regional:p10",
+          "jit:p12",
+          "regional:p08"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "regional:p03",
+          "regional:p10",
+          "jit:p12",
+          "regional:p08"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-09",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "jit:p09",
+          "jit:p07",
+          "jit:p11",
+          "jit:p06"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187
+      },
+      "graph": {
+        "chunk_ids": [
+          "jit:p09",
+          "jit:p07",
+          "jit:p11",
+          "jit:p06"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 187,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-10",
+      "category": "unanswerable",
+      "anchor_provided": false,
+      "baseline": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p07",
+          "survey:p08",
+          "regional:p02"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172
+      },
+      "graph": {
+        "chunk_ids": [
+          "survey:p03",
+          "survey:p07",
+          "survey:p08",
+          "regional:p02"
+        ],
+        "recall": null,
+        "missed_evidence_ids": [],
+        "elapsed_ms": 172,
+        "incremental_ms": 0,
+        "status": [
+          "not_requested"
+        ]
+      }
+    }
+  ],
+  "formal_review_passed": false
+}

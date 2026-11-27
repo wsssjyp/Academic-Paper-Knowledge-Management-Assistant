@@ -22,6 +22,9 @@ _METHOD_ALIASES = {
     "bert": "BERT",
     "resnet": "ResNet",
     "llama": "LLaMA",
+    "clip": "CLIP",
+    "contrastive language image pretraining": "CLIP",
+    "contrastive language image pre training": "CLIP",
 }
 
 _GENERIC_METHOD_KEYS = {
