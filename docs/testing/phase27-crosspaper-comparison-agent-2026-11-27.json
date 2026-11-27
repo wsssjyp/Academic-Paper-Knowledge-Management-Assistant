@@ -1,0 +1,1317 @@
+{
+  "profile": "isolated-quality",
+  "model": "deepseek-v4-flash",
+  "api_transport": "ASGI",
+  "main_specialist_policy": true,
+  "context_management": false,
+  "intent_router": "off",
+  "status": "failed",
+  "question_kind": "crosspaper-comparison",
+  "run_id": "aba5b3d2-5ecc-4735-bfe0-3076506ac4c8",
+  "run_status": "failed",
+  "error": "任务已达到模型迭代预算上限（max_iterations），本次任务已停止。",
+  "answer": null,
+  "collections": [
+    {
+      "role": "researcher",
+      "status": "completed",
+      "queries": [
+        {
+          "rrf": [
+            "regional:p07",
+            "regional:p02",
+            "regional:p05",
+            "regional:p06",
+            "regional:p01",
+            "regional:p03",
+            "regional:p04",
+            "regional:p08",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p07",
+            "regional:p06",
+            "regional:p01",
+            "regional:p02"
+          ],
+          "query": "training dataset images regions annotated dataset for training CLIP-RC",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p07",
+            "regional:p06",
+            "regional:p01",
+            "regional:p02"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 469,
+            "input_chars": 52327,
+            "usage_tokens": 16057,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p07",
+            "regional:p02",
+            "regional:p05",
+            "regional:p06",
+            "regional:p01",
+            "regional:p03",
+            "regional:p04",
+            "regional:p08",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p02",
+            "regional:p04",
+            "regional:p03",
+            "regional:p05",
+            "regional:p09",
+            "regional:p11",
+            "regional:p01",
+            "regional:p08",
+            "regional:p06",
+            "regional:p10",
+            "regional:p07"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p05",
+            "regional:p02"
+          ],
+          "query": "frozen CLIP image encoder text encoder learnable projection layers trained parameters",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p05",
+            "regional:p02"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 468,
+            "input_chars": 52492,
+            "usage_tokens": 16068,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p02",
+            "regional:p04",
+            "regional:p03",
+            "regional:p05",
+            "regional:p09",
+            "regional:p11",
+            "regional:p01",
+            "regional:p08",
+            "regional:p06",
+            "regional:p10",
+            "regional:p07"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p05",
+            "regional:p03",
+            "regional:p02",
+            "regional:p10",
+            "regional:p08",
+            "regional:p01",
+            "regional:p06",
+            "regional:p09",
+            "regional:p04",
+            "regional:p11",
+            "regional:p07"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p05",
+            "regional:p08",
+            "regional:p09",
+            "regional:p10"
+          ],
+          "query": "loss function optimizer learning rate epochs iterations batch size training settings",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p05",
+            "regional:p08",
+            "regional:p09",
+            "regional:p10"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 500,
+            "input_chars": 52481,
+            "usage_tokens": 16046,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p05",
+            "regional:p03",
+            "regional:p02",
+            "regional:p10",
+            "regional:p08",
+            "regional:p01",
+            "regional:p06",
+            "regional:p09",
+            "regional:p04",
+            "regional:p11",
+            "regional:p07"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p01",
+            "regional:p03",
+            "regional:p02",
+            "regional:p06",
+            "regional:p08",
+            "regional:p05",
+            "regional:p04",
+            "regional:p11",
+            "regional:p09",
+            "regional:p10",
+            "regional:p07"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p03",
+            "regional:p04",
+            "regional:p09",
+            "regional:p11"
+          ],
+          "query": "inference stage trained modules checkpoints required for retrieval",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p03",
+            "regional:p04",
+            "regional:p09",
+            "regional:p11"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 735,
+            "input_chars": 52283,
+            "usage_tokens": 16013,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p01",
+            "regional:p03",
+            "regional:p02",
+            "regional:p06",
+            "regional:p08",
+            "regional:p05",
+            "regional:p04",
+            "regional:p11",
+            "regional:p09",
+            "regional:p10",
+            "regional:p07"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p02",
+            "survey:p01",
+            "survey:p08",
+            "survey:p07",
+            "survey:p06",
+            "survey:p11",
+            "survey:p09",
+            "survey:p10",
+            "survey:p04",
+            "survey:p05",
+            "survey:p03"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p01",
+            "survey:p02",
+            "survey:p08",
+            "survey:p07"
+          ],
+          "query": "training-free definition methods that require no additional training",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p01",
+            "survey:p02",
+            "survey:p08",
+            "survey:p07"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 468,
+            "input_chars": 53183,
+            "usage_tokens": 14761,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p02",
+            "survey:p01",
+            "survey:p08",
+            "survey:p07",
+            "survey:p06",
+            "survey:p11",
+            "survey:p09",
+            "survey:p10",
+            "survey:p04",
+            "survey:p05",
+            "survey:p03"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p02",
+            "survey:p01",
+            "survey:p10",
+            "survey:p06",
+            "survey:p09",
+            "survey:p07",
+            "survey:p08",
+            "survey:p04",
+            "survey:p03",
+            "survey:p05",
+            "survey:p11"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p02",
+            "survey:p01",
+            "survey:p03",
+            "survey:p08"
+          ],
+          "query": "CLIP-based methods zero-shot adapter prompt learning require training classification",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p02",
+            "survey:p01",
+            "survey:p03",
+            "survey:p08"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 438,
+            "input_chars": 53359,
+            "usage_tokens": 14794,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p02",
+            "survey:p01",
+            "survey:p10",
+            "survey:p06",
+            "survey:p09",
+            "survey:p07",
+            "survey:p08",
+            "survey:p04",
+            "survey:p03",
+            "survey:p05",
+            "survey:p11"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p08",
+            "survey:p06",
+            "survey:p11",
+            "survey:p02",
+            "survey:p01",
+            "survey:p09",
+            "survey:p10",
+            "survey:p07",
+            "survey:p03",
+            "survey:p05",
+            "survey:p04"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p08",
+            "survey:p02",
+            "survey:p01",
+            "survey:p09"
+          ],
+          "query": "frozen CLIP backbone trainable adapter prompt tuning still requires training not training-free",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p08",
+            "survey:p02",
+            "survey:p01",
+            "survey:p09"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 500,
+            "input_chars": 53469,
+            "usage_tokens": 14816,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p08",
+            "survey:p06",
+            "survey:p11",
+            "survey:p02",
+            "survey:p01",
+            "survey:p09",
+            "survey:p10",
+            "survey:p07",
+            "survey:p03",
+            "survey:p05",
+            "survey:p04"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p02",
+            "regional:p04",
+            "regional:p01",
+            "survey:p06",
+            "survey:p11",
+            "regional:p11",
+            "survey:p08",
+            "regional:p03",
+            "regional:p05",
+            "jit:p02",
+            "survey:p02",
+            "regional:p09",
+            "survey:p01",
+            "survey:p09",
+            "jit:p01",
+            "survey:p10",
+            "regional:p10",
+            "survey:p07",
+            "jit:p03",
+            "jit:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [
+            "survey:p03"
+          ],
+          "dense": [],
+          "fused": [
+            "regional:p02",
+            "survey:p03",
+            "survey:p01",
+            "regional:p04"
+          ],
+          "graph": [
+            "survey:p03"
+          ],
+          "query": "prompt tuning trainable vectors frozen CLIP backbone trainable adapter prompt tuning still requires training not training-free",
+          "round": 1,
+          "bridge": true,
+          "ranked": [
+            "regional:p02",
+            "survey:p01",
+            "survey:p02",
+            "regional:p04"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 625,
+            "input_chars": 99369,
+            "usage_tokens": 28490,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 20,
+            "truncated_documents": 2
+          },
+          "sparse": [
+            "regional:p02",
+            "regional:p04",
+            "regional:p01",
+            "survey:p06",
+            "survey:p11",
+            "regional:p11",
+            "survey:p08",
+            "regional:p03",
+            "regional:p05",
+            "jit:p02",
+            "survey:p02",
+            "regional:p09",
+            "survey:p01",
+            "survey:p09",
+            "jit:p01",
+            "survey:p10",
+            "regional:p10",
+            "survey:p07",
+            "jit:p03",
+            "jit:p09"
+          ],
+          "paper_id": null,
+          "graph_status": "ready",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p08",
+            "regional:p01",
+            "regional:p02",
+            "regional:p03",
+            "regional:p05",
+            "regional:p06",
+            "regional:p07",
+            "regional:p04",
+            "regional:p11",
+            "regional:p10",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p03",
+            "regional:p01",
+            "regional:p05",
+            "regional:p02"
+          ],
+          "query": "inference stage whether trained modules or checkpoints must be loaded for CLIP-RC",
+          "round": 1,
+          "bridge": false,
+          "ranked": [
+            "regional:p03",
+            "regional:p01",
+            "regional:p05",
+            "regional:p02"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 484,
+            "input_chars": 52448,
+            "usage_tokens": 16090,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p08",
+            "regional:p01",
+            "regional:p02",
+            "regional:p03",
+            "regional:p05",
+            "regional:p06",
+            "regional:p07",
+            "regional:p04",
+            "regional:p11",
+            "regional:p10",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        }
+      ],
+      "variant": "combined",
+      "coverage": [
+        {
+          "fact": "CLIP-RC 使用的训练数据集（名称、图像/区域规模），以及是否使用额外数据或额外标注",
+          "need": 1,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "The training set and valida- tion set contain 4,996 and 5,104 images, respectively.",
+              "chunk_id": "regional:p05",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "CLIP-RC 中哪些部分是冻结的（冻结 CLIP 图像/文本编码器），哪些模块是可学习的",
+          "need": 2,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "regional"
+        },
+        {
+          "fact": "CLIP-RC 的训练目标/损失函数与优化配置（optimizer、learning rate、epochs/iterations、batch size）",
+          "need": 3,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "We used the ViT-B/16 model from CLIP, training on 8 NVIDIA RTX 3090 GPUs. The batch size was set at 16 for all datasets, using an input image size of 512 × 512.",
+              "chunk_id": "regional:p05",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "CLIP-RC 推理阶段是否必须加载训练得到的模块/权重",
+          "need": 4,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "regional"
+        },
+        {
+          "fact": "综述对 training-free 的定义或判定标准的原文表述",
+          "need": 5,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "By minimally altering the inference pipeline, this approach incurs no additional training cost, yet allows for full image segmentation.",
+              "chunk_id": "survey:p02",
+              "paper_id": "survey"
+            }
+          ],
+          "paper_id": "survey"
+        },
+        {
+          "fact": "综述对 CLIP 类方法（zero-shot / adapter / prompt learning）的分类与训练需求表述",
+          "need": 6,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "survey"
+        },
+        {
+          "fact": "冻结 CLIP 主干但仍训练额外模块（如 adapter/prompt）是否被算作需要训练而非 training-free",
+          "need": 7,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "survey"
+        }
+      ],
+      "event_key": "19a5c472-e91f-592e-b851-76a01793653d:research.evidence_collected",
+      "elapsed_ms": 83672,
+      "subtask_id": "19a5c472-e91f-592e-b851-76a01793653d",
+      "model_calls": 2,
+      "stop_reason": "no_new_evidence",
+      "tool_call_id": "call_00_1cnVZczuOqNPVfI8LLta6392",
+      "task_group_id": "aba5b3d2-5ecc-4735-bfe0-3076506ac4c8",
+      "additional_rounds": 1,
+      "visible_chunk_ids": [
+        "regional:p05",
+        "survey:p02",
+        "regional:p07",
+        "regional:p04"
+      ]
+    },
+    {
+      "role": "researcher",
+      "status": "completed",
+      "queries": [
+        {
+          "rrf": [
+            "regional:p05",
+            "regional:p08",
+            "regional:p02",
+            "regional:p01",
+            "regional:p03",
+            "regional:p07",
+            "regional:p06",
+            "regional:p04",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p07",
+            "regional:p05",
+            "regional:p06",
+            "regional:p02"
+          ],
+          "query": "training dataset number of images region annotations samples used for training CLIP-RC",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p07",
+            "regional:p05",
+            "regional:p06",
+            "regional:p02"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 547,
+            "input_chars": 52503,
+            "usage_tokens": 16090,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p05",
+            "regional:p08",
+            "regional:p02",
+            "regional:p01",
+            "regional:p03",
+            "regional:p07",
+            "regional:p06",
+            "regional:p04",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p02",
+            "regional:p01",
+            "regional:p03",
+            "regional:p04",
+            "regional:p08",
+            "regional:p06",
+            "regional:p05",
+            "regional:p09",
+            "regional:p07",
+            "regional:p10",
+            "regional:p11"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p01",
+            "regional:p11",
+            "regional:p06",
+            "regional:p02"
+          ],
+          "query": "requires additional annotations labeled data manual annotation region-level supervision",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p01",
+            "regional:p11",
+            "regional:p06",
+            "regional:p02"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 641,
+            "input_chars": 52514,
+            "usage_tokens": 16035,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p02",
+            "regional:p01",
+            "regional:p03",
+            "regional:p04",
+            "regional:p08",
+            "regional:p06",
+            "regional:p05",
+            "regional:p09",
+            "regional:p07",
+            "regional:p10",
+            "regional:p11"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p04",
+            "regional:p02",
+            "regional:p03",
+            "regional:p08",
+            "regional:p07",
+            "regional:p11",
+            "regional:p05",
+            "regional:p09",
+            "regional:p01",
+            "regional:p06",
+            "regional:p10"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p05",
+            "regional:p02"
+          ],
+          "query": "frozen CLIP encoders freeze parameters trainable layers projection head learned module",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p05",
+            "regional:p02"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 485,
+            "input_chars": 52503,
+            "usage_tokens": 16068,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p04",
+            "regional:p02",
+            "regional:p03",
+            "regional:p08",
+            "regional:p07",
+            "regional:p11",
+            "regional:p05",
+            "regional:p09",
+            "regional:p01",
+            "regional:p06",
+            "regional:p10"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p05",
+            "regional:p03",
+            "regional:p02",
+            "regional:p08",
+            "regional:p07",
+            "regional:p06",
+            "regional:p01",
+            "regional:p10",
+            "regional:p11",
+            "regional:p04",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p05",
+            "regional:p03",
+            "regional:p02",
+            "regional:p10"
+          ],
+          "query": "loss function objective cross-entropy contrastive loss training objective",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p05",
+            "regional:p03",
+            "regional:p02",
+            "regional:p10"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 547,
+            "input_chars": 52360,
+            "usage_tokens": 16046,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p05",
+            "regional:p03",
+            "regional:p02",
+            "regional:p08",
+            "regional:p07",
+            "regional:p06",
+            "regional:p01",
+            "regional:p10",
+            "regional:p11",
+            "regional:p04",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p05",
+            "regional:p10",
+            "regional:p03",
+            "regional:p09",
+            "regional:p04",
+            "regional:p02",
+            "regional:p11",
+            "regional:p06",
+            "regional:p01",
+            "regional:p07",
+            "regional:p08"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p05",
+            "regional:p08",
+            "regional:p10",
+            "regional:p07"
+          ],
+          "query": "optimizer AdamW learning rate epochs iterations batch size training hyperparameters",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p05",
+            "regional:p08",
+            "regional:p10",
+            "regional:p07"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 703,
+            "input_chars": 52470,
+            "usage_tokens": 16057,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p05",
+            "regional:p10",
+            "regional:p03",
+            "regional:p09",
+            "regional:p04",
+            "regional:p02",
+            "regional:p11",
+            "regional:p06",
+            "regional:p01",
+            "regional:p07",
+            "regional:p08"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p03",
+            "regional:p05",
+            "regional:p01",
+            "regional:p02",
+            "regional:p06",
+            "regional:p07",
+            "regional:p08",
+            "regional:p10",
+            "regional:p11",
+            "regional:p04",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p05",
+            "regional:p08",
+            "regional:p10",
+            "regional:p11"
+          ],
+          "query": "GPU training time hours single GPU training cost",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p05",
+            "regional:p08",
+            "regional:p10",
+            "regional:p11"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 453,
+            "input_chars": 52085,
+            "usage_tokens": 16013,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p03",
+            "regional:p05",
+            "regional:p01",
+            "regional:p02",
+            "regional:p06",
+            "regional:p07",
+            "regional:p08",
+            "regional:p10",
+            "regional:p11",
+            "regional:p04",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p07",
+            "regional:p02",
+            "regional:p03",
+            "regional:p04",
+            "regional:p06",
+            "regional:p08",
+            "regional:p01",
+            "regional:p05",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p06",
+            "regional:p11"
+          ],
+          "query": "at inference time use trained parameters additional module without retraining test time",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p06",
+            "regional:p11"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 704,
+            "input_chars": 52514,
+            "usage_tokens": 16068,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p07",
+            "regional:p02",
+            "regional:p03",
+            "regional:p04",
+            "regional:p06",
+            "regional:p08",
+            "regional:p01",
+            "regional:p05",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p03",
+            "regional:p08",
+            "regional:p02",
+            "regional:p04",
+            "regional:p05",
+            "regional:p07",
+            "regional:p06",
+            "regional:p01",
+            "regional:p11",
+            "regional:p09",
+            "regional:p10"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p03",
+            "regional:p04",
+            "regional:p08",
+            "regional:p05"
+          ],
+          "query": "CLIP-RC inference time uses trained deep prompt tokens RLB RAM recovery decoder no retraining at test time",
+          "round": 1,
+          "bridge": false,
+          "ranked": [
+            "regional:p03",
+            "regional:p04",
+            "regional:p08",
+            "regional:p05"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 500,
+            "input_chars": 52723,
+            "usage_tokens": 16167,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p03",
+            "regional:p08",
+            "regional:p02",
+            "regional:p04",
+            "regional:p05",
+            "regional:p07",
+            "regional:p06",
+            "regional:p01",
+            "regional:p11",
+            "regional:p09",
+            "regional:p10"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p02",
+            "regional:p07",
+            "survey:p07",
+            "jit:p09",
+            "jit:p08",
+            "survey:p06",
+            "survey:p02",
+            "jit:p11",
+            "regional:p05",
+            "regional:p08",
+            "regional:p01",
+            "jit:p10",
+            "jit:p04",
+            "regional:p06",
+            "survey:p04",
+            "jit:p03",
+            "survey:p01",
+            "survey:p11"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p08",
+            "regional:p05"
+          ],
+          "query": "inference process RLB deep prompt tuning token set at inference time use trained parameters additional module without retraining test time",
+          "round": 1,
+          "bridge": true,
+          "ranked": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p08",
+            "regional:p05"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 734,
+            "input_chars": 94221,
+            "usage_tokens": 26957,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 20,
+            "truncated_documents": 1
+          },
+          "sparse": [
+            "regional:p04",
+            "regional:p03",
+            "regional:p02",
+            "regional:p07",
+            "survey:p07",
+            "jit:p09",
+            "jit:p08",
+            "survey:p06",
+            "survey:p02",
+            "jit:p11",
+            "regional:p05",
+            "regional:p08",
+            "regional:p01",
+            "jit:p10",
+            "jit:p04",
+            "regional:p06",
+            "survey:p04",
+            "jit:p03",
+            "survey:p01",
+            "survey:p11"
+          ],
+          "paper_id": null,
+          "graph_status": "graph_unavailable",
+          "dense_query_attempts": 0
+        }
+      ],
+      "variant": "combined",
+      "coverage": [
+        {
+          "fact": "CLIP-RC 训练所用的数据集名称与规模（样本数/区域标注数量）",
+          "need": 1,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "PASCAL VOC 2012 Dataset provides an augmented train- ing set of 10,582 images, alongside a validation set consist- ing of 1,449 images.",
+              "chunk_id": "regional:p05",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "训练是否需要额外人工标注（labeled data / annotations）",
+          "need": 2,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "During training, only the seen classes (CS) have labels.",
+              "chunk_id": "regional:p06",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "哪些模块可训练、哪些模块冻结（CLIP image/text encoder frozen, trainable layers/heads）",
+          "need": 3,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "regional"
+        },
+        {
+          "fact": "损失函数配置（loss function）",
+          "need": 4,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "we use a method called Non-mutually Exclusive Loss (NEL) [55]. This method combines Sigmoid activation with Binary Cross Entropy (BCE) loss",
+              "chunk_id": "regional:p05",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "优化器、学习率、轮次/迭代数等超参数",
+          "need": 5,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "regional"
+        },
+        {
+          "fact": "训练所需硬件/时长（可选）",
+          "need": 6,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "regional"
+        },
+        {
+          "fact": "推理阶段是否使用训练得到的参数/新增模块（inference uses trained module, no retraining at test time）",
+          "need": 7,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "regional"
+        }
+      ],
+      "event_key": "27154849-3660-5ea6-a316-62a13000440a:research.evidence_collected",
+      "elapsed_ms": 86078,
+      "subtask_id": "27154849-3660-5ea6-a316-62a13000440a",
+      "model_calls": 2,
+      "stop_reason": "no_new_evidence",
+      "tool_call_id": "call_00_dywDxlMs6yAfj9Rsng3u8037",
+      "task_group_id": "aba5b3d2-5ecc-4735-bfe0-3076506ac4c8",
+      "additional_rounds": 1,
+      "visible_chunk_ids": [
+        "regional:p05",
+        "regional:p06",
+        "regional:p07",
+        "regional:p01"
+      ]
+    }
+  ]
+}
