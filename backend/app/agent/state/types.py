@@ -96,6 +96,9 @@ class ControlState(TypedDict, total=False):
     crosspaper_collected: bool
     crosspaper_handoff_only: bool
     crosspaper_strategy: str | None
+    crosspaper_required_plan: dict
+    crosspaper_answer_only: bool
+    research_wait_attempt: int
     research_question: str | None
     skill_pins: list[dict[str, Any]]
     input_evidence: list[dict[str, Any]]

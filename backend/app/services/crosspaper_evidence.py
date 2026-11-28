@@ -11,7 +11,7 @@ from itertools import combinations
 from time import monotonic
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 TOP_K = 4
 CANDIDATE_CHARS = 2400
@@ -20,11 +20,17 @@ FINAL_CHARS = 3200
 MAX_ROUNDS = 2
 MAX_ROUND_QUERIES = 2
 MAX_CANDIDATES = 20
+MAX_NUMBERED_QUOTES = 80
 LEGACY_STRATEGY = "legacy-v1"
 PARALLEL_STRATEGY = "parallel-v1"
 EXCERPT_STRATEGY = "excerpts-v1"
 OPTIMIZED_STRATEGY = "incremental-v1"
-STRATEGIES = (LEGACY_STRATEGY, PARALLEL_STRATEGY, EXCERPT_STRATEGY, OPTIMIZED_STRATEGY)
+EXCERPT_V2 = "excerpts-v2"
+INCREMENTAL_V2 = "incremental-v2"
+RECOVERED_STRATEGIES = frozenset({EXCERPT_V2, INCREMENTAL_V2})
+RECOVERED_RUN_STRATEGIES = RECOVERED_STRATEGIES | {PARALLEL_STRATEGY}
+NUMBERED_STRATEGIES = RECOVERED_STRATEGIES | {EXCERPT_STRATEGY, OPTIMIZED_STRATEGY}
+INCREMENTAL_STRATEGIES = frozenset({OPTIMIZED_STRATEGY, INCREMENTAL_V2})
 Variant = Literal["baseline", "selection", "followup", "combined"]
 Key = tuple[str, str]
 
@@ -65,6 +71,7 @@ class Finding(StrictModel):
 
 class Assessment(StrictModel):
     findings: list[Finding] = Field(max_length=8)
+    _decisions: list[dict] = PrivateAttr(default_factory=list)
 
 
 class RetrievalBudgetReached(RuntimeError):
@@ -75,6 +82,12 @@ class QueryFailed(RuntimeError):
     def __init__(self, code):
         super().__init__(code)
         self.code = code
+
+
+class AssessmentParseError(ValueError):
+    def __init__(self, message, decisions=()):
+        super().__init__(message)
+        self.decisions = list(decisions)
 
 
 def key_of(row) -> Key:
@@ -137,7 +150,7 @@ def original_spans(text):
         yield start, end
 
 
-def numbered_candidates(plan, ranked, windows, associations, seen, previous):
+def numbered_candidates(plan, ranked, windows, associations, seen, previous, *, balanced=False, only_missing=False):
     from app.services.graph_retrieval import relevance
 
     passages = {}
@@ -164,29 +177,46 @@ def numbered_candidates(plan, ranked, windows, associations, seen, previous):
     order = {key: rank for rank, key in enumerate(ranked)}
     targets = [i for i in range(1, len(plan.needs) + 1)
                if not previous or previous[i - 1]["status"] == "missing"]
-    targets += [i for i in range(1, len(plan.needs) + 1) if i not in targets]
+    if not only_missing:
+        targets += [i for i in range(1, len(plan.needs) + 1) if i not in targets]
     queues = []
     for index in targets:
         need = plan.needs[index - 1]
         eligible = [identity for identity, row in passages.items()
                     if need.paper_id is None or row["paper_id"] == need.paper_id]
-        ranked_spans = sorted(eligible, key=lambda identity: (
-            -relevance(passages[identity]["text"], f"{need.query} {need.fact}"),
-            order[identity[0]], identity[2],
-        ))
+        scores = {identity: relevance(passages[identity]["text"], f"{need.query} {need.fact}")
+                  for identity in eligible}
+        ranked_spans = sorted((identity for identity in eligible if not only_missing or scores[identity]),
+                              key=lambda identity: (-scores[identity], order[identity[0]], identity[2]))
+        if balanced:
+            by_source = defaultdict(deque)
+            for identity in ranked_spans:
+                by_source[identity[0]].append(identity)
+            queues.append(deque(group.popleft() for group in round_robin(by_source.values())))
+            continue
         # Give distinct papers a turn within each fact as well.
         by_paper = defaultdict(deque)
         for identity in ranked_spans:
             by_paper[identity[0][0]].append(identity)
         queues.append(deque(groups.popleft() for groups in round_robin(by_paper.values())))
-    visible, selected = [], set()
+    visible, selected, sources = [], set(), set()
+    displayed = defaultdict(list)
     space = ASSESSMENT_CHARS - sum(len(source["quote"])
         for item in previous for source in item.get("sources", []))
     for queue in round_robin(queues):
         identity = queue.popleft()
-        if identity in selected:
+        key, fingerprint, start, end = identity
+        if identity in selected or (balanced and key not in sources and len(sources) >= MAX_CANDIDATES):
             continue
         row = passages[identity]
+        if balanced:
+            previous_ranges = displayed[key, fingerprint]
+            if any(lo <= start and end <= hi for lo, hi in previous_ranges):
+                continue
+            # A short context neighborhood accompanies the first quote from
+            # each source. Later quotes spend the budget on selectable text.
+            row = {**row, "before": row["before"][-45:] if key not in sources else "",
+                   "after": row["after"][:45] if key not in sources else ""}
         size = sum(len(row[field]) for field in ("text", "before", "after"))
         if size > space:
             if len(row["text"]) > space:
@@ -195,16 +225,21 @@ def numbered_candidates(plan, ranked, windows, associations, seen, previous):
             row = {**row, "before": "", "after": ""}
         visible.append({"evidence_id": f"E{len(visible) + 1}", **row})
         selected.add(identity)
+        sources.add(key)
+        displayed[key, fingerprint].append((start, end))
         space -= size
-        if len(visible) >= MAX_CANDIDATES or space < 8:
+        if len(visible) >= (MAX_NUMBERED_QUOTES if balanced else MAX_CANDIDATES) or space < 8:
             break
     return visible
 
 
-def record_visible_ranges(seen, visible):
+def record_visible_ranges(seen, visible, *, include_context=True):
     for row in visible:
         ranges = seen[key_of(row), row["source_sha256"]]
-        start, end = row["start"] - len(row["before"]), row["end"] + len(row["after"])
+        start, end = row["start"], row["end"]
+        if include_context:
+            start -= len(row["before"])
+            end += len(row["after"])
         merged = []
         for left, right in sorted([*ranges, (start, end)]):
             if merged and left <= merged[-1][1]:
@@ -438,6 +473,46 @@ def optimized_followups(plan, findings, proposals, views, used):
     return result
 
 
+def valid_numbered_view(row, source_windows):
+    start, end = row["start"], row["end"]
+    return (8 <= end - start <= 180 and row["sha256"] == sha256(row["text"].encode()).hexdigest()
+            and any(window["source_hash"] == row["source_sha256"] and window["offset"] <= start
+                    and end <= window["offset"] + len(window["snippet"])
+                    and window["snippet"][start - window["offset"]:end - window["offset"]] == row["text"]
+                    for window in source_windows[key_of(row)].values()))
+
+
+def assessment_audit(plan, visible, recalled, assessment, validated, parse_decisions, *, outcome, query_indexes, local):
+    decisions = {item["need"]: item for item in parse_decisions if type(item.get("need")) is int}
+    findings = {finding.need: finding.status for finding in assessment.findings} if assessment else {}
+    chunks = list(dict.fromkeys(key_of(row) for row in visible))
+    facts = []
+    for index, need in enumerate(plan.needs, 1):
+        eligible = lambda key: need.paper_id is None or key[0] == need.paper_id
+        sources = [key for key in chunks if eligible(key)]
+        decision = decisions.get(index, {})
+        status = findings.get(index, decision.get("status"))
+        if decision.get("error") and decision["error"] != "parse_failed":
+            step = "citation_validation_failed"
+        elif outcome != "ok" or decision.get("error") == "parse_failed":
+            step = "assessment_parse_failed" if outcome != "budget_exhausted" else "assessment_budget_exhausted"
+        elif status in {"supported", "conflict"} and not validated.get(index):
+            step = "citation_validation_failed"
+        elif validated.get(index):
+            step = "verified"
+        elif not sources:
+            step = "source_not_displayed" if any(eligible(key) for key in recalled) else "source_not_recalled"
+        elif status == "missing":
+            step = "model_not_supported"
+        else:
+            step = "model_did_not_evaluate"
+        facts.append({"need": index, "recalled": [key for key in recalled if eligible(key)],
+                      "displayed": sources, "model_status": status, "model_selection": decision,
+                      "validation": validated.get(index, []), "step": step})
+    return {"queries": query_indexes, "expanded_existing": local, "visible": visible,
+            "facts": facts, "parse_decisions": parse_decisions}
+
+
 async def retrieve_evidence(
     plan: EvidencePlan,
     search: Callable[..., Awaitable[dict]],
@@ -447,6 +522,7 @@ async def retrieve_evidence(
     limit: int = TOP_K,
     strategy=LEGACY_STRATEGY,
     prepare_search=None,
+    diagnostics=False,
 ):
     """Run a fixed initial pass and at most two gap-driven follow-up passes."""
     started = monotonic()
@@ -454,8 +530,9 @@ async def retrieve_evidence(
     protect = variant in {"selection", "combined"}
     supplement = variant in {"followup", "combined"}
     parallel = strategy != LEGACY_STRATEGY
-    numbered = strategy in {EXCERPT_STRATEGY, OPTIMIZED_STRATEGY}
-    incremental = strategy == OPTIMIZED_STRATEGY
+    numbered = strategy in NUMBERED_STRATEGIES
+    incremental = strategy in INCREMENTAL_STRATEGIES
+    recovered = strategy in RECOVERED_STRATEGIES
     queries = list(dict.fromkeys((need.query, need.paper_id, False) for need in plan.needs)) if protect else [
         (plan.question, None, False)
     ]
@@ -465,6 +542,8 @@ async def retrieve_evidence(
     seen_spans, seen_windows = defaultdict(list), set()
     observed = defaultdict(list)
     assessment_times = []
+    audits = []
+    expanded = None
     initial_final = []
     followup_final = {}
     stop = "first_pass_only"
@@ -529,30 +608,40 @@ async def retrieve_evidence(
         # Source views may get shorter when more candidates arrive. Preserve
         # preceding, actually observed text for already checked quotes.
         previous, _ = covered_facts(plan, keys, findings, joint=numbered)
-        if numbered:
+        local = expanded is not None
+        if local:
+            visible, expanded = expanded, None
+        elif numbered:
             new_windows = {key: [window for identity, window in source_windows[key].items()
-                                if not incremental or identity not in seen_windows] for key in ranked}
-            visible = numbered_candidates(plan, ranked, new_windows, associations, seen_spans, previous)
-            if incremental:
-                record_visible_ranges(seen_spans, visible)
-                seen_windows.update(identity for spans in source_windows.values() for identity in spans)
+                                if not incremental or recovered or identity not in seen_windows] for key in ranked}
+            visible = numbered_candidates(plan, ranked, new_windows, associations, seen_spans, previous, balanced=recovered)
         else:
             passages = [{**rows[key], **windows[key]} for key in keys]
             visible = visible_candidates(passages)
+        if incremental:
+            record_visible_ranges(seen_spans, visible, include_context=not recovered)
+            if not recovered:
+                seen_windows.update(identity for spans in source_windows.values() for identity in spans)
         views = defaultdict(list)
         for row in visible:
-            views[key_of(row)].append(row["text"])
+            if not recovered or valid_numbered_view(row, source_windows):
+                views[key_of(row)].append(row["text"])
             if incremental:
                 observed[key_of(row)].extend([row["text"], row["before"] + row["text"] + row["after"]])
         for item in previous:
             for source in item.get("sources", []):
                 views[key_of(source)].append(source["quote"])
         if not visible:
+            if diagnostics:
+                audits.append(assessment_audit(plan, visible, ranked, None, {}, [], outcome="ok",
+                                              query_indexes=[item[0] for item in batch], local=local))
             stop = query_stop or ("no_new_visible_text" if incremental and round_index else "no_candidates")
             break
         before = {index: status for index, (status, _) in findings.items()}
         assessment_started = monotonic()
         outcome = "ok"
+        assessment = None
+        decisions = []
         try:
             model_calls += 1
             assessment = await assess(plan, visible, [] if numbered and not round_index else previous)
@@ -560,18 +649,17 @@ async def retrieve_evidence(
             model_calls -= 1
             stop = "budget_exhausted"
             outcome = stop
-            break
-        except ValueError:
+        except ValueError as exc:
             stop = "assessment_invalid"
             outcome = stop
-            break
+            decisions = getattr(exc, "decisions", [])
         finally:
             assessment_times.append({"round": round_index, "outcome": outcome, "visible_candidates": len(visible),
                                      "visible_chars": sum(len(row["text"]) + len(row.get("before", ""))
                                                           + len(row.get("after", "")) for row in visible),
                                      "elapsed_ms": round((monotonic() - assessment_started) * 1000)})
-        proposals = {}
-        for finding in assessment.findings:
+        proposals, validated = {}, {}
+        for finding in assessment.findings if assessment else ():
             index = finding.need
             if index > len(plan.needs) or index in proposals:
                 continue
@@ -579,6 +667,8 @@ async def retrieve_evidence(
             proofs = verified_proofs(plan.needs[index - 1], finding, views, joint=numbered)
             if not proofs:
                 continue
+            if diagnostics:
+                validated[index] = [proof.model_dump() for proof in proofs]
             current = findings.get(index)
             if incremental and current and (current[0] == "conflict" or finding.status != "conflict"):
                 continue
@@ -587,6 +677,12 @@ async def retrieve_evidence(
             elif current[0] == "supported" and not numbered:
                 existing = {proof.key for proof in current[1]}
                 current[1].extend(proof for proof in proofs if proof.key not in existing)
+        if diagnostics:
+            audits.append(assessment_audit(plan, visible, ranked, assessment, validated,
+                                           assessment._decisions if assessment else decisions, outcome=outcome,
+                                           query_indexes=[item[0] for item in batch], local=local))
+        if outcome == "budget_exhausted" or (outcome != "ok" and not recovered):
+            break
         if all(index in findings for index in range(1, len(plan.needs) + 1)):
             stop = "conflict" if any(status == "conflict" for status, _ in findings.values()) else "complete"
             break
@@ -595,7 +691,16 @@ async def retrieve_evidence(
             break
         if not supplement:
             break
-        if round_index and before == {index: status for index, (status, _) in findings.items()}:
+        if incremental and recovered and round_index < MAX_ROUNDS:
+            current, _ = covered_facts(plan, keys, findings, joint=True)
+            remaining_windows = {key: source_windows[key].values() for key in ranked}
+            unshown = numbered_candidates(plan, ranked, remaining_windows, associations, seen_spans, current,
+                                          balanced=True, only_missing=True)
+            if unshown:
+                expanded = unshown
+                queries = []
+                continue
+        if not recovered and round_index and before == {index: status for index, (status, _) in findings.items()}:
             stop = "no_new_evidence"
             break
         if round_index == MAX_ROUNDS:
@@ -604,7 +709,8 @@ async def retrieve_evidence(
         queries = (optimized_followups(plan, findings, proposals, observed, used) if incremental
                    else followup_queries(plan, findings, proposals, views, used))
         if not queries:
-            stop = "no_grounded_query"
+            if outcome == "ok":
+                stop = "no_grounded_query"
             break
 
     # In the follow-up-only variant, append new results ahead of lower-ranked
@@ -625,6 +731,12 @@ async def retrieve_evidence(
             if item["reason"] == "no_verified_quote" and (
                     query_identity((need.query, need.paper_id, False)) in failed or stop == "query_forbidden"):
                 item["reason"] = "query_failed"
+    if diagnostics:
+        final = [{"need": item["need"], "status": item["status"], "reason": item.get("reason"),
+                  "selected": [key_of(source) for source in item.get("sources", [])]} for item in coverage]
+        for item in final:
+            if item["reason"] == "context_limit":
+                item["step"] = "final_context_capacity"
     return {
         "coverage": coverage, "evidence": evidence, "stop_reason": stop,
         "trace": {"variant": variant, "strategy": strategy, "timing_version": 2,
@@ -632,5 +744,6 @@ async def retrieve_evidence(
                   "call_sum_ms": sum(item["elapsed_ms"] or 0 for item in [*calls, *assessment_times]),
                   "additional_rounds": max((item["round"] for item in calls), default=0),
                   "visible_chunk_ids": [item["chunk_id"] for item in evidence],
-                  "elapsed_ms": round((monotonic() - started) * 1000)},
+                  "elapsed_ms": round((monotonic() - started) * 1000),
+                  **({"diagnostics": {"assessments": audits, "final": final}} if diagnostics else {})},
     }

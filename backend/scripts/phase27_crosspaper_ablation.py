@@ -22,8 +22,8 @@ from app.mcp_tools.arguments import ChunkSearchArgs
 from app.mcp_tools.business import _search_chunks
 from app.models.orm import Paper
 from app.services.crosspaper_evidence import (
-    EvidencePlan, EXCERPT_STRATEGY, FINAL_CHARS, LEGACY_STRATEGY, OPTIMIZED_STRATEGY,
-    PARALLEL_STRATEGY, TOP_K, QueryFailed, retrieve_evidence,
+    EvidencePlan, EXCERPT_V2, FINAL_CHARS, INCREMENTAL_STRATEGIES, INCREMENTAL_V2, LEGACY_STRATEGY,
+    NUMBERED_STRATEGIES, PARALLEL_STRATEGY, TOP_K, QueryFailed, retrieve_evidence,
 )
 from app.services.graph_generation import active_generation
 from app.services.graph_retrieval import SEARCHABLE_STATUSES
@@ -33,8 +33,8 @@ from scripts.phase27_quality_pilot import answer
 ARMS = {
     **{variant: (variant, LEGACY_STRATEGY) for variant in ("baseline", "selection", "followup", "combined")},
     "parallel": ("combined", PARALLEL_STRATEGY),
-    "excerpts": ("combined", EXCERPT_STRATEGY),
-    "incremental": ("combined", OPTIMIZED_STRATEGY),
+    "excerpts": ("combined", EXCERPT_V2),
+    "incremental": ("combined", INCREMENTAL_V2),
 }
 
 
@@ -215,13 +215,13 @@ async def run(dataset, review, output, *, concurrency=1, repeats=3, suite="devel
 
                 for arm in target["order"]:
                     variant, strategy = ARMS[arm]
-                    numbered = strategy in {EXCERPT_STRATEGY, OPTIMIZED_STRATEGY}
+                    numbered = strategy in NUMBERED_STRATEGIES
                     assessor_usage = []
 
                     async def assess(plan, visible, previous):
                         messages = [{"role": "system" if msg.type == "system" else "user", "content": msg.content}
                             for msg in assessment_messages(plan, visible, previous, numbered=numbered,
-                                incremental=strategy == OPTIMIZED_STRATEGY and bool(previous))]
+                                incremental=strategy in INCREMENTAL_STRATEGIES and bool(previous))]
                         usage = {"cache_hit": False, "calls": 1}
                         assessor_usage.append(usage)
                         refs, coverage = numbered_view(visible, previous) if numbered else (None, ())
@@ -231,7 +231,8 @@ async def run(dataset, review, output, *, concurrency=1, repeats=3, suite="devel
                     began = monotonic()
                     entry = target["variants"][arm] = {}
                     try:
-                        result = await retrieve_evidence(plan, search, assess, variant=variant, strategy=strategy)
+                        result = await retrieve_evidence(plan, search, assess, variant=variant, strategy=strategy,
+                                                         diagnostics=True)
                         for timing, usage in zip(result["trace"]["assessments"], assessor_usage, strict=True):
                             timing.update(usage)
                         entry.update(coverage=result["coverage"], trace=result["trace"], stop_reason=result["stop_reason"])

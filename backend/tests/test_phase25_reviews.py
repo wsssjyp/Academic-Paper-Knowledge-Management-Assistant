@@ -8,6 +8,8 @@ from uuid import NAMESPACE_URL, uuid5
 import pytest
 
 from app.agent.subagents import durable
+from app.reliability.errors import classify
+from app.services.crosspaper_evidence import INCREMENTAL_V2
 from app.models.orm import Run
 from app.models.subtask import AgentSubtask
 
@@ -174,3 +176,26 @@ async def test_expired_budget_prevents_new_revision_but_not_review(review_store)
         await repository.review("parent", "child", "revision_requested", "fix", "revise")
     assert len(rows) == 1 and "review" not in rows["child"].result
     assert (await repository.review("parent", "child", "accepted", "checked", "accept"))["result"]["review"]["status"] == "accepted"
+
+
+@pytest.mark.asyncio
+async def test_closed_original_review_is_recoverable_and_revision_keeps_original_scope(review_store):
+    repository, rows, _ = review_store
+    row = rows["child"]
+    row.payload.update(role="researcher", crosspaper_strategy=INCREMENTAL_V2)
+    scope = {"question": "Original question", "needs": [{"fact": "Definition", "query": "definition"}]}
+    row.result["crosspaper_plan"] = scope
+    with pytest.raises(durable.SubtaskControlError) as outside:
+        await repository.review("parent", "child", "revision_requested", "Optional detail", "wrong",
+                                unresolved_need_ids=[2])
+    assert classify(outside.value).code == "subtask_review_scope"
+    first = await repository.review("parent", "child", "revision_requested", "Definition evidence", "review-1",
+                                   unresolved_need_ids=[1])
+    successor = first["result"]["review"]["revision_id"]
+    assert rows[successor].payload["crosspaper_required_plan"] == scope
+    with pytest.raises(durable.SubtaskControlError, match=successor) as stale:
+        await repository.review("parent", "child", "revision_requested", "Still missing", "review-2",
+                                unresolved_need_ids=[1])
+    error = classify(stale.value)
+    assert (error.code, error.category, error.outcome) == ("subtask_review_closed", "validation", "not_started")
+    assert len(rows) == 2

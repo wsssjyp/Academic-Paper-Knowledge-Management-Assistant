@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     retrieval_mode: Literal["hybrid", "sparse_only"] = "hybrid"
     crosspaper_evidence_enabled: bool = False
     crosspaper_latency_optimization_enabled: bool = False
+    crosspaper_latency_strategy: Literal["parallel-v1", "excerpts-v2", "incremental-v2"] = "incremental-v2"
     rerank_model: str = "qwen3.7-text-rerank"
     rerank_url: str | None = None
     rerank_api_key: str | None = None

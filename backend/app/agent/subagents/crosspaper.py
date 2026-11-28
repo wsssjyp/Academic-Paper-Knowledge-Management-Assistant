@@ -18,7 +18,8 @@ from app.mcp_tools.contracts import MCPUnavailable
 from app.reliability.errors import BudgetExceeded, ReliabilityError, classify
 from app.reliability.retry import remaining
 from app.services.crosspaper_evidence import (
-    Assessment, EvidencePlan, Finding, LEGACY_STRATEGY, OPTIMIZED_STRATEGY, Proof, QueryFailed,
+    Assessment, AssessmentParseError, EvidencePlan, Finding, LEGACY_STRATEGY, OPTIMIZED_STRATEGY,
+    INCREMENTAL_STRATEGIES, NUMBERED_STRATEGIES, RECOVERED_RUN_STRATEGIES, Proof, QueryFailed,
     RetrievalBudgetReached, TOP_K, retrieve_evidence,
 )
 
@@ -52,6 +53,11 @@ OPTIMIZED_REVIEW_INSTRUCTION = (
     "已选论文的资料查找交由资料 Agent。终态 crosspaper_review 已提供逐字引文时直接逐项审核，"
     "有明确缺口的有效证据可以接受并据此交付部分结论。仅在已给原文不足以判断归属或含义时读取更长原文。"
     "接受后直接提交最终 JSON。claims 的每项事实附 evidence_ids 和从审核逐字复制的 evidence_quotes。"
+)
+RECOVERY_REVIEW_INSTRUCTION = (
+    "返工只修复原始任务中明确且可修复的交付问题。请求返工时指明 coverage 的原始 need 序号，"
+    "使用新 revision_id 等待返工任务。完整报告已支持结论与真实缺口属于合格交付。"
+    "收到可审核状态时先审核；scope 或 closed 错误后遵循回执。接受已核验资料后直接交付最终 JSON。"
 )
 
 
@@ -137,33 +143,48 @@ def is_budget_stop(exc):
 
 
 def parse_assessment(text, *, references=None, previous=()):
-    payload = json.loads(text)
+    try:
+        payload = json.loads(text)
+    except (TypeError, ValueError) as exc:
+        raise AssessmentParseError("Invalid assessment JSON") from exc
     if not isinstance(payload, dict) or not isinstance(payload.get("findings"), list):
-        raise ValueError("Missing evidence findings")
-    findings = []
+        raise AssessmentParseError("Missing evidence findings")
+    findings, decisions = [], []
     for row in payload["findings"][:8]:
+        if not isinstance(row, dict):
+            continue
+        entry = {"need": row.get("need"), "status": row.get("status")}
+        decisions.append(entry)
         if references is not None:
-            if not isinstance(row, dict) or type(row.get("need")) is not int:
+            if type(row.get("need")) is not int:
+                entry["error"] = "parse_failed"
                 continue
             identifiers = row.get("proofs", [])
             status = row.get("status")
-            if (not isinstance(identifiers, list) or len(identifiers) > 4
-                    or any(not isinstance(value, str) or value not in references for value in identifiers)):
+            if not isinstance(identifiers, list) or len(identifiers) > 4:
+                entry["error"] = "parse_failed"
+                continue
+            entry["ids"] = identifiers
+            if any(not isinstance(value, str) or value not in references for value in identifiers):
+                entry["error"] = "unknown_evidence_id"
                 continue
             allowed_prior = next((item["sources"] for item in previous if item["need"] == row["need"]), ())
             if (any(value.startswith("P") and (status != "conflict" or value not in allowed_prior)
                     for value in identifiers) or status == "conflict" and not any(
                         value.startswith("E") for value in identifiers)):
+                entry["error"] = "wrong_prior_source"
                 continue
             row = {**row, "proofs": [references[value] for value in identifiers]}
         try:
             findings.append(Finding.model_validate(row))
         except ValueError:
-            # A malformed finding cannot supply proof for any requirement.
+            entry["error"] = "parse_failed"
             continue
     if not findings:
-        raise ValueError("No valid evidence findings")
-    return Assessment(findings=findings)
+        raise AssessmentParseError("No valid evidence findings", decisions)
+    assessment = Assessment(findings=findings)
+    assessment._decisions = decisions
+    return assessment
 
 
 def assessment_usage(response, messages, *, elapsed_ms):
@@ -213,7 +234,7 @@ def paper_handoff(content, collection, evidence):
 
 def use_paper_handoff(control, collection, evidence):
     return (
-        control.get("crosspaper_strategy") == OPTIMIZED_STRATEGY and collection is not None
+        control.get("crosspaper_strategy") in (RECOVERED_RUN_STRATEGIES | {OPTIMIZED_STRATEGY}) and collection is not None
         and not control.get("research_options", {}).get("selected_material_ids")
         and not any(row.get("type") not in {"chunk", "paper"} for row in evidence)
     )
@@ -284,7 +305,9 @@ async def collect(runtime, state, governance, plan, context):
 
     budget = governance.budget
     strategy = state["control"].get("crosspaper_strategy") or LEGACY_STRATEGY
-    optimized = strategy == OPTIMIZED_STRATEGY
+    recovered = strategy in RECOVERED_RUN_STRATEGIES
+    numbered = strategy in NUMBERED_STRATEGIES
+    optimized = strategy == OPTIMIZED_STRATEGY or recovered
     model = runtime.model
     if callable(getattr(model, "bind", None)):
         model = model.bind(extra_body={**(getattr(model, "extra_body", None) or {}),
@@ -372,15 +395,17 @@ async def collect(runtime, state, governance, plan, context):
 
     async def assess(plan, visible, previous):
         started = monotonic()
-        messages = assessment_messages(plan, visible, previous, numbered=optimized,
-                                       incremental=optimized and bool(previous))
+        messages = assessment_messages(plan, visible, previous, numbered=numbered,
+                                       incremental=strategy in INCREMENTAL_STRATEGIES and bool(previous))
         if optimized:
             fingerprint = json.dumps([strategy, plan.model_dump(), visible, previous,
                                       *[message.content for message in messages]], ensure_ascii=False, sort_keys=True)
         else:
             fingerprint = messages[-1].content
         signature = sha256(fingerprint.encode()).hexdigest()
-        namespace = (context.user_id, "crosspaper-assessments-v2" if optimized else "crosspaper-assessments", context.run_id)
+        cache_version = f"crosspaper-assessments:{strategy}" if recovered else (
+            "crosspaper-assessments-v2" if optimized else "crosspaper-assessments")
+        namespace = (context.user_id, cache_version, context.run_id)
         key = f"{context.tool_call_id}:{signature}"
         outcome, cached, response = "ok", False, None
         calls = 0
@@ -404,7 +429,7 @@ async def collect(runtime, state, governance, plan, context):
             async with asyncio.timeout(remaining() - 3):
                 response = await model.ainvoke(messages, call_identity=f"crosspaper:{key}" if optimized else None,
                                                on_call=called)
-            refs, coverage = numbered_view(visible, previous) if optimized else (None, ())
+            refs, coverage = numbered_view(visible, previous) if numbered else (None, ())
             assessment = parse_assessment(response.content, references=refs, previous=coverage)
             if runtime.store:
                 value = assessment.model_dump(mode="json")
@@ -434,6 +459,12 @@ async def collect(runtime, state, governance, plan, context):
                      else usage_record(category="crosspaper_assessment", elapsed_ms=elapsed_ms, calls=0))
             runtime_assessments.append({**usage, "calls": calls, "cache_hit": cached, "outcome": outcome})
 
+    if recovered:
+        control = state["control"]
+        if control.get("crosspaper_required_plan"):
+            plan = EvidencePlan.model_validate(control["crosspaper_required_plan"])
+        elif control.get("research_question"):
+            plan = plan.model_copy(update={"question": control["research_question"][:2000]})
     result = await retrieve_evidence(plan, search, assess, limit=limit, strategy=strategy,
                                     prepare_search=prepare_search if optimized else None)
     trace = result.pop("trace")
@@ -443,4 +474,6 @@ async def collect(runtime, state, governance, plan, context):
     await runtime.events.emit("research.evidence_collected", {"tool_call_id": context.tool_call_id,
         "status": "completed", "stop_reason": result["stop_reason"],
         "coverage": result["coverage"], **trace})
+    if recovered:
+        result["plan"] = plan.model_dump()
     return result

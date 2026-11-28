@@ -10,6 +10,14 @@ from scripts import phase27_crosspaper_answers as runner
 from test_graph_crosspaper_eval import case
 
 
+@pytest.mark.parametrize("unknown", ["[p02]", "[survey:p99]", "[[survey:p02]]", "[survey:p02】", "[ survey:p02 ]"])
+def test_citation_normalization_does_not_guess_or_strip_multiple_layers(unknown):
+    from app.agent.runtime.references import ReferenceValidationError, normalize_references
+
+    with pytest.raises(ReferenceValidationError):
+        normalize_references({"citations": [{"evidence_id": unknown}]}, {"survey:p02"})
+
+
 def test_context_never_advertises_a_header_without_source_text():
     context = answer_context(["opaque-a", "opaque-b"], {"opaque-a": "abc", "opaque-b": "def"},
                              context_chars=len("[opaque-a] abc\n\n[opaque-b] "))

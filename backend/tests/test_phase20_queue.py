@@ -104,7 +104,7 @@ async def test_router_snapshot_is_fixed_on_admission_and_idempotent_replay(monke
 @pytest.mark.asyncio
 async def test_crosspaper_strategy_is_server_pinned_and_old_runs_keep_legacy_semantics(monkeypatch):
     from app.config import settings
-    from app.services.crosspaper_evidence import LEGACY_STRATEGY, OPTIMIZED_STRATEGY
+    from app.services.crosspaper_evidence import LEGACY_STRATEGY, INCREMENTAL_V2
 
     repo = ConversationRepository()
     thread = new_thread()
@@ -113,12 +113,12 @@ async def test_crosspaper_strategy_is_server_pinned_and_old_runs_keep_legacy_sem
     monkeypatch.setattr(settings, "crosspaper_latency_optimization_enabled", True)
     run = await repo.create_run(session_for(thread, results=[thread, None]), thread_id="thread",
         user_id="user", goal="first", input_scope=scope, idempotency_key="request")
-    assert run.input_json["crosspaper_strategy"] == OPTIMIZED_STRATEGY
+    assert run.input_json["crosspaper_strategy"] == INCREMENTAL_V2
 
     monkeypatch.setattr(settings, "crosspaper_latency_optimization_enabled", False)
     replay = await repo.create_run(session_for(thread, results=[thread, run]), thread_id="thread",
         user_id="user", goal="first", input_scope=scope, idempotency_key="request")
-    assert replay is run and replay.input_json["crosspaper_strategy"] == OPTIMIZED_STRATEGY
+    assert replay is run and replay.input_json["crosspaper_strategy"] == INCREMENTAL_V2
     new_run = await repo.create_run(session_for(thread, results=[thread]), thread_id="thread",
         user_id="user", goal="next", input_scope=scope)
     assert new_run.input_json["crosspaper_strategy"] == LEGACY_STRATEGY

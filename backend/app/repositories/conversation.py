@@ -254,10 +254,10 @@ class ConversationRepository:
                 return existing
         from app.config import settings
         if "research_options" in request_input and kind not in {"compile", "context"}:
-            from app.services.crosspaper_evidence import LEGACY_STRATEGY, OPTIMIZED_STRATEGY
+            from app.services.crosspaper_evidence import LEGACY_STRATEGY
 
             request_input["crosspaper_strategy"] = (
-                OPTIMIZED_STRATEGY if settings.crosspaper_evidence_enabled
+                settings.crosspaper_latency_strategy if settings.crosspaper_evidence_enabled
                 and settings.crosspaper_latency_optimization_enabled else LEGACY_STRATEGY
             )
         if settings.graph_projection_enabled and kind not in {"compile", "context"}:

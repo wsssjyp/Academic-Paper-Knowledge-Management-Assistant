@@ -23,7 +23,6 @@ from app.db import close_db, session_scope
 from app.models.orm import User, Run, RunBudgetCall
 from app.repositories.conversation import conversation_repository
 from app.repositories.events import event_repository
-from app.services.crosspaper_evidence import OPTIMIZED_STRATEGY
 from app.workspaces.service import workspace_service
 from test_mcp_protocol import running_server
 
@@ -147,7 +146,7 @@ async def test_real_main_specialist_mcp_checkpoint_and_authenticated_sse(monkeyp
                     report["collections"] = collected
                     assert collected and all(row["additional_rounds"] <= 2 for row in collected)
                     if optimized:
-                        assert all(row["strategy"] == OPTIMIZED_STRATEGY for row in collected)
+                        assert all(row["strategy"] == settings.crosspaper_latency_strategy for row in collected)
                     citations = result["final_answer"]["citations"]
                     required_papers = {"regional"} if question_kind.endswith("missing") else {"regional", "survey"}
                     assert {row["paper_id"] for row in citations if row.get("source_type") == "crosspaper_evidence"} >= required_papers

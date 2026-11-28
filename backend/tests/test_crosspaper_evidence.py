@@ -17,7 +17,8 @@ from app.config import settings
 from app.mcp_tools.arguments import ChunkSearchArgs, SearchArgs
 from app.mcp_tools.server import operation_arguments
 from app.services.crosspaper_evidence import (
-    ASSESSMENT_CHARS, FINAL_CHARS, OPTIMIZED_STRATEGY, Assessment, EvidencePlan, QueryFailed,
+    ASSESSMENT_CHARS, EXCERPT_V2, FINAL_CHARS, INCREMENTAL_V2, OPTIMIZED_STRATEGY,
+    Assessment, EvidencePlan, QueryFailed,
     RetrievalBudgetReached, retrieve_evidence,
 )
 from app.services.vector_store import VectorStore
@@ -485,3 +486,63 @@ async def test_context_capacity_keeps_joint_quotes_and_never_reschedules_verifie
     assert result["stop_reason"] == "context_limit"
     assert [item["reason"] for item in result["coverage"] if item["status"] == "missing"] == ["context_limit"]
     assert len(result["evidence"]) == 4 and search.await_count == 1 and assess.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_source_slots_are_distinct_from_quote_slots_and_diagnostics_are_opt_in():
+    plan = EvidencePlan(question="Find study outcomes", needs=[{"fact": "Study outcomes", "query": "outcomes"}])
+    rows = [evidence(f"study-{i}:p1", f"Study {i} outcomes included a clinical observation. "
+        f"Study {i} documented the observation in a second experiment. "
+        f"Study {i} outcomes and methods were published in the third protocol.") for i in range(24)]
+
+    async def assess(_plan, visible, previous):
+        assert len(visible) > 20
+        assert len({row["chunk_id"] for row in visible}) == 20
+        assert sum(len(row["before"] + row["text"] + row["after"]) for row in visible) <= ASSESSMENT_CHARS
+        return assessment({"need": 1, "status": "missing"})
+
+    result = await retrieve_evidence(plan, AsyncMock(return_value=batch(rows)), assess, strategy=EXCERPT_V2)
+    assert "diagnostics" not in result["trace"]
+
+
+@pytest.mark.asyncio
+async def test_incremental_v2_expands_unshown_text_from_the_same_window_before_searching(monkeypatch):
+    monkeypatch.setattr("app.services.crosspaper_evidence.MAX_NUMBERED_QUOTES", 1)
+    first = "The protocol defines the baseline and reports the controls used by the authors in all previous experiments."
+    second = "The protocol reports forty training epochs and describes the intact measurement for the final experiment."
+    row = evidence("a:p2", f"{first} {second}")
+    plan = EvidencePlan(question="Check training", needs=[{"fact": "protocol", "query": "protocol", "paper_id": "a"}])
+    search = AsyncMock(return_value=batch([row]))
+    rounds = []
+
+    async def assess(_plan, visible, previous):
+        quote = visible[0]["text"]
+        rounds.append(quote)
+        refs, prior = numbered_view(visible, previous)
+        identifiers = ["E999"] if len(rounds) == 1 else [visible[0]["evidence_id"]]
+        return parse_assessment(json.dumps({"findings": [{"need": 1, "status": "supported", "proofs": identifiers}]}),
+                                references=refs, previous=prior)
+
+    result = await retrieve_evidence(plan, search, assess, strategy=INCREMENTAL_V2, diagnostics=True)
+    assert rounds == [first, second] and search.await_count == 1
+    assert result["coverage"][0]["sources"][0]["quote"] == second
+    first_round, second_round = result["trace"]["diagnostics"]["assessments"]
+    assert first_round["facts"][0]["step"] == "citation_validation_failed"
+    assert second_round["expanded_existing"] and second_round["facts"][0]["step"] == "verified"
+
+
+@pytest.mark.asyncio
+async def test_incremental_v2_checks_new_conflict_against_checked_old_proof():
+    rows = [evidence("a:p1", "The protocol reports forty training epochs."),
+            evidence("a:p2", "The extended protocol reports sixty training epochs.")]
+    plan = EvidencePlan(question="Check conflicting durations and seeds", needs=[
+        {"fact": "Training epochs", "query": "training duration", "paper_id": "a"},
+        {"fact": "Random seeds", "query": "random seeds", "paper_id": "a"}])
+    search = AsyncMock(side_effect=[batch(rows[:1]), batch([]), batch(rows[1:])])
+    assessments = [assessment({"need": 1, "status": "supported", "proofs": [proof(rows[0])]},
+                              {"need": 2, "status": "missing", "direct_query": "seed appendix"}),
+                   assessment({"need": 1, "status": "conflict", "proofs": list(map(proof, rows))},
+                              {"need": 2, "status": "missing"})]
+    result = await retrieve_evidence(plan, search, AsyncMock(side_effect=assessments), strategy=INCREMENTAL_V2)
+    assert [source["chunk_id"] for source in result["coverage"][0]["sources"]] == ["a:p1", "a:p2"]
+    assert result["coverage"][0]["status"] == "conflict"
