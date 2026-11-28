@@ -1,0 +1,56 @@
+{
+  "parent_run_id": "a58de3e0-2225-4d58-acbe-3e29bddad210",
+  "child_id": "35404987-4b46-48bb-811a-8f28fe36de94",
+  "review_user_id": "review-v2-32dfbfa09635",
+  "original_round": 0,
+  "attempted_review_id": "review-2",
+  "active_revision_id": "88b483a5-e57f-54f4-8d46-eff8f98a6e4f",
+  "correct_round_two": {
+    "round": 1,
+    "reason": "repair second round",
+    "status": "revision_requested",
+    "revision_id": "ac5fa9ee-11ce-5851-b401-46699467b696",
+    "tool_call_id": "current-review-2"
+  },
+  "before": {
+    "detail": {
+      "version": 1,
+      "code": "internal_error",
+      "message": "Tool execution failed",
+      "category": "internal",
+      "next_action": "stop",
+      "retryable": false,
+      "field_issues": [],
+      "retry_after_ms": null,
+      "operation_id": null,
+      "attempt": 0,
+      "outcome": "failed",
+      "budget": null
+    },
+    "stack": "Traceback (most recent call last):\n  File \"<stdin>\", line 30, in main\n  File \"C:\\Users\\easter\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\contextlib.py\", line 222, in __aexit__\n    await self.gen.athrow(typ, value, traceback)\n  File \"D:\\pycharm\\projects\\论文助手\\backend\\app\\db.py\", line 104, in session_scope\n    yield session\n  File \"7bfb4f6:backend/app/agent/subagents/durable.py\", line 106, in review\nValueError: Subtask review is already final\n"
+  },
+  "after": {
+    "detail": {
+      "version": 1,
+      "code": "subtask_review_closed",
+      "message": "Subtask review is already final; follow revision 88b483a5-e57f-54f4-8d46-eff8f98a6e4f",
+      "category": "validation",
+      "next_action": "correct_arguments",
+      "retryable": false,
+      "field_issues": [
+        {
+          "path": [
+            "subtask_id"
+          ],
+          "type": "subtask_control"
+        }
+      ],
+      "retry_after_ms": null,
+      "operation_id": null,
+      "attempt": 0,
+      "outcome": "not_started",
+      "budget": null
+    },
+    "stack": "Traceback (most recent call last):\n  File \"<stdin>\", line 30, in main\n  File \"C:\\Users\\easter\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\contextlib.py\", line 222, in __aexit__\n    await self.gen.athrow(typ, value, traceback)\n  File \"D:\\pycharm\\projects\\论文助手\\backend\\app\\db.py\", line 104, in session_scope\n    yield session\n  File \"D:\\pycharm\\projects\\论文助手\\backend\\app\\agent\\subagents\\durable.py\", line 113, in review\n    raise SubtaskControlError(f\"Subtask review is already final{suffix}\", code=\"subtask_review_closed\")\napp.agent.subagents.roles.SubtaskControlError: Subtask review is already final; follow revision 88b483a5-e57f-54f4-8d46-eff8f98a6e4f\n"
+  }
+}
