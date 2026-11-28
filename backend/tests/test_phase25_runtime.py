@@ -170,21 +170,26 @@ async def test_research_wait_checkpoints_budget_and_resumes_without_a_model_turn
         return [scheduler.public(row)]
 
     monkeypatch.setattr(scheduler, "wait", wait)
+    plan_call = tool("plan_research_task", {"task_kind": "research", "goal": "Inspect results", "required_roles": ["researcher"]})
+    plan_call.tool_calls.extend(tool("paper_read").tool_calls)
     runtime.model.responses = [
-        tool("plan_research_task", {"task_kind": "research", "goal": "Inspect results", "required_roles": ["researcher"]}),
+        plan_call,
         tool("wait_subagents", {"subtask_id": "child", "timeout_seconds": 3}, call_id="initial-wait"),
         tool("review_subagent", {"subtask_id": "child", "decision": "accepted", "reason": "Found original result"}),
         AIMessage(content=json.dumps({"summary": "The result is documented [paper:p01].",
             "citations": [{"evidence_id": "[paper:p01]"}],
             "claims": [{"text": "The result is documented.", "evidence_ids": ["【paper:p01】"],
                         "evidence_quotes": [{"paper_id": "paper", "chunk_id": "[paper:p01]",
-                                             "quote": "Original measured result."}]}]})),
+                                             "quote": "Original measured result."}]}]}),
+                  tool_calls=tool("paper_read", call_id="stale-after-review").tool_calls),
     ]
     result = await runtime.invoke(run_id="parent", thread_id="thread", user_id="user", project_id="project",
-                                  goal="Inspect results", research_options={}, crosspaper_strategy=INCREMENTAL_V2)
+                                  goal="Inspect results", research_options={"selected_paper_ids": ["paper"]},
+                                  crosspaper_strategy=INCREMENTAL_V2)
     assert rounds == [0, 1] and runtime.model.calls == 4
     assert result["control"]["crosspaper_answer_only"]
     assert result["final_answer"]["citations"][0]["evidence_id"] == "paper:p01"
+    assert any(row["tool_name"] == "paper_read" and row["status"] == "skipped" for row in result["receipts"])
     assert [message.tool_call_id for message in result["messages"] if message.type == "tool"
             and message.name == "wait_subagents"] == ["initial-wait"]
     assert any(payload["tool_call_id"] == "initial-wait:wait:1" for event, payload in sink.events

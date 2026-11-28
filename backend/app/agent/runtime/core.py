@@ -45,7 +45,9 @@ from app.agent.subagents.roles import (MAIN_TOOLS, role_tools, MAIN_PROMPT, spec
 from app.agent.skills.managed import skill_catalog
 from app.agent.subagents import crosspaper
 from app.agent.state.definitions import COLLABORATION_POLICY, COLLABORATION_MAX_CORRECTIONS, ANSWER_FORMAT_MAX_CORRECTIONS, collaboration_time_budget
-from app.agent.state.definitions import continue_research_wait, research_delivery_ready, research_wait_enabled
+from app.agent.state.definitions import (
+    continue_research_wait, research_delivery_ready, research_uses_selected_papers, research_wait_enabled,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -457,8 +459,7 @@ class AgentRuntime:
             allowed = role_tools(control["specialist_role"], allowed)
         elif control.get("collaboration_policy"):
             allowed &= MAIN_TOOLS
-            if (research_wait_enabled(control) and (control.get("collaboration_plan") or {}).get("required_roles") == ["researcher"]
-                    and not control.get("research_options", {}).get("selected_material_ids")):
+            if research_uses_selected_papers(control):
                 allowed.discard("paper_read")
         if settings.context_management_enabled and not control.get("subtask_id") and not control.get("read_only_scope"):
             allowed |= {name for name in ("context_search", "context_read") if self.tools.get(name)}
@@ -621,7 +622,7 @@ class AgentRuntime:
             except BudgetExceeded as exc:
                 exc.context_usage = {"answer": usage}
                 raise
-            if response.tool_calls and control.get("crosspaper_handoff_only"):
+            if response.tool_calls and (control.get("crosspaper_handoff_only") or control.get("crosspaper_answer_only")):
                 response = response.model_copy(update={"tool_calls": [], "additional_kwargs": {
                     key: value for key, value in response.additional_kwargs.items() if key != "tool_calls"}})
             if response.tool_calls and repairing:
@@ -1001,8 +1002,13 @@ class AgentRuntime:
             and not control.get("subtask_id") and not control.get("specialist_role"))
         closed_paper_tool = (control.get("crosspaper_collected") and control.get("specialist_role") == "researcher"
                              and tool_name in crosspaper.PAPER_TOOLS)
-        if closed_paper_tool or control.get("crosspaper_handoff_only") or control.get("crosspaper_answer_only"):
-            message = "论文检索已结束。根据已返回的 coverage 和 evidence 提交 handoff。"
+        delegated_paper_read = (tool_name == "paper_read" and control.get("collaboration_policy")
+                                and not control.get("specialist_role") and research_uses_selected_papers(control))
+        if (closed_paper_tool or control.get("crosspaper_handoff_only")
+                or control.get("crosspaper_answer_only") or delegated_paper_read):
+            message = ("已选论文由资料 Agent 核验。按当前任务计划委派或审核资料。"
+                       if delegated_paper_read and not control.get("crosspaper_answer_only")
+                       else "论文检索已结束。根据已审核的原文、覆盖表和缺口完成交付。")
             now = datetime.now(timezone.utc)
             receipts.append(Receipt(tool_name=tool_name, status="skipped", error=message,
                 started_at=now, finished_at=now).model_dump(mode="json"))

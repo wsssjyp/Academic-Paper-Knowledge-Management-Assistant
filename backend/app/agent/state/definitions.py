@@ -47,6 +47,13 @@ def research_wait_enabled(control):
     return control.get("crosspaper_strategy") in RECOVERED_RUN_STRATEGIES
 
 
+def research_uses_selected_papers(control):
+    options = control.get("research_options", {})
+    roles = (control.get("collaboration_plan") or {}).get("required_roles")
+    return (research_wait_enabled(control) and bool(options.get("selected_paper_ids"))
+            and not options.get("selected_material_ids") and roles in (None, ["researcher"]))
+
+
 def continue_research_wait(control, receipt, attempt, remaining_tools):
     output = receipt.get("output", {})
     rows = output.get("subtasks", [])

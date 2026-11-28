@@ -270,6 +270,7 @@ class SubagentExecutor:
                 and payload.get("user_question") and not payload.get("research_options", {}).get("selected_material_ids")):
             goal = json.dumps({"user_question": payload["user_question"],
                 "required_evidence_plan": payload.get("crosspaper_required_plan"),
+                "accepted_inputs": payload.get("source_handoffs", []),
                 "review_feedback": payload.get("review_feedback", [])}, ensure_ascii=False)
         from app.agent.memory.runtime import child_memory
         inherited_memory = (await child_memory(record["user_id"], record["project_id"], payload["memory_references"])
