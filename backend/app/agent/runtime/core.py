@@ -292,6 +292,8 @@ class AgentRuntime:
                                         or research_wait_enabled(control)) else "")
                         + (crosspaper.RECOVERY_REVIEW_INSTRUCTION
                            if not role and research_wait_enabled(control) else "")
+                        + (crosspaper.RECOVERY_PLAN_INSTRUCTION
+                           if role == "researcher" and research_wait_enabled(control) else "")
                         + (f"{RESEARCH_PROMPT}\n\n" if control.get("structured_research") and not role else "")
                         + ("最终回答 JSON Schema：" + json.dumps(FinalAnswer.model_json_schema(), ensure_ascii=False) + "\n"
                            if control.get("structured_research") and not role else "")
@@ -460,7 +462,7 @@ class AgentRuntime:
         elif control.get("collaboration_policy"):
             allowed &= MAIN_TOOLS
             if research_uses_selected_papers(control):
-                allowed.discard("paper_read")
+                allowed -= {"paper_read", "get_chunk_context"}
         if settings.context_management_enabled and not control.get("subtask_id") and not control.get("read_only_scope"):
             allowed |= {name for name in ("context_search", "context_read") if self.tools.get(name)}
         from app.agent.intent.contracts import restrict_tools
@@ -663,12 +665,19 @@ class AgentRuntime:
                 research_ids = {str(e["id"]) for e in state.get("evidence", []) if e.get("id")
                     and e.get("source_type") != "workspace_compile" and e.get("type") != "workspace_execution"
                     and not str(e["id"]).startswith("workspace-compile:")}
+                reviewed_message_id = None
+                if control.get("crosspaper_answer_only"):
+                    coverage = crosspaper.accepted_paper_coverage(state)
+                    if coverage:
+                        research_ids &= {row["chunk_id"] for item in coverage for row in item.get("sources", [])}
+                        reviewed_message_id = crosspaper.reviewed_quote_message_id(control)
                 try:
                     final_answer = _parse_final_answer(response, strict=bool(control.get("structured_research")))
                     if control.get("structured_research"):
                         final_answer = normalize_references(final_answer, research_ids | set(execution), aliases=aliases,
                             research_evidence_ids=research_ids)
-                        crosspaper.validate_answer_quotes(final_answer, state.get("evidence", []), messages)
+                        crosspaper.validate_answer_quotes(final_answer, state.get("evidence", []), messages,
+                                                          reviewed_message_id=reviewed_message_id)
                 except ValueError as exc:
                     if not control.get("structured_research"):
                         raise
@@ -1002,11 +1011,14 @@ class AgentRuntime:
             and not control.get("subtask_id") and not control.get("specialist_role"))
         closed_paper_tool = (control.get("crosspaper_collected") and control.get("specialist_role") == "researcher"
                              and tool_name in crosspaper.PAPER_TOOLS)
-        delegated_paper_read = (tool_name == "paper_read" and control.get("collaboration_policy")
-                                and not control.get("specialist_role") and research_uses_selected_papers(control))
+        paper_audit_scope = (control.get("collaboration_policy") and not control.get("specialist_role")
+                             and research_uses_selected_papers(control))
+        delegated_paper_read = paper_audit_scope and (
+            tool_name in {"paper_read", "get_chunk_context"} or (
+                tool_name == "read_chunk" and arguments.get("chunk_id") not in crosspaper.audit_paper_chunk_ids(state)))
         if (closed_paper_tool or control.get("crosspaper_handoff_only")
                 or control.get("crosspaper_answer_only") or delegated_paper_read):
-            message = ("已选论文由资料 Agent 核验。按当前任务计划委派或审核资料。"
+            message = ("已选论文由资料 Agent 核验。可精准回读交付中列出的片段；原问题的缺口按 coverage 序号请求返工。"
                        if delegated_paper_read and not control.get("crosspaper_answer_only")
                        else "论文检索已结束。根据已审核的原文、覆盖表和缺口完成交付。")
             now = datetime.now(timezone.utc)

@@ -51,6 +51,9 @@ async def prepare_runtime_context(runtime, state, *, config=None, reserved_input
     messages = [message for message in messages if not (
         isinstance(message, SystemMessage) and str(message.id or "").endswith(":answer-format")
         and message.id != f"{current_run}:answer-format")]
+    if projected.get("control", {}).get("crosspaper_answer_only"):
+        from app.agent.subagents.crosspaper import final_paper_messages
+        messages = final_paper_messages(projected, messages)
     if not settings.context_management_enabled:
         from app.agent.memory.context import build_model_context
         view, delta = await build_model_context(messages, projected.get("memory", {}), runtime.model,

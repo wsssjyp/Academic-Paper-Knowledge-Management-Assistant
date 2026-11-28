@@ -153,7 +153,9 @@ async def test_research_wait_checkpoints_budget_and_resumes_without_a_model_turn
            "payload": {"role": "researcher"}, "checkpoint_ns": "subagent:child",
            "output_dir": "/tasks/parent/child/output",
            "result": {"handoff": handoff(evidence_ids=["paper:p01"]), "evidence": [receipt],
-                      "crosspaper_review": {"coverage": [], "stop_reason": "complete"}}}
+                      "crosspaper_review": {"coverage": [{"need": 1, "fact": "Study outcome", "status": "supported",
+                          "sources": [{"paper_id": "paper", "chunk_id": "paper:p01", "quote": "Original measured result."}]}],
+                          "stop_reason": "complete"}}}
     scheduler.repository.rows["child"] = row
     rounds = []
 
@@ -189,6 +191,7 @@ async def test_research_wait_checkpoints_budget_and_resumes_without_a_model_turn
     assert rounds == [0, 1] and runtime.model.calls == 4
     assert result["control"]["crosspaper_answer_only"]
     assert result["final_answer"]["citations"][0]["evidence_id"] == "paper:p01"
+    assert any(message.id == "parent:reviewed-paper-quotes" for message in result["context_input"])
     assert any(row["tool_name"] == "paper_read" and row["status"] == "skipped" for row in result["receipts"])
     assert [message.tool_call_id for message in result["messages"] if message.type == "tool"
             and message.name == "wait_subagents"] == ["initial-wait"]
