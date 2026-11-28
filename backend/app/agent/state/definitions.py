@@ -21,8 +21,6 @@ SUBTASK_GROUP_BUDGET_SECONDS = 600
 COLLABORATION_POLICY = "specialists-v1"
 COLLABORATION_MAX_CORRECTIONS = 2
 ANSWER_FORMAT_MAX_CORRECTIONS = 2
-RESEARCH_HANDOFF_MODEL_RESERVE = 1
-RESEARCH_WAIT_SECONDS = 30
 
 # A durable write claim survives crashes and must block automatic Run recovery.
 UNCERTAIN_TOOL_OPERATION_STATUSES = frozenset({"started", "executing", "unknown", "running", "uncertain"})
@@ -39,39 +37,6 @@ def collaboration_time_budget(base_ms: int) -> int:
 
 
 SUBTASK_TERMINAL = frozenset({"completed", "failed", "cancelled", "timed_out", "unknown"})
-
-
-def research_wait_enabled(control):
-    from app.services.crosspaper_evidence import RECOVERED_RUN_STRATEGIES
-
-    return control.get("crosspaper_strategy") in RECOVERED_RUN_STRATEGIES
-
-
-def research_uses_selected_papers(control):
-    options = control.get("research_options", {})
-    roles = (control.get("collaboration_plan") or {}).get("required_roles")
-    return (research_wait_enabled(control) and bool(options.get("selected_paper_ids"))
-            and not options.get("selected_material_ids") and roles in (None, ["researcher"]))
-
-
-def continue_research_wait(control, receipt, attempt, remaining_tools):
-    output = receipt.get("output", {})
-    rows = output.get("subtasks", [])
-    return (research_wait_enabled(control) and receipt["status"] == "ok" and bool(rows)
-            and not output.get("pending_review_ids")
-            and any(row["status"] not in SUBTASK_TERMINAL for row in rows)
-            and attempt + 1 < SUBTASK_GROUP_BUDGET_SECONDS // RESEARCH_WAIT_SECONDS
-            and remaining_tools > 2)
-
-
-def research_delivery_ready(control, subtasks):
-    plan = control.get("collaboration_plan") or {}
-    return (research_wait_enabled(control) and plan.get("required_roles") == ["researcher"]
-            and not control.get("task_type") and not control.get("research_options", {}).get("selected_material_ids")
-            and any(row.get("review", {}).get("status") == "accepted" and row.get("crosspaper_review")
-                    for row in subtasks)
-            and all(row["status"] in SUBTASK_TERMINAL and row.get("review", {}).get("status") != "pending"
-                    for row in subtasks))
 
 
 def subtask_recovery_metadata(record: dict, siblings: list[dict]) -> dict:

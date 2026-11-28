@@ -49,26 +49,6 @@ async def test_shared_root_counts_child_reservations(monkeypatch):
         await Ledger("root",policy).reserve("other-child", estimated_tokens=11)
     assert error.value.detail.budget["dimension"] == "tokens"
 
-
-@pytest.mark.asyncio
-async def test_auxiliary_reservation_leaves_persisted_model_slot_for_handoff(monkeypatch):
-    from app.agent.budget import ledger
-
-    row = SimpleNamespace(payload={"kind": "model", "reserved_tokens": 10,
-        "started_at": "2026-11-02T00:00:00+00:00", "finished_at": "2026-11-02T00:00:01+00:00"})
-    db = SimpleNamespace(scalar=AsyncMock(return_value=SimpleNamespace(input_json={})),
-        get=AsyncMock(return_value=None), scalars=AsyncMock(return_value=[row]))
-
-    @asynccontextmanager
-    async def sessions():
-        yield db
-
-    monkeypatch.setattr(ledger, "session_scope", sessions)
-    policy = {"models": {"answer": {}}, "limits": {"max_time_ms": 600000, "max_iterations": 2}}
-    with pytest.raises(BudgetExceeded) as error:
-        await Ledger("root", policy).reserve("assessment", keep_model_calls=1)
-    assert error.value.detail.budget["dimension"] == "iterations"
-
 @pytest.mark.parametrize("field,value", [("budget_adjustment_valid",False),("checkpoint_matches",False),("unknown_operations",True),("owner_matches",False),("active_available",False)])
 def test_budget_continuation_guard(field,value):
     facts=RunTransitionFacts(True,True,active_available=True,queue_unblocked=True,checkpoint_matches=True,budget_adjustment_valid=True)

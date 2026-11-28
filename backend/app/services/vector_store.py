@@ -193,7 +193,6 @@ class VectorStore:
             max(k, settings.rerank_candidate_limit) if settings.rerank_enabled else k)
         from app.services.reranking import rerank_candidates
         results = await rerank_candidates(query, pool, k)
-        rerank_trace = results[0].get("rerank", {"status": "disabled"}) if results else None
         if settings.rerank_enabled and results:
             # A provider request may take seconds. Honor withdrawal/deletion
             # committed while waiting instead of returning a stale paper.
@@ -209,7 +208,7 @@ class VectorStore:
             trace.update(mode=settings.retrieval_mode, dense=ranked(dense), sparse=ranked(sparse),
                          rrf=ranked(pool), ranked=ranked(results),
                          dense_query_attempts=int(settings.retrieval_mode == "hybrid"),
-                         rerank=rerank_trace)
+                         rerank=results[0].get("rerank", {"status": "disabled"}) if results else None)
         return results
 
     async def _embed_texts(self, texts: list[str]) -> list[list[float]]:

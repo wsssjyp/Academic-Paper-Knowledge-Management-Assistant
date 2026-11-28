@@ -51,9 +51,6 @@ async def prepare_runtime_context(runtime, state, *, config=None, reserved_input
     messages = [message for message in messages if not (
         isinstance(message, SystemMessage) and str(message.id or "").endswith(":answer-format")
         and message.id != f"{current_run}:answer-format")]
-    if projected.get("control", {}).get("crosspaper_answer_only"):
-        from app.agent.subagents.crosspaper import final_paper_messages
-        messages = final_paper_messages(projected, messages)
     if not settings.context_management_enabled:
         from app.agent.memory.context import build_model_context
         view, delta = await build_model_context(messages, projected.get("memory", {}), runtime.model,
@@ -141,17 +138,16 @@ async def prepare_runtime_context(runtime, state, *, config=None, reserved_input
 
 class BudgetedContextModel:
     """Every auxiliary request consumes the same bounded Run allowance."""
-    def __init__(self, model, governance, category="summary", *, keep_model_calls=0):
+    def __init__(self, model, governance, category="summary"):
         self.model, self.governance, self.category = model, governance, category
-        self.keep_model_calls = keep_model_calls
 
-    async def ainvoke(self, messages, *, call_identity=None, on_call=None):
+    async def ainvoke(self, messages):
         from .budget import TokenMeter, AuxiliaryBudgetExceeded
         budget = self.governance.budget
         meter = TokenMeter(explicit_token_counter({"execution_policy": self.governance.ledger.policy}, self.category)) if self.governance.ledger else TokenMeter()
         try:
             budget.check()
-            if budget.iterations + self.keep_model_calls >= budget.max_iterations:
+            if budget.iterations >= budget.max_iterations:
                 from app.reliability.errors import BudgetExceeded
                 raise BudgetExceeded("iterations", limit=budget.max_iterations, used=budget.iterations + 1)
         except RuntimeError as exc:
@@ -172,25 +168,14 @@ class BudgetedContextModel:
                         raise ValueError("Auxiliary request exceeds its model input budget")
                     if callable(getattr(model, "bind", None)):
                         model = model.bind(max_tokens=capability["output_reserve"])
-                    try:
-                        kwargs = {"keep_model_calls": self.keep_model_calls} if self.keep_model_calls else {}
-                        reservation = await self.governance.ledger.reserve(
-                            f"aux:{self.governance.invocation_id}:{call_identity or budget.iterations}",
-                            estimated_tokens=meter.count(messages)["input_tokens"] + capability["output_reserve"],
-                            category=self.category, **kwargs)
-                    except RuntimeError:
-                        if self.keep_model_calls:
-                            budget.iterations -= 1
-                        raise
+                    reservation = await self.governance.ledger.reserve(
+                        f"aux:{self.governance.invocation_id}:{budget.iterations}",
+                        estimated_tokens=meter.count(messages)["input_tokens"] + capability["output_reserve"], category=self.category)
                 if reservation:
                     async with self.governance.ledger.execution_timeout(reservation, remaining):
-                        if on_call:
-                            on_call()
                         response = await model.ainvoke(messages)
                     await self.governance.ledger.settle(reservation, getattr(response, "usage_metadata", None))
                 else:
-                    if on_call:
-                        on_call()
                     response = await model.ainvoke(messages)
         except TimeoutError as exc:
             if deadline.expired():

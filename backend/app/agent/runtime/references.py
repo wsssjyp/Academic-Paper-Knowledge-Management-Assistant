@@ -16,17 +16,6 @@ _REFERENCE = re.compile(
     r"(?:p\d{1,6}|[\w.\-]+:p\d{1,6}|(?:chunk|paper|external|material|workspace-compile)[:\-][^\s]+)\Z", re.I,
 )
 _PAGE_REFERENCE = re.compile(r"(?<![\w:])(?:[\w.\-]+:)?p\d{1,6}(?!\w)", re.I)
-_PAIRED_BRACKETS = {"[": "]", "［": "］", "【": "】"}
-
-
-def exact_reference_id(value, allowed):
-    identifier = str(value) if value is not None else ""
-    if identifier in allowed:
-        return identifier
-    if (len(identifier) > 2 and _PAIRED_BRACKETS.get(identifier[0]) == identifier[-1]
-            and identifier[1:-1] in allowed):
-        return identifier[1:-1]
-    return identifier
 
 
 def normalize_references(answer, evidence_ids, *, aliases=None, research_evidence_ids=None):
@@ -37,7 +26,7 @@ def normalize_references(answer, evidence_ids, *, aliases=None, research_evidenc
     issues, cited = [], []
 
     def resolve(value, path):
-        identifier = aliases.get(str(value), exact_reference_id(value, allowed))
+        identifier = aliases.get(str(value), str(value)) if value is not None else ""
         if not identifier or identifier not in allowed:
             issues.append({"path": path, "reference": str(value)[:160]})
             return identifier
@@ -57,10 +46,6 @@ def normalize_references(answer, evidence_ids, *, aliases=None, research_evidenc
                 claim["evidence_ids"] = [resolve(ref, f"claims.{index}") for ref in refs]
         else:
             claim["evidence_id"] = resolve(claim.get("evidence_id"), f"claims.{index}")
-        if isinstance(claim.get("evidence_quotes"), list):
-            for proof in claim["evidence_quotes"]:
-                if isinstance(proof, dict) and isinstance(proof.get("chunk_id"), str):
-                    proof["chunk_id"] = exact_reference_id(proof["chunk_id"], allowed)
     for index, experiment in enumerate(result.get("experiments", [])):
         refs = experiment.get("evidence_ids", [])
         if not isinstance(refs, list) or not refs:

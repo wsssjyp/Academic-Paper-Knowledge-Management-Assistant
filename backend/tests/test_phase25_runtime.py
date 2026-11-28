@@ -140,66 +140,6 @@ async def invoke(runtime):
 
 
 @pytest.mark.asyncio
-async def test_research_wait_checkpoints_budget_and_resumes_without_a_model_turn(monkeypatch):
-    from app.config import settings
-    from app.services.crosspaper_evidence import INCREMENTAL_V2
-
-    monkeypatch.setattr(settings, "context_management_enabled", False)
-    runtime, _, scheduler, sink = setup()
-    receipt = {"id": "paper:p01", "chunk_id": "paper:p01", "type": "chunk", "paper_id": "paper",
-               "snippet": "Original measured result.",
-               "source_type": "crosspaper_evidence", "metadata": {"quotes": ["Original measured result."]}}
-    row = {"id": "child", "parent_run_id": "parent", "tool_call_id": "dispatch", "status": "running",
-           "payload": {"role": "researcher"}, "checkpoint_ns": "subagent:child",
-           "output_dir": "/tasks/parent/child/output",
-           "result": {"handoff": handoff(evidence_ids=["paper:p01"]), "evidence": [receipt],
-                      "crosspaper_review": {"coverage": [{"need": 1, "fact": "Study outcome", "status": "supported",
-                          "sources": [{"paper_id": "paper", "chunk_id": "paper:p01", "quote": "Original measured result."}]}],
-                          "stop_reason": "complete"}}}
-    scheduler.repository.rows["child"] = row
-    rounds = []
-
-    async def wait(parent_id, timeout, task_id, *, until_review):
-        assert (parent_id, timeout, task_id, until_review) == ("parent", 30, "child", True)
-        checkpoint = await runtime.graph.aget_state(runtime._config("thread"))
-        control = checkpoint.values["control"]
-        rounds.append(control.get("research_wait_attempt", 0))
-        if len(rounds) == 1:
-            runtime._governance_by_run.pop("parent")
-        else:
-            assert checkpoint.values["budget_state"]["tool_calls"] == 2
-            row["status"] = "completed"
-        return [scheduler.public(row)]
-
-    monkeypatch.setattr(scheduler, "wait", wait)
-    plan_call = tool("plan_research_task", {"task_kind": "research", "goal": "Inspect results", "required_roles": ["researcher"]})
-    plan_call.tool_calls.extend(tool("paper_read").tool_calls)
-    runtime.model.responses = [
-        plan_call,
-        tool("wait_subagents", {"subtask_id": "child", "timeout_seconds": 3}, call_id="initial-wait"),
-        tool("review_subagent", {"subtask_id": "child", "decision": "accepted", "reason": "Found original result"}),
-        AIMessage(content=json.dumps({"summary": "The result is documented [paper:p01].",
-            "citations": [{"evidence_id": "[paper:p01]"}],
-            "claims": [{"text": "The result is documented.", "evidence_ids": ["【paper:p01】"],
-                        "evidence_quotes": [{"paper_id": "paper", "chunk_id": "[paper:p01]",
-                                             "quote": "Original measured result."}]}]}),
-                  tool_calls=tool("paper_read", call_id="stale-after-review").tool_calls),
-    ]
-    result = await runtime.invoke(run_id="parent", thread_id="thread", user_id="user", project_id="project",
-                                  goal="Inspect results", research_options={"selected_paper_ids": ["paper"]},
-                                  crosspaper_strategy=INCREMENTAL_V2)
-    assert rounds == [0, 1] and runtime.model.calls == 4
-    assert result["control"]["crosspaper_answer_only"]
-    assert result["final_answer"]["citations"][0]["evidence_id"] == "paper:p01"
-    assert any(message.id == "parent:reviewed-paper-quotes" for message in result["context_input"])
-    assert any(row["tool_name"] == "paper_read" and row["status"] == "skipped" for row in result["receipts"])
-    assert [message.tool_call_id for message in result["messages"] if message.type == "tool"
-            and message.name == "wait_subagents"] == ["initial-wait"]
-    assert any(payload["tool_call_id"] == "initial-wait:wait:1" for event, payload in sink.events
-               if event == "tool.started")
-
-
-@pytest.mark.asyncio
 async def test_full_graph_dispatch_reads_skill_collects_evidence_reviews_and_finishes(monkeypatch):
     runtime, executor, scheduler, sink = setup(monkeypatch=monkeypatch)
 

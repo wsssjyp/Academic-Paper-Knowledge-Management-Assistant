@@ -1,7 +1,4 @@
-import asyncio
 import json
-from contextlib import asynccontextmanager
-from hashlib import sha256
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -10,17 +7,11 @@ import pytest
 from langchain_core.messages import ToolMessage
 
 from app.agent.runtime.references import ReferenceValidationError
-from app.agent.subagents.crosspaper import (
-    assessment_messages, bind_handoff, numbered_view, parse_assessment, validate_answer_quotes,
-)
+from app.agent.subagents.crosspaper import bind_handoff, validate_answer_quotes
 from app.config import settings
 from app.mcp_tools.arguments import ChunkSearchArgs, SearchArgs
 from app.mcp_tools.server import operation_arguments
-from app.services.crosspaper_evidence import (
-    ASSESSMENT_CHARS, EXCERPT_V2, FINAL_CHARS, INCREMENTAL_V2, OPTIMIZED_STRATEGY,
-    Assessment, EvidencePlan, QueryFailed,
-    RetrievalBudgetReached, retrieve_evidence,
-)
+from app.services.crosspaper_evidence import Assessment, EvidencePlan, RetrievalBudgetReached, retrieve_evidence
 from app.services.vector_store import VectorStore
 
 
@@ -180,8 +171,7 @@ def test_opt_in_mcp_flags_preserve_persisted_operation_arguments():
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("optimized", [False, True])
-async def test_researcher_normal_entrypoint_collects_with_governed_mcp_calls(monkeypatch, optimized):
+async def test_researcher_normal_entrypoint_collects_with_governed_mcp_calls(monkeypatch):
     from langchain_core.messages import AIMessage
     from langgraph.checkpoint.memory import InMemorySaver
 
@@ -201,18 +191,14 @@ async def test_researcher_normal_entrypoint_collects_with_governed_mcp_calls(mon
                             for index, source in enumerate(sources.values(), 1)])
     final = {"summary": "Comparison with original quotes", "status": "ready",
              "deliverables": [{"title": "Comparison", "kind": "evidence", "content": "See the cited sources."}]}
-    collect_call = {"name": TOOL_NAME, "args": plan.model_dump(), "id": "collect", "type": "tool_call"}
-    stale_call = {"name": "search_chunks", "args": {"query": "stale"}, "id": "stale", "type": "tool_call"}
-    if optimized:
-        numbered = {"findings": [{"need": index, "status": "supported", "proofs": [f"E{index}"]}
-                                 for index in (1, 2)]}
-        script = [AIMessage(content="", tool_calls=[collect_call, stale_call]),
-                  AIMessage(content=json.dumps(numbered)),
-                  AIMessage(content=json.dumps({"summary": final["summary"]}))]
-    else:
-        script = [AIMessage(content="", tool_calls=[collect_call]), AIMessage(content=findings.model_dump_json()),
-                  AIMessage(content="", tool_calls=[stale_call]), AIMessage(content=json.dumps(final))]
-    model = ScriptedModel(script)
+    model = ScriptedModel([
+        AIMessage(content="", tool_calls=[{"name": TOOL_NAME, "args": plan.model_dump(),
+                                          "id": "collect", "type": "tool_call"}]),
+        AIMessage(content=findings.model_dump_json()),
+        AIMessage(content="", tool_calls=[{"name": "search_chunks", "args": {"query": "stale"},
+                                          "id": "stale", "type": "tool_call"}]),
+        AIMessage(content=json.dumps(final)),
+    ])
     calls = []
 
     async def remote(args, context):
@@ -227,7 +213,6 @@ async def test_researcher_normal_entrypoint_collects_with_governed_mcp_calls(mon
     runtime = AgentRuntime(graph_kind="subagent", model=model, tools=registry, checkpointer=InMemorySaver())
     result = await runtime.invoke(run_id="child", root_run_id="root", thread_id="test-thread", user_id="test-user",
         goal=plan.question, read_only_scope=True, research_options={"retrieval_top_k": 4},
-        crosspaper_strategy=OPTIMIZED_STRATEGY if optimized else None,
         subtask_scope={"subtask_id": "child", "specialist_role": "researcher", "skill_pins": [],
                        "output_dir": "/tasks/root/child/output"})
     assert calls == [("a", ["search_chunks"], True), ("b", ["search_chunks"], True)]
@@ -251,298 +236,3 @@ async def test_sparse_only_never_enters_dense_embedding_path(monkeypatch):
     assert (await store.hybrid_search(session, "source", 4, paper_id="a", trace=trace))[0]["chunk_id"] == "a:p1"
     assert trace["dense_query_attempts"] == 0 and trace["mode"] == "sparse_only"
     store._embed_texts.assert_not_awaited()
-
-
-@pytest.mark.asyncio
-async def test_parallel_queries_overlap_fill_two_slots_and_merge_in_plan_order():
-    plan = EvidencePlan(question="Compare papers", needs=[
-        {"fact": f"setting {paper}", "query": f"setting {paper}", "paper_id": paper} for paper in "abcd"])
-    first_started, third_finished = asyncio.Event(), asyncio.Event()
-    active, peak, completed = 0, 0, []
-
-    async def search(*, query, paper_id, bridge, index):
-        nonlocal active, peak
-        active += 1
-        peak = max(active, peak)
-        try:
-            if index == 0:
-                first_started.set()
-                await asyncio.wait_for(third_finished.wait(), 2)
-            elif index == 1:
-                await first_started.wait()
-                raise QueryFailed("service_unavailable")
-            elif index == 2:
-                third_finished.set()
-            completed.append(index)
-            return batch([evidence(f"{paper_id}:p1", f"Setting of paper {paper_id} is twenty epochs.")])
-        finally:
-            active -= 1
-
-    result = await retrieve_evidence(plan, search, AsyncMock(return_value=assessment(
-        {"need": 1, "status": "missing"})), strategy=OPTIMIZED_STRATEGY)
-    assert peak == 2 and completed.index(2) < completed.index(0) and active == 0
-    assert [query["index"] for query in result["trace"]["queries"]] == list(range(4))
-    assert result["coverage"][1]["reason"] == "query_failed"
-    assert [row["paper_id"] for row in result["evidence"]] == ["a", "c", "d"]
-
-
-@pytest.mark.asyncio
-async def test_parallel_budget_admits_the_first_query_and_cancels_after_a_midflight_stop():
-    plan = EvidencePlan(question="Compare", needs=[
-        {"fact": str(i), "query": str(i)} for i in range(4)])
-    admitted, dispatched = [], []
-
-    @asynccontextmanager
-    async def prepare(**args):
-        index = args["index"]
-        admitted.append(index)
-        if index:
-            raise RetrievalBudgetReached
-
-        async def call():
-            dispatched.append(index)
-            return batch([evidence("a:p1", "The method uses no extra training.")])
-
-        yield call
-
-    checked = AsyncMock(return_value=assessment({"need": 1, "status": "missing"}))
-    result = await retrieve_evidence(plan, None, checked, prepare_search=prepare, strategy=OPTIMIZED_STRATEGY)
-    assert admitted == [0, 1] and dispatched == [0]
-    assert result["stop_reason"] == "budget_exhausted" and checked.await_count == 1
-
-    started, drained = asyncio.Event(), asyncio.Event()
-
-    async def search(*, query, paper_id, bridge, index):
-        if index == 0:
-            try:
-                started.set()
-                await asyncio.Future()
-            finally:
-                drained.set()
-        await started.wait()
-        raise RetrievalBudgetReached
-
-    result = await asyncio.wait_for(retrieve_evidence(plan, search, checked, strategy=OPTIMIZED_STRATEGY), 2)
-    assert result["stop_reason"] == "budget_exhausted" and drained.is_set()
-    assert [call["error"] for call in result["trace"]["queries"]] == ["cancelled", "budget_exhausted"]
-
-
-@pytest.mark.asyncio
-async def test_parallel_external_cancel_drains_both_calls():
-    plan = EvidencePlan(question="Compare", needs=[{"fact": "first", "query": "first"}, {"fact": "second", "query": "second"}])
-    started, finished, both = [], [], asyncio.Event()
-
-    async def search(*, query, paper_id, bridge, index):
-        started.append(index)
-        if len(started) == 2:
-            both.set()
-        try:
-            await asyncio.Future()
-        finally:
-            finished.append(index)
-
-    task = asyncio.create_task(retrieve_evidence(plan, search, AsyncMock(), strategy=OPTIMIZED_STRATEGY))
-    await asyncio.wait_for(both.wait(), 2)
-    task.cancel()
-    with pytest.raises(asyncio.CancelledError):
-        await task
-    assert sorted(finished) == [0, 1]
-
-
-@pytest.mark.asyncio
-async def test_numbered_assessment_only_accepts_visible_exact_quotes_and_keeps_pdf_layout():
-    text = ("The authors do not pre-train. However, this holds only in the inductive setup.\n\n"
-            "Dataset | Iterations\nVOC 2012 | 40K\nContext | 40K\nCOCO-Stuff | 80K\n"
-            "The trans-\nformer head is frozen.")
-    source = evidence("a:p1", text)
-    source["metadata"].update(source_start=22, source_sha256=sha256(("x" * 22 + text).encode()).hexdigest())
-    wrong = evidence("b:p1", "This article does report additional training.")
-    plan = EvidencePlan(question="Check PDF", needs=[
-        {"fact": "Training under the inductive setting", "query": "inductive train", "paper_id": "a"},
-        {"fact": "Iteration counts", "query": "40K iterations", "paper_id": "a"},
-        {"fact": "Wrong attribution", "query": "training", "paper_id": "a"},
-        {"fact": "Invented reference", "query": "invented"},])
-
-    async def assess(plan, visible, previous):
-        assert len({(row["paper_id"], row["chunk_id"], row["start"], row["end"]) for row in visible}) == len(visible)
-        assert sum(len(row["text"] + row["before"] + row["after"]) for row in visible) <= ASSESSMENT_CHARS
-        for row in visible:
-            raw = "x" * 22 + text if row["paper_id"] == "a" else wrong["snippet"]
-            assert row["text"] == raw[row["start"]:row["end"]]
-            assert row["sha256"] == sha256(row["text"].encode()).hexdigest()
-        pair = next(row for row in visible if "do not pre-train. However," in row["text"])
-        table = next(row for row in visible if "COCO-Stuff | 80K" in row["text"] and "trans-\nformer" in row["text"])
-        foreign = next(row for row in visible if row["paper_id"] == "b")
-        refs, previous = numbered_view(visible, previous)
-        return parse_assessment(json.dumps({"findings": [
-            {"need": 1, "status": "supported", "proofs": [pair["evidence_id"]]},
-            {"need": 2, "status": "supported", "proofs": [table["evidence_id"]]},
-            {"need": 3, "status": "supported", "proofs": [foreign["evidence_id"]]},
-            {"need": 4, "status": "supported", "proofs": ["E999"]},
-        ]}), references=refs, previous=previous)
-
-    result = await retrieve_evidence(plan, AsyncMock(return_value=batch([source, wrong])), assess,
-                                     strategy=OPTIMIZED_STRATEGY)
-    assert [row["status"] for row in result["coverage"]] == ["supported", "supported", "missing", "missing"]
-    assert sum(len(row["snippet"]) for row in result["evidence"]) <= FINAL_CHARS
-    assert "trans-\nformer" in result["coverage"][1]["sources"][0]["quote"]
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("duplicate", [False, True])
-async def test_incremental_assessment_checks_new_conflict_and_skips_duplicate_windows(duplicate):
-    first = evidence("a:p1", "The report says the method uses twenty training epochs.")
-    conflict = evidence("a:p2", "The report says the method uses forty training epochs.")
-    plan = EvidencePlan(question="Check training", needs=[
-        {"fact": "Number of training epochs", "query": "training epochs", "paper_id": "a"},
-        {"fact": "Dataset split", "query": "datasets", "paper_id": "a"}])
-    search = AsyncMock(side_effect=[batch([first]), batch([]), batch([first if duplicate else conflict]), batch([])])
-    seen = []
-
-    async def assess(plan, visible, previous):
-        refs, coverage = numbered_view(visible, previous)
-        prompt = assessment_messages(plan, visible, previous, numbered=True, incremental=bool(previous))
-        payload = json.loads(prompt[-1].content)
-        seen.append(payload)
-        identifier = visible[0]["evidence_id"]
-        if len(seen) == 1:
-            findings = [{"need": 1, "status": "supported", "proofs": [identifier]},
-                        {"need": 2, "status": "missing", "direct_query": "held-out split"}]
-        else:
-            assert [need["need"] for need in payload["needs"]] == [2]
-            assert {row["chunk_id"] for row in visible} == {"a:p2"}
-            assert payload["previous_quotes"]["P1"]["quote"] == first["snippet"]
-            findings = [{"need": 1, "status": "conflict", "proofs": ["P1", identifier]},
-                        {"need": 2, "status": "missing", "direct_query": " HELD-OUT  SPLIT "}]
-        return parse_assessment(json.dumps({"findings": findings}), references=refs, previous=coverage)
-
-    result = await retrieve_evidence(plan, search, assess, strategy=OPTIMIZED_STRATEGY)
-    if duplicate:
-        assert len(seen) == 1 and result["stop_reason"] == "no_new_visible_text"
-    else:
-        assert len(seen) == 2 and result["stop_reason"] == "no_grounded_query"
-        assert result["coverage"][0]["status"] == "conflict"
-        assert [row["quote"] for row in result["coverage"][0]["sources"]] == [first["snippet"], conflict["snippet"]]
-
-
-@pytest.mark.asyncio
-async def test_restored_numbered_cache_charges_once_and_content_or_need_changes_reassess():
-    from langchain_core.messages import AIMessage
-    from langgraph.store.memory import InMemoryStore
-
-    from app.agent.events import InMemoryEventSink
-    from app.agent.governance import Governance, RunBudget
-    from app.agent.subagents.crosspaper import TOOL_NAME, collect
-    from app.agent.tools.capabilities import ToolContext, ToolSpec
-    from app.reliability.retry import call_scope
-
-    row = evidence("a:p1", "The method uses twenty training epochs.")
-    plan = EvidencePlan(question="Check epochs", needs=[{"fact": "Epoch count", "query": "epochs"}])
-    response = AIMessage(content='{"findings":[{"need":1,"status":"supported","proofs":["E1"]}]}',
-        usage_metadata={"input_tokens": 100, "output_tokens": 40, "total_tokens": 140})
-    events = InMemoryEventSink()
-    model = SimpleNamespace(ainvoke=AsyncMock(return_value=response))
-
-    async def search(args, context):
-        return batch([row])
-
-    spec = ToolSpec(name="search_chunks", description="Search", args_schema=ChunkSearchArgs, handler=search, remote=True)
-    runtime = SimpleNamespace(_allowed_tools=lambda control: {TOOL_NAME}, store=InMemoryStore(), events=events,
-                              model=model, tools={"search_chunks": spec})
-    state = {"control": {"crosspaper_strategy": OPTIMIZED_STRATEGY}}
-    context = ToolContext(run_id="child", tool_call_id="collect", user_id="owner")
-    budgets = []
-
-    async def execute(current_plan, current_context=context):
-        budget = RunBudget(iterations=1, max_iterations=3, max_tool_calls=4)
-        budgets.append(budget)
-        with call_scope(10):
-            return await collect(runtime, state, Governance(budget=budget), current_plan, current_context)
-
-    first = await execute(plan)
-    second = await execute(plan)
-    assert first == second and model.ainvoke.await_count == 1
-    assert all(budget.iterations == 2 and budget.tokens == 140 and budget.tool_calls == 1 for budget in budgets)
-    assert events.events[-1][1]["assessments"][0]["cache_hit"]
-    assert events.events[-1][1]["assessments"][0]["calls"] == 0
-
-    row["snippet"] = "The method uses forty training epochs."
-    assert (await execute(plan))["coverage"][0]["sources"][0]["quote"] == row["snippet"]
-    await execute(plan.model_copy(update={"question": "Check epoch counts in the original paper"}))
-    await execute(plan, context.model_copy(update={"tool_call_id": "different-task"}))
-    assert model.ainvoke.await_count == 4
-
-
-@pytest.mark.asyncio
-async def test_context_capacity_keeps_joint_quotes_and_never_reschedules_verified_needs():
-    rows = [evidence(f"p{i}:a", f"Independent reported result number {i}.") for i in range(5)]
-    plan = EvidencePlan(question="Check five facts", needs=[
-        {"fact": f"Reported result {i}", "query": "results"} for i in range(5)])
-    search = AsyncMock(return_value=batch(rows))
-    assess = AsyncMock(return_value=assessment(*[
-        {"need": index, "status": "supported", "proofs": [proof(row)], "direct_query": "more evidence"}
-        for index, row in enumerate(rows, 1)]))
-    result = await retrieve_evidence(plan, search, assess, strategy=OPTIMIZED_STRATEGY)
-    assert result["stop_reason"] == "context_limit"
-    assert [item["reason"] for item in result["coverage"] if item["status"] == "missing"] == ["context_limit"]
-    assert len(result["evidence"]) == 4 and search.await_count == 1 and assess.await_count == 1
-
-
-@pytest.mark.asyncio
-async def test_source_slots_are_distinct_from_quote_slots_and_diagnostics_are_opt_in():
-    plan = EvidencePlan(question="Find study outcomes", needs=[{"fact": "Study outcomes", "query": "outcomes"}])
-    rows = [evidence(f"study-{i}:p1", f"Study {i} outcomes included a clinical observation. "
-        f"Study {i} documented the observation in a second experiment. "
-        f"Study {i} outcomes and methods were published in the third protocol.") for i in range(24)]
-
-    async def assess(_plan, visible, previous):
-        assert len(visible) > 20
-        assert len({row["chunk_id"] for row in visible}) == 20
-        assert sum(len(row["before"] + row["text"] + row["after"]) for row in visible) <= ASSESSMENT_CHARS
-        return assessment({"need": 1, "status": "missing"})
-
-    result = await retrieve_evidence(plan, AsyncMock(return_value=batch(rows)), assess, strategy=EXCERPT_V2)
-    assert "diagnostics" not in result["trace"]
-
-
-@pytest.mark.asyncio
-async def test_incremental_v2_expands_unshown_text_from_the_same_window_before_searching(monkeypatch):
-    monkeypatch.setattr("app.services.crosspaper_evidence.MAX_NUMBERED_QUOTES", 1)
-    first = "The protocol defines the baseline and reports the controls used by the authors in all previous experiments."
-    second = "The protocol reports forty training epochs and describes the intact measurement for the final experiment."
-    row = evidence("a:p2", f"{first} {second}")
-    plan = EvidencePlan(question="Check training", needs=[{"fact": "protocol", "query": "protocol", "paper_id": "a"}])
-    search = AsyncMock(return_value=batch([row]))
-    rounds = []
-
-    async def assess(_plan, visible, previous):
-        quote = visible[0]["text"]
-        rounds.append(quote)
-        refs, prior = numbered_view(visible, previous)
-        identifiers = ["E999"] if len(rounds) == 1 else [visible[0]["evidence_id"]]
-        return parse_assessment(json.dumps({"findings": [{"need": 1, "status": "supported", "proofs": identifiers}]}),
-                                references=refs, previous=prior)
-
-    result = await retrieve_evidence(plan, search, assess, strategy=INCREMENTAL_V2, diagnostics=True)
-    assert rounds == [first, second] and search.await_count == 1
-    assert result["coverage"][0]["sources"][0]["quote"] == second
-    first_round, second_round = result["trace"]["diagnostics"]["assessments"]
-    assert first_round["facts"][0]["step"] == "citation_validation_failed"
-    assert second_round["expanded_existing"] and second_round["facts"][0]["step"] == "verified"
-
-
-@pytest.mark.asyncio
-async def test_incremental_v2_checks_new_conflict_against_checked_old_proof():
-    rows = [evidence("a:p1", "The protocol reports forty training epochs."),
-            evidence("a:p2", "The extended protocol reports sixty training epochs.")]
-    plan = EvidencePlan(question="Check conflicting durations and seeds", needs=[
-        {"fact": "Training epochs", "query": "training duration", "paper_id": "a"},
-        {"fact": "Random seeds", "query": "random seeds", "paper_id": "a"}])
-    search = AsyncMock(side_effect=[batch(rows[:1]), batch([]), batch(rows[1:])])
-    assessments = [assessment({"need": 1, "status": "supported", "proofs": [proof(rows[0])]},
-                              {"need": 2, "status": "missing", "direct_query": "seed appendix"}),
-                   assessment({"need": 1, "status": "conflict", "proofs": list(map(proof, rows))},
-                              {"need": 2, "status": "missing"})]
-    result = await retrieve_evidence(plan, search, AsyncMock(side_effect=assessments), strategy=INCREMENTAL_V2)
-    assert [source["chunk_id"] for source in result["coverage"][0]["sources"]] == ["a:p1", "a:p2"]
-    assert result["coverage"][0]["status"] == "conflict"

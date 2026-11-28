@@ -133,9 +133,6 @@ class SubagentExecutor:
             "checkpoint_ns": f"subagent:{child_id}", "output_dir": f"/tasks/{context.run_id}/{child_id}/output",
             "status": "queued", "result": {}, "attempts": 0,
             "payload": {"execution_policy": getattr(context, "execution_policy", None),
-                "crosspaper_strategy": context.crosspaper_strategy,
-                **({"user_question": context.research_question}
-                   if args.role == "researcher" and context.research_question else {}),
                 "role": args.role, "goal": args.goal, "context": args.context,
                 "memory_references": memory_references,
                 "intent_constraints": context.intent_constraints,
@@ -261,17 +258,8 @@ class SubagentExecutor:
             checkpointer=FencedNamespaceSaver(self.parent.checkpointer, record["checkpoint_ns"], validate_lease),
             store=self.parent.store, events=SubtaskEventSink(self.parent.events, record), allowed_tools=allowed)
         goal = json.dumps({"goal": payload["goal"], "context": payload["context"],
-            **({"user_question": payload["user_question"]} if payload.get("user_question") else {}),
             "acceptance_criteria": payload["acceptance_criteria"], "accepted_inputs": payload.get("source_handoffs", []),
-            **({"required_evidence_plan": payload["crosspaper_required_plan"]} if payload.get("crosspaper_required_plan") else {}),
             "review_feedback": payload.get("review_feedback", [])}, ensure_ascii=False)
-        from app.services.crosspaper_evidence import RECOVERED_RUN_STRATEGIES
-        if (role == "researcher" and payload.get("crosspaper_strategy") in RECOVERED_RUN_STRATEGIES
-                and payload.get("user_question") and not payload.get("research_options", {}).get("selected_material_ids")):
-            goal = json.dumps({"user_question": payload["user_question"],
-                "required_evidence_plan": payload.get("crosspaper_required_plan"),
-                "accepted_inputs": payload.get("source_handoffs", []),
-                "review_feedback": payload.get("review_feedback", [])}, ensure_ascii=False)
         from app.agent.memory.runtime import child_memory
         inherited_memory = (await child_memory(record["user_id"], record["project_id"], payload["memory_references"])
             if payload.get("memory_references") else {})
@@ -283,9 +271,6 @@ class SubagentExecutor:
                 "output_dir": record["output_dir"], "task_authorized": authorized,
                 "subtask_lease_token": record["lease_token"], "specialist_role": role,
                 "execution_policy": payload.get("execution_policy"),
-                "crosspaper_strategy": payload.get("crosspaper_strategy"),
-                "research_question": payload.get("user_question"),
-                "crosspaper_required_plan": payload.get("crosspaper_required_plan"),
                 "skill_pins": pins, "input_evidence": payload.get("input_evidence", []),
                 "source_subtask_ids": payload.get("source_subtask_ids", []),
                 "skill_versions": payload.get("skill_versions", []),
@@ -302,8 +287,7 @@ class SubagentExecutor:
         collection = collected_result(result.get("receipts", [])) if role == "researcher" else None
         return {"handoff": handoff, "evidence": evidence,
                 **({"crosspaper_review": {"coverage": collection["coverage"], "stop_reason": collection["stop_reason"]}}
-                   if collection is not None else {}),
-                **({"crosspaper_plan": collection["plan"]} if collection and collection.get("plan") else {})}
+                   if collection is not None else {})}
 
     async def _execute_legacy(self, record):
         """Resume only read-only child capabilities; no unsafe command replay."""
@@ -373,8 +357,6 @@ class ReviewArgs(BaseModel):
     subtask_id: str = Field(min_length=1, max_length=100)
     decision: Literal["accepted", "revision_requested", "blocked"]
     reason: str = Field(min_length=1, max_length=4000)
-    unresolved_need_ids: list[int] = Field(default_factory=list, max_length=8,
-        description="Original coverage need numbers for a revision that repairs a concrete evidence problem.")
 
 
 class OutputReadArgs(BaseModel):
@@ -507,12 +489,7 @@ def register_subagent_tool(
             return observation(selected)
 
         async def wait(args, context):
-            from app.agent.state.definitions import research_wait_enabled, RESEARCH_WAIT_SECONDS
-            wait_control = {"crosspaper_strategy": context.crosspaper_strategy}
-            if research_wait_enabled(wait_control):
-                rows = await executor.scheduler.wait(context.run_id, RESEARCH_WAIT_SECONDS, args.subtask_id, until_review=True)
-            else:
-                rows = await executor.scheduler.wait(context.run_id, args.timeout_seconds, args.subtask_id)
+            rows = await executor.scheduler.wait(context.run_id, args.timeout_seconds, args.subtask_id)
             if not rows:
                 raise SubtaskControlError("No matching subtasks; delegate work before waiting")
             if all(row["status"] in SUBTASK_TERMINAL for row in rows):
@@ -534,9 +511,7 @@ def register_subagent_tool(
                 raise PermissionError("Only the main Agent reviews child output")
             if not context.tool_call_id:
                 raise ValueError("Persistent reviews require a tool-call ID")
-            scope = {"unresolved_need_ids": args.unresolved_need_ids} if args.unresolved_need_ids else {}
-            row = await executor.scheduler.review(context.run_id, args.subtask_id, args.decision, args.reason,
-                                                  context.tool_call_id, **scope)
+            row = await executor.scheduler.review(context.run_id, args.subtask_id, args.decision, args.reason, context.tool_call_id)
             return {"subagent": model_subtask(row), "evidence": row.get("result", {}).get("evidence", []) if args.decision == "accepted" else []}
 
         registry.register(ToolSpec(name="review_subagent", description="Review a finished task with a specific reason: accepted, revision_requested (max two), or blocked. Missing input is blocked, never automatically retried.",

@@ -264,7 +264,6 @@ class RunManager:
                 message_id=run.user_message_id,
                 context_manual=run.kind == "context",
                 research_options=run.input_json.get("research_options"),
-                crosspaper_strategy=run.input_json.get("crosspaper_strategy"),
                 intent_router=run.input_json.get("intent_router"),
                 execution_policy=run.input_json.get("execution_policy"),
                 **({key: run.input_json.get(key) for key in ("project_id", "task_type", "target_path", "target_range", "attachment_ids")} if run.input_json.get("project_id") else {}),

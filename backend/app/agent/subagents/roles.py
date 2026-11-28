@@ -13,9 +13,9 @@ from app.reliability.errors import ErrorDetail
 
 class SubtaskControlError(ValueError):
     """Correctable dispatch/observation failure, safe for model feedback."""
-    def __init__(self, message: str, *, field: str = "subtask_id", code: str = "invalid_arguments"):
+    def __init__(self, message: str, *, field: str = "subtask_id"):
         super().__init__(message)
-        self.detail = ErrorDetail(code=code, message=message,
+        self.detail = ErrorDetail(code="invalid_arguments", message=message,
             category="validation", next_action="correct_arguments", outcome="not_started",
             field_issues=[{"path": [field], "type": "subtask_control"}])
 
