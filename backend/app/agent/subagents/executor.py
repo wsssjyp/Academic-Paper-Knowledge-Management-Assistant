@@ -133,6 +133,9 @@ class SubagentExecutor:
             "checkpoint_ns": f"subagent:{child_id}", "output_dir": f"/tasks/{context.run_id}/{child_id}/output",
             "status": "queued", "result": {}, "attempts": 0,
             "payload": {"execution_policy": getattr(context, "execution_policy", None),
+                "crosspaper_strategy": context.crosspaper_strategy,
+                **({"user_question": context.research_question}
+                   if args.role == "researcher" and context.research_question else {}),
                 "role": args.role, "goal": args.goal, "context": args.context,
                 "memory_references": memory_references,
                 "intent_constraints": context.intent_constraints,
@@ -258,6 +261,7 @@ class SubagentExecutor:
             checkpointer=FencedNamespaceSaver(self.parent.checkpointer, record["checkpoint_ns"], validate_lease),
             store=self.parent.store, events=SubtaskEventSink(self.parent.events, record), allowed_tools=allowed)
         goal = json.dumps({"goal": payload["goal"], "context": payload["context"],
+            **({"user_question": payload["user_question"]} if payload.get("user_question") else {}),
             "acceptance_criteria": payload["acceptance_criteria"], "accepted_inputs": payload.get("source_handoffs", []),
             "review_feedback": payload.get("review_feedback", [])}, ensure_ascii=False)
         from app.agent.memory.runtime import child_memory
@@ -271,6 +275,7 @@ class SubagentExecutor:
                 "output_dir": record["output_dir"], "task_authorized": authorized,
                 "subtask_lease_token": record["lease_token"], "specialist_role": role,
                 "execution_policy": payload.get("execution_policy"),
+                "crosspaper_strategy": payload.get("crosspaper_strategy"),
                 "skill_pins": pins, "input_evidence": payload.get("input_evidence", []),
                 "source_subtask_ids": payload.get("source_subtask_ids", []),
                 "skill_versions": payload.get("skill_versions", []),

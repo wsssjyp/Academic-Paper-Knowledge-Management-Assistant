@@ -138,16 +138,17 @@ async def prepare_runtime_context(runtime, state, *, config=None, reserved_input
 
 class BudgetedContextModel:
     """Every auxiliary request consumes the same bounded Run allowance."""
-    def __init__(self, model, governance, category="summary"):
+    def __init__(self, model, governance, category="summary", *, keep_model_calls=0):
         self.model, self.governance, self.category = model, governance, category
+        self.keep_model_calls = keep_model_calls
 
-    async def ainvoke(self, messages):
+    async def ainvoke(self, messages, *, call_identity=None, on_call=None):
         from .budget import TokenMeter, AuxiliaryBudgetExceeded
         budget = self.governance.budget
         meter = TokenMeter(explicit_token_counter({"execution_policy": self.governance.ledger.policy}, self.category)) if self.governance.ledger else TokenMeter()
         try:
             budget.check()
-            if budget.iterations >= budget.max_iterations:
+            if budget.iterations + self.keep_model_calls >= budget.max_iterations:
                 from app.reliability.errors import BudgetExceeded
                 raise BudgetExceeded("iterations", limit=budget.max_iterations, used=budget.iterations + 1)
         except RuntimeError as exc:
@@ -168,14 +169,25 @@ class BudgetedContextModel:
                         raise ValueError("Auxiliary request exceeds its model input budget")
                     if callable(getattr(model, "bind", None)):
                         model = model.bind(max_tokens=capability["output_reserve"])
-                    reservation = await self.governance.ledger.reserve(
-                        f"aux:{self.governance.invocation_id}:{budget.iterations}",
-                        estimated_tokens=meter.count(messages)["input_tokens"] + capability["output_reserve"], category=self.category)
+                    try:
+                        kwargs = {"keep_model_calls": self.keep_model_calls} if self.keep_model_calls else {}
+                        reservation = await self.governance.ledger.reserve(
+                            f"aux:{self.governance.invocation_id}:{call_identity or budget.iterations}",
+                            estimated_tokens=meter.count(messages)["input_tokens"] + capability["output_reserve"],
+                            category=self.category, **kwargs)
+                    except RuntimeError:
+                        if self.keep_model_calls:
+                            budget.iterations -= 1
+                        raise
                 if reservation:
                     async with self.governance.ledger.execution_timeout(reservation, remaining):
+                        if on_call:
+                            on_call()
                         response = await model.ainvoke(messages)
                     await self.governance.ledger.settle(reservation, getattr(response, "usage_metadata", None))
                 else:
+                    if on_call:
+                        on_call()
                     response = await model.ainvoke(messages)
         except TimeoutError as exc:
             if deadline.expired():

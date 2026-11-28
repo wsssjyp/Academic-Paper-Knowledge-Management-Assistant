@@ -60,7 +60,7 @@ class Ledger:
                 raise BudgetExceeded("time_ms", limit=limit, used=limit) from exc
             raise
 
-    async def reserve(self, identity, *, estimated_tokens=0, kind="model", category="answer"):
+    async def reserve(self, identity, *, estimated_tokens=0, kind="model", category="answer", keep_model_calls=0):
         async with session_scope() as db:
             root = await db.scalar(select(Run).where(Run.id == self.root_id).with_for_update())
             if root is None:
@@ -89,6 +89,10 @@ class Ledger:
                 if cost + reserved_cost > limits["max_cost"]:
                     raise BudgetExceeded("cost", limit=limits["max_cost"], used=cost+reserved_cost)
             dimension = "iterations" if kind == "model" else "tool_calls"
+            if keep_model_calls and limits.get("max_iterations") is not None:
+                used = sum(r.payload["kind"] == "model" for r in rows) + (kind == "model") + keep_model_calls
+                if used > limits["max_iterations"]:
+                    raise BudgetExceeded("iterations", limit=limits["max_iterations"], used=used)
             for dim, used in ((dimension, count+1), ("tokens", total+estimated_tokens)):
                 limit = limits.get("max_"+dim)
                 if limit is not None and used > limit:

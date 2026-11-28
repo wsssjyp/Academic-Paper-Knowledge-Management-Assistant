@@ -94,6 +94,9 @@ class ControlState(TypedDict, total=False):
     collaboration_corrections: int
     specialist_role: str
     crosspaper_collected: bool
+    crosspaper_handoff_only: bool
+    crosspaper_strategy: str | None
+    research_question: str | None
     skill_pins: list[dict[str, Any]]
     input_evidence: list[dict[str, Any]]
     source_subtask_ids: list[str]

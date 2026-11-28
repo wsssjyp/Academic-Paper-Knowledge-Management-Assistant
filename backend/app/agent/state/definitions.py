@@ -21,6 +21,7 @@ SUBTASK_GROUP_BUDGET_SECONDS = 600
 COLLABORATION_POLICY = "specialists-v1"
 COLLABORATION_MAX_CORRECTIONS = 2
 ANSWER_FORMAT_MAX_CORRECTIONS = 2
+RESEARCH_HANDOFF_MODEL_RESERVE = 1
 
 # A durable write claim survives crashes and must block automatic Run recovery.
 UNCERTAIN_TOOL_OPERATION_STATUSES = frozenset({"started", "executing", "unknown", "running", "uncertain"})

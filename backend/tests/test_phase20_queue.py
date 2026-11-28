@@ -102,6 +102,34 @@ async def test_router_snapshot_is_fixed_on_admission_and_idempotent_replay(monke
 
 
 @pytest.mark.asyncio
+async def test_crosspaper_strategy_is_server_pinned_and_old_runs_keep_legacy_semantics(monkeypatch):
+    from app.config import settings
+    from app.services.crosspaper_evidence import LEGACY_STRATEGY, OPTIMIZED_STRATEGY
+
+    repo = ConversationRepository()
+    thread = new_thread()
+    scope = {"research_options": {}, "crosspaper_strategy": "untrusted"}
+    monkeypatch.setattr(settings, "crosspaper_evidence_enabled", True)
+    monkeypatch.setattr(settings, "crosspaper_latency_optimization_enabled", True)
+    run = await repo.create_run(session_for(thread, results=[thread, None]), thread_id="thread",
+        user_id="user", goal="first", input_scope=scope, idempotency_key="request")
+    assert run.input_json["crosspaper_strategy"] == OPTIMIZED_STRATEGY
+
+    monkeypatch.setattr(settings, "crosspaper_latency_optimization_enabled", False)
+    replay = await repo.create_run(session_for(thread, results=[thread, run]), thread_id="thread",
+        user_id="user", goal="first", input_scope=scope, idempotency_key="request")
+    assert replay is run and replay.input_json["crosspaper_strategy"] == OPTIMIZED_STRATEGY
+    new_run = await repo.create_run(session_for(thread, results=[thread]), thread_id="thread",
+        user_id="user", goal="next", input_scope=scope)
+    assert new_run.input_json["crosspaper_strategy"] == LEGACY_STRATEGY
+
+    old = Run(input_json={"goal": "first", "research_options": {}}, mode="normal", kind="async")
+    replayed_old = await repo.create_run(session_for(thread, results=[thread, old]), thread_id="thread",
+        user_id="user", goal="first", input_scope=scope, idempotency_key="before-feature")
+    assert replayed_old is old and "crosspaper_strategy" not in old.input_json
+
+
+@pytest.mark.asyncio
 async def test_child_admission_disables_router_even_when_global_on(monkeypatch):
     from app.config import settings
     monkeypatch.setattr(settings, "intent_router_mode", "on")

@@ -8,6 +8,7 @@ import json
 import logging
 import time
 from dataclasses import dataclass, field
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
@@ -135,7 +136,37 @@ class Governance:
     ) -> Receipt:
         self.budget.tool_calls += 1
         self.budget.check()
-        reservation = await self.ledger.reserve("tool:" + context.run_id + ":" + context.tool_call_id, kind="tool") if self.ledger else None
+        reservation = await self.ledger.reserve("tool:" + context.run_id + ":" + context.tool_call_id,
+                                                kind="tool") if self.ledger else None
+        return await self._execute_admitted(spec, arguments, context, approved=approved, reservation=reservation)
+
+    @asynccontextmanager
+    async def prepare_execution(self, spec, arguments, context, *, approved=False, keep_model_calls=0):
+        """Reserve once before dispatch, including for an ordered parallel batch."""
+        if self.budget.tool_calls >= self.budget.max_tool_calls:
+            raise BudgetExceeded("tool_calls", limit=self.budget.max_tool_calls, used=self.budget.tool_calls + 1)
+        self.budget.check()
+        reservation = None
+        if self.ledger:
+            kwargs = {"keep_model_calls": keep_model_calls} if keep_model_calls else {}
+            reservation = await self.ledger.reserve("tool:" + context.run_id + ":" + context.tool_call_id,
+                                                    kind="tool", **kwargs)
+        self.budget.tool_calls += 1
+        completed = False
+
+        async def call():
+            nonlocal completed
+            result = await self._execute_admitted(spec, arguments, context, approved=approved, reservation=reservation)
+            completed = True
+            return result
+
+        try:
+            yield call
+        finally:
+            if reservation and not completed:
+                await self.ledger.mark_unknown(reservation)
+
+    async def _execute_admitted(self, spec, arguments, context, *, approved, reservation):
         try:
             args_model = spec.args_schema.model_validate(arguments)
         except ValidationError as exc:

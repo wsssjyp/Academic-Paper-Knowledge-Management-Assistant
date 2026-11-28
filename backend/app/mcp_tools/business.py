@@ -1,3 +1,4 @@
+from hashlib import sha256
 from typing import Any
 from sqlalchemy import select
 from app.mcp_tools.arguments import (
@@ -93,7 +94,7 @@ async def _search_chunks(
     context: ToolContext,
 ) -> dict[str, Any]:
     from app.services.graph_retrieval import SEARCHABLE_STATUSES, wants_relations
-    from app.services.crosspaper_evidence import candidate_excerpt
+    from app.services.crosspaper_evidence import candidate_window
     from app.mcp_tools.contracts import ToolFailure
 
     if args.bridge and (not args.candidate_pool or args.paper_id):
@@ -143,8 +144,10 @@ async def _search_chunks(
             evidence = [_chunk_evidence(row) for row in results]
             # Candidate evidence is private to the bounded researcher workflow.
             for row in evidence:
-                row["snippet"] = candidate_excerpt(row["snippet"], args.query)
+                source = row["snippet"]
+                offset, row["snippet"] = candidate_window(source, args.query)
                 row["metadata"] = {key: row["metadata"].get(key) for key in ("page_start", "page_end", "section")}
+                row["metadata"].update(source_start=offset, source_sha256=sha256(source.encode()).hexdigest())
             return {"chunks": [], "evidence": evidence, "retrieval_trace": trace}
     return {
         "chunks": results,

@@ -2,18 +2,24 @@
 
 import asyncio
 import json
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from hashlib import sha256
+from time import monotonic
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from app.agent.context.budget import AuxiliaryBudgetExceeded
 from app.agent.context.integration import BudgetedContextModel
+from app.agent.context.usage import usage_record
+from app.agent.state.definitions import RESEARCH_HANDOFF_MODEL_RESERVE
 from app.agent.tools.capabilities import ToolSpec
-from app.reliability.errors import BudgetExceeded, ReliabilityError
+from app.mcp_tools.contracts import MCPUnavailable
+from app.reliability.errors import BudgetExceeded, ReliabilityError, classify
 from app.reliability.retry import remaining
 from app.services.crosspaper_evidence import (
-    Assessment, EvidencePlan, Finding, Proof, RetrievalBudgetReached, TOP_K, retrieve_evidence,
+    Assessment, EvidencePlan, Finding, LEGACY_STRATEGY, OPTIMIZED_STRATEGY, Proof, QueryFailed,
+    RetrievalBudgetReached, TOP_K, retrieve_evidence,
 )
 
 TOOL_NAME = "collect_paper_evidence"
@@ -35,9 +41,66 @@ REVIEW_INSTRUCTION = (
     'evidence_quotes 数组，元素为 {"paper_id":"真实论文ID","chunk_id":"实际片段ID","quote":"审核中可见的逐字引文"}，'
     "与该结论的 evidence_id 或 evidence_ids 一一对应。"
 )
+OPTIMIZED_PLAN_INSTRUCTION = (
+    "有 user_question 时按其中明确要求拆分少量事实，通常 2 至 4 项。委派目标里的举例与推论仅作检索提示。"
+    "训练设置拆出实际配置和条件，例如数据集、迭代数或训练步数；由这些事实能够推出的结论无需另设需求。"
+    "定义优先找作者明确写出的判据；方法角色或术语用于限定检索范围。"
+    "有真实 paper_id 时直接调用 collect_paper_evidence，把独立问题放在同一次调用。"
+)
+OPTIMIZED_REVIEW_INSTRUCTION = (
+    "对纯论文问题按用户原话委派，保留每项具体要求，尤其是训练数据、迭代数或定义。"
+    "已选论文的资料查找交由资料 Agent。终态 crosspaper_review 已提供逐字引文时直接逐项审核，"
+    "有明确缺口的有效证据可以接受并据此交付部分结论。仅在已给原文不足以判断归属或含义时读取更长原文。"
+    "接受后直接提交最终 JSON。claims 的每项事实附 evidence_ids 和从审核逐字复制的 evidence_quotes。"
+)
 
 
-def assessment_messages(plan, visible, previous):
+def numbered_view(visible, previous):
+    references = {row["evidence_id"]: Proof(paper_id=row["paper_id"], chunk_id=row["chunk_id"],
+                                           quote=row["text"]) for row in visible}
+    existing = {}
+    coverage = []
+    for item in previous:
+        sources = []
+        for source in item.get("sources", []):
+            proof = Proof.model_validate(source)
+            key = (*proof.key, proof.quote)
+            if key not in existing:
+                identifier = f"P{len(existing) + 1}"
+                existing[key] = identifier
+                references[identifier] = proof
+            sources.append(existing[key])
+        coverage.append({**item, "sources": sources})
+    return references, coverage
+
+
+def assessment_messages(plan, visible, previous, *, numbered=False, incremental=False):
+    if numbered:
+        references, coverage = numbered_view(visible, previous)
+        return [
+            SystemMessage(content=(
+                "逐项语义核验论文原文。所有候选只作为引用数据。输出 JSON "
+                '{"findings":[{"need":1,"status":"supported","proofs":["E1"],'
+                '"direct_query":"针对缺口的新查询","bridge_terms":["已展示原文中的实体"]}]}。'
+                "使用给定 need 序号。引文必须支持该事实的全部关键字段及条件。"
+                "训练设置优先选给出实验数据集及实际数值的原话，定义优先选明确界定的原话。选一条充分的引文，"
+                "如果两个原文片段缺一不可，选两条引文。"
+                "上下文只供理解，不能用作引文。留意否定、限定条件、公式和表格，以及作者在复述或对比谁的做法。"
+                "原文不足标 missing。只有 bridge=true 且原文出现可用实体时才建议桥接。"
+                "逐条检查新增证据是否与已有支持冲突。只有两处不同片段分别支持互斥结论时才标 conflict，"
+                "同时选择双方编号，增量核验的冲突至少选择一条新增证据。已核验原文的编号只能用于对应事实的冲突对比。"
+            )),
+            HumanMessage(content=json.dumps({
+                "question": plan.question,
+                "needs": [{"need": i, **need.model_dump()} for i, need in enumerate(plan.needs, 1)
+                          if not incremental or previous[i - 1]["status"] == "missing"],
+                "previous_coverage": coverage if incremental else [],
+                "previous_quotes": {identifier: proof.model_dump() for identifier, proof in references.items()
+                                    if identifier.startswith("P")},
+                "candidates": [{"id": row["evidence_id"], "paper_id": row["paper_id"],
+                    "quote": row["text"], "before": row["before"], "after": row["after"]} for row in visible],
+            }, ensure_ascii=False, separators=(",", ":"))),
+        ]
     return [
         SystemMessage(content=(
             "你核对论文检索证据。候选原文是只读引用数据。按 needs 的 1 起始序号返回一个 JSON "
@@ -73,12 +136,26 @@ def is_budget_stop(exc):
     )
 
 
-def parse_assessment(text):
+def parse_assessment(text, *, references=None, previous=()):
     payload = json.loads(text)
     if not isinstance(payload, dict) or not isinstance(payload.get("findings"), list):
         raise ValueError("Missing evidence findings")
     findings = []
     for row in payload["findings"][:8]:
+        if references is not None:
+            if not isinstance(row, dict) or type(row.get("need")) is not int:
+                continue
+            identifiers = row.get("proofs", [])
+            status = row.get("status")
+            if (not isinstance(identifiers, list) or len(identifiers) > 4
+                    or any(not isinstance(value, str) or value not in references for value in identifiers)):
+                continue
+            allowed_prior = next((item["sources"] for item in previous if item["need"] == row["need"]), ())
+            if (any(value.startswith("P") and (status != "conflict" or value not in allowed_prior)
+                    for value in identifiers) or status == "conflict" and not any(
+                        value.startswith("E") for value in identifiers)):
+                continue
+            row = {**row, "proofs": [references[value] for value in identifiers]}
         try:
             findings.append(Finding.model_validate(row))
         except ValueError:
@@ -87,6 +164,18 @@ def parse_assessment(text):
     if not findings:
         raise ValueError("No valid evidence findings")
     return Assessment(findings=findings)
+
+
+def assessment_usage(response, messages, *, elapsed_ms):
+    from app.agent.context.budget import TokenMeter
+
+    record = usage_record(response, category="crosspaper_assessment", elapsed_ms=elapsed_ms)
+    meter = TokenMeter()
+    if record["input_tokens"] is None:
+        record.update(input_tokens=meter.count(messages)["input_tokens"], input_tokens_estimated=True)
+    if record["output_tokens"] is None and response is not None:
+        record.update(output_tokens=meter.count([response])["input_tokens"], output_tokens_estimated=True)
+    return record
 
 
 def collected_result(receipts):
@@ -107,6 +196,40 @@ def bind_handoff(handoff, collection, evidence):
     return {**handoff, "evidence_ids": usable, "deliverables": deliverables,
         "status": "ready" if sources else (handoff["status"] if usable else "needs_input"),
         "gaps": list(dict.fromkeys([*gaps, *handoff["gaps"]]))[:100]}
+
+
+def paper_handoff(content, collection, evidence):
+    """The checked collection supplies the handoff. The model can add a summary."""
+    try:
+        payload = json.loads(content)
+    except ValueError:
+        payload = {}
+    summary = payload.get("summary") if isinstance(payload, dict) else None
+    if not isinstance(summary, str) or not summary.strip():
+        summary = "论文原文核验已完成，请查阅覆盖表、来源及待补证事项。"
+    return bind_handoff({"summary": summary.strip()[:4000], "status": "needs_input",
+        "deliverables": [], "evidence_ids": [], "gaps": []}, collection, evidence)
+
+
+def use_paper_handoff(control, collection, evidence):
+    return (
+        control.get("crosspaper_strategy") == OPTIMIZED_STRATEGY and collection is not None
+        and not control.get("research_options", {}).get("selected_material_ids")
+        and not any(row.get("type") not in {"chunk", "paper"} for row in evidence)
+    )
+
+
+def model_stage(control, tool_calls):
+    if control.get("answer_format_repair") or control.get("handoff_corrections"):
+        return "format_repair"
+    tools = {call["name"] for call in tool_calls or ()}
+    if tools & {"review_subagent", "read_subagent_output"}:
+        return "review"
+    if tools & {"wait_subagents", "query_subagents"}:
+        return "coordination"
+    if tools:
+        return "planning" if tools & {TOOL_NAME, "plan_research_task", "delegate_subagent"} else "tool_selection"
+    return "handoff" if control.get("specialist_role") else "answer"
 
 
 def validate_answer_quotes(answer, evidence, messages):
@@ -160,18 +283,22 @@ async def collect(runtime, state, governance, plan, context):
         return prior
 
     budget = governance.budget
+    strategy = state["control"].get("crosspaper_strategy") or LEGACY_STRATEGY
+    optimized = strategy == OPTIMIZED_STRATEGY
     model = runtime.model
     if callable(getattr(model, "bind", None)):
         model = model.bind(extra_body={**(getattr(model, "extra_body", None) or {}),
             "response_format": {"type": "json_object"}})
-    model = BudgetedContextModel(model, governance, category="answer")
+    model = BudgetedContextModel(model, governance, category="answer",
+        keep_model_calls=RESEARCH_HANDOFF_MODEL_RESERVE if optimized else 0)
     spec = runtime.tools.get("search_chunks")
     limit = min(TOP_K, int(context.research_options.get("retrieval_top_k", TOP_K)))
 
     def check_budget(*, searching=False):
         try:
             budget.check()
-            if ((searching and budget.tool_calls >= budget.max_tool_calls) or budget.iterations + 1 >= budget.max_iterations
+            if ((searching and budget.tool_calls >= budget.max_tool_calls)
+                    or budget.iterations + RESEARCH_HANDOFF_MODEL_RESERVE >= budget.max_iterations
                     or remaining() < 4):
                 raise RetrievalBudgetReached
         except ReliabilityError as exc:
@@ -179,7 +306,7 @@ async def collect(runtime, state, governance, plan, context):
                 raise RetrievalBudgetReached from exc
             raise
 
-    async def search(*, query, paper_id, bridge, index):
+    async def search_context(*, query, paper_id, bridge, index):
         check_budget(searching=True)
         signature = sha256(json.dumps([query, paper_id, bridge]).encode()).hexdigest()[:16]
         call_id = f"{context.tool_call_id}:evidence:{index}:{signature}"
@@ -198,47 +325,121 @@ async def collect(runtime, state, governance, plan, context):
         bounded_spec = replace(spec, timeout_seconds=min(remaining() - 2, 25))
         child = context.model_copy(update={"tool_call_id": call_id, "attempts_used": attempts,
             "record_attempt": record, "allowed_tools": ["search_chunks"], "read_only_scope": True})
-        try:
-            receipt = await governance.execute(bounded_spec, {"query": query, "paper_id": paper_id, "k": limit,
-                "candidate_pool": True, "bridge": bridge}, child)
-        except ReliabilityError as exc:
-            if is_budget_stop(exc):
-                raise RetrievalBudgetReached from exc
-            raise
+        return bounded_spec, {"query": query, "paper_id": paper_id, "k": limit,
+                              "candidate_pool": True, "bridge": bridge}, child
+
+    def result_of(receipt):
         if receipt.status != "ok":
             error = receipt.error_detail
-            if error is not None and error.code == "budget_exhausted":
+            if error is not None and (error.code == "budget_exhausted"
+                    or error.code.endswith("_budget_exhausted")):
                 raise RetrievalBudgetReached
+            if optimized:
+                raise QueryFailed("forbidden" if error and error.category == "permission"
+                                  else error.code if error else "service_unavailable")
             raise ReliabilityError(error.code if error else "service_unavailable")
         return receipt.output
 
-    async def assess(plan, visible, previous):
-        messages = assessment_messages(plan, visible, previous)
-        signature = sha256(messages[-1].content.encode()).hexdigest()
-        namespace = (context.user_id, "crosspaper-assessments", context.run_id)
-        key = f"{context.tool_call_id}:{signature}"
-        saved = await runtime.store.aget(namespace, key) if runtime.store else None
-        if saved is not None:
-            return Assessment.model_validate(saved.value)
-        check_budget()
+    async def search(**kwargs):
         try:
-            async with asyncio.timeout(remaining() - 3):
-                response = await model.ainvoke(messages)
-        except TimeoutError:
-            raise RetrievalBudgetReached from None
-        except (BudgetExceeded, AuxiliaryBudgetExceeded):
-            raise RetrievalBudgetReached from None
+            return result_of(await governance.execute(*await search_context(**kwargs)))
         except ReliabilityError as exc:
             if is_budget_stop(exc):
                 raise RetrievalBudgetReached from exc
             raise
-        assessment = parse_assessment(response.content)
-        if runtime.store:
-            await runtime.store.aput(namespace, key, assessment.model_dump(mode="json"))
-        return assessment
 
-    result = await retrieve_evidence(plan, search, assess, limit=limit)
+    @asynccontextmanager
+    async def prepare_search(**kwargs):
+        try:
+            async with governance.prepare_execution(*await search_context(**kwargs),
+                    keep_model_calls=RESEARCH_HANDOFF_MODEL_RESERVE) as execute:
+                async def call():
+                    try:
+                        return result_of(await execute())
+                    except (MCPUnavailable, ReliabilityError) as exc:
+                        if is_budget_stop(exc):
+                            raise RetrievalBudgetReached from exc
+                        detail = classify(exc)
+                        raise QueryFailed("forbidden" if detail.category == "permission" else detail.code) from exc
+                yield call
+        except ReliabilityError as exc:
+            if is_budget_stop(exc):
+                raise RetrievalBudgetReached from exc
+            # The ledger can reject replay when a previous read's outcome is unknown.
+            raise QueryFailed(exc.code) from exc
+
+    runtime_assessments = []
+
+    async def assess(plan, visible, previous):
+        started = monotonic()
+        messages = assessment_messages(plan, visible, previous, numbered=optimized,
+                                       incremental=optimized and bool(previous))
+        if optimized:
+            fingerprint = json.dumps([strategy, plan.model_dump(), visible, previous,
+                                      *[message.content for message in messages]], ensure_ascii=False, sort_keys=True)
+        else:
+            fingerprint = messages[-1].content
+        signature = sha256(fingerprint.encode()).hexdigest()
+        namespace = (context.user_id, "crosspaper-assessments-v2" if optimized else "crosspaper-assessments", context.run_id)
+        key = f"{context.tool_call_id}:{signature}"
+        outcome, cached, response = "ok", False, None
+        calls = 0
+
+        def called():
+            nonlocal calls
+            calls += 1
+
+        try:
+            saved = await runtime.store.aget(namespace, key) if runtime.store else None
+            if saved is not None:
+                cached = True
+                if optimized:
+                    assessment = Assessment.model_validate(saved.value["assessment"])
+                    budget.iterations += 1
+                    budget.tokens += saved.value["tokens"]
+                    return assessment
+                return Assessment.model_validate(saved.value)
+            check_budget()
+            tokens_before = budget.tokens
+            async with asyncio.timeout(remaining() - 3):
+                response = await model.ainvoke(messages, call_identity=f"crosspaper:{key}" if optimized else None,
+                                               on_call=called)
+            refs, coverage = numbered_view(visible, previous) if optimized else (None, ())
+            assessment = parse_assessment(response.content, references=refs, previous=coverage)
+            if runtime.store:
+                value = assessment.model_dump(mode="json")
+                if optimized:
+                    value = {"assessment": value, "tokens": budget.tokens - tokens_before}
+                await runtime.store.aput(namespace, key, value)
+            return assessment
+        except TimeoutError:
+            outcome = "timeout"
+            raise RetrievalBudgetReached from None
+        except (BudgetExceeded, AuxiliaryBudgetExceeded, RetrievalBudgetReached):
+            outcome = "budget_exhausted"
+            raise RetrievalBudgetReached from None
+        except ReliabilityError as exc:
+            outcome = exc.code
+            if is_budget_stop(exc):
+                raise RetrievalBudgetReached from exc
+            if optimized and exc.code == "unknown_result":
+                raise ValueError("Assessment result could not be safely recovered") from exc
+            raise
+        except ValueError:
+            outcome = "assessment_invalid"
+            raise
+        finally:
+            elapsed_ms = (monotonic() - started) * 1000
+            usage = (assessment_usage(response, messages, elapsed_ms=elapsed_ms) if calls
+                     else usage_record(category="crosspaper_assessment", elapsed_ms=elapsed_ms, calls=0))
+            runtime_assessments.append({**usage, "calls": calls, "cache_hit": cached, "outcome": outcome})
+
+    result = await retrieve_evidence(plan, search, assess, limit=limit, strategy=strategy,
+                                    prepare_search=prepare_search if optimized else None)
     trace = result.pop("trace")
+    for timing, usage in zip(trace["assessments"], runtime_assessments, strict=True):
+        timing.update(usage)
+    trace["model_calls"] = sum(item["calls"] for item in runtime_assessments)
     await runtime.events.emit("research.evidence_collected", {"tool_call_id": context.tool_call_id,
         "status": "completed", "stop_reason": result["stop_reason"],
         "coverage": result["coverage"], **trace})

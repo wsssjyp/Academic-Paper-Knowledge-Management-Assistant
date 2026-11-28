@@ -49,6 +49,8 @@ class ToolContext(BaseModel):
     intent_revision: int | None = None
     intent_constraints: dict[str, Any] = {}
     crosspaper_collect: Any = None
+    crosspaper_strategy: str | None = None
+    research_question: str | None = None
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]

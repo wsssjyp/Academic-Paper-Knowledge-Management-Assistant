@@ -215,6 +215,7 @@ class ConversationRepository:
             raise ValueError("Legacy conversation requires maintenance cleanup")
         request_input = {**(input_scope or {}), "goal": goal}
         request_input.pop("research_graph_generation", None)
+        request_input.pop("crosspaper_strategy", None)
         project_id = request_input.get("project_id") or thread.project_id
         if project_id != locked_project_id:
             raise ValueError("Conversation project binding changed; retry admission")
@@ -245,11 +246,20 @@ class ConversationRepository:
                     request_input["intent_router"] = existing.input_json["intent_router"]
                 if "research_graph_generation" in existing.input_json:
                     request_input["research_graph_generation"] = existing.input_json["research_graph_generation"]
+                if "crosspaper_strategy" in existing.input_json:
+                    request_input["crosspaper_strategy"] = existing.input_json["crosspaper_strategy"]
                 if (existing.input_json != request_input or existing.mode != mode
                         or existing.kind != kind or existing.parent_run_id != parent_run_id):
                     raise ValueError("Idempotency key is already bound to a different request")
                 return existing
         from app.config import settings
+        if "research_options" in request_input and kind not in {"compile", "context"}:
+            from app.services.crosspaper_evidence import LEGACY_STRATEGY, OPTIMIZED_STRATEGY
+
+            request_input["crosspaper_strategy"] = (
+                OPTIMIZED_STRATEGY if settings.crosspaper_evidence_enabled
+                and settings.crosspaper_latency_optimization_enabled else LEGACY_STRATEGY
+            )
         if settings.graph_projection_enabled and kind not in {"compile", "context"}:
             from app.services.graph_generation import active_generation
 

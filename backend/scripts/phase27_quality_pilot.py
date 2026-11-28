@@ -134,12 +134,14 @@ async def answer(client, query, ids, chunks, *, context_chars=CONTEXT_CHARS, per
             {"role": "user", "content": f"问题：{query}\n\n原文：\n{visible}"}]
     attempts = []
     for attempt in range(ANSWER_FORMAT_MAX_CORRECTIONS + 1):
+        started = monotonic()
         response = await client.chat.completions.create(
             model=settings.chat_model, temperature=0, max_tokens=max_tokens,
             response_format={"type": "json_object"}, messages=messages)
         choice = response.choices[0]
         raw = choice.message.content or ""
         record = {"raw_answer": raw, "finish_reason": choice.finish_reason,
+                  "elapsed_ms": round((monotonic() - started) * 1000),
                   "completion_tokens": response.usage.completion_tokens if response.usage else None,
                   "prompt_tokens": response.usage.prompt_tokens if response.usage else None}
         attempts.append(record)

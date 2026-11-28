@@ -283,6 +283,9 @@ class AgentRuntime:
                         + (crosspaper.PLAN_INSTRUCTION if crosspaper.TOOL_NAME in self._allowed_tools(control) else "")
                         + (crosspaper.REVIEW_INSTRUCTION if settings.crosspaper_evidence_enabled
                            and control.get("collaboration_policy") and not role else "")
+                        + ((crosspaper.OPTIMIZED_PLAN_INSTRUCTION if role == "researcher"
+                            else crosspaper.OPTIMIZED_REVIEW_INSTRUCTION if not role and control.get("collaboration_policy")
+                            else "") if control.get("crosspaper_strategy") == crosspaper.OPTIMIZED_STRATEGY else "")
                         + (f"{RESEARCH_PROMPT}\n\n" if control.get("structured_research") and not role else "")
                         + ("最终回答 JSON Schema：" + json.dumps(FinalAnswer.model_json_schema(), ensure_ascii=False) + "\n"
                            if control.get("structured_research") and not role else "")
@@ -425,7 +428,7 @@ class AgentRuntime:
         return {} if state.get("control", {}).get("context_manual") else await middleware.after_agent(state)
 
     def _allowed_tools(self, control: dict[str, Any]) -> set[str]:
-        if control.get("answer_format_repair"):
+        if control.get("answer_format_repair") or control.get("crosspaper_handoff_only"):
             return set()
         allowed = self.tools.resolve_for_run(mode=str(control.get("mode", "normal")),
             intent="analyse" if control.get("specialist_role") or control.get("collaboration_policy") or control.get("intent_router_mode") == "on"
@@ -597,7 +600,8 @@ class AgentRuntime:
                 from app.agent.context.integration import record_answer_usage
                 context_state = record_answer_usage(context_state, response,
                     elapsed_ms=(time.monotonic() - answer_started) * 1000)
-            await self.events.emit("context.usage", {"purpose": "answer", "usage": usage})
+            await self.events.emit("context.usage", {"purpose": "answer", "usage": usage,
+                "research_stage": crosspaper.model_stage(control, response.tool_calls)})
             response_accounted = True
             try:
                 amount = int((response.usage_metadata or {}).get("total_tokens", 0) or 0)
@@ -608,16 +612,22 @@ class AgentRuntime:
             except BudgetExceeded as exc:
                 exc.context_usage = {"answer": usage}
                 raise
+            if response.tool_calls and control.get("crosspaper_handoff_only"):
+                response = response.model_copy(update={"tool_calls": [], "additional_kwargs": {
+                    key: value for key, value in response.additional_kwargs.items() if key != "tool_calls"}})
             if response.tool_calls and repairing:
                 raise ValueError("Answer format repair cannot call tools")
             if response.tool_calls:
                 final_answer = None
             elif control.get("specialist_role"):
                 try:
-                    handoff = Handoff.model_validate_json(_message_text(response)).model_dump()
-                    if control["specialist_role"] == "researcher":
-                        handoff = crosspaper.bind_handoff(handoff, crosspaper.collected_result(state.get("receipts", [])),
-                            state.get("evidence", []))
+                    collection = crosspaper.collected_result(state.get("receipts", [])) if control["specialist_role"] == "researcher" else None
+                    evidence = state.get("evidence", [])
+                    if crosspaper.use_paper_handoff(control, collection, evidence):
+                        handoff = crosspaper.paper_handoff(_message_text(response), collection, evidence)
+                    else:
+                        handoff = Handoff.model_validate_json(_message_text(response)).model_dump()
+                        handoff = crosspaper.bind_handoff(handoff, collection, evidence)
                     handoff = validate_handoff(handoff, role=control["specialist_role"],
                         evidence=state.get("evidence", []), output_dir=control.get("output_dir", ""))
                 except (ValidationError, ValueError) as exc:
@@ -677,6 +687,7 @@ class AgentRuntime:
             if not response_accounted:
                 from app.agent.context.usage import usage_record
                 await self.events.emit("context.usage", {"purpose": "answer", "outcome": "failed",
+                    "research_stage": crosspaper.model_stage(control, None),
                     "usage": usage_record(response, category="answer", elapsed_ms=(time.monotonic() - answer_started) * 1000)})
             await self.events.emit("answer.aborted", {"run_id": run_id,
                 "message_id": f"{run_id}:answer", "reason": "invalid_or_incomplete",
@@ -924,10 +935,14 @@ class AgentRuntime:
                     messages.extend(refreshed["messages"])
             if updates.get("final_answer") is not None:
                 updates["pending_tool_calls"] = []
-        if (cursor + 1 == len(calls) and control.get("specialist_role") == "researcher"
+        if ((cursor + 1 == len(calls) or control.get("crosspaper_strategy") == crosspaper.OPTIMIZED_STRATEGY)
+                and control.get("specialist_role") == "researcher"
                 and not control.get("crosspaper_collected") and crosspaper.collected_result(receipts) is not None):
-            updates["control"] = {**control, "crosspaper_collected": True}
+            paper_only = crosspaper.use_paper_handoff(control, crosspaper.collected_result(receipts), evidence)
+            updates["control"] = {**control, "crosspaper_collected": True, "crosspaper_handoff_only": paper_only}
             messages.append(SystemMessage(id=f"{control['run_id']}:paper-evidence-ready", content=(
+                '本次论文检索已完成。只返回 {"summary":"一句资料核验摘要"}，系统直接填充已核验引文、覆盖和缺口。'
+                if paper_only else
                 "本次论文检索已完成。按已核验的 coverage 和 evidence 提交 handoff，分别说明可支持的事实、冲突和缺口。"
                 "论文工具已收束。只有尚需交付的项目材料或草稿任务才继续使用相应工具。")))
         return {"messages": messages, "receipts": receipts, "evidence": evidence,
@@ -956,7 +971,7 @@ class AgentRuntime:
             and not control.get("subtask_id") and not control.get("specialist_role"))
         closed_paper_tool = (control.get("crosspaper_collected") and control.get("specialist_role") == "researcher"
                              and tool_name in crosspaper.PAPER_TOOLS)
-        if closed_paper_tool:
+        if closed_paper_tool or control.get("crosspaper_handoff_only"):
             message = "论文检索已结束。根据已返回的 coverage 和 evidence 提交 handoff。"
             now = datetime.now(timezone.utc)
             receipts.append(Receipt(tool_name=tool_name, status="skipped", error=message,
@@ -1125,6 +1140,9 @@ class AgentRuntime:
                         intent_revision=state.get("intent_state", {}).get("revision") if recognized else None,
                         intent_constraints=dict(control.get("intent_constraints", {})),
                         crosspaper_collect=collect_paper_evidence if tool_name == crosspaper.TOOL_NAME else None,
+                        crosspaper_strategy=control.get("crosspaper_strategy"),
+                        research_question=control.get("research_question")
+                            if (control.get("collaboration_plan") or {}).get("required_roles") == ["researcher"] else None,
                     ),
                         approved=True,
                     )
@@ -1446,6 +1464,7 @@ class AgentRuntime:
         target_range: dict[str, int] | None = None,
         attachment_ids: list[str] | None = None,
         research_options: dict[str, Any] | None = None,
+        crosspaper_strategy: str | None = None,
         message_id: str | None = None,
         checkpoint_ns: str = "",
         subtask_scope: dict[str, Any] | None = None,
@@ -1504,6 +1523,8 @@ class AgentRuntime:
                 "project_id": project_id, "task_type": task_type, "target_path": target_path,
                 "target_range": target_range, "attachment_ids": attachment_ids or [],
                 "research_options": dict(research_options or {}),
+                "crosspaper_strategy": crosspaper_strategy,
+                "research_question": goal if crosspaper_strategy == crosspaper.OPTIMIZED_STRATEGY and not root_run_id else None,
                 "structured_research": research_options is not None,
                 "context_manual": context_manual,
                 **({"collaboration_policy": COLLABORATION_POLICY,
