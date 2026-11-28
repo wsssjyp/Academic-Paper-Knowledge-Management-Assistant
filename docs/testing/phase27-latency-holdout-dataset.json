@@ -1,0 +1,167 @@
+{
+  "corpus_snapshot": "phase27-quality-latency-holdout-2026-11-28",
+  "cases": [
+    {
+      "id": "latency-holdout-01",
+      "category": "fact",
+      "query": "CLIP-RC 原论文的实现细节中，训练用的是几块什么 GPU，每个数据集的 batch size 和输入图像尺寸是多少？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p05"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "latency-holdout-02",
+      "category": "fact",
+      "query": "OVSS 综述解释了滑窗推理为什么增加耗时。窗口怎样选，耗时具体增加在哪两步？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "latency-holdout-03",
+      "category": "fact",
+      "query": "JiT 附录的实验配置中，实际采样采用什么 ODE 求解器、多少步，时间点如何分布？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p09"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "latency-holdout-04",
+      "category": "comparison",
+      "query": "分别从 CLIP-RC 和 JiT 查出所报告的训练 batch size。能由这两个数字推断每张 GPU 的显存倍数吗？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p05",
+        "jit:p09"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "jit",
+        "regional"
+      ]
+    },
+    {
+      "id": "latency-holdout-05",
+      "category": "comparison",
+      "query": "CLIP-RC 和 JiT 各自依赖怎样的图像输入与任务设定？能否据论文中的输入尺寸直接判定前者更能处理高分辨率生成？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p05",
+        "jit:p07"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "jit",
+        "regional"
+      ]
+    },
+    {
+      "id": "latency-holdout-06",
+      "category": "comparison",
+      "query": "比较 OVSS 综述与 JiT 对实验指标的说明。前者的 Cityscapes 列和后者的 ImageNet FID-50K 各在衡量什么？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p07",
+        "jit:p10"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "jit",
+        "survey"
+      ]
+    },
+    {
+      "id": "latency-holdout-07",
+      "category": "lineage",
+      "query": "为 ProxyCLIP 写出『CLIP 最后编码层注意力 ← 空间嵌入 ← DINO』这条路径的出处。综述是否只允许 DINO 充当外部视觉模型？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p05",
+        "survey:p02"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "latency-holdout-08",
+      "category": "lineage",
+      "query": "以 CLIP 为共同节点，列出 CLIP-RC 的区域特征路径和 ProxyCLIP 的外部特征路径。哪一步有证据表明它们互相继承？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p03",
+        "survey:p05"
+      ],
+      "reasoning_type": "cross_paper_lineage",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "latency-holdout-09",
+      "category": "lineage",
+      "query": "沿输入分辨率与 Transformer token 两个节点，连接 OVSS 综述的滑窗处理和 JiT 的分辨率实验。两篇维持的是同一个量吗？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p07",
+        "jit:p07"
+      ],
+      "reasoning_type": "cross_paper_lineage",
+      "required_paper_ids": [
+        "jit",
+        "survey"
+      ]
+    },
+    {
+      "id": "latency-holdout-10",
+      "category": "unanswerable",
+      "query": "CLIP-RC 原论文是否报告在 Cityscapes 上按 OVSS 综述相同协议与 MaskCLIP 的实测差值？同时说明两个来源实际报告了什么。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p06",
+        "survey:p07"
+      ],
+      "reasoning_type": "cross_paper_boundary",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "latency-holdout-11",
+      "category": "unanswerable",
+      "query": "JiT 算法 2 写 Euler，附录给出另一种求解器。能从这两处求出同模型同种子下 Heun 相对 Euler 的 FID 改进量吗？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p07",
+        "jit:p09"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "latency-holdout-12",
+      "category": "unanswerable",
+      "query": "训练免成本的分割综述和 CLIP-RC 的 GPU 配置能否给出两者在同一张 RTX 3090、同分辨率的逐图端到端推理耗时差？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p07",
+        "regional:p05"
+      ],
+      "reasoning_type": "cross_paper_boundary",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    }
+  ]
+}
