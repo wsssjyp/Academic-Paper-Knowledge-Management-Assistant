@@ -55,6 +55,7 @@ def isolate(monkeypatch):
     monkeypatch.setattr(settings, "context_management_enabled", False)
     monkeypatch.setattr(settings, "agent_clarification_min_chars", 0)
     monkeypatch.setattr(settings, "intent_router_mode", "off")
+    monkeypatch.setattr(settings, "intent_router_cpu_model_path", None)
 
 
 def runtime(router, *answers, saver=None):
@@ -294,6 +295,33 @@ async def test_rule_miss_uses_the_model_then_checks_required_slots(goal, options
     assert result["intent_state"]["recognition_source"] == "model"
     assert result["intent_state"]["decision"]["missing_slots"] == ["t1.query"]
     assert result["__interrupt__"][0].value["questions"][0]["question"] == "你希望检索哪个研究主题？"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("has_model", [True, False])
+async def test_cpu_stage_precedes_the_llm_and_uses_the_same_graph(has_model, monkeypatch, tmp_path):
+    path = tmp_path / "intent.json"
+    if has_model:
+        path.write_text(json.dumps({
+            "version": 1, "vocabulary": {"什么": 0}, "idf": [1.0],
+            "domains": {"labels": ["conversation", "research"], "weights": [[-4.0]], "bias": [0.0]},
+            "intents": {
+                "conversation": {"labels": ["answer_question"], "weights": [], "bias": []},
+                "research": {"labels": ["retrieve_sources"], "weights": [], "bias": []},
+            },
+        }), encoding="utf-8")
+    monkeypatch.setattr(settings, "intent_router_cpu_model_path", str(path))
+    router = Model(decision())
+    agent = runtime(router, call("plan_research_task", PLAN), ANSWER)
+    result = await invoke(agent, goal="什么是对比学习？")
+    intent = result["intent_state"]
+    assert intent["recognition_source"] == ("cpu" if has_model else "model")
+    assert len(router.inputs) == intent["attempts"] == (0 if has_model else 1)
+    if has_model:
+        assert intent["decision"]["tasks"][0]["slots"]["query"] == "对比学习"
+        event = next(payload for name, payload in agent.events.events if name == "intent.recognized")
+        assert event["recognition_source"] == "cpu" and event["model"] is None
+    assert result["final_answer"]["summary"] == ANSWER["summary"]
 
 
 @pytest.mark.asyncio

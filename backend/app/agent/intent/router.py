@@ -11,8 +11,9 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import ValidationError
 
 from app.agent.intent.contracts import (
-    CONTRACTS, IntentDecision, IntentQuestion, IntentTask, explicit_restrictions, parse_model_decision,
+    CONTRACTS, IntentDecision, IntentQuestion, explicit_restrictions, parse_model_decision,
 )
+from app.agent.intent.cpu import recognize_by_cpu, recognize_by_rule
 
 PROMPT_VERSION = "intent-router-v4"
 PROMPT = """你是论文助手的只读意图 Router，不执行任务、不调用工具、不授予权限。
@@ -51,26 +52,11 @@ unsupported 是能力边界说明，不为征询一个替代任务而进入澄�
 例：已有普通回答后的“再短一点” → answer_question，relation=refine，无需追问。
 """
 
-SMALL_TALK = frozenset({
-    "你好", "您好", "嗨", "哈喽", "早上好", "下午好", "晚上好", "晚安",
-    "谢谢", "谢谢你", "多谢", "再见", "拜拜",
-    "hi", "hello", "hey", "good morning", "good afternoon", "good evening", "good night",
-    "thanks", "thank you", "goodbye", "bye",
-})
-
-
-def _recognize_by_rule(payload: dict, *, has_attachments: bool) -> IntentDecision | None:
-    """Only complete, unambiguous social messages qualify for the rule path."""
+def _standalone_text(payload: dict, *, has_attachments: bool) -> str | None:
     messages = payload["current_messages"]
-    options = payload["research_options"]
-    if (len(messages) != 1 or has_attachments or any(payload["workspace_scope"].values())
-            or options.get("selected_paper_ids") or options.get("selected_material_ids")):
+    if len(messages) != 1 or has_attachments or any(payload["workspace_scope"].values()):
         return None
-    text = messages[0]["text"].strip().rstrip(".!！。?？~～").strip().casefold()
-    if text not in SMALL_TALK:
-        return None
-    return IntentDecision(primary_intent="answer_question", confidence=1.0,
-                          tasks=[IntentTask(id="t1", intent="answer_question")])
+    return messages[0]["text"]
 
 
 def canonical_source_refs(references: list[str], available: set[str]) -> list[str]:
@@ -285,9 +271,16 @@ async def recognize(runtime, state: dict) -> dict:
     model_name = intent.get("model") or settings.chat_model
     try:
         payload = build_input(state, char_budget=int(intent.get("input_char_budget", 16000)))
-        decision = _recognize_by_rule(payload, has_attachments=bool(state["control"].get("attachment_ids")))
+        text = _standalone_text(payload, has_attachments=bool(state["control"].get("attachment_ids")))
+        options = payload["research_options"]
+        decision = recognize_by_rule(text, options) if text else None
         if decision is not None:
             recognition_source = "rule"
+        elif text and settings.intent_router_cpu_model_path:
+            decision = recognize_by_cpu(text, options, settings.intent_router_cpu_model_path)
+            if decision is not None:
+                recognition_source = "cpu"
+        if decision is not None:
             decision = validate_context(decision, payload)
             source_ids = [message["id"] for message in payload["current_messages"] if message["id"]]
         else:
@@ -366,7 +359,7 @@ async def publish(runtime, state: dict) -> None:
                "message": "意图识别服务暂时失败，请重试识别。" if failed else "已识别本次研究任务。",
                "questions": decision.get("questions", []), "missing_slots": decision.get("missing_slots", []),
                "recognition_source": intent.get("recognition_source"),
-               "model": intent.get("model") if intent.get("recognition_source") != "rule" else None,
+               "model": intent.get("model") if intent.get("recognition_source") not in {"rule", "cpu"} else None,
                "prompt_version": intent.get("prompt_version"),
                "elapsed_ms": intent.get("elapsed_ms"), "usage": intent.get("usage", []), "error": intent.get("error"),
                "validation_failures": intent.get("validation_failures", [])}

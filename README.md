@@ -243,10 +243,22 @@ npm run dev
 | `ALLOW_ANONYMOUS_DEFAULT_USER` | 代码默认 false，示例文件为本地开发设为 true；多人环境须关闭并通过注册/登录建立 HttpOnly Cookie 会话 |
 | `ENABLE_WORKERS / ACCEPT_NEW_RUNS` | Worker 与新 Run 准入；独立维护时均关闭，并实际停止相关进程 |
 | `SANDBOX_ENABLED / SANDBOX_USER_ENABLED` | 均默认 false；用户级沙箱需同时开启并完成独立部署 |
-| `INTENT_ROUTER_MODE` | 默认 `off`。设为 `on` 后，规则先识别明确的寒暄，再由模型处理其他请求并提取参数。程序校验参数，缺少必要信息时暂停追问。配置在新 Run 入队时固定，执行权限单独校验 |
+| `INTENT_ROUTER_MODE` | 默认 `off`，在新 Run 入队时固定。设为 `on` 后依次用规则、本地 CPU 分类器和大模型识别意图。校验缺少的必要参数时暂停追问 |
+| `INTENT_ROUTER_CPU_MODEL_PATH` | 可选的 CPU 模型 JSON 路径。配置后由 Run Worker 加载，未配置或加载失败时未命中的请求直接交给大模型 |
 | `CONTEXT_MANAGEMENT_ENABLED` | 默认 false；启用上下文压缩、历史检索与支线管理前须校准实际模型窗口和预算 |
 | `CHECKPOINT_CACHE_ENABLED` | 默认 false；先独立安装版本表/触发器，PostgreSQL 仍为唯一事实源 |
 | `SERVICE_PROTECTION_ENABLED` | 默认 false；启用限流/熔断前必须配置完整的正配额及 Redis 依赖 |
+
+CPU 路径先规范化文本，用整句规则识别寒暄和明确的已选来源总结指令。规则未命中时，字符 2–3 gram TF-IDF 与逻辑回归先找两个候选领域，再比较领域内意图。当前可直接抽取主题的简短检索与概念解释，以及有已选来源的总结，可以在 CPU 层完成。分数或候选分差不足、槽位不明确以及复合请求由原有大模型识别，结果统一进入上下文和槽位校验。 [架构参考](https://blog.csdn.net/weixin_29053067/article/details/171830749)
+
+从 `backend` 目录训练并评估一个开发模型。
+
+```powershell
+python -m pip install -e '.[intent-cpu-training]'
+python scripts/train_intent_cpu.py --output intent-cpu.json --holdout tests/fixtures/intent_router/holdout.jsonl
+```
+
+`--train` 默认为项目的合成开发集，可改用相同格式的独立标注数据。模型以 JSON 导出，Run Worker 只需要可读取的权重文件。设置 `INTENT_ROUTER_MODE=on` 和 Worker 可见的 `INTENT_ROUTER_CPU_MODEL_PATH` 后重启 Worker，使新请求使用该模型。
 
 结构化记忆按项目持久配置 **`off → shadow → on`**，默认 off。shadow 只记录诊断，不改变模型输入；Qdrant 只返回候选标识，最终权限、版本、状态及有效期回查 PostgreSQL。输入提取在后台逐事件处理，子 Agent 不写长期记忆。遗忘停止长期召回并抑制旧来源，原始会话和审计继续保留。
 

@@ -94,6 +94,7 @@ class Settings(BaseSettings):
     agent_context_char_budget: int = 16_000
     intent_router_mode: Literal["off", "on"] = "off"
     intent_router_model: str | None = None
+    intent_router_cpu_model_path: str | None = None
     intent_router_timeout_seconds: float = Field(default=20, gt=0, le=120, allow_inf_nan=False)
     intent_router_input_char_budget: int = Field(default=16_000, ge=2000, le=64_000)
     # Context rollout is independent of memory and Run cumulative token limits.

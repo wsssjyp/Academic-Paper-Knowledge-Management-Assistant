@@ -74,7 +74,7 @@ async def capture(samples: list[dict], output: Path, *, model_name: str | None =
                 "recognition_source": source, "model": result["model"] if source == "model" else None,
                 "prompt_version": result["prompt_version"],
                 "elapsed_ms": result["elapsed_ms"], "attempts": result["attempts"],
-                "usage": {"total_tokens": sum(totals) if source == "rule" or
+                "usage": {"total_tokens": sum(totals) if source in {"rule", "cpu"} or
                     (totals and all(isinstance(t, int) for t in totals)) else None},
                 "usage_records": records}
             stream.write(json.dumps(row, ensure_ascii=False) + "\n")
