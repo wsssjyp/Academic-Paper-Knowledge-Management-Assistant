@@ -75,8 +75,8 @@ def runtime(router, *answers, saver=None):
         middleware=middleware, checkpointer=saver or InMemorySaver(), store=InMemoryStore(), events=InMemoryEventSink())
 
 
-async def invoke(agent, **changes):
-    return await agent.invoke(run_id="r1", thread_id="thread", user_id="u1", goal="解释什么是对比学习",
+async def invoke(agent, *, goal="解释什么是对比学习", **changes):
+    return await agent.invoke(run_id="r1", thread_id="thread", user_id="u1", goal=goal,
         intent_router={"mode": "on", "timeout_seconds": .5, "input_char_budget": 16000}, **changes)
 
 
@@ -261,6 +261,42 @@ def test_constraints_cover_children_shell_and_write_tools():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("goal", ["你好！", " Thank you! "])
+async def test_small_talk_rule_skips_the_router_model_and_checkpoints_the_decision(monkeypatch, goal):
+    def unexpected_router(*args):
+        pytest.fail("The rule path built a Router model")
+    monkeypatch.setattr("app.agent.llm.build_router_model", unexpected_router)
+    agent = runtime(None, call("plan_research_task", PLAN), ANSWER)
+    result = await invoke(agent, goal=goal)
+    intent = result["intent_state"]
+    assert intent["decision"]["primary_intent"] == "answer_question"
+    assert intent["recognition_source"] == "rule" and intent["attempts"] == 0 and not intent["usage"]
+    assert intent["source_message_ids"] == ["r1:user"]
+    snapshot = await agent.graph.aget_state(agent._config("thread"))
+    assert snapshot.values["intent_state"]["recognition_source"] == "rule"
+    event = next(payload for name, payload in agent.events.events if name == "intent.recognized")
+    assert event["recognition_source"] == "rule" and event["model"] is None
+    assert result["final_answer"]["summary"] == ANSWER["summary"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("goal", "options"), [
+    ("你好，帮我找论文", {}),
+    ("继续", {}),
+    ("你好", {"research_options": {"selected_paper_ids": ["p1"]}}),
+    ("你好", {"attachment_ids": ["attachment-1"]}),
+])
+async def test_rule_miss_uses_the_model_then_checks_required_slots(goal, options):
+    router = Model(decision("retrieve_sources", {"query": "  "}))
+    agent = runtime(router)
+    result = await invoke(agent, goal=goal, **options)
+    assert len(router.inputs) == 1 and not agent.model.inputs
+    assert result["intent_state"]["recognition_source"] == "model"
+    assert result["intent_state"]["decision"]["missing_slots"] == ["t1.query"]
+    assert result["__interrupt__"][0].value["questions"][0]["question"] == "你希望检索哪个研究主题？"
+
+
+@pytest.mark.asyncio
 async def test_recognition_is_checkpointed_once_and_consumed_before_planning():
     router = Model(decision())
     agent = runtime(router, call("plan_research_task", PLAN), ANSWER)
@@ -300,7 +336,7 @@ async def test_timeout_does_not_retry_or_start_planner():
         return AIMessage(content=json.dumps(decision()))
     router = Model(slow)
     agent = runtime(router)
-    result = await agent.invoke(run_id="r1", thread_id="thread", user_id="u1", goal="你好",
+    result = await agent.invoke(run_id="r1", thread_id="thread", user_id="u1", goal="解释什么是对比学习",
         intent_router={"mode": "on", "timeout_seconds": .001})
     assert result["__interrupt__"][0].value["type"] == "intent_recovery"
     assert len(router.inputs) == 1 and not agent.model.inputs
@@ -385,7 +421,7 @@ async def test_budget_rejection_does_not_charge_uncalled_provider_input():
     from app.agent.intent.router import recognize
     agent = runtime(Model())
     state = {"control": {"run_id": "r1", "max_iterations": 0},
-        "context_input": [HumanMessage(content="你好", id="user", additional_kwargs={"run_id": "r1"})],
+        "context_input": [HumanMessage(content="解释对比学习", id="user", additional_kwargs={"run_id": "r1"})],
         "intent_state": {"revision": 1}}
     from app.agent.context.budget import AuxiliaryBudgetExceeded
     with pytest.raises(AuxiliaryBudgetExceeded):

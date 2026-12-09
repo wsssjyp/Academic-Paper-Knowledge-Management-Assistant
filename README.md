@@ -243,7 +243,7 @@ npm run dev
 | `ALLOW_ANONYMOUS_DEFAULT_USER` | 代码默认 false，示例文件为本地开发设为 true；多人环境须关闭并通过注册/登录建立 HttpOnly Cookie 会话 |
 | `ENABLE_WORKERS / ACCEPT_NEW_RUNS` | Worker 与新 Run 准入；独立维护时均关闭，并实际停止相关进程 |
 | `SANDBOX_ENABLED / SANDBOX_USER_ENABLED` | 均默认 false；用户级沙箱需同时开启并完成独立部署 |
-| `INTENT_ROUTER_MODE` | 默认 `off`，显式 `on` 后启用只读识别；配置在新 Run 入队时固定，识别结果不授予执行权限 |
+| `INTENT_ROUTER_MODE` | 默认 `off`。设为 `on` 后，规则先识别明确的寒暄，再由模型处理其他请求并提取参数。程序校验参数，缺少必要信息时暂停追问。配置在新 Run 入队时固定，执行权限单独校验 |
 | `CONTEXT_MANAGEMENT_ENABLED` | 默认 false；启用上下文压缩、历史检索与支线管理前须校准实际模型窗口和预算 |
 | `CHECKPOINT_CACHE_ENABLED` | 默认 false；先独立安装版本表/触发器，PostgreSQL 仍为唯一事实源 |
 | `SERVICE_PROTECTION_ENABLED` | 默认 false；启用限流/熔断前必须配置完整的正配额及 Redis 依赖 |

@@ -1,4 +1,4 @@
-"""Read-only, budgeted recognition with a bounded, governed input projection."""
+"""Read-only intent recognition using rules, a model and shared slot validation."""
 from __future__ import annotations
 
 import asyncio
@@ -11,7 +11,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from pydantic import ValidationError
 
 from app.agent.intent.contracts import (
-    CONTRACTS, IntentDecision, IntentQuestion, explicit_restrictions, parse_model_decision,
+    CONTRACTS, IntentDecision, IntentQuestion, IntentTask, explicit_restrictions, parse_model_decision,
 )
 
 PROMPT_VERSION = "intent-router-v4"
@@ -50,6 +50,27 @@ unsupported 是能力边界说明，不为征询一个替代任务而进入澄�
 例：无明确上下文的“继续” → needs_clarification=true，询问继续哪个目标。
 例：已有普通回答后的“再短一点” → answer_question，relation=refine，无需追问。
 """
+
+SMALL_TALK = frozenset({
+    "你好", "您好", "嗨", "哈喽", "早上好", "下午好", "晚上好", "晚安",
+    "谢谢", "谢谢你", "多谢", "再见", "拜拜",
+    "hi", "hello", "hey", "good morning", "good afternoon", "good evening", "good night",
+    "thanks", "thank you", "goodbye", "bye",
+})
+
+
+def _recognize_by_rule(payload: dict, *, has_attachments: bool) -> IntentDecision | None:
+    """Only complete, unambiguous social messages qualify for the rule path."""
+    messages = payload["current_messages"]
+    options = payload["research_options"]
+    if (len(messages) != 1 or has_attachments or any(payload["workspace_scope"].values())
+            or options.get("selected_paper_ids") or options.get("selected_material_ids")):
+        return None
+    text = messages[0]["text"].strip().rstrip(".!！。?？~～").strip().casefold()
+    if text not in SMALL_TALK:
+        return None
+    return IntentDecision(primary_intent="answer_question", confidence=1.0,
+                          tasks=[IntentTask(id="t1", intent="answer_question")])
 
 
 def canonical_source_refs(references: list[str], available: set[str]) -> list[str]:
@@ -184,7 +205,7 @@ def validate_context(decision: IntentDecision, payload: dict) -> IntentDecision:
             decision.relation in {"continue", "refine"} and path in previous_paths
         ):
             raise ValueError("Router returned an ungrounded file path")
-        if task.intent == "retrieve_sources" and not slots.get("query"):
+        if task.intent == "retrieve_sources" and not (slots.get("query") or "").strip():
             missing.append(f"{task.id}.query")
             questions.append(IntentQuestion(question="你希望检索哪个研究主题？"))
         # Retrieval dependencies can supply sources later; absence is then a
@@ -259,53 +280,56 @@ async def recognize(runtime, state: dict) -> dict:
     intent = dict(state.get("intent_state", {}))
     revision = int(intent.get("revision", 1))
     started = time.monotonic()
-    attempts, usage, error = 0, [], None
-    validation_failures = []
-    model = runtime.intent_model
+    usage, validation_failures, normalizations = [], [], []
+    recognition_source = None
     model_name = intent.get("model") or settings.chat_model
     try:
-        if model is None:
-            model = build_router_model(intent.get("model"))
         payload = build_input(state, char_budget=int(intent.get("input_char_budget", 16000)))
-        contracts = {name: {"description": value[2], "slots_schema": value[0].model_json_schema()}
-                     for name, value in CONTRACTS.items()}
-        prompt = PROMPT + "\n契约：" + json.dumps(contracts, ensure_ascii=False) + "\n输出 schema：" + json.dumps(IntentDecision.model_json_schema(), ensure_ascii=False)
-        messages = [SystemMessage(content=prompt), HumanMessage(content=json.dumps(payload, ensure_ascii=False))]
-        for attempt in range(2):
-            attempts += 1
-            response = None
-            governance = runtime._governance(state)
-            iterations_before = governance.budget.iterations
-            call_started = time.monotonic()
-            try:
-                async with asyncio.timeout(float(intent.get("timeout_seconds", 20))):
-                    response = await BudgetedContextModel(model, governance, category="router").ainvoke(messages)
-                decision, normalizations = parse_model_decision(response.content)
-                decision = validate_context(decision, payload)
-                error = None
-                break
-            except (ValidationError, ValueError, TypeError) as exc:
-                # No raw provider response or echoed validation value is persisted.
-                error = type(exc).__name__
-                diagnostics = validation_diagnostics(exc)
-                validation_failures.append({"attempt": attempts, "errors": diagnostics})
-                if attempt == 1:
-                    raise
-                messages.append(HumanMessage(content="输出未通过结构或参数来源校验。脱敏错误："
-                    + json.dumps(diagnostics, ensure_ascii=False)
-                    + "。按字段路径和错误码核对给定契约；target_range 使用 start_line/end_line。"
-                    "保留任务、依赖、禁止动作和授权边界，仅返回合法 JSON。"))
-            finally:
-                if response is None and governance.budget.iterations > iterations_before:
-                    from app.agent.context.budget import TokenMeter
-                    # Providers may bill failed/timeout requests without reporting
-                    # usage. Reserve input conservatively, keeping billing unknown.
-                    governance.budget.tokens += TokenMeter().count(messages)["input_tokens"]
-                usage.append(usage_record(response, category="intent_recognition",
-                                          elapsed_ms=(time.monotonic() - call_started) * 1000))
-        source_ids = sorted(set(payload["source_message_ids"]) | {
-            ref.removeprefix("message:") for task in decision.tasks
-            for ref in task.slots.get("source_refs", []) if ref.startswith("message:")})
+        decision = _recognize_by_rule(payload, has_attachments=bool(state["control"].get("attachment_ids")))
+        if decision is not None:
+            recognition_source = "rule"
+            decision = validate_context(decision, payload)
+            source_ids = [message["id"] for message in payload["current_messages"] if message["id"]]
+        else:
+            recognition_source = "model"
+            model = runtime.intent_model
+            if model is None:
+                model = build_router_model(intent.get("model"))
+            contracts = {name: {"description": value[2], "slots_schema": value[0].model_json_schema()}
+                         for name, value in CONTRACTS.items()}
+            prompt = PROMPT + "\n契约：" + json.dumps(contracts, ensure_ascii=False) + "\n输出 schema：" + json.dumps(IntentDecision.model_json_schema(), ensure_ascii=False)
+            messages = [SystemMessage(content=prompt), HumanMessage(content=json.dumps(payload, ensure_ascii=False))]
+            for attempt in (1, 2):
+                response = None
+                governance = runtime._governance(state)
+                iterations_before = governance.budget.iterations
+                call_started = time.monotonic()
+                try:
+                    async with asyncio.timeout(float(intent.get("timeout_seconds", 20))):
+                        response = await BudgetedContextModel(model, governance, category="router").ainvoke(messages)
+                    decision, normalizations = parse_model_decision(response.content)
+                    decision = validate_context(decision, payload)
+                    break
+                except (ValidationError, ValueError, TypeError) as exc:
+                    # No raw provider response or echoed validation value is persisted.
+                    diagnostics = validation_diagnostics(exc)
+                    validation_failures.append({"attempt": attempt, "errors": diagnostics})
+                    if attempt == 2:
+                        raise
+                    messages.append(HumanMessage(content="输出未通过结构或参数来源校验。脱敏错误："
+                        + json.dumps(diagnostics, ensure_ascii=False)
+                        + "。按字段路径和错误码核对给定契约；target_range 使用 start_line/end_line。"
+                        "保留任务、依赖、禁止动作和授权边界，仅返回合法 JSON。"))
+                finally:
+                    if response is None and governance.budget.iterations > iterations_before:
+                        from app.agent.context.budget import TokenMeter
+                        # Providers may bill failed/timeout requests without reporting usage.
+                        governance.budget.tokens += TokenMeter().count(messages)["input_tokens"]
+                    usage.append(usage_record(response, category="intent_recognition",
+                                              elapsed_ms=(time.monotonic() - call_started) * 1000))
+            source_ids = sorted(set(payload["source_message_ids"]) | {
+                ref.removeprefix("message:") for task in decision.tasks
+                for ref in task.slots.get("source_refs", []) if ref.startswith("message:")})
         result = {**intent, "status": "recognized", "decision": decision.model_dump(mode="json"),
                   "required_roles": decision.required_roles, "task_kind": decision.task_kind,
                   "constraints": decision.constraints.model_dump(), "error": None,
@@ -321,7 +345,8 @@ async def recognize(runtime, state: dict) -> dict:
             raise
         result = {**intent, "status": "failed", "decision": None, "error": type(exc).__name__}
     result.update(revision=revision, model=model_name, prompt_version=PROMPT_VERSION,
-                  attempts=attempts, usage=usage, validation_failures=validation_failures,
+                  recognition_source=recognition_source, attempts=len(usage), usage=usage,
+                  validation_failures=validation_failures,
                   elapsed_ms=round((time.monotonic() - started) * 1000))
     return {"intent_state": result, "budget_state": runtime._budget_snapshot(runtime._governance(state))}
 
@@ -340,7 +365,9 @@ async def publish(runtime, state: dict) -> None:
                "required_roles": intent.get("required_roles", []), "tasks": decision.get("tasks", []),
                "message": "意图识别服务暂时失败，请重试识别。" if failed else "已识别本次研究任务。",
                "questions": decision.get("questions", []), "missing_slots": decision.get("missing_slots", []),
-               "model": intent.get("model"), "prompt_version": intent.get("prompt_version"),
+               "recognition_source": intent.get("recognition_source"),
+               "model": intent.get("model") if intent.get("recognition_source") != "rule" else None,
+               "prompt_version": intent.get("prompt_version"),
                "elapsed_ms": intent.get("elapsed_ms"), "usage": intent.get("usage", []), "error": intent.get("error"),
                "validation_failures": intent.get("validation_failures", [])}
     # Events are a public projection, not a second copy of user content or raw model output.
