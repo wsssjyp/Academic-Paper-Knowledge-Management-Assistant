@@ -1,0 +1,9 @@
+﻿expected / predicted,answer_question,retrieve_sources,read_sources,analyze_sources,draft_text,design_experiment,interpret_results,compile_document,fallback,no_features
+answer_question,6,0,0,0,0,1,0,0,0,1
+retrieve_sources,0,10,0,0,0,0,0,0,0,0
+read_sources,0,0,6,0,0,0,0,0,0,0
+analyze_sources,0,1,2,3,0,0,0,0,0,0
+design_experiment,0,0,0,0,0,13,0,0,3,0
+interpret_results,0,0,0,0,0,0,15,0,1,0
+compile_document,0,0,0,0,0,0,0,2,0,0
+fallback,0,0,1,0,2,3,1,0,25,0
