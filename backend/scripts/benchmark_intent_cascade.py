@@ -1,0 +1,236 @@
+"""Run the grouped intent benchmark. Only --live calls the configured LLM."""
+from __future__ import annotations
+
+import argparse
+import asyncio
+from collections import Counter
+from itertools import product
+import json
+from math import ceil
+from pathlib import Path
+import runpy
+from statistics import median
+import sys
+from tempfile import TemporaryDirectory
+from time import perf_counter_ns
+from unittest.mock import patch
+
+BACKEND = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND))
+
+from app.agent.intent import cpu, router
+from app.agent.llm import build_router_model
+from app.config import settings
+from evaluate_intent_router import evaluate, roles_and_kind
+from predict_intent_router import CaptureRuntime, sample_state
+from train_intent_cpu import train
+
+
+DEFAULT_THRESHOLDS = (cpu.DOMAIN_THRESHOLD, cpu.INTENT_THRESHOLD, cpu.MARGIN_THRESHOLD)
+
+
+def expand(groups: list[dict], split: str) -> list[dict]:
+    rows = []
+    for group in groups:
+        for variant, example in enumerate(group["texts"], 1):
+            text, query = (example, None) if isinstance(example, str) else example
+            roles, kind = roles_and_kind(group["intents"])
+            expected = {"intents": group["intents"], "required_roles": roles, "task_kind": kind,
+                        "needs_clarification": group["clarify"], "forbidden_actions": group["forbidden"],
+                        "dependencies": group["dependencies"], "slots": [
+                            {"task_index": index, "values": {key: query if value == "{q}" else value
+                                                           for key, value in values.items()}}
+                            for index, values in group["slots"].items()]}
+            if group["relation"]:
+                expected["relation"] = group["relation"]
+            rows.append({"id": f"{split}-{group['batch']}-{variant:02}", "split": split, "batch_id": group["batch"],
+                         "text": text, "context": group["context"], "local_eligible": group["local"], "expected": expected})
+    return rows
+
+
+def load_dataset() -> tuple[list[dict], list[dict], list[dict]]:
+    data = runpy.run_path(str(BACKEND / "tests/fixtures/intent_router/cascade_groups.py"))
+    training = []
+    for intent, templates in data["TRAIN"].items():
+        for index, template in enumerate(templates, 1):
+            batch = f"train-{intent}-{index}"
+            for variant, topic in enumerate(data["TOPICS"], 1):
+                training.append({"id": f"{batch}-{variant:02}", "split": "train", "batch_id": batch,
+                                 "text": template.format(q=topic), "expected": {"intents": [intent]}})
+    validation = expand(data["VALIDATION"], "validation")
+    holdout = expand(data["HOLDOUT"], "holdout")
+    seen: dict[tuple[str, str], str] = {}
+    for row in [*training, *validation, *holdout]:
+        batch = ("family", row["batch_id"])
+        if seen.setdefault(batch, row["split"]) != row["split"]:
+            raise ValueError(f"Template family crosses splits: {row['batch_id']}")
+        key = ("text", cpu.normalize_text(row["text"]).rstrip(".!。?~").rstrip())
+        if key in seen:
+            raise ValueError(f"Duplicate normalized sample: {row['id']} and {seen[key]}")
+        seen[key] = row["id"]
+    return training, validation, holdout
+
+
+def local_prediction(sample: dict, artifact: Path) -> dict:
+    state = sample_state(sample)
+    start = perf_counter_ns()
+    payload = router.build_input(state, char_budget=16000)
+    text = router._standalone_text(payload, has_attachments=False)
+    options = payload["research_options"]
+    decision = cpu.recognize_by_rule(text, options) if text else None
+    source = "rule" if decision else "fallback"
+    if decision is None and text:
+        decision = cpu.recognize_by_cpu(text, options, str(artifact))
+        if decision is not None:
+            source = "cpu"
+    if decision is not None:
+        decision = router.validate_context(decision, payload)
+    elapsed_ms = (perf_counter_ns() - start) / 1_000_000
+    return {"id": sample["id"], "decision": decision.model_dump(mode="json") if decision else None,
+            "source": source, "elapsed_ms": elapsed_ms, "usage": {"total_tokens": 0}}
+
+
+def probe_local(samples: list[dict], artifact: Path, thresholds: tuple[float, float, float], repeats: int = 1) -> list[dict]:
+    with patch.multiple(cpu, DOMAIN_THRESHOLD=thresholds[0], INTENT_THRESHOLD=thresholds[1], MARGIN_THRESHOLD=thresholds[2]):
+        predictions = []
+        for sample in samples:
+            trials = [local_prediction(sample, artifact) for _ in range(repeats)]
+            predictions.append({**trials[0], "elapsed_ms": median(row["elapsed_ms"] for row in trials)})
+        return predictions
+
+
+def local_metrics(samples: list[dict], predictions: list[dict]) -> dict:
+    accepted = [(s, p) for s, p in zip(samples, predictions, strict=True) if p["source"] != "fallback"]
+    accepted_samples = [s for s, _ in accepted]
+    accepted_predictions = [p for _, p in accepted]
+    score = evaluate(accepted_samples, accepted_predictions)
+    mismatches = sorted({row["id"] for row in score["failures"]} | {s["id"] for s, _ in accepted if not s["local_eligible"]})
+    counts = Counter(row["source"] for row in predictions)
+    timings = {source: {"p50": percentile(values, 0.50), "p95": percentile(values, 0.95)}
+               for source in sorted(counts)
+               if (values := [p["elapsed_ms"] for p in predictions if p["source"] == source])}
+    return {"counts": dict(counts), "coverage": len(accepted) / len(samples), "accepted_mismatches": mismatches,
+            "eligible_missed": sum(s["local_eligible"] for s in samples) - sum(s["local_eligible"] for s, _ in accepted),
+            "cpu_accepts": counts["cpu"], "accepted_task_role_accuracy": score["metrics"]["task_role_accuracy"],
+            "path_latency_ms": timings}
+
+
+def calibrate(samples: list[dict], artifact: Path) -> tuple[tuple[float, float, float], dict]:
+    model = cpu.load_cpu_model(str(artifact))
+    probabilities = []
+    for sample in samples:
+        if not sample["local_eligible"]:
+            features = model._features(cpu.normalize_text(sample["text"]))
+            probabilities.append(model.domains.predict(features)[0][1] if features else 0)
+    seed = percentile(probabilities, 0.97)
+    grid = [(d, i, m) for d, i, m in product(sorted({0.40, 0.50, 0.55, 0.65, seed}),
+                                           (0.30, 0.40, 0.50, 0.60), (0.06, 0.12, 0.18))]
+    selected = DEFAULT_THRESHOLDS
+    default = local_metrics(samples, probe_local(samples, artifact, selected))
+    best = default
+    def rank(result):
+        return -len(result["accepted_mismatches"]), result["cpu_accepts"]
+
+    for candidate in grid:
+        metrics = local_metrics(samples, probe_local(samples, artifact, candidate))
+        if rank(metrics) > rank(best):
+            selected, best = candidate, metrics
+    return selected, {"off_lane_samples": len(probabilities), "off_lane_domain_p97": seed, "grid_size": len(grid),
+                      "default_thresholds": DEFAULT_THRESHOLDS, "selected_thresholds": selected,
+                      "validation_default": default, "validation_selected": best}
+
+
+async def model_predictions(samples: list[dict], concurrency: int) -> list[dict]:
+    model_name = settings.intent_router_model or settings.chat_model
+    model = build_router_model(model_name)
+    limit = asyncio.Semaphore(concurrency)
+
+    async def predict(sample):
+        async with limit:
+            state = sample_state(sample, model=model_name)
+            started = perf_counter_ns()
+            result = (await router.recognize(CaptureRuntime(model), state))["intent_state"]
+            tokens = [record.get("total_tokens") for record in result["usage"]]
+            return {"id": sample["id"], "source": "model", "decision": result["decision"], "error": result["error"],
+                    "model": model_name, "attempts": result["attempts"], "elapsed_ms": (perf_counter_ns() - started) / 1_000_000,
+                    "usage": {"total_tokens": sum(tokens) if tokens and all(isinstance(n, int) for n in tokens) else None}}
+
+    with patch.object(router, "recognize_by_rule", return_value=None), patch.object(router, "recognize_by_cpu", return_value=None):
+        warmup = await predict({"id": "warmup", "text": "请解释深度学习里的权重衰减。"})
+        if warmup["error"]:
+            raise RuntimeError(f"Provider warm-up failed: {warmup['error']}")
+        tasks = [asyncio.create_task(predict(sample)) for sample in samples]
+        results = {}
+        for task in asyncio.as_completed(tasks):
+            row = await task
+            results[row["id"]] = row
+            if len(results) % 10 == 0:
+                print(f"LLM benchmark {len(results)}/{len(samples)}", flush=True)
+    return [results[sample["id"]] for sample in samples]
+
+
+def percentile(values, fraction):
+    return sorted(values)[ceil(fraction * len(values)) - 1] if values else None
+
+
+def score_run(samples: list[dict], predictions: list[dict]) -> dict:
+    out = evaluate(samples, predictions)
+    intents = sorted({intent for sample in samples for intent in sample["expected"]["intents"]})
+    per_intent = {}
+    for intent in intents:
+        expected = [intent in s["expected"]["intents"] for s in samples]
+        predicted = [any(t["intent"] == intent for t in (p["decision"] or {}).get("tasks", [])) for p in predictions]
+        tp = sum(a and b for a, b in zip(expected, predicted, strict=True))
+        per_intent[intent] = {"support": sum(expected), "f1": 2 * tp / (sum(expected) + sum(predicted))}
+    out["per_intent"] = per_intent
+    out["macro_f1"] = sum(row["f1"] for row in per_intent.values()) / len(per_intent)
+    out["latency_ms"]["p50"] = percentile([p["elapsed_ms"] for p in predictions], 0.50)
+    out["provider_calls"] = sum(row.get("attempts", 0) for row in predictions)
+    out["paths"] = dict(Counter(row["source"] for row in predictions))
+    return out
+
+
+def replay(local: list[dict], remote: list[dict]) -> list[dict]:
+    return [{**right, "elapsed_ms": left["elapsed_ms"] + right["elapsed_ms"]} if left["source"] == "fallback" else left
+            for left, right in zip(local, remote, strict=True)]
+
+
+def write_jsonl(path: Path, rows: list[dict]) -> None:
+    path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", required=True, type=Path, help="New output directory")
+    parser.add_argument("--live", action="store_true", help="Measure the real provider and replay the two cascades")
+    parser.add_argument("--concurrency", default=4, type=int, choices=range(1, 9))
+    args = parser.parse_args()
+    training, validation, holdout = load_dataset()
+    args.output.mkdir(parents=True, exist_ok=False)
+    write_jsonl(args.output / "validation.jsonl", validation)
+    write_jsonl(args.output / "holdout.jsonl", holdout)
+    report = {"splits": {key: {"rows": len(rows), "groups": len({r["batch_id"] for r in rows})}
+                         for key, rows in (("train", training), ("validation", validation), ("holdout", holdout))},
+              "live": args.live, "concurrency": args.concurrency, "latency_method": "local median of 15 per request; paired replay adds local probe to measured full-LLM fallback"}
+    with TemporaryDirectory(prefix="paper-cascade-benchmark-") as directory:
+        artifact = Path(directory) / "cpu.json"
+        artifact.write_text(train(training).model_dump_json(), encoding="utf-8")
+        selected, report["calibration"] = calibrate(validation, artifact)
+        default = probe_local(holdout, artifact, DEFAULT_THRESHOLDS, repeats=15)
+        calibrated = probe_local(holdout, artifact, selected, repeats=15)
+        report["holdout_local"] = {"default": local_metrics(holdout, default), "calibrated": local_metrics(holdout, calibrated)}
+        print(json.dumps({"calibration": report["calibration"], "holdout_local": report["holdout_local"]}, ensure_ascii=False), flush=True)
+        write_jsonl(args.output / "local-default.jsonl", default)
+        write_jsonl(args.output / "local-calibrated.jsonl", calibrated)
+        (args.output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if args.live:
+            remote = asyncio.run(model_predictions(holdout, args.concurrency))
+            write_jsonl(args.output / "model-predictions.jsonl", remote)
+            report["holdout"] = {"llm_only": score_run(holdout, remote),
+                                 "cascade_default": score_run(holdout, replay(default, remote)),
+                                 "cascade_calibrated": score_run(holdout, replay(calibrated, remote))}
+    (args.output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
