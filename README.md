@@ -262,6 +262,8 @@ python scripts/train_intent_cpu.py --output intent-cpu.json --holdout tests/fixt
 
 使用补齐原生英文样本的分组数据训练并导出 CPU 模型时，从 `backend` 执行 `python scripts/benchmark_intent_cascade.py --dataset v2 --export-cpu --output intent-cpu-v2`。将输出目录中的 `intent-cpu.json` 配置给 Worker 即可使用新权重。
 
+`--dataset v3` 增加针对低置信度请求的训练变体，并使用复核过两条标注的回归集。可用 `--recorded-model` 复用上一轮采集的模型输出。 [训练补充与标注复核](docs/testing/intent-cascade-review-2026-12-10/README.md)
+
 结构化记忆按项目持久配置 **`off → shadow → on`**，默认 off。shadow 只记录诊断，不改变模型输入；Qdrant 只返回候选标识，最终权限、版本、状态及有效期回查 PostgreSQL。输入提取在后台逐事件处理，子 Agent 不写长期记忆。遗忘停止长期召回并抑制旧来源，原始会话和审计继续保留。
 
 持久化失败不自动回退内存；测试可显式注入内存实现。Redis Checkpoint 缓存故障回源 PostgreSQL，不能用缓存掩盖数据库故障。缓存仍需数据库版本查询，小/中等快照的现有测量未显示延迟收益，保持默认关闭。

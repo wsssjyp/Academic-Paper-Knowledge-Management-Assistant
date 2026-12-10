@@ -18,8 +18,13 @@ def train(rows: list[dict]) -> CpuIntentModel:
 
     if any(row.get("split") == "holdout" for row in rows):
         raise ValueError("Holdout rows cannot be used for training")
-    examples = [(normalize_text(row["text"]), row["expected"]["intents"][0])
-                for row in rows if len(row["expected"]["intents"]) == 1]
+    examples = []
+    for row in rows:
+        intents = row["expected"]["intents"]
+        if row.get("cpu_training_route") == "fallback":
+            examples.append((normalize_text(row["text"]), "fallback"))
+        elif len(intents) == 1:
+            examples.append((normalize_text(row["text"]), intents[0]))
     texts, intents = zip(*examples, strict=True)
     domains = [INTENT_DOMAINS[intent] for intent in intents]
     vectorizer = TfidfVectorizer(analyzer="char", ngram_range=(2, 3), min_df=2,

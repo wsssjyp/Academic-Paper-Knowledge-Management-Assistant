@@ -133,3 +133,14 @@ def test_classifier_abstains_when_domain_is_uncertain_or_intents_tie(artifact):
 def test_invalid_model_abstains(artifact):
     artifact.write_text('{"version": 0}', encoding="utf-8")
     assert recognize_by_cpu("什么是对比学习？", {}, str(artifact)) is None
+
+
+def test_trained_fallback_label_is_not_emitted_as_a_task_intent(artifact):
+    data = json.loads(artifact.read_text(encoding="utf-8"))
+    data["domains"] = {"labels": ["conversation", "fallback"], "weights": [[0.0, 0.0, 4.0]], "bias": [0.0]}
+    data["intents"].pop("research")
+    data["intents"]["fallback"] = {"labels": ["fallback"], "weights": [], "bias": []}
+    artifact.write_text(json.dumps(data), encoding="utf-8")
+    text = "什么是对比学习？"
+    assert load_cpu_model(str(artifact)).classify(text)[0] == "fallback"
+    assert recognize_by_cpu(text, {}, str(artifact)) is None

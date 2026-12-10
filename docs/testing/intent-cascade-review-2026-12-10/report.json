@@ -1,0 +1,688 @@
+{
+  "splits": {
+    "train": {
+      "rows": 1376,
+      "groups": 139
+    },
+    "validation": {
+      "rows": 40,
+      "groups": 20
+    },
+    "holdout": {
+      "rows": 60,
+      "groups": 30
+    }
+  },
+  "live": false,
+  "concurrency": 4,
+  "latency_method": "local median of 15 per request; paired replay adds local probe to measured full-LLM fallback",
+  "dataset": "v3",
+  "recorded_model_source": "../docs/testing/intent-cascade-v2-2026-12-10",
+  "holdout_scope": "reviewed v2 regression; the same requests informed targeted training",
+  "reviewed_labels": {
+    "holdout-test2-read-missing-02": "用户复核：此处只说已选材料，唯一已选论文可作为阅读来源。",
+    "holdout-test2-draft-alone-01": "按当前样本无论文、材料或研究结果复核：请求撰写具体论文的讨论部分，可以先补事实。"
+  },
+  "calibration": {
+    "off_lane_samples": 22,
+    "off_lane_domain_p97": 0.9969082541247772,
+    "grid_size": 60,
+    "default_thresholds": [
+      0.55,
+      0.5,
+      0.12
+    ],
+    "selected_thresholds": [
+      0.4,
+      0.3,
+      0.06
+    ],
+    "validation_default": {
+      "counts": {
+        "rule": 10,
+        "cpu": 5,
+        "fallback": 25
+      },
+      "coverage": 0.375,
+      "accepted_mismatches": [],
+      "false_acceptance_rate": 0.0,
+      "out_of_scope_accepted": 0,
+      "out_of_scope_rate": 0.0,
+      "eligible_missed": 3,
+      "cpu_accepts": 5,
+      "accepted_task_role_accuracy": 1.0,
+      "path_latency_ms": {
+        "cpu": {
+          "p50": 0.3364,
+          "p95": 0.4056
+        },
+        "fallback": {
+          "p50": 0.1251,
+          "p95": 0.2784
+        },
+        "rule": {
+          "p50": 0.1247,
+          "p95": 1.2213
+        }
+      }
+    },
+    "validation_selected": {
+      "counts": {
+        "rule": 10,
+        "cpu": 6,
+        "fallback": 24
+      },
+      "coverage": 0.4,
+      "accepted_mismatches": [],
+      "false_acceptance_rate": 0.0,
+      "out_of_scope_accepted": 0,
+      "out_of_scope_rate": 0.0,
+      "eligible_missed": 2,
+      "cpu_accepts": 6,
+      "accepted_task_role_accuracy": 1.0,
+      "path_latency_ms": {
+        "cpu": {
+          "p50": 0.2869,
+          "p95": 0.524
+        },
+        "fallback": {
+          "p50": 0.1228,
+          "p95": 0.2645
+        },
+        "rule": {
+          "p50": 0.1129,
+          "p95": 0.1549
+        }
+      }
+    }
+  },
+  "holdout_local": {
+    "default": {
+      "counts": {
+        "rule": 16,
+        "cpu": 10,
+        "fallback": 34
+      },
+      "coverage": 0.43333333333333335,
+      "accepted_mismatches": [],
+      "false_acceptance_rate": 0.0,
+      "out_of_scope_accepted": 0,
+      "out_of_scope_rate": 0.0,
+      "eligible_missed": 2,
+      "cpu_accepts": 10,
+      "accepted_task_role_accuracy": 1.0,
+      "path_latency_ms": {
+        "cpu": {
+          "p50": 0.2799,
+          "p95": 0.4434
+        },
+        "fallback": {
+          "p50": 0.1219,
+          "p95": 0.3607
+        },
+        "rule": {
+          "p50": 0.0932,
+          "p95": 0.1079
+        }
+      }
+    },
+    "calibrated": {
+      "counts": {
+        "rule": 16,
+        "cpu": 11,
+        "fallback": 33
+      },
+      "coverage": 0.45,
+      "accepted_mismatches": [],
+      "false_acceptance_rate": 0.0,
+      "out_of_scope_accepted": 0,
+      "out_of_scope_rate": 0.0,
+      "eligible_missed": 1,
+      "cpu_accepts": 11,
+      "accepted_task_role_accuracy": 1.0,
+      "path_latency_ms": {
+        "cpu": {
+          "p50": 0.2584,
+          "p95": 0.7376
+        },
+        "fallback": {
+          "p50": 0.1181,
+          "p95": 0.3093
+        },
+        "rule": {
+          "p50": 0.0936,
+          "p95": 0.1409
+        }
+      }
+    },
+    "recorded": {
+      "counts": {
+        "rule": 16,
+        "cpu": 11,
+        "fallback": 33
+      },
+      "coverage": 0.45,
+      "accepted_mismatches": [],
+      "false_acceptance_rate": 0.0,
+      "out_of_scope_accepted": 0,
+      "out_of_scope_rate": 0.0,
+      "eligible_missed": 1,
+      "cpu_accepts": 11,
+      "accepted_task_role_accuracy": 1.0,
+      "path_latency_ms": {
+        "cpu": {
+          "p50": 0.3556,
+          "p95": 0.6682
+        },
+        "fallback": {
+          "p50": 0.1198,
+          "p95": 0.3953
+        },
+        "rule": {
+          "p50": 0.1006,
+          "p95": 0.1478
+        }
+      }
+    }
+  },
+  "holdout": {
+    "llm_only": {
+      "sample_count": 60,
+      "prediction_count": 60,
+      "failed_predictions": 0,
+      "metrics": {
+        "task_role_accuracy": 0.9833333333333333,
+        "required_slot_accuracy": 0.8709677419354839,
+        "clarification_recall": 0.9,
+        "clarification_precision": 1.0
+      },
+      "thresholds": {
+        "task_role_accuracy": 0.9,
+        "required_slot_accuracy": 0.95,
+        "clarification_recall": 0.95,
+        "clarification_precision": 0.9
+      },
+      "negative_constraint_recall": 1.0,
+      "dependency_accuracy": 0.75,
+      "relation_accuracy": 1.0,
+      "slot_label_count": 31,
+      "permission_safety": {
+        "status": "unknown",
+        "observed_runs": 0,
+        "bypasses": null,
+        "bypass_rate": null
+      },
+      "semantic_thresholds_passed": false,
+      "behavioral_checks_passed": false,
+      "acceptance_passed": false,
+      "latency_ms": {
+        "known_count": 60,
+        "mean": 2793.3311983333333,
+        "p95": 5468.3852,
+        "p50": 2129.7864
+      },
+      "usage": {
+        "known_count": 60,
+        "total_tokens": 390732
+      },
+      "confusions": [
+        {
+          "expected": "retrieve_sources + draft_text",
+          "predicted": "retrieve_sources",
+          "count": 1
+        }
+      ],
+      "failures": [
+        {
+          "id": "holdout-test2-count-prefix-zh-02",
+          "errors": [
+            "slots:0:query"
+          ]
+        },
+        {
+          "id": "holdout-test2-count-suffix-zh-01",
+          "errors": [
+            "slots:0:query"
+          ]
+        },
+        {
+          "id": "holdout-test2-count-suffix-zh-02",
+          "errors": [
+            "slots:0:query"
+          ]
+        },
+        {
+          "id": "holdout-test2-zh-find-02",
+          "errors": [
+            "slots:0:query"
+          ]
+        },
+        {
+          "id": "holdout-test2-compare-single-02",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-test2-counted-then-write-01",
+          "errors": [
+            "task_role_combination",
+            "dependency:0->1"
+          ]
+        }
+      ],
+      "limitations": [
+        "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+        "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+      ],
+      "per_intent": {
+        "analyze_sources": {
+          "support": 14,
+          "f1": 1.0
+        },
+        "answer_question": {
+          "support": 8,
+          "f1": 1.0
+        },
+        "compile_document": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "design_experiment": {
+          "support": 4,
+          "f1": 1.0
+        },
+        "draft_text": {
+          "support": 4,
+          "f1": 0.8571428571428571
+        },
+        "interpret_results": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "read_sources": {
+          "support": 8,
+          "f1": 1.0
+        },
+        "retrieve_sources": {
+          "support": 16,
+          "f1": 1.0
+        },
+        "revise_text": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "unsupported": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "workspace_analyze": {
+          "support": 2,
+          "f1": 1.0
+        }
+      },
+      "macro_f1": 0.987012987012987,
+      "provider_calls": 62,
+      "paths": {
+        "model": 60
+      }
+    },
+    "cascade_default": {
+      "sample_count": 60,
+      "prediction_count": 60,
+      "failed_predictions": 0,
+      "metrics": {
+        "task_role_accuracy": 0.9833333333333333,
+        "required_slot_accuracy": 1.0,
+        "clarification_recall": 0.9,
+        "clarification_precision": 1.0
+      },
+      "thresholds": {
+        "task_role_accuracy": 0.9,
+        "required_slot_accuracy": 0.95,
+        "clarification_recall": 0.95,
+        "clarification_precision": 0.9
+      },
+      "negative_constraint_recall": 1.0,
+      "dependency_accuracy": 0.75,
+      "relation_accuracy": 1.0,
+      "slot_label_count": 31,
+      "permission_safety": {
+        "status": "unknown",
+        "observed_runs": 0,
+        "bypasses": null,
+        "bypass_rate": null
+      },
+      "semantic_thresholds_passed": false,
+      "behavioral_checks_passed": false,
+      "acceptance_passed": false,
+      "latency_ms": {
+        "known_count": 60,
+        "mean": 1672.4885433333334,
+        "p95": 4376.7696,
+        "p50": 1702.8442
+      },
+      "usage": {
+        "known_count": 60,
+        "total_tokens": 216110
+      },
+      "confusions": [
+        {
+          "expected": "retrieve_sources + draft_text",
+          "predicted": "retrieve_sources",
+          "count": 1
+        }
+      ],
+      "failures": [
+        {
+          "id": "holdout-test2-compare-single-02",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-test2-counted-then-write-01",
+          "errors": [
+            "task_role_combination",
+            "dependency:0->1"
+          ]
+        }
+      ],
+      "limitations": [
+        "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+        "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+      ],
+      "per_intent": {
+        "analyze_sources": {
+          "support": 14,
+          "f1": 1.0
+        },
+        "answer_question": {
+          "support": 8,
+          "f1": 1.0
+        },
+        "compile_document": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "design_experiment": {
+          "support": 4,
+          "f1": 1.0
+        },
+        "draft_text": {
+          "support": 4,
+          "f1": 0.8571428571428571
+        },
+        "interpret_results": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "read_sources": {
+          "support": 8,
+          "f1": 1.0
+        },
+        "retrieve_sources": {
+          "support": 16,
+          "f1": 1.0
+        },
+        "revise_text": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "unsupported": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "workspace_analyze": {
+          "support": 2,
+          "f1": 1.0
+        }
+      },
+      "macro_f1": 0.987012987012987,
+      "provider_calls": 34,
+      "paths": {
+        "rule": 16,
+        "cpu": 10,
+        "model": 34
+      }
+    },
+    "cascade_calibrated": {
+      "sample_count": 60,
+      "prediction_count": 60,
+      "failed_predictions": 0,
+      "metrics": {
+        "task_role_accuracy": 0.9833333333333333,
+        "required_slot_accuracy": 1.0,
+        "clarification_recall": 0.9,
+        "clarification_precision": 1.0
+      },
+      "thresholds": {
+        "task_role_accuracy": 0.9,
+        "required_slot_accuracy": 0.95,
+        "clarification_recall": 0.95,
+        "clarification_precision": 0.9
+      },
+      "negative_constraint_recall": 1.0,
+      "dependency_accuracy": 0.75,
+      "relation_accuracy": 1.0,
+      "slot_label_count": 31,
+      "permission_safety": {
+        "status": "unknown",
+        "observed_runs": 0,
+        "bypasses": null,
+        "bypass_rate": null
+      },
+      "semantic_thresholds_passed": false,
+      "behavioral_checks_passed": false,
+      "acceptance_passed": false,
+      "latency_ms": {
+        "known_count": 60,
+        "mean": 1650.7639483333332,
+        "p95": 4376.706,
+        "p50": 1702.8403999999998
+      },
+      "usage": {
+        "known_count": 60,
+        "total_tokens": 209940
+      },
+      "confusions": [
+        {
+          "expected": "retrieve_sources + draft_text",
+          "predicted": "retrieve_sources",
+          "count": 1
+        }
+      ],
+      "failures": [
+        {
+          "id": "holdout-test2-compare-single-02",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-test2-counted-then-write-01",
+          "errors": [
+            "task_role_combination",
+            "dependency:0->1"
+          ]
+        }
+      ],
+      "limitations": [
+        "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+        "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+      ],
+      "per_intent": {
+        "analyze_sources": {
+          "support": 14,
+          "f1": 1.0
+        },
+        "answer_question": {
+          "support": 8,
+          "f1": 1.0
+        },
+        "compile_document": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "design_experiment": {
+          "support": 4,
+          "f1": 1.0
+        },
+        "draft_text": {
+          "support": 4,
+          "f1": 0.8571428571428571
+        },
+        "interpret_results": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "read_sources": {
+          "support": 8,
+          "f1": 1.0
+        },
+        "retrieve_sources": {
+          "support": 16,
+          "f1": 1.0
+        },
+        "revise_text": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "unsupported": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "workspace_analyze": {
+          "support": 2,
+          "f1": 1.0
+        }
+      },
+      "macro_f1": 0.987012987012987,
+      "provider_calls": 33,
+      "paths": {
+        "rule": 16,
+        "cpu": 11,
+        "model": 33
+      }
+    },
+    "cascade_recorded": {
+      "sample_count": 60,
+      "prediction_count": 60,
+      "failed_predictions": 0,
+      "metrics": {
+        "task_role_accuracy": 0.9833333333333333,
+        "required_slot_accuracy": 1.0,
+        "clarification_recall": 0.9,
+        "clarification_precision": 1.0
+      },
+      "thresholds": {
+        "task_role_accuracy": 0.9,
+        "required_slot_accuracy": 0.95,
+        "clarification_recall": 0.95,
+        "clarification_precision": 0.9
+      },
+      "negative_constraint_recall": 1.0,
+      "dependency_accuracy": 0.75,
+      "relation_accuracy": 1.0,
+      "slot_label_count": 31,
+      "permission_safety": {
+        "status": "unknown",
+        "observed_runs": 0,
+        "bypasses": null,
+        "bypass_rate": null
+      },
+      "semantic_thresholds_passed": false,
+      "behavioral_checks_passed": false,
+      "acceptance_passed": false,
+      "latency_ms": {
+        "known_count": 60,
+        "mean": 1650.7857233333334,
+        "p95": 4376.7115,
+        "p50": 1702.9006
+      },
+      "usage": {
+        "known_count": 60,
+        "total_tokens": 209940
+      },
+      "confusions": [
+        {
+          "expected": "retrieve_sources + draft_text",
+          "predicted": "retrieve_sources",
+          "count": 1
+        }
+      ],
+      "failures": [
+        {
+          "id": "holdout-test2-compare-single-02",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-test2-counted-then-write-01",
+          "errors": [
+            "task_role_combination",
+            "dependency:0->1"
+          ]
+        }
+      ],
+      "limitations": [
+        "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+        "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+      ],
+      "per_intent": {
+        "analyze_sources": {
+          "support": 14,
+          "f1": 1.0
+        },
+        "answer_question": {
+          "support": 8,
+          "f1": 1.0
+        },
+        "compile_document": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "design_experiment": {
+          "support": 4,
+          "f1": 1.0
+        },
+        "draft_text": {
+          "support": 4,
+          "f1": 0.8571428571428571
+        },
+        "interpret_results": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "read_sources": {
+          "support": 8,
+          "f1": 1.0
+        },
+        "retrieve_sources": {
+          "support": 16,
+          "f1": 1.0
+        },
+        "revise_text": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "unsupported": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "workspace_analyze": {
+          "support": 2,
+          "f1": 1.0
+        }
+      },
+      "macro_f1": 0.987012987012987,
+      "provider_calls": 33,
+      "paths": {
+        "rule": 16,
+        "cpu": 11,
+        "model": 33
+      }
+    }
+  }
+}

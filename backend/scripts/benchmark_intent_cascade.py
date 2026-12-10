@@ -66,6 +66,23 @@ def load_dataset(dataset: str = "v1") -> tuple[list[dict], list[dict], list[dict
                                      "text": template.format(q=topic), "expected": {"intents": [intent]}})
     validation = expand(data["VALIDATION"], "validation")
     holdout = expand(data["HOLDOUT"], "holdout")
+    if dataset == "v3":
+        review = runpy.run_path(str(FIXTURES / "cascade_review_v3.py"))
+        for family, intents, route, texts in review["TRAINING"]:
+            batch = f"train-review-{family}"
+            for index, text in enumerate(texts, 1):
+                row = {"id": f"{batch}-{index:02}", "split": "train", "batch_id": batch,
+                       "text": text, "expected": {"intents": list(intents)}}
+                if route:
+                    row["cpu_training_route"] = route
+                training.append(row)
+        remaining = dict(review["REVIEWS"])
+        for row in holdout:
+            if correction := remaining.pop(row["id"], None):
+                row["expected"].update(correction["expected"])
+                row["gold_review"] = correction["reason"]
+        if remaining:
+            raise ValueError(f"Reviewed sample IDs were not found: {sorted(remaining)}")
     seen: dict[tuple[str, str], str] = {}
     for row in [*training, *validation, *holdout]:
         batch = ("family", row["batch_id"])
@@ -212,6 +229,21 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
 
 
+def recorded_predictions(directory: Path, samples: list[dict]) -> tuple[list[dict], list[dict]]:
+    from train_intent_cpu import read_rows
+
+    def inputs(rows):
+        return [(row["id"], row["text"], row.get("context", {})) for row in rows]
+
+    if inputs(read_rows(directory / "holdout.jsonl")) != inputs(samples):
+        raise ValueError("Recorded model inputs differ from the requested holdout")
+    remote, local = (read_rows(directory / name) for name in ("model-predictions.jsonl", "local-default.jsonl"))
+    expected_ids = [row["id"] for row in samples]
+    if any([row["id"] for row in predictions] != expected_ids for predictions in (remote, local)):
+        raise ValueError("Recorded prediction IDs differ from the requested holdout")
+    return remote, local
+
+
 def load_baseline_engine(ref: str) -> ModuleType:
     """Run the previous checked-in local rules in process for a paired comparison."""
     module = ModuleType("_baseline_intent_cpu")
@@ -224,13 +256,17 @@ def load_baseline_engine(ref: str) -> ModuleType:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="New output directory")
-    parser.add_argument("--live", action="store_true", help="Measure the real provider and replay the two cascades")
+    provider = parser.add_mutually_exclusive_group()
+    provider.add_argument("--live", action="store_true", help="Measure the real provider")
+    provider.add_argument("--recorded-model", type=Path, metavar="RESULT_DIR",
+                          help="Rescore a previous run with the same texts, context and order")
     parser.add_argument("--concurrency", default=4, type=int, choices=range(1, 9))
-    parser.add_argument("--dataset", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--dataset", choices=("v1", "v2", "v3"), default="v1")
     parser.add_argument("--compare-baseline", action="store_true", help="Compare to commit 31679ca and its 660 training requests")
     parser.add_argument("--export-cpu", action="store_true", help="Save the trained CPU JSON in the new output directory")
     args = parser.parse_args()
     training, validation, holdout = load_dataset(args.dataset)
+    recorded = recorded_predictions(args.recorded_model, holdout) if args.recorded_model else None
     args.output.mkdir(parents=True, exist_ok=False)
     write_jsonl(args.output / "validation.jsonl", validation)
     write_jsonl(args.output / "holdout.jsonl", holdout)
@@ -238,6 +274,11 @@ def main() -> None:
                          for key, rows in (("train", training), ("validation", validation), ("holdout", holdout))},
               "live": args.live, "concurrency": args.concurrency, "latency_method": "local median of 15 per request; paired replay adds local probe to measured full-LLM fallback"}
     report["dataset"] = args.dataset
+    if recorded is not None:
+        report["recorded_model_source"] = args.recorded_model.as_posix()
+    if args.dataset == "v3":
+        report["holdout_scope"] = "reviewed v2 regression; the same requests informed targeted training"
+        report["reviewed_labels"] = {row["id"]: row["gold_review"] for row in holdout if "gold_review" in row}
     with TemporaryDirectory(prefix="paper-cascade-benchmark-") as directory:
         artifact = Path(directory) / "cpu.json"
         artifact.write_text(train(training).model_dump_json(), encoding="utf-8")
@@ -263,12 +304,18 @@ def main() -> None:
         write_jsonl(args.output / "local-default.jsonl", default)
         write_jsonl(args.output / "local-calibrated.jsonl", calibrated)
         (args.output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        if args.live:
-            remote = asyncio.run(model_predictions(holdout, args.concurrency))
-            write_jsonl(args.output / "model-predictions.jsonl", remote)
+        if args.live or recorded is not None:
+            if args.live:
+                remote = asyncio.run(model_predictions(holdout, args.concurrency))
+                write_jsonl(args.output / "model-predictions.jsonl", remote)
+            else:
+                remote, previous_local = recorded
             report["holdout"] = {"llm_only": score_run(holdout, remote),
                                  "cascade_default": score_run(holdout, replay(default, remote)),
                                  "cascade_calibrated": score_run(holdout, replay(calibrated, remote))}
+            if recorded is not None:
+                report["holdout_local"]["recorded"] = local_metrics(holdout, previous_local)
+                report["holdout"]["cascade_recorded"] = score_run(holdout, replay(previous_local, remote))
             if args.compare_baseline:
                 report["holdout"]["cascade_previous"] = score_run(holdout, replay(baseline, remote))
     (args.output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -22,6 +22,8 @@ INTENT_DOMAINS = {
     or ("execution" if intent in {"workspace_analyze", "compile_document"} else "conversation")
     for intent, (_, role, _) in CONTRACTS.items()
 }
+# Training-only class for requests that need the contextual Router. It is not a task intent.
+INTENT_DOMAINS["fallback"] = "fallback"
 MAX_CLASSIFIER_CHARS = 200
 DOMAIN_THRESHOLD = 0.55
 INTENT_THRESHOLD = 0.50
