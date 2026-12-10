@@ -17,6 +17,17 @@ from benchmark_intent_cascade import DEFAULT_THRESHOLDS, FIXTURES, expand, load_
 from train_intent_cpu import train
 
 
+def expand_focus_holdout(groups: list | tuple) -> list[dict]:
+    rows = []
+    for group in groups:
+        for row in expand([group], "holdout"):
+            expected_intent = "fallback" if group["focus_fallback"] else group["intents"][0]
+            row.update(focus_group=group["topic"], expected_cpu_intent=expected_intent,
+                       expected_domain=cpu.INTENT_DOMAINS[expected_intent])
+            rows.append(row)
+    return rows
+
+
 def load_focus_dataset() -> tuple[list[dict], list[dict], list[dict]]:
     original, validation, regression = load_dataset("v3")
     _, old_validation, old_holdout = load_dataset("v1")
@@ -32,13 +43,7 @@ def load_focus_dataset() -> tuple[list[dict], list[dict], list[dict]]:
                     row["cpu_training_route"] = "fallback"
                 new_training.append(row)
 
-    holdout = []
-    for group in data["HOLDOUT"]:
-        for row in expand([group], "holdout"):
-            expected_intent = "fallback" if group["focus_fallback"] else group["intents"][0]
-            row.update(focus_group=group["topic"], expected_cpu_intent=expected_intent,
-                       expected_domain=cpu.INTENT_DOMAINS[expected_intent])
-            holdout.append(row)
+    holdout = expand_focus_holdout(data["HOLDOUT"])
 
     def normalized(row):
         return cpu.normalize_text(row["text"]).rstrip(".!。?~").rstrip()
@@ -79,6 +84,31 @@ def load_targeted_regression() -> tuple[list[dict], list[dict], list[dict]]:
                 row["cpu_training_route"] = "fallback"
             additions.append(row)
     return baseline, additions, regression
+
+
+def load_targeted_holdout() -> tuple[list[dict], list[dict], list[dict]]:
+    baseline, additions, regression = load_targeted_regression()
+    _, prior_validation, prior_holdout = load_dataset("v3")
+    _, first_validation, first_holdout = load_dataset("v1")
+    groups = runpy.run_path(str(FIXTURES / "cascade_focus_v5_holdout.py"))["HOLDOUT"]
+    holdout = expand_focus_holdout(groups)
+    history = [*baseline, *additions, *regression, *prior_validation, *prior_holdout, *first_validation, *first_holdout]
+
+    def normalize(row):
+        return cpu.normalize_text(row["text"]).rstrip(".!。?~").rstrip()
+
+    seen_ids = {row["id"] for row in history}
+    seen_text = {normalize(row) for row in history}
+    seen_groups = {row["batch_id"] for row in history}
+    if seen_groups & {row["batch_id"] for row in holdout}:
+        raise ValueError("The new holdout reuses a previous template group")
+    for row in holdout:
+        text = normalize(row)
+        if text in seen_text or row["id"] in seen_ids:
+            raise ValueError(f"The new holdout reuses a recorded ID or normalized request: {row['id']}")
+        seen_text.add(text)
+        seen_ids.add(row["id"])
+    return baseline, additions, holdout
 
 
 def confidence_row(model: cpu.CpuIntentModel, sample: dict, local: dict) -> dict:
@@ -145,6 +175,8 @@ def evaluate_weights(training: list[dict], samples: list[dict], artifact: Path) 
     summary = {"training_count": len(training), "groups": groups,
                "experiment": subgroup_metrics([row for row in rows if row["expected_domain"] == "experiment"]),
                "fallback": subgroup_metrics([row for row in rows if row["expected_domain"] == "fallback"]),
+               "classifier": subgroup_metrics(rows),
+               "confidence_audit": dict(Counter(reason for row in rows if (reason := audit_reason(row)))),
                "all": local_metrics(samples, local)}
     return summary, rows
 
@@ -168,20 +200,25 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="New output directory")
     parser.add_argument("--export-cpu", action="store_true", help="Save the newer model in the output directory")
-    parser.add_argument("--suite", choices=("v4", "v5-regression"), default="v4")
+    parser.add_argument("--suite", choices=("v4", "v5-regression", "v5-holdout"), default="v4")
     args = parser.parse_args()
     if args.suite == "v4":
         versions = ("v3", "v4")
         original, additions, samples = load_focus_dataset()
-    else:
+    elif args.suite == "v5-regression":
         versions = ("v4", "v5")
         original, additions, samples = load_targeted_regression()
+    else:
+        versions = ("v4", "v5")
+        original, additions, samples = load_targeted_holdout()
     args.output.mkdir(parents=True, exist_ok=False)
     write_jsonl(args.output / "holdout.jsonl", samples)
     report = {"new_training_rows": len(additions), "holdout_rows": len(samples), "thresholds": DEFAULT_THRESHOLDS}
     if args.suite == "v5-regression":
         report["sample_scope"] = "V4 diagnostic holdout reused as a regression suite after targeted augmentation"
         write_jsonl(args.output / "training-additions.jsonl", additions)
+    elif args.suite == "v5-holdout":
+        report["sample_scope"] = "New holdout for unchanged V4 and V5 datasets and default thresholds"
     with TemporaryDirectory(prefix="paper-intent-focus-") as directory:
         for name, training in zip(versions, (original, [*original, *additions]), strict=True):
             artifact = Path(directory) / f"{name}.json"
