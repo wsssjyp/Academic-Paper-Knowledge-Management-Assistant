@@ -87,10 +87,34 @@ _AMBIGUOUS_TOPIC = re.compile(
 )
 _LOCAL_INTENTS = frozenset({"retrieve_sources", "read_sources", "analyze_sources", "answer_question"})
 _LOGGER = logging.getLogger(__name__)
+_COMPARE_PREFIXES = ("比较", "对比", "compare ", "contrast ")
 
 
 def normalize_text(text: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+
+
+CONTEXT_FEATURE_VALUE = 0.35
+
+
+def context_features(text: str, options: dict) -> tuple[str, ...]:
+    """Fixed categorical signals from the selection and the same predicates used by L0."""
+    normalized = normalize_text(text).rstrip(".!。?~").rstrip()
+    signals = []
+    for kind in ("paper", "material"):
+        key = f"selected_{kind}_ids"
+        if key in options:
+            count = len(set(options[key] or []))
+            signals.append(f"{kind}_count={min(count, 3)}")
+    if _FIXED_READ.fullmatch(normalized):
+        signals.append("l0=fixed_read")
+    elif normalized.startswith(_COMPARE_PREFIXES):
+        signals.append("l0=compare_prefix")
+    elif _counted_match(normalized):
+        signals.append("l0=counted_retrieval")
+    elif normalized in _SMALL_TALK:
+        signals.append("l0=small_talk")
+    return tuple(signals)
 
 
 class LinearClassifier(StrictModel):
@@ -124,9 +148,10 @@ class LinearClassifier(StrictModel):
 
 
 class CpuIntentModel(StrictModel):
-    version: Literal[1]
+    version: Literal[1, 2]
     vocabulary: dict[str, int]
     idf: list[FiniteFloat]
+    context_columns: list[str] = []
     domains: LinearClassifier
     intents: dict[str, LinearClassifier]
 
@@ -141,7 +166,11 @@ class CpuIntentModel(StrictModel):
         for domain, classifier in self.intents.items():
             if any(INTENT_DOMAINS.get(intent) != domain for intent in classifier.labels):
                 raise ValueError("Invalid intent or domain label")
-        if any(len(row) != size for classifier in (self.domains, *self.intents.values()) for row in classifier.weights):
+        if (bool(self.context_columns) != (self.version == 2)
+                or len(set(self.context_columns)) != len(self.context_columns)):
+            raise ValueError("Invalid context features for artifact version")
+        width = size + len(self.context_columns)
+        if any(len(row) != width for classifier in (self.domains, *self.intents.values()) for row in classifier.weights):
             raise ValueError("Invalid feature weights")
         return self
 
@@ -153,10 +182,15 @@ class CpuIntentModel(StrictModel):
         norm = math.sqrt(sum(value * value for value in weighted.values()))
         return {i: value / norm for i, value in weighted.items()} if norm and math.isfinite(norm) else {}
 
-    def classify(self, text: str) -> tuple[str, float] | None:
+    def classify(self, text: str, options: dict | None = None) -> tuple[str, float] | None:
         features = self._features(normalize_text(text))
         if not features:
             return None
+        if self.context_columns:
+            active = set(context_features(text, options or {}))
+            offset = len(self.vocabulary)
+            features.update({offset + i: CONTEXT_FEATURE_VALUE for i, column in enumerate(self.context_columns)
+                             if column in active})
         domains = self.domains.predict(features)[:2]
         if not domains or domains[0][1] < DOMAIN_THRESHOLD:
             return None
@@ -258,7 +292,7 @@ def recognize_by_rule(text: str, options: dict) -> IntentDecision | None:
     selected_sources = options.get("selected_paper_ids") or options.get("selected_material_ids")
     if _FIXED_READ.fullmatch(normalized):
         intent, slots = "read_sources", _extract_slots(normalized, "read_sources", options)
-    elif normalized.startswith(("比较", "对比", "compare ", "contrast ")):
+    elif normalized.startswith(_COMPARE_PREFIXES):
         intent, slots = "analyze_sources", _extract_slots(normalized, "analyze_sources", options)
     elif selected_sources:
         return None
@@ -274,16 +308,21 @@ def recognize_by_rule(text: str, options: dict) -> IntentDecision | None:
     return IntentDecision(primary_intent=task.intent, confidence=1.0, tasks=[task])
 
 
-def recognize_by_cpu(text: str, options: dict, model_path: str) -> IntentDecision | None:
+def recognize_by_cpu(text: str, options: dict, model_path: str, *, expand_slots: bool = True) -> IntentDecision | None:
     if len(text) > MAX_CLASSIFIER_CHARS or explicit_restrictions(text):
         return None
     model = load_cpu_model(model_path)
-    candidate = model.classify(text) if model is not None else None
+    candidate = model.classify(text, options) if model is not None else None
     if candidate is None or candidate[0] not in _LOCAL_INTENTS:
         return None
     intent, confidence = candidate
     # Use the original text to retain the user's exact topic, spelling and numbers.
-    slots = _extract_slots(text.strip().rstrip(".!！。?？~～").strip(), intent, options)
+    original = text.strip().rstrip(".!！。?？~～").strip()
+    slots = _extract_slots(original, intent, options)
+    if slots is None and expand_slots and intent in {"read_sources", "analyze_sources"}:
+        from app.agent.intent.selected_sources import focused_source_slots
+
+        slots = focused_source_slots(original, intent, options)
     if slots is None:
         return None
     return IntentDecision(primary_intent=intent, confidence=confidence,

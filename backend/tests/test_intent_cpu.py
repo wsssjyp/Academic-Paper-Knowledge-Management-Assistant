@@ -2,7 +2,8 @@ import json
 
 import pytest
 
-from app.agent.intent.cpu import _extract_slots, load_cpu_model, recognize_by_cpu, recognize_by_rule
+from app.agent.intent.cpu import CpuIntentModel, _extract_slots, context_features, load_cpu_model, recognize_by_cpu, recognize_by_rule
+from app.agent.intent.selected_sources import focused_source_slots
 
 
 @pytest.fixture
@@ -144,3 +145,41 @@ def test_trained_fallback_label_is_not_emitted_as_a_task_intent(artifact):
     text = "什么是对比学习？"
     assert load_cpu_model(str(artifact)).classify(text)[0] == "fallback"
     assert recognize_by_cpu(text, {}, str(artifact)) is None
+
+
+def test_focused_source_slots_keep_original_request_and_bind_ui_selection():
+    text = "Compare the chosen sources' data split rules and distinguish their preprocessing steps"
+    assert focused_source_slots(text, "analyze_sources", {"selected_paper_ids": ["p1", "p2", "p2"]}) == {
+        "query": text, "source_refs": ["paper:p1", "paper:p2"],
+    }
+    assert focused_source_slots(text, "read_sources", {"selected_paper_ids": ["p1", "p2"]}) is None
+
+
+@pytest.mark.parametrize("text, intent, options", [
+    ("Compare the selected sources' methods", "analyze_sources",
+     {"selected_paper_ids": ["p1", "p2"], "selected_material_ids": ["m1"]}),
+    ("Compare the two selected sources' protocols", "analyze_sources", {"selected_paper_ids": ["p1", "p2", "p3"]}),
+    ("Summarize the selected project materials", "read_sources", {"selected_paper_ids": ["p1"]}),
+    ("Summarize these results", "read_sources", {"selected_paper_ids": ["p1", "p2"]}),
+    ("Summarize the selected articles, then draft the abstract opening", "read_sources",
+     {"selected_paper_ids": ["p1", "p2"]}),
+    ("比较选中文献的批处理策略，并设计一组验证方案", "analyze_sources", {"selected_paper_ids": ["p1", "p2"]}),
+    ("比较上一轮选中的论文方法", "analyze_sources", {"selected_paper_ids": ["p1", "p2"]}),
+])
+def test_focused_source_slots_leave_ambiguous_or_compound_requests_for_fallback(text, intent, options):
+    assert focused_source_slots(text, intent, options) is None
+
+
+def test_context_artifact_uses_the_same_l0_signal_and_selection_features(artifact):
+    options = {"selected_paper_ids": ["p1", "p1", "p2"], "selected_material_ids": []}
+    assert context_features("Compare the chosen sources", options) == (
+        "paper_count=2", "material_count=0", "l0=compare_prefix",
+    )
+    data = json.loads(artifact.read_text(encoding="utf-8"))
+    data.update(version=2, context_columns=["paper_count=2"])
+    data["domains"]["weights"] = [[0.0, 4.0, -4.0, 20.0]]
+    data["intents"]["research"]["weights"] = [[4.0, -4.0, 0.0, 0.0]]
+    model = CpuIntentModel.model_validate(data)
+    assert model.classify("关于") is None
+    assert model.classify("关于", options)[0] == "retrieve_sources"
+    assert model.classify("", options) is None

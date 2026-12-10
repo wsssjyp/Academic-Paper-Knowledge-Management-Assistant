@@ -5,6 +5,7 @@ import argparse
 import asyncio
 from contextlib import ExitStack
 import json
+from functools import partial
 from pathlib import Path
 from random import Random
 import sys
@@ -29,6 +30,21 @@ SEED = 20261210
 BLOCK_SIZE = 20
 
 
+async def measure_router(sample, model, model_name):
+    state = sample_state(sample, model=model_name)
+    runtime = CaptureRuntime(model)
+    started = perf_counter_ns()
+    intent = (await router.recognize(runtime, state))["intent_state"]
+    elapsed_ms = (perf_counter_ns() - started) / 1_000_000
+    tokens = [record.get("total_tokens") for record in intent["usage"]]
+    total_tokens = (sum(tokens) if tokens and all(isinstance(token, int) for token in tokens)
+                    else 0 if not intent["attempts"] else None)
+    return {"id": sample["id"], "decision": intent["decision"], "error": intent["error"],
+            "source": intent["recognition_source"], "status": intent["status"], "attempts": intent["attempts"],
+            "elapsed_ms": elapsed_ms, "usage": {"total_tokens": total_tokens},
+            "validation_failures": intent["validation_failures"]}
+
+
 async def compare(samples: list[dict], artifact: Path, output: Path, concurrency: int) -> dict:
     model_name = settings.intent_router_model or settings.chat_model
     model = build_router_model(model_name)
@@ -36,23 +52,13 @@ async def compare(samples: list[dict], artifact: Path, output: Path, concurrency
 
     async def measure(sample):
         async with gate:
-            state = sample_state(sample, model=model_name)
-            runtime = CaptureRuntime(model)
-            started = perf_counter_ns()
-            intent = (await router.recognize(runtime, state))["intent_state"]
-            elapsed_ms = (perf_counter_ns() - started) / 1_000_000
-            tokens = [record.get("total_tokens") for record in intent["usage"]]
-            total_tokens = (sum(tokens) if tokens and all(isinstance(token, int) for token in tokens)
-                            else 0 if not intent["attempts"] else None)
-            return {"id": sample["id"], "decision": intent["decision"], "error": intent["error"],
-                    "source": intent["recognition_source"], "status": intent["status"], "attempts": intent["attempts"],
-                    "elapsed_ms": elapsed_ms, "usage": {"total_tokens": total_tokens},
-                    "validation_failures": intent["validation_failures"]}
+            return await measure_router(sample, model, model_name)
 
     async def block(policy, items):
         with ExitStack() as stack:
             stack.enter_context(patch.object(settings, "intent_router_cpu_model_path",
                                              str(artifact) if policy == "cascade" else None))
+            stack.enter_context(patch.object(router, "recognize_by_cpu", partial(cpu.recognize_by_cpu, expand_slots=False)))
             if policy == "llm_only":
                 stack.enter_context(patch.object(router, "recognize_by_rule", return_value=None))
             results = await asyncio.gather(*(measure(item) for item in items))

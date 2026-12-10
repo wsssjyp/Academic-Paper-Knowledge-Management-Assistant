@@ -8,11 +8,13 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.agent.intent.cpu import INTENT_DOMAINS, CpuIntentModel, normalize_text, recognize_by_cpu
+from app.agent.intent.cpu import (
+    CONTEXT_FEATURE_VALUE, INTENT_DOMAINS, CpuIntentModel, context_features, normalize_text, recognize_by_cpu,
+)
 from evaluate_intent_router import _matches
 
 
-def train(rows: list[dict], *, min_df: int = 2) -> CpuIntentModel:
+def train(rows: list[dict], *, min_df: int = 2, include_context: bool = False) -> CpuIntentModel:
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.linear_model import LogisticRegression
 
@@ -21,15 +23,28 @@ def train(rows: list[dict], *, min_df: int = 2) -> CpuIntentModel:
     examples = []
     for row in rows:
         intents = row["expected"]["intents"]
+        text = normalize_text(row["text"])
         if row.get("cpu_training_route") == "fallback":
-            examples.append((normalize_text(row["text"]), "fallback"))
+            examples.append((text, "fallback", row.get("context", {})))
         elif len(intents) == 1:
-            examples.append((normalize_text(row["text"]), intents[0]))
-    texts, intents = zip(*examples, strict=True)
+            examples.append((text, intents[0], row.get("context", {})))
+    texts, intents, contexts = zip(*examples, strict=True)
     domains = [INTENT_DOMAINS[intent] for intent in intents]
     vectorizer = TfidfVectorizer(analyzer="char", ngram_range=(2, 3), min_df=min_df,
                                 sublinear_tf=True, lowercase=False)
     features = vectorizer.fit_transform(texts)
+    columns = []
+    if include_context:
+        from scipy.sparse import hstack
+        from sklearn.feature_extraction import DictVectorizer
+
+        signals = [{signal: CONTEXT_FEATURE_VALUE for signal in context_features(text, context)}
+                   for text, context in zip(texts, contexts, strict=True)]
+        if any(signals):
+            vectorize_signals = DictVectorizer()
+            indicators = vectorize_signals.fit_transform(signals)
+            columns = vectorize_signals.get_feature_names_out().tolist()
+            features = hstack((features, indicators), format="csr")
 
     def fit(matrix, labels):
         if len(set(labels)) == 1:
@@ -42,8 +57,9 @@ def train(rows: list[dict], *, min_df: int = 2) -> CpuIntentModel:
     for domain in sorted(set(domains)):
         indices = [i for i, label in enumerate(domains) if label == domain]
         intent_classifiers[domain] = fit(features[indices], [intents[i] for i in indices])
-    return CpuIntentModel.model_validate({"version": 1, "vocabulary": vectorizer.vocabulary_,
-        "idf": vectorizer.idf_.tolist(), "domains": fit(features, domains), "intents": intent_classifiers})
+    return CpuIntentModel.model_validate({"version": 2 if columns else 1, "vocabulary": vectorizer.vocabulary_,
+        "idf": vectorizer.idf_.tolist(), "context_columns": columns,
+        "domains": fit(features, domains), "intents": intent_classifiers})
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -76,11 +92,12 @@ def main() -> None:
     parser.add_argument("--train", type=Path,
                         default=Path(__file__).resolve().parents[1] / "tests/fixtures/intent_router/dev.jsonl")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--context-features", action="store_true", help="Learn UI and L0 signals from fixture context")
     parser.add_argument("--holdout", type=Path, help="Score the exported model on a separate file")
     args = parser.parse_args()
     if args.holdout and args.train.resolve() == args.holdout.resolve():
         parser.error("Training and holdout must use different files")
-    model = train(read_rows(args.train))
+    model = train(read_rows(args.train), include_context=args.context_features)
     with args.output.open("x", encoding="utf-8") as stream:
         stream.write(model.model_dump_json())
     if args.holdout:
