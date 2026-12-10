@@ -165,14 +165,15 @@ def subgroup_metrics(rows: list[dict]) -> dict:
             if ineligible else None, "intent_confusions": dict(confusions)}
 
 
-def evaluate_weights(training: list[dict], samples: list[dict], artifact: Path) -> tuple[dict, list[dict]]:
-    model = train(training)
+def evaluate_weights(training: list[dict], samples: list[dict], artifact: Path,
+                     *, min_df: int = 2) -> tuple[dict, list[dict]]:
+    model = train(training, min_df=min_df)
     artifact.write_text(model.model_dump_json(), encoding="utf-8")
     local = probe_local(samples, artifact, DEFAULT_THRESHOLDS)
     rows = [confidence_row(model, sample, prediction) for sample, prediction in zip(samples, local, strict=True)]
     groups = {group: subgroup_metrics([row for row in rows if row["group"] == group])
-              for group in ("design", "interpret", "compound", "context", "control")}
-    summary = {"training_count": len(training), "groups": groups,
+              for group in dict.fromkeys(row["group"] for row in rows)}
+    summary = {"training_count": len(training), "vocabulary_size": len(model.vocabulary), "groups": groups,
                "experiment": subgroup_metrics([row for row in rows if row["expected_domain"] == "experiment"]),
                "fallback": subgroup_metrics([row for row in rows if row["expected_domain"] == "fallback"]),
                "classifier": subgroup_metrics(rows),

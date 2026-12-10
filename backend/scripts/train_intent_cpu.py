@@ -12,7 +12,7 @@ from app.agent.intent.cpu import INTENT_DOMAINS, CpuIntentModel, normalize_text,
 from evaluate_intent_router import _matches
 
 
-def train(rows: list[dict]) -> CpuIntentModel:
+def train(rows: list[dict], *, min_df: int = 2) -> CpuIntentModel:
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.linear_model import LogisticRegression
 
@@ -27,7 +27,7 @@ def train(rows: list[dict]) -> CpuIntentModel:
             examples.append((normalize_text(row["text"]), intents[0]))
     texts, intents = zip(*examples, strict=True)
     domains = [INTENT_DOMAINS[intent] for intent in intents]
-    vectorizer = TfidfVectorizer(analyzer="char", ngram_range=(2, 3), min_df=2,
+    vectorizer = TfidfVectorizer(analyzer="char", ngram_range=(2, 3), min_df=min_df,
                                 sublinear_tf=True, lowercase=False)
     features = vectorizer.fit_transform(texts)
 
