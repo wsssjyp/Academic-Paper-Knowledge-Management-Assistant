@@ -266,6 +266,8 @@ python scripts/train_intent_cpu.py --output intent-cpu.json --holdout tests/fixt
 
 针对实验与兜底领域的 V4 权重通过 `python scripts/benchmark_intent_focus.py --export-cpu --output intent-cpu-v4` 训练和导出。脚本同时在独立分组留出集上对照 V3 与 V4，仅执行 CPU 评测。 [分组评测](docs/testing/intent-cascade-focus-v4-2026-12-10/README.md)
 
+V5 按 V4 低置信度样本补充训练数据，用 `python scripts/benchmark_intent_focus.py --suite v5-regression --export-cpu --output intent-focus-v5` 导出权重。脚本同时保存原始错例、补充训练数据和回归结果。 [V5 样本审计](docs/testing/intent-cascade-focus-v5-2026-12-10/README.md)
+
 结构化记忆按项目持久配置 **`off → shadow → on`**，默认 off。shadow 只记录诊断，不改变模型输入；Qdrant 只返回候选标识，最终权限、版本、状态及有效期回查 PostgreSQL。输入提取在后台逐事件处理，子 Agent 不写长期记忆。遗忘停止长期召回并抑制旧来源，原始会话和审计继续保留。
 
 持久化失败不自动回退内存；测试可显式注入内存实现。Redis Checkpoint 缓存故障回源 PostgreSQL，不能用缓存掩盖数据库故障。缓存仍需数据库版本查询，小/中等快照的现有测量未显示延迟收益，保持默认关闭。

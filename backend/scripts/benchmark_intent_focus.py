@@ -57,6 +57,30 @@ def load_focus_dataset() -> tuple[list[dict], list[dict], list[dict]]:
     return original, new_training, holdout
 
 
+def load_targeted_regression() -> tuple[list[dict], list[dict], list[dict]]:
+    original, focus_training, regression = load_focus_dataset()
+    _, previous_validation, previous_holdout = load_dataset("v3")
+    _, first_validation, first_holdout = load_dataset("v1")
+    baseline = [*original, *focus_training]
+    data = runpy.run_path(str(FIXTURES / "cascade_focus_v5.py"))
+    history = [*baseline, *regression, *previous_validation, *previous_holdout, *first_validation, *first_holdout]
+    seen = {cpu.normalize_text(row["text"]).rstrip(".!。?~").rstrip() for row in history}
+    additions = []
+    for family, focus_group, intents, fallback, texts in data["TRAINING"]:
+        batch = f"train-focus5-{family}"
+        for index, text in enumerate(texts, 1):
+            normalized = cpu.normalize_text(text).rstrip(".!。?~").rstrip()
+            if normalized in seen:
+                raise ValueError(f"Targeted training repeats a recorded request: {batch}-{index:02}")
+            seen.add(normalized)
+            row = {"id": f"{batch}-{index:02}", "split": "train", "batch_id": batch, "text": text,
+                   "focus_group": focus_group, "expected": {"intents": list(intents)}}
+            if fallback:
+                row["cpu_training_route"] = "fallback"
+            additions.append(row)
+    return baseline, additions, regression
+
+
 def confidence_row(model: cpu.CpuIntentModel, sample: dict, local: dict) -> dict:
     text = sample["text"]
     gold_domain = sample["expected_domain"]
@@ -125,24 +149,54 @@ def evaluate_weights(training: list[dict], samples: list[dict], artifact: Path) 
     return summary, rows
 
 
+def audit_reason(row: dict) -> str | None:
+    domain_threshold, joint_threshold, margin_threshold = DEFAULT_THRESHOLDS
+    if row["selected_domain"] is None:
+        return "no_features"
+    if row["best_domain_score"] < domain_threshold:
+        return "domain_score"
+    if row["best_joint_score"] < joint_threshold:
+        return "joint_score"
+    if row["margin"] < margin_threshold:
+        return "margin"
+    if row["expected_intent"] != row["selected_intent"]:
+        return "passed_but_wrong"
+    return None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="New output directory")
-    parser.add_argument("--export-cpu", action="store_true", help="Save V4 weights in the output directory")
+    parser.add_argument("--export-cpu", action="store_true", help="Save the newer model in the output directory")
+    parser.add_argument("--suite", choices=("v4", "v5-regression"), default="v4")
     args = parser.parse_args()
-    original, additions, samples = load_focus_dataset()
+    if args.suite == "v4":
+        versions = ("v3", "v4")
+        original, additions, samples = load_focus_dataset()
+    else:
+        versions = ("v4", "v5")
+        original, additions, samples = load_targeted_regression()
     args.output.mkdir(parents=True, exist_ok=False)
     write_jsonl(args.output / "holdout.jsonl", samples)
     report = {"new_training_rows": len(additions), "holdout_rows": len(samples), "thresholds": DEFAULT_THRESHOLDS}
+    if args.suite == "v5-regression":
+        report["sample_scope"] = "V4 diagnostic holdout reused as a regression suite after targeted augmentation"
+        write_jsonl(args.output / "training-additions.jsonl", additions)
     with TemporaryDirectory(prefix="paper-intent-focus-") as directory:
-        for name, training in (("v3", original), ("v4", [*original, *additions])):
+        for name, training in zip(versions, (original, [*original, *additions]), strict=True):
             artifact = Path(directory) / f"{name}.json"
             report[name], predictions = evaluate_weights(training, samples, artifact)
             write_jsonl(args.output / f"{name}-predictions.jsonl", predictions)
-            if name == "v4" and args.export_cpu:
+            if args.suite == "v5-regression" and name == versions[0]:
+                audit = [{**row, "text": sample["text"], "reason": reason}
+                         for row, sample in zip(predictions, samples, strict=True) if (reason := audit_reason(row))]
+                report["baseline_audit"] = {"by_reason": dict(Counter(row["reason"] for row in audit)),
+                                            "by_group": dict(Counter(row["group"] for row in audit))}
+                write_jsonl(args.output / "review-cases.jsonl", audit)
+            if name == versions[1] and args.export_cpu:
                 (args.output / "intent-cpu.json").write_bytes(artifact.read_bytes())
     (args.output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({name: {group: report[name][group] for group in ("experiment", "fallback")} for name in ("v3", "v4")}, ensure_ascii=False))
+    print(json.dumps({name: {group: report[name][group] for group in ("experiment", "fallback")} for name in versions}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
