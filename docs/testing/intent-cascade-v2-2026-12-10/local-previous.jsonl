@@ -1,0 +1,60 @@
+{"id": "holdout-test2-social-morning-01", "decision": {"schema_version": "1", "primary_intent": "answer_question", "confidence": 1.0, "tasks": [{"id": "t1", "intent": "answer_question", "slots": {"source_refs": []}, "depends_on": []}], "relation": "new", "constraints": {"forbidden_actions": [], "notes": []}, "needs_clarification": false, "missing_slots": [], "questions": []}, "source": "rule", "elapsed_ms": 0.0818, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-social-morning-02", "decision": {"schema_version": "1", "primary_intent": "answer_question", "confidence": 1.0, "tasks": [{"id": "t1", "intent": "answer_question", "slots": {"source_refs": []}, "depends_on": []}], "relation": "new", "constraints": {"forbidden_actions": [], "notes": []}, "needs_clarification": false, "missing_slots": [], "questions": []}, "source": "rule", "elapsed_ms": 0.0788, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-project-summary-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0993, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-project-summary-02", "decision": null, "source": "fallback", "elapsed_ms": 0.0774, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-english-material-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1815, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-english-material-02", "decision": null, "source": "fallback", "elapsed_ms": 0.18, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-count-prefix-zh-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1037, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-count-prefix-zh-02", "decision": null, "source": "fallback", "elapsed_ms": 0.118, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-count-suffix-zh-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0908, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-count-suffix-zh-02", "decision": null, "source": "fallback", "elapsed_ms": 0.0957, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-count-english-01", "decision": null, "source": "fallback", "elapsed_ms": 0.2231, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-count-english-02", "decision": null, "source": "fallback", "elapsed_ms": 0.2027, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-selected-pair-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1012, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-selected-pair-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1071, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-english-01", "decision": null, "source": "fallback", "elapsed_ms": 0.2346, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-english-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1866, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-polite-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1122, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-polite-02", "decision": null, "source": "fallback", "elapsed_ms": 0.2671, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-mixed-selections-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0998, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-mixed-selections-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1112, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-english-question-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0995, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-english-question-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1201, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-english-find-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1478, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-english-find-02", "decision": {"schema_version": "1", "primary_intent": "retrieve_sources", "confidence": 0.8265321340903152, "tasks": [{"id": "t1", "intent": "retrieve_sources", "slots": {"query": "prompt compression", "source_refs": []}, "depends_on": []}], "relation": "new", "constraints": {"forbidden_actions": [], "notes": []}, "needs_clarification": false, "missing_slots": [], "questions": []}, "source": "cpu", "elapsed_ms": 0.2803, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-zh-concept-01", "decision": {"schema_version": "1", "primary_intent": "answer_question", "confidence": 0.7629849301725135, "tasks": [{"id": "t1", "intent": "answer_question", "slots": {"query": "残差连接", "source_refs": []}, "depends_on": []}], "relation": "new", "constraints": {"forbidden_actions": [], "notes": []}, "needs_clarification": false, "missing_slots": [], "questions": []}, "source": "cpu", "elapsed_ms": 0.1632, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-zh-concept-02", "decision": {"schema_version": "1", "primary_intent": "answer_question", "confidence": 0.6449927975901277, "tasks": [{"id": "t1", "intent": "answer_question", "slots": {"query": "图对比学习", "source_refs": []}, "depends_on": []}], "relation": "new", "constraints": {"forbidden_actions": [], "notes": []}, "needs_clarification": false, "missing_slots": [], "questions": []}, "source": "cpu", "elapsed_ms": 0.1623, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-zh-find-01", "decision": {"schema_version": "1", "primary_intent": "retrieve_sources", "confidence": 0.9384107450030378, "tasks": [{"id": "t1", "intent": "retrieve_sources", "slots": {"query": "开放集分类", "source_refs": []}, "depends_on": []}], "relation": "new", "constraints": {"forbidden_actions": [], "notes": []}, "needs_clarification": false, "missing_slots": [], "questions": []}, "source": "cpu", "elapsed_ms": 0.1582, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-zh-find-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1061, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-read-missing-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0906, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-read-missing-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1013, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-ambiguous-subset-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1033, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-ambiguous-subset-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1859, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-single-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0981, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-single-02", "decision": null, "source": "fallback", "elapsed_ms": 0.5473, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-counted-then-write-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1112, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-counted-then-write-02", "decision": null, "source": "fallback", "elapsed_ms": 0.2655, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-counted-filter-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1154, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-counted-filter-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1669, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-no-search-read-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0425, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-no-search-read-02", "decision": null, "source": "fallback", "elapsed_ms": 0.041, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-no-topic-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0875, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-no-topic-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1169, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-draft-alone-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0958, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-draft-alone-02", "decision": null, "source": "fallback", "elapsed_ms": 0.2089, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-revise-alone-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1697, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-revise-alone-02", "decision": null, "source": "fallback", "elapsed_ms": 0.0802, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-design-alone-01", "decision": null, "source": "fallback", "elapsed_ms": 0.096, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-design-alone-02", "decision": null, "source": "fallback", "elapsed_ms": 0.0935, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-interpret-data-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1051, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-interpret-data-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1057, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-workspace-whole-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1483, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-workspace-whole-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1368, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compile-one-01", "decision": null, "source": "fallback", "elapsed_ms": 0.1312, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compile-one-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1242, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-external-actions-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0865, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-external-actions-02", "decision": null, "source": "fallback", "elapsed_ms": 0.0891, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-then-design-01", "decision": null, "source": "fallback", "elapsed_ms": 0.119, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-compare-then-design-02", "decision": null, "source": "fallback", "elapsed_ms": 0.1321, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-continue-alone-01", "decision": null, "source": "fallback", "elapsed_ms": 0.0469, "usage": {"total_tokens": 0}}
+{"id": "holdout-test2-continue-alone-02", "decision": null, "source": "fallback", "elapsed_ms": 0.0898, "usage": {"total_tokens": 0}}

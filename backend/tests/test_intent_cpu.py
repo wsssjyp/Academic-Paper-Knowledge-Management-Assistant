@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from app.agent.intent.cpu import load_cpu_model, recognize_by_cpu, recognize_by_rule
+from app.agent.intent.cpu import _extract_slots, load_cpu_model, recognize_by_cpu, recognize_by_rule
 
 
 @pytest.fixture
@@ -38,6 +38,72 @@ def test_read_rule_uses_only_the_selected_source_kind_and_needs_a_complete_match
     assert recognize_by_rule("概括已选材料", options).tasks[0].slots["source_refs"] == ["material:m1"]
     assert recognize_by_rule("总结选中的论文", {"selected_material_ids": ["m1"]}) is None
     assert recognize_by_rule("总结选中的论文，然后写正文", options) is None
+
+
+def test_read_rule_resolves_selected_project_materials():
+    options = {"selected_paper_ids": ["p1"], "selected_material_ids": ["m1"]}
+    decision = recognize_by_rule("请帮我总结当前已选的项目材料。", options)
+    assert decision.primary_intent == "read_sources"
+    assert decision.tasks[0].slots["source_refs"] == ["material:m1"]
+    assert recognize_by_rule("总结选中的项目材料", {"selected_paper_ids": ["p1"]}) is None
+
+
+@pytest.mark.parametrize("text, topic, count", [
+    ("找三篇关于 GraphRAG 的论文", "GraphRAG", 3),
+    ("查找关于时间序列检测的二十一篇论文", "时间序列检测", 21),
+    ("检索３篇关于原型学习的文献", "原型学习", 3),
+    ("Find twenty-one papers about Vision Transformers.", "Vision Transformers", 21),
+    ("Find 1 paper on calibration", "calibration", 1),
+])
+def test_counted_retrieval_preserves_original_topic_and_count(text, topic, count):
+    decision = recognize_by_rule(text, {})
+    assert decision.primary_intent == "retrieve_sources" and decision.required_roles == ["researcher"]
+    slots = decision.tasks[0].slots
+    assert slots["query"] == topic and slots["output_requirements"]["count"] == count
+
+
+def test_existing_unspecified_english_retrieval_remains_supported():
+    assert _extract_slots("find some papers about GraphRAG", "retrieve_sources", {}) == {"query": "GraphRAG"}
+
+
+@pytest.mark.parametrize("text", [
+    "找关于GraphRAG的101篇论文", "找关于GraphRAG的1000篇论文", "找关于GraphRAG的两三篇论文",
+    "找三篇关于GraphRAG并列出摘要的论文", "找三篇关于近五年GraphRAG的论文",
+    "Find three papers about GraphRAG, then summarize them", "Find 0 papers about GraphRAG",
+])
+def test_incomplete_or_compound_counts_are_not_silently_discarded(artifact, text):
+    assert recognize_by_rule(text, {}) is None
+    assert recognize_by_cpu(text, {}, str(artifact)) is None
+
+
+def test_compare_rule_uses_exactly_the_available_selected_papers():
+    options = {"selected_paper_ids": ["p1", "p2"], "selected_material_ids": ["m1"]}
+    decision = recognize_by_rule("比较已选两篇论文的方法。", options)
+    assert decision.primary_intent == "analyze_sources" and decision.required_roles == ["researcher"]
+    assert decision.tasks[0].slots == {"source_refs": ["paper:p1", "paper:p2"], "query": "方法"}
+    english = recognize_by_rule("Compare the methods of the two selected papers.", options)
+    assert english.tasks[0].slots == {"source_refs": ["paper:p1", "paper:p2"], "query": "methods"}
+    assert recognize_by_rule("比较已选两篇论文的方法", {"selected_paper_ids": ["p1", "p2", "p3"]}) is None
+    assert recognize_by_rule("比较选中的论文", {"selected_paper_ids": ["p1", "p1"]}) is None
+    assert recognize_by_rule("比较已选论文的方法并设计实验", options) is None
+
+
+def test_cpu_compares_polite_requests_after_domain_classification(tmp_path):
+    path = tmp_path / "compare-model.json"
+    path.write_text(json.dumps({
+        "version": 1, "vocabulary": {"对比": 0}, "idf": [1.0],
+        "domains": {"labels": ["conversation", "research"], "weights": [[4.0]], "bias": [0.0]},
+        "intents": {
+            "conversation": {"labels": ["answer_question"], "weights": [], "bias": []},
+            "research": {"labels": ["analyze_sources", "retrieve_sources"], "weights": [[-4.0]], "bias": [0.0]},
+        },
+    }), encoding="utf-8")
+    options = {"selected_paper_ids": ["p1", "p2"]}
+    text = "请帮我对比选中文献的方法"
+    assert recognize_by_rule(text, options) is None
+    cpu = recognize_by_cpu(text, options, str(path))
+    assert cpu.primary_intent == "analyze_sources"
+    assert cpu.tasks[0].slots["source_refs"] == ["paper:p1", "paper:p2"]
 
 
 @pytest.mark.parametrize("text, options", [

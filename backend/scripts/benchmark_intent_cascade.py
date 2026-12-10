@@ -10,9 +10,11 @@ from math import ceil
 from pathlib import Path
 import runpy
 from statistics import median
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from time import perf_counter_ns
+from types import ModuleType
 from unittest.mock import patch
 
 BACKEND = Path(__file__).resolve().parents[1]
@@ -27,6 +29,7 @@ from train_intent_cpu import train
 
 
 DEFAULT_THRESHOLDS = (cpu.DOMAIN_THRESHOLD, cpu.INTENT_THRESHOLD, cpu.MARGIN_THRESHOLD)
+FIXTURES = BACKEND / "tests/fixtures/intent_router"
 
 
 def expand(groups: list[dict], split: str) -> list[dict]:
@@ -48,15 +51,19 @@ def expand(groups: list[dict], split: str) -> list[dict]:
     return rows
 
 
-def load_dataset() -> tuple[list[dict], list[dict], list[dict]]:
-    data = runpy.run_path(str(BACKEND / "tests/fixtures/intent_router/cascade_groups.py"))
+def load_dataset(dataset: str = "v1") -> tuple[list[dict], list[dict], list[dict]]:
+    filename = "cascade_groups.py" if dataset == "v1" else "cascade_groups_v2.py"
+    data = runpy.run_path(str(FIXTURES / filename))
+    train_sets = (("original", data["TOPICS"], data["TRAIN"]),) if dataset == "v1" else data["TRAIN_SETS"]
     training = []
-    for intent, templates in data["TRAIN"].items():
-        for index, template in enumerate(templates, 1):
-            batch = f"train-{intent}-{index}"
-            for variant, topic in enumerate(data["TOPICS"], 1):
-                training.append({"id": f"{batch}-{variant:02}", "split": "train", "batch_id": batch,
-                                 "text": template.format(q=topic), "expected": {"intents": [intent]}})
+    for language, topics, labels in train_sets:
+        for intent, templates in labels.items():
+            for index, template in enumerate(templates, 1):
+                prefix = "train" if dataset == "v1" else f"train-{language}"
+                batch = f"{prefix}-{intent}-{index}"
+                for variant, topic in enumerate(topics, 1):
+                    training.append({"id": f"{batch}-{variant:02}", "split": "train", "batch_id": batch,
+                                     "text": template.format(q=topic), "expected": {"intents": [intent]}})
     validation = expand(data["VALIDATION"], "validation")
     holdout = expand(data["HOLDOUT"], "holdout")
     seen: dict[tuple[str, str], str] = {}
@@ -71,16 +78,16 @@ def load_dataset() -> tuple[list[dict], list[dict], list[dict]]:
     return training, validation, holdout
 
 
-def local_prediction(sample: dict, artifact: Path) -> dict:
+def local_prediction(sample: dict, artifact: Path, engine: ModuleType) -> dict:
     state = sample_state(sample)
     start = perf_counter_ns()
     payload = router.build_input(state, char_budget=16000)
     text = router._standalone_text(payload, has_attachments=False)
     options = payload["research_options"]
-    decision = cpu.recognize_by_rule(text, options) if text else None
+    decision = engine.recognize_by_rule(text, options) if text else None
     source = "rule" if decision else "fallback"
     if decision is None and text:
-        decision = cpu.recognize_by_cpu(text, options, str(artifact))
+        decision = engine.recognize_by_cpu(text, options, str(artifact))
         if decision is not None:
             source = "cpu"
     if decision is not None:
@@ -90,11 +97,13 @@ def local_prediction(sample: dict, artifact: Path) -> dict:
             "source": source, "elapsed_ms": elapsed_ms, "usage": {"total_tokens": 0}}
 
 
-def probe_local(samples: list[dict], artifact: Path, thresholds: tuple[float, float, float], repeats: int = 1) -> list[dict]:
-    with patch.multiple(cpu, DOMAIN_THRESHOLD=thresholds[0], INTENT_THRESHOLD=thresholds[1], MARGIN_THRESHOLD=thresholds[2]):
+def probe_local(samples: list[dict], artifact: Path, thresholds: tuple[float, float, float],
+                repeats: int = 1, *, engine: ModuleType = cpu) -> list[dict]:
+    engine.load_cpu_model(str(artifact))
+    with patch.multiple(engine, DOMAIN_THRESHOLD=thresholds[0], INTENT_THRESHOLD=thresholds[1], MARGIN_THRESHOLD=thresholds[2]):
         predictions = []
         for sample in samples:
-            trials = [local_prediction(sample, artifact) for _ in range(repeats)]
+            trials = [local_prediction(sample, artifact, engine) for _ in range(repeats)]
             predictions.append({**trials[0], "elapsed_ms": median(row["elapsed_ms"] for row in trials)})
         return predictions
 
@@ -106,11 +115,15 @@ def local_metrics(samples: list[dict], predictions: list[dict]) -> dict:
     score = evaluate(accepted_samples, accepted_predictions)
     mismatches = sorted({row["id"] for row in score["failures"]} | {s["id"] for s, _ in accepted if not s["local_eligible"]})
     counts = Counter(row["source"] for row in predictions)
+    out_of_scope = sum(not s["local_eligible"] for s, _ in accepted)
+    ineligible = sum(not s["local_eligible"] for s in samples)
     timings = {source: {"p50": percentile(values, 0.50), "p95": percentile(values, 0.95)}
                for source in sorted(counts)
                if (values := [p["elapsed_ms"] for p in predictions if p["source"] == source])}
     return {"counts": dict(counts), "coverage": len(accepted) / len(samples), "accepted_mismatches": mismatches,
-            "eligible_missed": sum(s["local_eligible"] for s in samples) - sum(s["local_eligible"] for s, _ in accepted),
+            "false_acceptance_rate": len(mismatches) / len(accepted) if accepted else None,
+            "out_of_scope_accepted": out_of_scope, "out_of_scope_rate": out_of_scope / ineligible if ineligible else None,
+            "eligible_missed": len(samples) - ineligible - sum(s["local_eligible"] for s, _ in accepted),
             "cpu_accepts": counts["cpu"], "accepted_task_role_accuracy": score["metrics"]["task_role_accuracy"],
             "path_latency_ms": timings}
 
@@ -199,26 +212,53 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
     path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
 
 
+def load_baseline_engine(ref: str) -> ModuleType:
+    """Run the previous checked-in local rules in process for a paired comparison."""
+    module = ModuleType("_baseline_intent_cpu")
+    source = subprocess.check_output(["git", "show", f"{ref}:backend/app/agent/intent/cpu.py"], cwd=BACKEND.parent)
+    with patch.dict(sys.modules, {module.__name__: module}):
+        exec(compile(source, f"{ref}:cpu.py", "exec"), module.__dict__)
+    return module
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path, help="New output directory")
     parser.add_argument("--live", action="store_true", help="Measure the real provider and replay the two cascades")
     parser.add_argument("--concurrency", default=4, type=int, choices=range(1, 9))
+    parser.add_argument("--dataset", choices=("v1", "v2"), default="v1")
+    parser.add_argument("--compare-baseline", action="store_true", help="Compare to commit 31679ca and its 660 training requests")
+    parser.add_argument("--export-cpu", action="store_true", help="Save the trained CPU JSON in the new output directory")
     args = parser.parse_args()
-    training, validation, holdout = load_dataset()
+    training, validation, holdout = load_dataset(args.dataset)
     args.output.mkdir(parents=True, exist_ok=False)
     write_jsonl(args.output / "validation.jsonl", validation)
     write_jsonl(args.output / "holdout.jsonl", holdout)
     report = {"splits": {key: {"rows": len(rows), "groups": len({r["batch_id"] for r in rows})}
                          for key, rows in (("train", training), ("validation", validation), ("holdout", holdout))},
               "live": args.live, "concurrency": args.concurrency, "latency_method": "local median of 15 per request; paired replay adds local probe to measured full-LLM fallback"}
+    report["dataset"] = args.dataset
     with TemporaryDirectory(prefix="paper-cascade-benchmark-") as directory:
         artifact = Path(directory) / "cpu.json"
         artifact.write_text(train(training).model_dump_json(), encoding="utf-8")
+        if args.export_cpu:
+            (args.output / "intent-cpu.json").write_bytes(artifact.read_bytes())
         selected, report["calibration"] = calibrate(validation, artifact)
         default = probe_local(holdout, artifact, DEFAULT_THRESHOLDS, repeats=15)
         calibrated = probe_local(holdout, artifact, selected, repeats=15)
         report["holdout_local"] = {"default": local_metrics(holdout, default), "calibrated": local_metrics(holdout, calibrated)}
+        if args.compare_baseline:
+            baseline_ref = "31679ca"
+            baseline_training, _, _ = load_dataset("v1")
+            baseline_artifact = Path(directory) / "baseline.json"
+            baseline_artifact.write_text(train(baseline_training).model_dump_json(), encoding="utf-8")
+            baseline_engine = load_baseline_engine(baseline_ref)
+            baseline_thresholds = (baseline_engine.DOMAIN_THRESHOLD, baseline_engine.INTENT_THRESHOLD,
+                                   baseline_engine.MARGIN_THRESHOLD)
+            baseline = probe_local(holdout, baseline_artifact, baseline_thresholds, repeats=15, engine=baseline_engine)
+            report["baseline"] = {"revision": baseline_ref, "training_count": len(baseline_training)}
+            report["holdout_local"]["previous"] = local_metrics(holdout, baseline)
+            write_jsonl(args.output / "local-previous.jsonl", baseline)
         print(json.dumps({"calibration": report["calibration"], "holdout_local": report["holdout_local"]}, ensure_ascii=False), flush=True)
         write_jsonl(args.output / "local-default.jsonl", default)
         write_jsonl(args.output / "local-calibrated.jsonl", calibrated)
@@ -229,6 +269,8 @@ def main() -> None:
             report["holdout"] = {"llm_only": score_run(holdout, remote),
                                  "cascade_default": score_run(holdout, replay(default, remote)),
                                  "cascade_calibrated": score_run(holdout, replay(calibrated, remote))}
+            if args.compare_baseline:
+                report["holdout"]["cascade_previous"] = score_run(holdout, replay(baseline, remote))
     (args.output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

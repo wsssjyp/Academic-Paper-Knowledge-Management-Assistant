@@ -249,7 +249,7 @@ npm run dev
 | `CHECKPOINT_CACHE_ENABLED` | 默认 false；先独立安装版本表/触发器，PostgreSQL 仍为唯一事实源 |
 | `SERVICE_PROTECTION_ENABLED` | 默认 false；启用限流/熔断前必须配置完整的正配额及 Redis 依赖 |
 
-CPU 路径先规范化文本，用整句规则识别寒暄和明确的已选来源总结指令。规则未命中时，字符 2–3 gram TF-IDF 与逻辑回归先找两个候选领域，再比较领域内意图。当前可直接抽取主题的简短检索与概念解释，以及有已选来源的总结，可以在 CPU 层完成。分数或候选分差不足、槽位不明确以及复合请求由原有大模型识别，结果统一进入上下文和槽位校验。 [架构参考](https://blog.csdn.net/weixin_29053067/article/details/171830749)
+CPU 路径先用整句规则识别寒暄、已选论文或项目材料的总结、明确篇数和主题的检索，以及已选论文对比。规则未命中时，字符 2–3 gram TF-IDF 与逻辑回归先找两个候选领域，再比较领域内意图。检索保留用户原写法的主题和明确篇数。对比至少需要两篇已选论文，明确说“两篇”时本轮选中数量也须为两篇。分数或候选分差不足、槽位不明确以及复合请求由原有大模型识别，结果统一进入上下文和槽位校验。 [架构参考](https://blog.csdn.net/weixin_29053067/article/details/171830749)
 
 从 `backend` 目录训练并评估一个开发模型。
 
@@ -259,6 +259,8 @@ python scripts/train_intent_cpu.py --output intent-cpu.json --holdout tests/fixt
 ```
 
 `--train` 默认为项目的合成开发集，可改用相同格式的独立标注数据。模型以 JSON 导出，Run Worker 只需要可读取的权重文件。设置 `INTENT_ROUTER_MODE=on` 和 Worker 可见的 `INTENT_ROUTER_CPU_MODEL_PATH` 后重启 Worker，使新请求使用该模型。
+
+使用补齐原生英文样本的分组数据训练并导出 CPU 模型时，从 `backend` 执行 `python scripts/benchmark_intent_cascade.py --dataset v2 --export-cpu --output intent-cpu-v2`。将输出目录中的 `intent-cpu.json` 配置给 Worker 即可使用新权重。
 
 结构化记忆按项目持久配置 **`off → shadow → on`**，默认 off。shadow 只记录诊断，不改变模型输入；Qdrant 只返回候选标识，最终权限、版本、状态及有效期回查 PostgreSQL。输入提取在后台逐事件处理，子 Agent 不写长期记忆。遗忘停止长期召回并抑制旧来源，原始会话和审计继续保留。
 

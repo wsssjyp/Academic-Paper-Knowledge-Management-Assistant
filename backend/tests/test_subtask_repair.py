@@ -1,5 +1,6 @@
 """Regression tests for live observations, task capabilities and bounded recovery."""
 from copy import deepcopy
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -81,6 +82,31 @@ async def test_retrieval_requires_actual_library_tools_before_dispatch():
         await executor.run(args(allowed_tools=['context_search', 'paper_read']), context(intent_decision=decision))
     assert classify(caught.value).next_action == 'correct_arguments'
     assert not repository.rows
+
+
+@pytest.mark.asyncio
+async def test_specialist_receives_validated_count_and_only_its_assigned_intent(monkeypatch):
+    from app.agent.subagents import executor as executor_module
+    from langgraph.checkpoint.memory import InMemorySaver
+
+    repository, registry, _, executor = setup()
+    count_task = {"id": "t1", "intent": "retrieve_sources", "slots": {
+        "query": "GraphRAG", "output_requirements": {"count": 3}}, "depends_on": []}
+    other = {"id": "t2", "intent": "draft_text", "slots": {}, "depends_on": ["t1"]}
+    await executor.run(args(), context(intent_decision={"tasks": [count_task, other]}))
+    record = next(iter(repository.rows.values()))
+    assert record["payload"]["intent_tasks"] == [count_task]
+
+    observed = []
+    async def invoke(**kwargs):
+        observed.append(json.loads(kwargs["goal"]))
+        return {"final_answer": {"handoff": {}}, "evidence": []}
+
+    monkeypatch.setattr(executor_module, "AgentRuntime", lambda **kwargs: SimpleNamespace(invoke=invoke))
+    monkeypatch.setattr(executor_module, "validate_handoff", lambda *args, **kwargs: {"evidence_ids": []})
+    executor.parent = SimpleNamespace(model=None, tools=registry, checkpointer=InMemorySaver(), store=None, events=None)
+    await executor.execute_persisted({**record, "lease_token": "lease"})
+    assert observed[0]["intent_tasks"] == [count_task]
 
 
 @pytest.mark.asyncio

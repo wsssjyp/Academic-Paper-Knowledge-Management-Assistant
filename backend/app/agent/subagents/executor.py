@@ -138,6 +138,7 @@ class SubagentExecutor:
                 "intent_constraints": context.intent_constraints,
                 "intent_revision": context.intent_revision,
                 "intent_task_ids": task_ids, "replaces_subtask_id": args.replaces_subtask_id,
+                "intent_tasks": [matching[identifier] for identifier in task_ids],
                 "acceptance_criteria": args.acceptance_criteria, "skill_pins": pins,
                 "allowed_tools": sorted(allowed), "may_mutate": "file_write" in allowed,
                 "input_evidence": evidence, "source_subtask_ids": args.source_subtask_ids,
@@ -259,6 +260,7 @@ class SubagentExecutor:
             store=self.parent.store, events=SubtaskEventSink(self.parent.events, record), allowed_tools=allowed)
         goal = json.dumps({"goal": payload["goal"], "context": payload["context"],
             "acceptance_criteria": payload["acceptance_criteria"], "accepted_inputs": payload.get("source_handoffs", []),
+            "intent_tasks": payload.get("intent_tasks", []),
             "review_feedback": payload.get("review_feedback", [])}, ensure_ascii=False)
         from app.agent.memory.runtime import child_memory
         inherited_memory = (await child_memory(record["user_id"], record["project_id"], payload["memory_references"])
