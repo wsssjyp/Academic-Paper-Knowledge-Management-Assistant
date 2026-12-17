@@ -1,0 +1,86 @@
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+.......................................................s.s.............. [ 40%]
+...........................................................s............ [ 51%]
+........................................................................ [ 61%]
+........................................F.......F....................... [ 71%]
+........................................................................ [ 81%]
+........................................................................ [ 92%]
+............................F...........................                 [100%]
+================================== FAILURES ===================================
+_________________ test_catalog_has_role_specific_four_skills __________________
+
+    def test_catalog_has_role_specific_four_skills():
+        catalog = managed.skill_catalog()
+        assert {row["name"] for row in catalog} == {
+            "paper-evidence", "academic-writing", "experiment-design", "result-interpretation"
+        }
+>       assert all(row["version"] == "1.0.0" and row["description"] for row in catalog)
+E       assert False
+E        +  where False = all(<generator object test_catalog_has_role_specific_four_skills.<locals>.<genexpr> at 0x000001F6CC68EF60>)
+
+tests\test_phase25_managed_skills.py:16: AssertionError
+____________ test_snapshots_can_be_used_without_sandbox_or_source _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F6CB77B350>
+tmp_path = WindowsPath('C:/Users/easter/AppData/Local/Temp/pytest-of-easter/pytest-262/test_snapshots_can_be_used_wit0')
+
+    def test_snapshots_can_be_used_without_sandbox_or_source(monkeypatch, tmp_path):
+        pins = managed.pin_skills("researcher", ["paper-evidence"])
+        restored = json.loads(json.dumps(pins, ensure_ascii=False))
+        monkeypatch.setattr(managed, "BUILTIN_ROOT", tmp_path / "missing")
+        managed.validate_skill_pins("researcher", restored)
+        result = managed.read_pinned_skill(restored, "paper-evidence")
+>       assert result["version"] == "1.0.0"
+E       AssertionError: assert '1.1.0' == '1.0.0'
+E         
+E         - 1.0.0
+E         + 1.1.0
+
+tests\test_phase25_managed_skills.py:37: AssertionError
+___________________ test_runtime_clone_preserves_graph_kind ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001F6CB170810>
+
+    def test_runtime_clone_preserves_graph_kind(monkeypatch):
+        from app.agent.runtime import run_manager as module
+        runtime = SimpleNamespace(model=object(), tools=object(), checkpointer=object(), store=object(),
+            middleware=[], allowed_tools=None, graph_kind="main")
+        constructor = __import__("unittest.mock", fromlist=["Mock"]).Mock(return_value=SimpleNamespace())
+        monkeypatch.setattr(module, "AgentRuntime", constructor)
+>       module.RunManager(runtime)._runtime_for("r")
+
+tests\test_phase21_lifecycle.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <app.agent.runtime.run_manager.RunManager object at 0x000001F6CB7E2A50>
+run_id = 'r'
+
+    def _runtime_for(self, run_id: str) -> AgentRuntime:
+        """Each run owns its sink and governance; credentials never use global state."""
+        if run_id not in self._runtimes:
+            self._runtimes[run_id] = AgentRuntime(model=self.runtime.model,
+                tools=self.runtime.tools, events=DatabaseEventSink(run_id),
+                checkpointer=self.runtime.checkpointer, store=self.runtime.store,
+                middleware=self.runtime.middleware, allowed_tools=self.runtime.allowed_tools,
+                graph_kind=self.runtime.graph_kind, specialist_policy=getattr(self.runtime, "specialist_policy", False))
+>           self._runtimes[run_id].intent_model = self.runtime.intent_model
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'types.SimpleNamespace' object has no attribute 'intent_model'
+
+app\agent\runtime\run_manager.py:93: AttributeError
+============================== warnings summary ===============================
+tests/test_phase26_index.py::test_qdrant_local_filters_exclude_other_users_projects_and_global_facts
+  D:\pycharm\projects\论文助手\backend\app\agent\memory\index.py:133: UserWarning: Payload indexes have no effect in the local Qdrant. Please use server Qdrant if you need payload indexes.
+    await self.client.create_payload_index(collection_name=space.collection,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_phase26_index.py:256: Real Qdrant acceptance is explicitly deferred
+SKIPPED [1] tests\test_phase26_index.py:296: Real PostgreSQL/Qdrant acceptance is explicitly deferred
+SKIPPED [1] tests\test_phase24_shared.py:67: Host does not permit creation of symlinks
+FAILED tests/test_phase25_managed_skills.py::test_catalog_has_role_specific_four_skills
+FAILED tests/test_phase25_managed_skills.py::test_snapshots_can_be_used_without_sandbox_or_source
+FAILED tests/test_phase21_lifecycle.py::test_runtime_clone_preserves_graph_kind
+3 failed, 698 passed, 3 skipped, 1 warning in 64.96s (0:01:04)

@@ -4,14 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from uuid import uuid4
-import socket
 from contextlib import suppress
 
 from app.config import settings
 from app.agent.service import agent_service
-from app.services.ingestion import ingestion_service
-from app.services.redis_streams import consume
+from app.services.task_dispatch import RUN_KINDS, RUN_ROUTES, broker, consume, consume_unrouted, publish_due
 
 logger = logging.getLogger(__name__)
 
@@ -20,8 +17,6 @@ class WorkerSupervisor:
     def __init__(self) -> None:
         self.stop_event = asyncio.Event()
         self.tasks: list[asyncio.Task] = []
-        self.run_tasks: dict[str, asyncio.Task] = {}
-        self.consumer_id = f"{socket.gethostname()}-{uuid4().hex[:12]}"
 
     async def start(self) -> None:
         if not settings.enable_workers or self.tasks:
@@ -37,32 +32,14 @@ class WorkerSupervisor:
                     )
         except Exception:
             logger.exception("failed to reconcile stale runs during startup")
-        try:
-            await ingestion_service.recover_pending()
-        except Exception:
-            logger.exception("failed to redeliver interrupted paper uploads")
         self.stop_event = asyncio.Event()
         self.tasks = [
-            asyncio.create_task(
-                consume(
-                    stream=settings.paper_ingestion_stream,
-                    group="paper-ingestion",
-                    consumer=f"ingestion-{self.consumer_id}",
-                    handler=ingestion_service.handle_stream_payload,
-                    stop_event=self.stop_event,
-                ),
-                name="ingestion-worker",
-            ),
-            asyncio.create_task(
-                consume(
-                    stream=settings.agent_run_stream,
-                    group=settings.agent_run_consumer_group,
-                    consumer=f"agent-{self.consumer_id}",
-                    handler=self._handle_agent_run,
-                    stop_event=self.stop_event,
-                ),
-                name="agent-worker",
-            ),
+            *[asyncio.create_task(consume("run", self._handle_agent_dispatch,
+                stop_event=self.stop_event,
+                route=route), name=f"agent-worker-{index}")
+                for index, route in enumerate(RUN_ROUTES)],
+            asyncio.create_task(consume_unrouted(self.stop_event), name="task-quarantine-worker"),
+            asyncio.create_task(self._dispatch_loop(), name="task-dispatch-worker"),
             asyncio.create_task(
                 self._delivery_loop(),
                 name="agent-delivery-worker",
@@ -77,21 +54,24 @@ class WorkerSupervisor:
         ]
         logger.info("background workers started")
 
-    async def _handle_agent_run(self, payload: dict) -> None:
+    async def _handle_agent_dispatch(self, dispatch_id, acknowledge=None, *, expected_route=None):
         await agent_service.initialize()
         if agent_service.run_manager is None:
             raise RuntimeError("agent service is not initialized")
-        run_id = str(payload["run_id"])
-        if run_id in self.run_tasks or len(self.run_tasks) >= 8:
-            return  # SQL queue will dispatch again; no request is lost.
-        async def execute():
+        await agent_service.run_manager.execute_dispatch(dispatch_id, acknowledge, expected_route=expected_route)
+
+    async def _dispatch_loop(self):
+        from app.services.task_queue_health import emit_snapshot
+        next_snapshot = 0.0
+        while not self.stop_event.is_set():
             try:
-                await agent_service.run_manager.execute(run_id)
+                await publish_due(kinds=RUN_KINDS)
+                if asyncio.get_running_loop().time() >= next_snapshot:
+                    await emit_snapshot(kinds=RUN_KINDS)
+                    next_snapshot = asyncio.get_running_loop().time() + 30
             except Exception:
-                logger.exception("agent run failed: %s", run_id)
-            finally:
-                self.run_tasks.pop(run_id, None)
-        self.run_tasks[run_id] = asyncio.create_task(execute(), name=f"queued-run-{run_id}")
+                logger.exception("task dispatch reconciliation failed")
+            await asyncio.sleep(2)
 
     async def _delivery_loop(self) -> None:
         """Retry completed runs whose parent thread was temporarily busy."""
@@ -199,12 +179,6 @@ class WorkerSupervisor:
 
     async def stop(self) -> None:
         self.stop_event.set()
-        for task in self.run_tasks.values():
-            task.cancel()
-        for task in list(self.run_tasks.values()):
-            with suppress(asyncio.CancelledError):
-                await task
-        self.run_tasks = {}
         if not self.tasks:
             return
         for task in self.tasks:
@@ -213,6 +187,7 @@ class WorkerSupervisor:
             with suppress(asyncio.CancelledError):
                 await task
         self.tasks = []
+        await broker.close()
         logger.info("background workers stopped")
 
 

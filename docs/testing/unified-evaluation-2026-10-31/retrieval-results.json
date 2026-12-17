@@ -1,0 +1,1023 @@
+{
+  "evaluation_mode": "real_embedding_qdrant_postgres_http_mcp",
+  "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+  "started_at": "2026-10-31T23:02:45.386672+08:00",
+  "status": "passed",
+  "chat_model_called": false,
+  "external_search_called": false,
+  "checks": [
+    {
+      "name": "seed_three_synthetic_papers_real_embeddings",
+      "status": "passed",
+      "detail": {
+        "count": 3,
+        "kind": "synthetic_evaluation",
+        "real_embedding_and_indexing": true
+      },
+      "elapsed_ms": 1697.775
+    },
+    {
+      "name": "real_mcp_discovery_contracts",
+      "status": "passed",
+      "detail": {
+        "tool_count": 11,
+        "protocol": "real HTTP MCP"
+      },
+      "elapsed_ms": 286.473
+    },
+    {
+      "name": "hybrid_paper_search_hybrid",
+      "status": "passed",
+      "detail": {
+        "query": "dense BM25 reciprocal rank fusion hybrid retrieval",
+        "expected_paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "returned_paper_ids": [
+          "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc"
+        ],
+        "recall_at_3": 1,
+        "top1_hit": 1,
+        "elapsed_ms": 577.018,
+        "evidence": [
+          {
+            "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 1,
+              "score": 0.03278688524590164
+            }
+          },
+          {
+            "id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 2,
+              "score": 0.03225806451612903
+            }
+          },
+          {
+            "id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 3,
+              "score": 0.015873015873015872
+            }
+          }
+        ],
+        "operation_id": "75ced17a-a04e-5421-b43b-1c79cffb984e"
+      },
+      "elapsed_ms": 577.332
+    },
+    {
+      "name": "both_real_retrieval_branches_hybrid",
+      "status": "passed",
+      "detail": {
+        "dense_candidates": 3,
+        "sparse_candidates": 2,
+        "expected_in_dense": true,
+        "expected_in_sparse": true
+      },
+      "elapsed_ms": 150.075
+    },
+    {
+      "name": "hybrid_paper_search_molecule",
+      "status": "passed",
+      "detail": {
+        "query": "molecular property prediction graph neural network atoms bonds",
+        "expected_paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "returned_paper_ids": [
+          "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc"
+        ],
+        "recall_at_3": 1,
+        "top1_hit": 1,
+        "elapsed_ms": 378.784,
+        "evidence": [
+          {
+            "id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 1,
+              "score": 0.03278688524590164
+            }
+          },
+          {
+            "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 2,
+              "score": 0.016129032258064516
+            }
+          },
+          {
+            "id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 3,
+              "score": 0.015873015873015872
+            }
+          }
+        ],
+        "operation_id": "3897b008-95bf-532d-a197-c09c12c56b75"
+      },
+      "elapsed_ms": 378.858
+    },
+    {
+      "name": "both_real_retrieval_branches_molecule",
+      "status": "passed",
+      "detail": {
+        "dense_candidates": 3,
+        "sparse_candidates": 1,
+        "expected_in_dense": true,
+        "expected_in_sparse": true
+      },
+      "elapsed_ms": 139.846
+    },
+    {
+      "name": "hybrid_paper_search_lora",
+      "status": "passed",
+      "detail": {
+        "query": "LoRA low rank adapters parameter efficient language model fine tuning",
+        "expected_paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "returned_paper_ids": [
+          "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc"
+        ],
+        "recall_at_3": 1,
+        "top1_hit": 1,
+        "elapsed_ms": 428.72,
+        "evidence": [
+          {
+            "id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 1,
+              "score": 0.03278688524590164
+            }
+          },
+          {
+            "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 2,
+              "score": 0.03225806451612903
+            }
+          },
+          {
+            "id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 3,
+              "score": 0.015873015873015872
+            }
+          }
+        ],
+        "operation_id": "f34212f6-081a-59f9-a5af-6f6e1486e8b2"
+      },
+      "elapsed_ms": 428.796
+    },
+    {
+      "name": "both_real_retrieval_branches_lora",
+      "status": "passed",
+      "detail": {
+        "dense_candidates": 3,
+        "sparse_candidates": 2,
+        "expected_in_dense": true,
+        "expected_in_sparse": true
+      },
+      "elapsed_ms": 144.774
+    },
+    {
+      "name": "mcp_search_chunks_scoped_and_citable",
+      "status": "passed",
+      "detail": {
+        "evidence": [
+          {
+            "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "rank": 1,
+              "score": 0.03278688524590164
+            }
+          }
+        ],
+        "operation_id": "12142a9f-c5ed-515d-993b-0027653206fb",
+        "chunks": [
+          {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "metadata": {
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "source_kind": "synthetic_evaluation",
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc"
+            },
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "chunk_index": 0,
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "abstract": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "authors": [],
+            "year": null,
+            "arxiv_id": null,
+            "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "evidence_text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "tags": {
+              "directions": [
+                "Unified synthetic information retrieval"
+              ],
+              "proposed_methods": [
+                "Unified synthetic reciprocal rank fusion"
+              ],
+              "compared_methods": [],
+              "datasets": [],
+              "result_summaries": [],
+              "innovations": [],
+              "raw_keywords": []
+            },
+            "rank": 1,
+            "score": 0.03278688524590164
+          }
+        ]
+      },
+      "elapsed_ms": 337.982
+    },
+    {
+      "name": "mcp_read_chunk_exact_source",
+      "status": "passed",
+      "detail": {
+        "evidence": [
+          {
+            "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "source_kind": "synthetic_evaluation",
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "rank": null,
+              "score": null
+            }
+          }
+        ],
+        "operation_id": "e2ad4336-5e15-51cf-af9f-286e39a05d41",
+        "chunk": {
+          "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "source_kind": "synthetic_evaluation",
+          "evidence_text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+          "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_index": 0,
+          "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+          "page_start": 1,
+          "page_end": 1,
+          "section": "Synthetic fixture",
+          "previous_chunk_id": null,
+          "next_chunk_id": null,
+          "metadata": {
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "source_kind": "synthetic_evaluation"
+          },
+          "created_at": "2026-10-31T15:02:45.632595Z"
+        }
+      },
+      "elapsed_ms": 229.741
+    },
+    {
+      "name": "mcp_get_chunk_context",
+      "status": "passed",
+      "detail": {
+        "evidence": [
+          {
+            "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "source_kind": "synthetic_evaluation",
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "rank": null,
+              "score": null
+            }
+          }
+        ],
+        "operation_id": "38ffd40d-e906-5aab-96d2-1b0d214d6a6e",
+        "chunks": [
+          {
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "source_kind": "synthetic_evaluation",
+            "evidence_text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_index": 0,
+            "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "previous_chunk_id": null,
+            "next_chunk_id": null,
+            "metadata": {
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "source_kind": "synthetic_evaluation"
+            },
+            "created_at": "2026-10-31T15:02:45.632595Z"
+          }
+        ]
+      },
+      "elapsed_ms": 259.264
+    },
+    {
+      "name": "mcp_paper_read_source_hash",
+      "status": "passed",
+      "detail": {
+        "evidence": [
+          {
+            "id": "paper:unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "type": "paper",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "authors": [],
+              "year": null,
+              "tags": {
+                "directions": [
+                  "Unified synthetic information retrieval"
+                ],
+                "proposed_methods": [
+                  "Unified synthetic reciprocal rank fusion"
+                ],
+                "compared_methods": [],
+                "datasets": [],
+                "innovations": [],
+                "result_summaries": [],
+                "raw_keywords": [],
+                "method_improvements": []
+              }
+            }
+          },
+          {
+            "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "type": "chunk",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "source_kind": "synthetic_evaluation",
+              "page_start": 1,
+              "page_end": 1,
+              "section": "Synthetic fixture",
+              "rank": null,
+              "score": null
+            }
+          }
+        ],
+        "operation_id": "fa31e25f-9375-51ff-8447-50ee1657088f",
+        "paper": {
+          "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+          "authors": [],
+          "year": null,
+          "abstract": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+          "arxiv_id": null,
+          "filename": "explicit-synthetic-hybrid.txt",
+          "dedup_key": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "file_hash": "6372379fddf540f81958f8f06621994b7b14ccd5db34ace2c4c3ca2c9ec0045a",
+          "status": "ready",
+          "error": null,
+          "raw_keywords": [],
+          "directions": [
+            "Unified synthetic information retrieval"
+          ],
+          "proposed_methods": [
+            "Unified synthetic reciprocal rank fusion"
+          ],
+          "compared_methods": [],
+          "innovations": [],
+          "datasets": [],
+          "result_summaries": [],
+          "method_improvements": [],
+          "tags": {
+            "directions": [
+              "Unified synthetic information retrieval"
+            ],
+            "proposed_methods": [
+              "Unified synthetic reciprocal rank fusion"
+            ],
+            "compared_methods": [],
+            "datasets": [],
+            "innovations": [],
+            "result_summaries": [],
+            "raw_keywords": [],
+            "method_improvements": []
+          },
+          "created_at": "2026-10-31T15:02:45.448371Z",
+          "updated_at": "2026-10-31T15:02:45.448383Z"
+        },
+        "chunks": [
+          {
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "source_kind": "synthetic_evaluation",
+            "evidence_text": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "chunk_index": 0,
+            "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "previous_chunk_id": null,
+            "next_chunk_id": null,
+            "metadata": {
+              "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "source_kind": "synthetic_evaluation"
+            },
+            "created_at": "2026-10-31T15:02:45.632595Z",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval"
+          }
+        ]
+      },
+      "elapsed_ms": 239.75
+    },
+    {
+      "name": "mcp_postgres_graph_nonempty_real_relations",
+      "status": "passed",
+      "detail": {
+        "evidence": [
+          {
+            "id": "paper:unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "type": "paper",
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "metadata": {
+              "authors": [],
+              "year": null,
+              "tags": {
+                "directions": [
+                  "Unified synthetic information retrieval"
+                ],
+                "proposed_methods": [
+                  "Unified synthetic reciprocal rank fusion"
+                ],
+                "compared_methods": [],
+                "datasets": [],
+                "innovations": [],
+                "result_summaries": [],
+                "raw_keywords": [],
+                "method_improvements": []
+              }
+            }
+          }
+        ],
+        "operation_id": "954356da-2d4d-5c46-b6ff-54a3fb90d76c",
+        "graph": {
+          "paper": {
+            "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+            "authors": [],
+            "year": null,
+            "abstract": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+            "arxiv_id": null,
+            "filename": "explicit-synthetic-hybrid.txt",
+            "dedup_key": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "file_hash": "6372379fddf540f81958f8f06621994b7b14ccd5db34ace2c4c3ca2c9ec0045a",
+            "status": "ready",
+            "error": null,
+            "raw_keywords": [],
+            "directions": [
+              "Unified synthetic information retrieval"
+            ],
+            "proposed_methods": [
+              "Unified synthetic reciprocal rank fusion"
+            ],
+            "compared_methods": [],
+            "innovations": [],
+            "datasets": [],
+            "result_summaries": [],
+            "method_improvements": [],
+            "tags": {
+              "directions": [
+                "Unified synthetic information retrieval"
+              ],
+              "proposed_methods": [
+                "Unified synthetic reciprocal rank fusion"
+              ],
+              "compared_methods": [],
+              "datasets": [],
+              "innovations": [],
+              "result_summaries": [],
+              "raw_keywords": [],
+              "method_improvements": []
+            },
+            "created_at": "2026-10-31T15:02:45.448371Z",
+            "updated_at": "2026-10-31T15:02:45.448383Z"
+          },
+          "edges": [
+            {
+              "type": "BELONGS_TO",
+              "source": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "source_type": "Paper",
+              "target": "Unified synthetic information retrieval",
+              "target_type": "Direction",
+              "source_id": "Paper:unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "target_id": "Direction:Unified synthetic information retrieval",
+              "source_label": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "target_label": "Unified synthetic information retrieval"
+            },
+            {
+              "type": "PROPOSES",
+              "source": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "source_type": "Paper",
+              "target": "Unified synthetic reciprocal rank fusion",
+              "target_type": "Method",
+              "source_id": "Paper:unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "target_id": "Method:Unified synthetic reciprocal rank fusion",
+              "source_label": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "target_label": "Unified synthetic reciprocal rank fusion"
+            }
+          ],
+          "nodes": [
+            {
+              "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "authors": [],
+              "year": null,
+              "abstract": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+              "arxiv_id": null,
+              "filename": "explicit-synthetic-hybrid.txt",
+              "dedup_key": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "file_hash": "6372379fddf540f81958f8f06621994b7b14ccd5db34ace2c4c3ca2c9ec0045a",
+              "status": "ready",
+              "error": null,
+              "raw_keywords": [],
+              "directions": [
+                "Unified synthetic information retrieval"
+              ],
+              "proposed_methods": [
+                "Unified synthetic reciprocal rank fusion"
+              ],
+              "compared_methods": [],
+              "innovations": [],
+              "datasets": [],
+              "result_summaries": [],
+              "method_improvements": [],
+              "tags": {
+                "directions": [
+                  "Unified synthetic information retrieval"
+                ],
+                "proposed_methods": [
+                  "Unified synthetic reciprocal rank fusion"
+                ],
+                "compared_methods": [],
+                "datasets": [],
+                "innovations": [],
+                "result_summaries": [],
+                "raw_keywords": [],
+                "method_improvements": []
+              },
+              "created_at": "2026-10-31T15:02:45.448371Z",
+              "updated_at": "2026-10-31T15:02:45.448383Z",
+              "id": "Paper:unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+              "type": "Paper",
+              "label": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+              "name": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval"
+            },
+            {
+              "name": "Unified synthetic information retrieval",
+              "type": "Direction",
+              "id": "Direction:Unified synthetic information retrieval",
+              "label": "Unified synthetic information retrieval"
+            },
+            {
+              "name": "Unified synthetic reciprocal rank fusion",
+              "type": "Method",
+              "paper_count": 1,
+              "id": "Method:Unified synthetic reciprocal rank fusion",
+              "label": "Unified synthetic reciprocal rank fusion"
+            }
+          ]
+        }
+      },
+      "elapsed_ms": 239.175
+    },
+    {
+      "name": "mcp_wrong_user_run_denied",
+      "status": "passed",
+      "detail": {
+        "error_code": "forbidden",
+        "denied": true
+      },
+      "elapsed_ms": 121.871
+    },
+    {
+      "name": "mcp_external_search_option_denied",
+      "status": "passed",
+      "detail": {
+        "error_code": "forbidden",
+        "denied": true,
+        "external_provider_not_called": true
+      },
+      "elapsed_ms": 102.477
+    }
+  ],
+  "papers": [
+    {
+      "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+      "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+      "kind": "synthetic_evaluation",
+      "source_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:hybrid",
+      "source_content_sha256": "6372379fddf540f81958f8f06621994b7b14ccd5db34ace2c4c3ca2c9ec0045a",
+      "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+      "filename": "explicit-synthetic-hybrid.txt",
+      "direction": "Unified synthetic information retrieval",
+      "method": "Unified synthetic reciprocal rank fusion"
+    },
+    {
+      "paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+      "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+      "kind": "synthetic_evaluation",
+      "source_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:molecule",
+      "source_content_sha256": "91eb49a4548d5421e026555a37ac17de8fd133a67eb1cec82c414a6cf489b421",
+      "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+      "filename": "explicit-synthetic-molecule.txt",
+      "direction": "Unified synthetic molecular learning",
+      "method": "Unified synthetic molecular message passing"
+    },
+    {
+      "paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+      "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+      "kind": "synthetic_evaluation",
+      "source_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:lora",
+      "source_content_sha256": "13fde2e404fe56ece5ff9b725a6d6228d9c6499d3db86a14e2a7bb8d0b1905a3",
+      "content": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+      "filename": "explicit-synthetic-lora.txt",
+      "direction": "Unified synthetic efficient finetuning",
+      "method": "Unified synthetic low rank adapters"
+    }
+  ],
+  "queries_predeclared": [
+    {
+      "key": "hybrid",
+      "query": "dense BM25 reciprocal rank fusion hybrid retrieval"
+    },
+    {
+      "key": "molecule",
+      "query": "molecular property prediction graph neural network atoms bonds"
+    },
+    {
+      "key": "lora",
+      "query": "LoRA low rank adapters parameter efficient language model fine tuning"
+    }
+  ],
+  "embedding_model": "qwen3.7-text-embedding-flash",
+  "embedding_token_usage": null,
+  "embedding_usage_reason": "Production vector-store abstraction returns vectors only; provider token usage is not retained.",
+  "limitations": [
+    "Three synthetic documents and three fixed queries, not a representative paper-relevance benchmark.",
+    "Source PDFs, PDF parsing and tag extraction are bypassed by explicit seed fixtures.",
+    "HTTP MCP and real vector/database reads are tested independently of the LLM Agent loop.",
+    "Latency is one observation per query/tool; no workload P95 or throughput claim."
+  ],
+  "run_fixture": {
+    "run_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+    "thread_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+    "user_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+    "status": "running",
+    "execution_lease_held": true,
+    "no_agent_or_chat_model_invocation": true
+  },
+  "retrieval_queries": [
+    {
+      "query": "dense BM25 reciprocal rank fusion hybrid retrieval",
+      "expected_paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+      "returned_paper_ids": [
+        "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc"
+      ],
+      "recall_at_3": 1,
+      "top1_hit": 1,
+      "elapsed_ms": 577.018,
+      "evidence": [
+        {
+          "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 1,
+            "score": 0.03278688524590164
+          }
+        },
+        {
+          "id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 2,
+            "score": 0.03225806451612903
+          }
+        },
+        {
+          "id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 3,
+            "score": 0.015873015873015872
+          }
+        }
+      ],
+      "operation_id": "75ced17a-a04e-5421-b43b-1c79cffb984e"
+    },
+    {
+      "query": "molecular property prediction graph neural network atoms bonds",
+      "expected_paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+      "returned_paper_ids": [
+        "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc"
+      ],
+      "recall_at_3": 1,
+      "top1_hit": 1,
+      "elapsed_ms": 378.784,
+      "evidence": [
+        {
+          "id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 1,
+            "score": 0.03278688524590164
+          }
+        },
+        {
+          "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 2,
+            "score": 0.016129032258064516
+          }
+        },
+        {
+          "id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 3,
+            "score": 0.015873015873015872
+          }
+        }
+      ],
+      "operation_id": "3897b008-95bf-532d-a197-c09c12c56b75"
+    },
+    {
+      "query": "LoRA low rank adapters parameter efficient language model fine tuning",
+      "expected_paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+      "returned_paper_ids": [
+        "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+        "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc"
+      ],
+      "recall_at_3": 1,
+      "top1_hit": 1,
+      "elapsed_ms": 428.72,
+      "evidence": [
+        {
+          "id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-lora-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Low Rank Adapter Fine Tuning",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. LoRA low rank adapters support parameter efficient fine tuning of language models. The pretrained backbone is frozen while trainable low rank matrices adapt attention weights with fewer trainable parameters. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 1,
+            "score": 0.03278688524590164
+          }
+        },
+        {
+          "id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-hybrid-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Dense BM25 Hybrid Retrieval",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Hybrid information retrieval combines dense semantic embeddings and BM25 sparse keyword retrieval. Reciprocal rank fusion merges the dense and sparse ranked lists to select citable paper chunks. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 2,
+            "score": 0.03225806451612903
+          }
+        },
+        {
+          "id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "type": "chunk",
+          "paper_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+          "chunk_id": "unified-synthetic-molecule-9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc:c0000",
+          "title": "Synthetic Evaluation: Molecular Graph Neural Networks",
+          "snippet": "SYNTHETIC TEST FIXTURE, NOT A REAL PAPER. Graph neural networks predict molecular properties from atoms and chemical bonds. Message passing aggregates neighboring atom features into a molecular representation for property prediction. This fixture reports no measured research result.",
+          "metadata": {
+            "page_start": 1,
+            "page_end": 1,
+            "section": "Synthetic fixture",
+            "source_kind": "synthetic_evaluation",
+            "fixture_id": "9ea87e3d-ab6b-49a4-b49d-ae5d6aa252dc",
+            "rank": 3,
+            "score": 0.015873015873015872
+          }
+        }
+      ],
+      "operation_id": "f34212f6-081a-59f9-a5af-6f6e1486e8b2"
+    }
+  ],
+  "fixture_cleanup": {
+    "run_status": "cancelled",
+    "execution_lease_released": true,
+    "papers_retained": true,
+    "other_data_modified": false
+  },
+  "metrics": {
+    "planned_query_count": 3,
+    "observed_query_count": 3,
+    "recall_at_3": 1.0,
+    "top1_hit_count": 3,
+    "top1_accuracy": 1.0,
+    "query_latency_ms": [
+      577.018,
+      378.784,
+      428.72
+    ]
+  },
+  "counts": {
+    "passed": 15,
+    "failed": 0
+  },
+  "finished_at": "2026-10-31T23:02:51.179237+08:00"
+}

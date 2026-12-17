@@ -1,0 +1,1105 @@
+{
+  "status": "pending",
+  "held_out": false,
+  "author_id": "codex-development",
+  "reviewer_id": null,
+  "dataset_sha256": "a06f1f837e0dd758db7d8ca9c62af89a2d2a7fa6e8f6be292c489647534b7acb",
+  "limitations": [
+    "Previously used development papers; not held out.",
+    "Gold answers and categories await independent review.",
+    "Page-level labels do not establish exact claim support or complete unanswerability."
+  ],
+  "source_pdf_sha256": {
+    "regional": "6290600b01807461e8176b48d08b71eb6260a747041eb8058549fcc370916bdb",
+    "survey": "0595e85f0ec2bf8ea5e8638456d8e9f24c97dc2616030d6bf9465cb42b306cd4",
+    "jit": "bb507507d5df89ad369c6180d122b1082f6464d981e1cb7a8018d33a0fe7f80d"
+  },
+  "evidence_sha256": {
+    "survey:p03": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f",
+    "survey:p04": "1f4ee09ae7f54ca7c3a1171a0c0f9c509ca5e6633c90a9bd2fa54e40946bc497",
+    "survey:p05": "44582c57aaea83c278ce909937eb992d7b05d746c234e172c152994d46d0faec",
+    "survey:p06": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34",
+    "survey:p07": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+    "survey:p08": "bc803f34be7f093ae14e20f3018688a89dd15af46e85569c58780620f06e5be1",
+    "regional:p06": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+    "jit:p06": "49e0e0f2927113bcfc321d9409986820bd619c8b17138edb4ce12d7d5dd6c191",
+    "jit:p07": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632",
+    "survey:p02": "d32e81026806da1a94cd33e78c6535fe6d0980cc299e6717cb95a60598026364",
+    "regional:p01": "761e66f56d9ace0fb163712174469d319aa4e6c6306d51417cb9ba6e786d2329",
+    "regional:p05": "299a9ef99c789ac115140886ca80be882fd366af80e3a42a2da21e492cdf37a0",
+    "jit:p01": "46dbf41828040abcf6c082487ae3282beb91a5a38820918d4b8b3d1aed823cd6",
+    "regional:p03": "db305794bd5477813ec5fee4d8c39b6f41372b606fe5d6b0ca9e7ca656245606"
+  },
+  "cases": [
+    {
+      "case_id": "lineage-01",
+      "expected_answer": "说明适配而非泛称所有指标改进；排除 CLS，归一化并投影。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f"
+        }
+      ],
+      "source_excerpt": "ey could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and i"
+    },
+    {
+      "case_id": "lineage-02",
+      "expected_answer": "平行处理流、value 相似性注意力；不保留该分支的 MLP。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f"
+        }
+      ],
+      "source_excerpt": "n of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the inputs of correspond- ing standard CLIP blocks, as well as the outputs of its di- rect predecessors, and combine them with value-similarity- based attention, followed by a residual connection. They experiment with implementing this adjacent path from vary- ing depths and again note the benefits of calculating similar- ity in the same semantic space. The parallel blocks decid- edly do not have multi-layer perceptrons (MLP-s) and their subsequent residual connections (Fig. 3) as Clip Surgery finds they introduce un"
+    },
+    {
+      "case_id": "lineage-03",
+      "expected_answer": "key-key 相似性与以 patch 为中心的二维 Gaussian 邻域。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f"
+        }
+      ],
+      "source_excerpt": "dified ViT encoder block with removed MLP and residual connection. Image is from [18] and modified. NACLIP [21] computes key-key similarity for atten- tion and sums each individual patch’s 2D-reordered atten- tion weights with a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outp"
+    },
+    {
+      "case_id": "lineage-04",
+      "expected_answer": "移除 MLP 和两条残差，使用 query-query self-self attention。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f"
+        }
+      ],
+      "source_excerpt": " a 2D Gaussian kernel centered in that patch to encourage additional attention on its neighborhood. ClearCLIP [33] modifies the last encoder layer by removing its MLP and both residual connections while using query- query self-self attention, where self-self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3"
+    },
+    {
+      "case_id": "lineage-05",
+      "expected_answer": "连续 self-self 模块形成平行处理流；不声称重新训练 CLIP。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f"
+        }
+      ],
+      "source_excerpt": "self denotes calculat- ing similarity in the same semantic space, to obtain clas- sifiable outputs. GEM [6] uses successive self-self atten- tion modules to refine embeddings. The self-self attention blocks take the outputs of their self-self predecessor and its analogous standard transformer block to create a par- allel stream of processing for producing the final embed- dings. The normal embeddings are projected to query, key 3"
+    },
+    {
+      "case_id": "lineage-06",
+      "expected_answer": "混合最终层与中间层注意力，并对图像变换的分类分数集成。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p04",
+          "content_sha256": "1f4ee09ae7f54ca7c3a1171a0c0f9c509ca5e6633c90a9bd2fa54e40946bc497"
+        }
+      ],
+      "source_excerpt": "mediate Transformer Layers Intermediate attention weights have proven to be advanta- geous as well. ITACLIP [2], besides removing the MLP and corresponding residual connection in the last layer, com- bines SCLIP’s final layer attention weights [60] with at- tention weights extracted from intermediate layers. More- over, they ensemble classification scores obtained on differ- ent geometrical and pixel-intensity transformations of the same image to increase performance. SC-CLIP [3] first in- terpolates over ”distracting” encodings in the penultimate layer by singling out patches with high Local Outlier Fac- tor (LOF) [7], deeming they draw too much global atten- tion during usual inter-token m"
+    },
+    {
+      "case_id": "lineage-07",
+      "expected_answer": "倒数第二层用 LOF 找异常，再插值；利用中间层注意力。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p04",
+          "content_sha256": "1f4ee09ae7f54ca7c3a1171a0c0f9c509ca5e6633c90a9bd2fa54e40946bc497"
+        }
+      ],
+      "source_excerpt": "fer- ent geometrical and pixel-intensity transformations of the same image to increase performance. SC-CLIP [3] first in- terpolates over ”distracting” encodings in the penultimate layer by singling out patches with high Local Outlier Fac- tor (LOF) [7], deeming they draw too much global atten- tion during usual inter-token mixing. LOF is an anomaly detection method that measures the deviation of the local density of data points relative to its neighbors. An atten- tion map from a middle layer is used for one final attention pass-through to obtain comparable embeddings. ResCLIP [68] calculates temporary final layer attention weights as a combination of intermediate attention weights and self"
+    },
+    {
+      "case_id": "lineage-08",
+      "expected_answer": "结合中间/self-self 注意力，跨类别 patch 用距离衰减。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p04",
+          "content_sha256": "1f4ee09ae7f54ca7c3a1171a0c0f9c509ca5e6633c90a9bd2fa54e40946bc497"
+        }
+      ],
+      "source_excerpt": "p from a middle layer is used for one final attention pass-through to obtain comparable embeddings. ResCLIP [68] calculates temporary final layer attention weights as a combination of intermediate attention weights and self-self attention weights. In the following round of refinement, the corresponding segmentation map is used to constrain stan- dard similarity calculation to patches sharing the same class. Those that do not are instead subject to a distance-based decay function on their similarity. Such scores are ensem- bled with the previous step’s similarities to obtain attention weights and those again mixed with their predecessor for one final attention pass for outputs. 3.1.3. Leverag"
+    },
+    {
+      "case_id": "lineage-09",
+      "expected_answer": "迭代丢弃与区域不相似类别，直到类别集合不变。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p04",
+          "content_sha256": "1f4ee09ae7f54ca7c3a1171a0c0f9c509ca5e6633c90a9bd2fa54e40946bc497"
+        }
+      ],
+      "source_excerpt": "aR [57] consists of multiple rounds of pruning for classes which are actually present in the image. Grad-CAM [50] constructs masks by back-propagating gradients for cosine similarity between each class and patch embedding. Mask-pooling obtains mask-wide embeddings suitable for matching to text such that classes not similar enough to any mask embedding are discarded each round until the class set remains un- changed. CLIPTrase [51] and LaVG [27], on the other hand, leverage clustering to obtain masks. ClipTrase uses a sum of attention weights, quantifying q-q, k-k and v-v sim- ilarity respectively, in the last attention layer. Afterward, patches are clustered together using DBSCAN [19] based "
+    },
+    {
+      "case_id": "lineage-10",
+      "expected_answer": "normalcut 的 key 相似图，pool SCLIP 图像特征。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p04",
+          "content_sha256": "1f4ee09ae7f54ca7c3a1171a0c0f9c509ca5e6633c90a9bd2fa54e40946bc497"
+        }
+      ],
+      "source_excerpt": "mask embedding are discarded each round until the class set remains un- changed. CLIPTrase [51] and LaVG [27], on the other hand, leverage clustering to obtain masks. ClipTrase uses a sum of attention weights, quantifying q-q, k-k and v-v sim- ilarity respectively, in the last attention layer. Afterward, patches are clustered together using DBSCAN [19] based on their attention weights’ similarity. DBSCAN groups closely packed points, and marks those in low-density re- gions as outliers; closeness is quantified by Euclidean dis- tance. Mask-pooling over class-patch logits yields segmen- tation. LaVG uses normalcut where key embeddings of the last encoding layer correspond to nodes and their i"
+    },
+    {
+      "case_id": "lineage-11",
+      "expected_answer": "扰动 Stable Diffusion latent 建图，再 pool MaskCLIP 特征。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p05",
+          "content_sha256": "44582c57aaea83c278ce909937eb992d7b05d746c234e172c152994d46d0faec"
+        },
+        {
+          "evidence_id": "survey:p06",
+          "content_sha256": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34"
+        }
+      ],
+      "source_excerpt": "nitial class-aware masks, and the latter to better aggregate pixels belonging to the same category. EMERDIFF [41] uses Stable Diffusion [47] to obtain /32 semantically relevant embeddings which it then k-means 5\n\nclusters into low-res, class agnostic maps. Since the maps are the same resolution as the latent representation, they pick a particular mask and modify the corresponding latent embeddings by adding or subtracting small values to them, before letting that latent representation through the rest of the U-Net. By noticing which pixels are different between so-generated two images, they group them together. Since this is class-agnostic, they mask-pool over MaskCLIP [74] features to recov"
+    },
+    {
+      "case_id": "lineage-12",
+      "expected_answer": "冻结 Stable Diffusion；UNet 多层特征被类别 cross-attention pooling。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p06",
+          "content_sha256": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34"
+        }
+      ],
+      "source_excerpt": "e this is class-agnostic, they mask-pool over MaskCLIP [74] features to recover the mask semantics. MaskDiffusion [29] also uses a frozen, pre-trained Sta- ble Diffusion model. The underlying UNet is given latent image features obtained from a Variational Auto Encoder and CLIP-embedded text prompts. The outputs of all UNet layers are concatenated and pooled over by class-specific cross-attention maps, extracted from the UNet as well, to obtain respective class prototypes which are then compared to internal image features as in earlier approaches. FreeSeg-Diff [17] extracts features from a diffusion model, clusters them, and uses the clusters to recover seg- ments of potential objects. The or"
+    },
+    {
+      "case_id": "lineage-13",
+      "expected_answer": "扩散特征聚类、掩图、CLIP visual tower 与文本比对。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p06",
+          "content_sha256": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34"
+        }
+      ],
+      "source_excerpt": "ctive class prototypes which are then compared to internal image features as in earlier approaches. FreeSeg-Diff [17] extracts features from a diffusion model, clusters them, and uses the clusters to recover seg- ments of potential objects. The original image is masked so that pixels not in a particular mask are zeroed out. Such im- ages are passed through the normal CLIP visual tower and compared to text embeddings for final mask classification and subsequent segmentation. RIM [63] uses Stable Diffusion to generate prototype images for each class, exploits SAM for masks and pools over DINOv2 [42] features to make category reference features. To ensure the prototypes actually represent the w"
+    },
+    {
+      "case_id": "lineage-14",
+      "expected_answer": "Stable Diffusion、SAM、DINOv2；原型和目标区域进行比对。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p06",
+          "content_sha256": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34"
+        }
+      ],
+      "source_excerpt": "al tower and compared to text embeddings for final mask classification and subsequent segmentation. RIM [63] uses Stable Diffusion to generate prototype images for each class, exploits SAM for masks and pools over DINOv2 [42] features to make category reference features. To ensure the prototypes actually represent the wanted class, ie. the foreground, cross-attention maps for the specific classes are taken from the UNet, thresholded, and then the surviving points from such a binarized mask are used as prompts to SAM. During inference, SAM gen- erates masks for the target picture, corresponding DINOv2 features get pooled and are then compared to reference fea- tures for final segmentation. FO"
+    },
+    {
+      "case_id": "lineage-15",
+      "expected_answer": "生成图像提取 DINO 区域原型，合并 CLIP 文本相似性与视觉相似性。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p06",
+          "content_sha256": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34"
+        }
+      ],
+      "source_excerpt": "n- sideration. Region-pooled representations are segmented like in previously discussed approaches. FreeDA [5] uses visual prototypes as well. During the set-up phase, a large number of captions are used to gen- erate images with Stable Diffusion. Their DINO features get region pooled by nouns from the caption using relevant cross-attention maps. During inference, prototypes are re- trieved by similarity to the target image embeddings. Image CLIP patch embeddings are compared to class embeddings, and DINO features are pooled by superpixel regions (con- structed based on similar characteristics such as color, tex- ture, or spatial proximity), then compared to visual proto- types. The two simi"
+    },
+    {
+      "case_id": "comparison-01",
+      "expected_answer": "17.4 对16.7；仅限表1报告条件。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+        }
+      ],
+      "source_excerpt": " 3.1 5.7 MaskCLIP[60] 43.4 23.2 20.6 74.9 24.9 26.4 11.9 16.7 CLIP Surgery - - - - 31.4 29.3 - 21.9 NACLIP 58.9 32.2 33.2 79.7 35.5 35.2 17.4 23.3 ClearCLIP 51.8 32.6 33.0 80.9 30.0 35.9 16.7 23.9 GEM 46.2 - - - - 32.6 15.7 - SCLIP 59.1 30.4 30.5 80.4 32.2 34.2 16.1 22.4 TagCLIP[2] 64.8 - 33.5 - - - - 18.7 Leverage intermediate layer outputs ITACLIP 65.6 36.0 36.4 - 39.2 - - 26.3 SC-CLIP 64.6 36.8 37.7 84.3 41.0 40.1 20.1 26.6 ResCLIPon top of NACLIP 61.1 33.5 35.0 86.0 35.9 36.8 18.0 24.7 Leverage non-ML obtained masks CaRL/14* 67.6 30.5 36.6 91.4 - 39.5 17.7 - CLIPtrase 53.0 30.8 44.8 81.2 - 34.9 17.0 24.1 LaVG 62.1 31.6 34.2 82.5 - 34.7 15.8 23.2 Other approaches ReCO[60]L/14 25.1 19.9 15"
+    },
+    {
+      "case_id": "comparison-02",
+      "expected_answer": "37.7 对35.0，2.7个百分点；ResCLIP 行注明在 NACLIP 之上。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+        }
+      ],
+      "source_excerpt": "ayer outputs ITACLIP 65.6 36.0 36.4 - 39.2 - - 26.3 SC-CLIP 64.6 36.8 37.7 84.3 41.0 40.1 20.1 26.6 ResCLIPon top of NACLIP 61.1 33.5 35.0 86.0 35.9 36.8 18.0 24.7 Leverage non-ML obtained masks CaRL/14* 67.6 30.5 36.6 91.4 - 39.5 17.7 - CLIPtrase 53.0 30.8 44.8 81.2 - 34.9 17.0 24.1 LaVG 62.1 31.6 34.2 82.5 - 34.7 15.8 23.2 Other approaches ReCO[60]L/14 25.1 19.9 15.7 57.7 21.6 22.3 11.2 14.8 DIY-CLIP 59.0 - 30.4 - - - - - Use VFM-s alongside CLIP Refine inter-token mixing with VFM-s ProxyCLIP 61.3 35.3 37.5 80.3 38.1 39.1 20.2 26.5 CASS 65.8 36.7 37.8 87.8 39.4 40.2 20.4 26.7 Leverage VFM-s for maskpooling TAGL/14 - - - 56.9 - 20.2 6.6 - DBA-CLIP 74.3 - 43.8 86.7 44.1 - - 29.3 Trident 67.1"
+    },
+    {
+      "case_id": "comparison-03",
+      "expected_answer": "65.6 对64.8；TagCLIP 为他文复现，不能当同次受控实验。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+        }
+      ],
+      "source_excerpt": "80.9 30.0 35.9 16.7 23.9 GEM 46.2 - - - - 32.6 15.7 - SCLIP 59.1 30.4 30.5 80.4 32.2 34.2 16.1 22.4 TagCLIP[2] 64.8 - 33.5 - - - - 18.7 Leverage intermediate layer outputs ITACLIP 65.6 36.0 36.4 - 39.2 - - 26.3 SC-CLIP 64.6 36.8 37.7 84.3 41.0 40.1 20.1 26.6 ResCLIPon top of NACLIP 61.1 33.5 35.0 86.0 35.9 36.8 18.0 24.7 Leverage non-ML obtained masks CaRL/14* 67.6 30.5 36.6 91.4 - 39.5 17.7 - CLIPtrase 53.0 30.8 44.8 81.2 - 34.9 17.0 24.1 LaVG 62.1 31.6 34.2 82.5 - 34.7 15.8 23.2 Other approaches ReCO[60]L/14 25.1 19.9 15.7 57.7 21.6 22.3 11.2 14.8 DIY-CLIP 59.0 - 30.4 - - - - - Use VFM-s alongside CLIP Refine inter-token mixing with VFM-s ProxyCLIP 61.3 35.3 37.5 80.3 38.1 39.1 20.2 26.5 C"
+    },
+    {
+      "case_id": "comparison-04",
+      "expected_answer": "否；CaR 额外用 ViT-L/14，表下注明例外。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+        }
+      ],
+      "source_excerpt": "26.6 ResCLIPon top of NACLIP 61.1 33.5 35.0 86.0 35.9 36.8 18.0 24.7 Leverage non-ML obtained masks CaRL/14* 67.6 30.5 36.6 91.4 - 39.5 17.7 - CLIPtrase 53.0 30.8 44.8 81.2 - 34.9 17.0 24.1 LaVG 62.1 31.6 34.2 82.5 - 34.7 15.8 23.2 Other approaches ReCO[60]L/14 25.1 19.9 15.7 57.7 21.6 22.3 11.2 14.8 DIY-CLIP 59.0 - 30.4 - - - - - Use VFM-s alongside CLIP Refine inter-token mixing with VFM-s ProxyCLIP 61.3 35.3 37.5 80.3 38.1 39.1 20.2 26.5 CASS 65.8 36.7 37.8 87.8 39.4 40.2 20.4 26.7 Leverage VFM-s for maskpooling TAGL/14 - - - 56.9 - 20.2 6.6 - DBA-CLIP 74.3 - 43.8 86.7 44.1 - - 29.3 Trident 67.1 38.6 41.1 84.5 42.9 42.2 21.9 28.3 CorrCLIP 72.5 42.0 43.7 88.7 48.3 46.2 25.3 30.6 Use genera"
+    },
+    {
+      "case_id": "comparison-05",
+      "expected_answer": "否；包括 MaskCLIP，部分结果来自文献60的评估。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+        }
+      ],
+      "source_excerpt": "ase 53.0 30.8 44.8 81.2 - 34.9 17.0 24.1 LaVG 62.1 31.6 34.2 82.5 - 34.7 15.8 23.2 Other approaches ReCO[60]L/14 25.1 19.9 15.7 57.7 21.6 22.3 11.2 14.8 DIY-CLIP 59.0 - 30.4 - - - - - Use VFM-s alongside CLIP Refine inter-token mixing with VFM-s ProxyCLIP 61.3 35.3 37.5 80.3 38.1 39.1 20.2 26.5 CASS 65.8 36.7 37.8 87.8 39.4 40.2 20.4 26.7 Leverage VFM-s for maskpooling TAGL/14 - - - 56.9 - 20.2 6.6 - DBA-CLIP 74.3 - 43.8 86.7 44.1 - - 29.3 Trident 67.1 38.6 41.1 84.5 42.9 42.2 21.9 28.3 CorrCLIP 72.5 42.0 43.7 88.7 48.3 46.2 25.3 30.6 Use generative methods alongside CLIP OVDiff - - 34.6 66.3 - 29.7 - - DiffSegmenter 60.1 27.5 37.9 - - - - - EMERDIFFon top of MaskCLIP - - - - 26.5 - 15.9 - M"
+    },
+    {
+      "case_id": "comparison-06",
+      "expected_answer": "否；未报告，不能填0或排名。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+        }
+      ],
+      "source_excerpt": "8 36.7 37.8 87.8 39.4 40.2 20.4 26.7 Leverage VFM-s for maskpooling TAGL/14 - - - 56.9 - 20.2 6.6 - DBA-CLIP 74.3 - 43.8 86.7 44.1 - - 29.3 Trident 67.1 38.6 41.1 84.5 42.9 42.2 21.9 28.3 CorrCLIP 72.5 42.0 43.7 88.7 48.3 46.2 25.3 30.6 Use generative methods alongside CLIP OVDiff - - 34.6 66.3 - 29.7 - - DiffSegmenter 60.1 27.5 37.9 - - - - - EMERDIFFon top of MaskCLIP - - - - 26.5 - 15.9 - MaskDiffusion - - - - 28.5 - - - FreeSeg-Diff 53.3 - 31.0 - - - - - RIM - - 44.5 77.8 - 34.3 - - FOSSIL - - - - 23.2 35.8 18.8 24.8 FreeDA - - - 85.6 36.7 43.1 22.4 27.8 CLIPer 65.9 37.6 39.0 85.2 - 41.7 21.4 27.5 Table 1. Open-vocabulary semantic segmentation mIoU comparison of training-free methods on "
+    },
+    {
+      "case_id": "comparison-07",
+      "expected_answer": "表2 80.9 对80.0；不能概括大模型必然更好。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p08",
+          "content_sha256": "bc803f34be7f093ae14e20f3018688a89dd15af46e85569c58780620f06e5be1"
+        }
+      ],
+      "source_excerpt": "IP based NACLIP - ViT-B 58.9 32.2 33.2 79.7 35.5 35.2 17.4 23.3 NACLIP - PAMR 57.9 - - - - 36.4 - - ClearCLIP - ViT-B 51.8 32.6 33.0 80.9 30.0 35.9 16.7 23.9 ClearCLIP - - - 80.0 27.9 29.6 15.0 19.9 GEM - CLIP - ViT-B 46.2 - - - - 32.6 15.7 - GEM - CLIP 44.6 - - - - 28.6 - - ITACLIP - ViT-B 65.6 36.0 36.4 - 39.2 - - 26.3 ITACLIP - PAMR 53.3 - - - - - - - SC-CLIP - ViT-B 64.6 36.8 37.7 84.3 41.0 40.1 20.1 26.6 SC-CLIP 65.0 36.9 40.5 88.3 41.3 40.6 21.7 26.9 ResCLIP - ViT-B 61.1 33.5 35.0 86.0 35.9 36.8 18.0 24.7 ResCLIP 54.1 30.9 32.5 85.5 33.7 34.5 18.2 23.4 Use VFM-s alongside CLIP ProxyCLIP - ViT-B 61.3 35.3 37.5 80.3 38.1 39.1 20.2 26.5 ProxyCLIP 60.6 34.5 39.2 83.2 40.1 37.7 22.6 25.6 CA"
+    },
+    {
+      "case_id": "comparison-08",
+      "expected_answer": "否；Trident 为 ViT-H/14 例外，其他大骨干 ViT-L/14。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p08",
+          "content_sha256": "bc803f34be7f093ae14e20f3018688a89dd15af46e85569c58780620f06e5be1"
+        }
+      ],
+      "source_excerpt": "1 37.7 22.6 25.6 CASS - ViT-B 65.8 36.7 37.8 87.8 39.4 40.2 20.4 26.7 CASS 62.1 - - - - 39.1 - 26.3 Trident - ViT-B 67.1 38.6 41.1 84.5 42.9 42.2 21.9 28.3 Trident 70.8 40.1 42.2 88.7 47.6 44.3 26.7 28.6 CorrCLIP - ViT-B 72.5 42.0 43.7 88.7 48.3 46.2 25.3 30.6 CorrCLIP 73.2 41.0 46.0 90.6 49.0 47.5 29.1 32.0 Use generative methods alongside CLIP FreeDA - ViT-B - - - 85.6 36.7 43.1 22.4 27.8 FreeDA - - - 87.9 36.7 43.5 23.2 28.8 CLIPer - ViT-B 65.9 37.6 39.0 85.2 - 41.7 21.4 27.5 CLIPer 69.8 38.0 43.3 90.0 - 43.6 24.4 28.7 Table 2. Open-vocabulary mIoU comparison of training-free methods with respect to backbone size on eight benchmarks: PASCAL VOC21/20 [20], PASCAL CONTEXT60/59[40], COCO Obj"
+    },
+    {
+      "case_id": "comparison-09",
+      "expected_answer": "否；附加后处理也改变了条件，应核对表注。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p08",
+          "content_sha256": "bc803f34be7f093ae14e20f3018688a89dd15af46e85569c58780620f06e5be1"
+        }
+      ],
+      "source_excerpt": ".0 27.9 29.6 15.0 19.9 GEM - CLIP - ViT-B 46.2 - - - - 32.6 15.7 - GEM - CLIP 44.6 - - - - 28.6 - - ITACLIP - ViT-B 65.6 36.0 36.4 - 39.2 - - 26.3 ITACLIP - PAMR 53.3 - - - - - - - SC-CLIP - ViT-B 64.6 36.8 37.7 84.3 41.0 40.1 20.1 26.6 SC-CLIP 65.0 36.9 40.5 88.3 41.3 40.6 21.7 26.9 ResCLIP - ViT-B 61.1 33.5 35.0 86.0 35.9 36.8 18.0 24.7 ResCLIP 54.1 30.9 32.5 85.5 33.7 34.5 18.2 23.4 Use VFM-s alongside CLIP ProxyCLIP - ViT-B 61.3 35.3 37.5 80.3 38.1 39.1 20.2 26.5 ProxyCLIP 60.6 34.5 39.2 83.2 40.1 37.7 22.6 25.6 CASS - ViT-B 65.8 36.7 37.8 87.8 39.4 40.2 20.4 26.7 CASS 62.1 - - - - 39.1 - 26.3 Trident - ViT-B 67.1 38.6 41.1 84.5 42.9 42.2 21.9 28.3 Trident 70.8 40.1 42.2 88.7 47.6 44.3 2"
+    },
+    {
+      "case_id": "comparison-10",
+      "expected_answer": "否；分别 inductive 和 transductive，不能混成算法提升。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "regional:p06",
+          "content_sha256": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+        }
+      ],
+      "source_excerpt": " 93.9 92.2 77.2 55.1 48.1 64.5 69.9 49.7 42.0 60.8 Table 2. Comparison with the SOTA methods in the transductive setting. ST represents Self-Training. ∗denotes the results obtained from our retraining of the method on the Pascal Context dataset. of seen classes CS and a group of unseen classes CU, with CS ∩CU = ∅. During training, only the seen classes (CS) have labels. Furthermore, in the inductive setting of ZS3, the model is trained without any knowledge of the unseen classes CU, including their labels, and names. This set- ting closely mirrors practical inference scenarios, where the model may be tested on classes not seen during the training. Contrastingly, in the transductive setting o"
+    },
+    {
+      "case_id": "comparison-11",
+      "expected_answer": "84.4 对77.8，6.6个百分点；不是总体 hIoU。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "regional:p06",
+          "content_sha256": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+        }
+      ],
+      "source_excerpt": "90.0 77.5 83.5 72.5 - - - - 60.3 37.8 39.3 36.3 DeOP [14] - 80.8 88.2 74.6 - - - - - 38.2 38.0 38.4 ZegCLIP [55] 94.6 84.3 91.9 77.8 76.2 49.9 46.0 54.6 62.0 40.8 40.2 41.4 CLIP-RC (Ours) 95.8 88.4 92.8 84.4 76.2 51.9 47.5 57.3 63.1 41.2 40.9 41.6 Table 1. Comparison with the SOTA methods in the inductive setting. Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) SPNet+ST [43] - 38.8 77.8 25.8 - - - - - 30.3 34.6 26.9 ZS5 [2] - 33.3 78.0 21.2 49.5 23.4 27.0 20.7 - 16.2 34.9 10.6 CaGNet+ST [10] 81.6 43.7 78.6 30.3 - - - - 56.8 19.5 35.6 13.4 STRICT [31] - 49.8 82.7 35.6 - - - - - 34.8 35.3 30.3 zsseg+ST [46] 88"
+    },
+    {
+      "case_id": "comparison-12",
+      "expected_answer": "hIoU 为见/未见 mIoU 的调和平均；mIoU(U)仅未见类。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "regional:p06",
+          "content_sha256": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+        }
+      ],
+      "source_excerpt": "cc). mIoU is separately reported for seen (mIoU(S)) and unseen (mIoU(U)) classes. Additionally, the Harmonic Mean IoU (hIoU) ensures a balanced eval- uation of the model’s performance on both seen and unseen classes, computed using the formula: \\m a t h rm {hIo U }=\\frac {2 \\ti m es \\mathrm {mIoU}(\\mathrm {S}) \\times \\mathrm {mIoU}(\\mathrm {U})}{\\mathrm {mIoU}(\\mathrm {S})+\\mathrm {mIoU}(\\mathrm {U})} (12) 4.4. Comparison with the State-of-the-art Our proposed method, CLIP-RC, has been extensively eval- uated on various benchmarks, displaying outstanding per- formance in both inductive and transductive settings. Its ability to effectively transfer segmentation capabilities to unseen classes "
+    },
+    {
+      "case_id": "comparison-13",
+      "expected_answer": "不能；JiT-B/16 与 B/4，patch 维度768与48也改变。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p06",
+          "content_sha256": "49e0e0f2927113bcfc321d9409986820bd619c8b17138edb4ce12d7d5dd6c191"
+        }
+      ],
+      "source_excerpt": " and network space (see Tab. 1), evaluated by FID-50K on ImageNet: (a) JiT- B/16 at 256 resolution, 768-d per patch; (b) JiT-B/4 at 64 resolu- tion, 48-d per patch. We annotate catastrophic failures in red and reasonable results by green. Settings: 200 epochs, with CFG [22]. ϵ- and v-prediction fail catastrophically in Tab. 2(a), re- gardless of the loss space, which corresponds to different effective weightings in different loss spaces (as discussed). On the other hand, x-prediction works across all three loss spaces: the loss weighting induced by the v-loss is prefer- able, but not critical.4 Noise-level shift is not sufficient. Prior works [7, 25, 26] have suggested that increasing the no"
+    },
+    {
+      "case_id": "comparison-14",
+      "expected_answer": "不是；括号值启用 CFG interval，条件不同。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632"
+        }
+      ],
+      "source_excerpt": "128-d, Fig. 4), evaluated by FID-50K. Settings: 200 epochs, with CFG (and with CFG interval [33] in brackets). resolution model len patch dim hiddens params Gflops FID 256×256 JiT-B/16 256 768 768 131 25 4.37 512×512 JiT-B/32 256 3072 768 133 26 4.64 1024×1024 JiT-B/64 256 12288 768 141 30 4.82 Table 5. ImageNet 1024×1024 with JiT-B/64. All entries have roughly the same number of parameters and compute. Settings: if not specified here, the same as Tab. 4 (all are with CFG interval). 256×256 200-ep 600-ep JiT-B/16 4.37 3.66 JiT-L/16 2.79 2.36 JiT-H/16 2.29 1.86 JiT-G/16 2.15 1.82 512×512 200-ep 600-ep JiT-B/32 4.64 4.02 JiT-L/32 3.06 2.53 JiT-H/32 2.51 1.94 JiT-G/32 2.11 1.78 Table 6. Scalabi"
+    },
+    {
+      "case_id": "comparison-15",
+      "expected_answer": "不能；训练时长也改变，应固定epoch再比较规模。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632"
+        }
+      ],
+      "source_excerpt": "te. Settings: if not specified here, the same as Tab. 4 (all are with CFG interval). 256×256 200-ep 600-ep JiT-B/16 4.37 3.66 JiT-L/16 2.79 2.36 JiT-H/16 2.29 1.86 JiT-G/16 2.15 1.82 512×512 200-ep 600-ep JiT-B/32 4.64 4.02 JiT-L/32 3.06 2.53 JiT-H/32 2.51 1.94 JiT-G/32 2.11 1.78 Table 6. Scalability on ImageNet 256×256 and 512×512, eval- uated by FID-50K. All models have the same sequence length of 16×16, and thus the models at 512 resolution have nearly the same compute as their 256 counterparts. Settings: the same as Tab. 5. 5. Comparisons High-resolution generation on pixels. In Tab. 5, we fur- ther report our base-size model (JiT-B) on ImageNet at res- olutions 512 and even 1024. We use"
+    },
+    {
+      "case_id": "related-01",
+      "expected_answer": "纯CLIP、结合VFM、结合生成模型。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p02",
+          "content_sha256": "d32e81026806da1a94cd33e78c6535fe6d0980cc299e6717cb95a60598026364"
+        }
+      ],
+      "source_excerpt": " showcase some more advanced processes that rely on mask-pooling. The last branch of study utilizes generative models, mostly to obtain either visual or textual prototypes, or to scrutinize language- driven generation itself to obtain relationships between im- age and text. Training Free Open-Vocabulary Semantic Segmentation CLIP-Based Approaches Purely CLIP-Based (3.1) Use VFM-s alongside CLIP (3.2) Generative Methods Alongside CLIP (3.3) Leverage Intermediate Layers (3.1.2) Leverage Non-ML Obtained Masks (3.1.3) Others (3.1.4) Refine Inter-token Mixing (3.1.1) Refine Inter-token Mixing with VFMs (3.2.1) Leverage VFMs for Maskpooling (3.2.2) Figure 1. Overview of Training-free Open-Vocabula"
+    },
+    {
+      "case_id": "related-02",
+      "expected_answer": "DINO 自监督空间embedding，SAM监督训练类别无关mask。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p02",
+          "content_sha256": "d32e81026806da1a94cd33e78c6535fe6d0980cc299e6717cb95a60598026364"
+        }
+      ],
+      "source_excerpt": "eaming to var- ious visual tasks: from object detection [62] to semantic segmentation [12, 32, 42]. Self-supervised training is one tool to ensure that without costly annotations. A model learns meaningful information from raw images by making predictions that do not require explicit labeling. Instead, the inherent order and structure of the data act as training signals. The DINO line [12, 42] champions this approach by constructing space-aware em- beddings. On the other hand, SAM [32] trains in a supervised man- ner and generates class-agnostic masks of objects present in images. 2.3. Problem Definition: Open-vocabulary Seman- tic Segmentation Semantic segmentation is the natural extension "
+    },
+    {
+      "case_id": "related-03",
+      "expected_answer": "均用分组；DBSCAN 对比 normalcut，不能称相同算法。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p04",
+          "content_sha256": "1f4ee09ae7f54ca7c3a1171a0c0f9c509ca5e6633c90a9bd2fa54e40946bc497"
+        }
+      ],
+      "source_excerpt": " ilarity respectively, in the last attention layer. Afterward, patches are clustered together using DBSCAN [19] based on their attention weights’ similarity. DBSCAN groups closely packed points, and marks those in low-density re- gions as outliers; closeness is quantified by Euclidean dis- tance. Mask-pooling over class-patch logits yields segmen- tation. LaVG uses normalcut where key embeddings of the last encoding layer correspond to nodes and their inter- cosine-similarity to weights. They mask-pool over SCLIP [60] obtained image features to construct object prototypes ready for comparison and subsequent segmentation. 3.1.4. Other Methods Finally, we have ReCO [54] and DIY-CLIP [64] which"
+    },
+    {
+      "case_id": "related-04",
+      "expected_answer": "FOSSIL文本检索/normalcut；FreeDA视觉检索/superpixel。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p06",
+          "content_sha256": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34"
+        }
+      ],
+      "source_excerpt": "ng DINOv2 features get pooled and are then compared to reference fea- tures for final segmentation. FOSSIL [4] also uses generated textual and visual pro- totypes, where the former are used for retrieving relevant visual prototypes for a class, and the latter for classify- ing region embeddings. During setup, images are gener- ated using captions passed to Stable Diffusion where, for each word, cross-attention is extracted to make the relevant binary mask for pooling over visual features of an image encoder. The textual reference is made by putting caption words into many templates and averaging over those repre- sentations along with the embedding of the whole caption: to preserve some of t"
+    },
+    {
+      "case_id": "related-05",
+      "expected_answer": "RIM 比 DINOv2 区域参考特征；FreeSeg-Diff 用 CLIP 图像文本匹配。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p06",
+          "content_sha256": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34"
+        }
+      ],
+      "source_excerpt": "al tower and compared to text embeddings for final mask classification and subsequent segmentation. RIM [63] uses Stable Diffusion to generate prototype images for each class, exploits SAM for masks and pools over DINOv2 [42] features to make category reference features. To ensure the prototypes actually represent the wanted class, ie. the foreground, cross-attention maps for the specific classes are taken from the UNet, thresholded, and then the surviving points from such a binarized mask are used as prompts to SAM. During inference, SAM gen- erates masks for the target picture, corresponding DINOv2 features get pooled and are then compared to reference fea- tures for final segmentation. FO"
+    },
+    {
+      "case_id": "related-06",
+      "expected_answer": "区域桥弥合图像到像素差距，减轻微调过拟合/遗忘。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "regional:p01",
+          "content_sha256": "761e66f56d9ace0fb163712174469d319aa4e6c6306d51417cb9ba6e786d2329"
+        }
+      ],
+      "source_excerpt": "Exploring Regional Clues in CLIP for Zero-Shot Semantic Segmentation Yi Zhang1* Meng-Hao Guo2 Miao Wang1 Shi-Min Hu2 1State Key Laboratory of Virtual Reality Technology and Systems, SCSE, Beihang University 2BNRist, Department of Computer Science and Technology, Tsinghua University Abstract CLIP has demonstrated marked progress in visual recog- nition due to its powerful pre-training on large-scale image- text pairs. However, it still remains a critical challenge: how to transfer image-level knowledge into pixel-level un- derstanding tasks such as semantic segmentation. In this paper, to solve the menti"
+    },
+    {
+      "case_id": "related-07",
+      "expected_answer": "两阶段依赖额外类别无关mask模型；本文关注直接微调的一阶段。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "regional:p01",
+          "content_sha256": "761e66f56d9ace0fb163712174469d319aa4e6c6306d51417cb9ba6e786d2329"
+        }
+      ],
+      "source_excerpt": "- calization, researchers have proposed two streams of ap- proaches: one-stage methods [47, 55] and two-stage meth- ods [7, 14, 33, 46, 52]. Two-stage methods, first, generate initial mask propos- als using class-agnostic mask generators. Then, it provides them with semantic information by using the CLIP model. Due to the introduction of an additional class-agnostic seg- mentation model, these methods have a heavy computation cost. In this paper, we focus on the one-stage methods. One-stage approaches avoid extra computing overhead and finetune the CLIP model for ZS3 directly. There are two critical factors during the fine-tuning process. Firstly, trans- ferring image-level understanding fea"
+    },
+    {
+      "case_id": "related-08",
+      "expected_answer": "高维信息传播能力问题；噪声调整不是充分补救。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p06",
+          "content_sha256": "49e0e0f2927113bcfc321d9409986820bd619c8b17138edb4ce12d7d5dd6c191"
+        }
+      ],
+      "source_excerpt": "all three loss spaces: the loss weighting induced by the v-loss is prefer- able, but not critical.4 Noise-level shift is not sufficient. Prior works [7, 25, 26] have suggested that increasing the noise level is useful for high-resolution pixel-based diffusion. We examine this in Tab. 3 with JiT-B/16. As we use the logit-normal distribu- tion [15] for sampling t (see appendix), the noise level can be shifted by changing the parameter µ of this distribution: intuitively, shifting µ towards the negative side results in smaller t and thus increases the noise level (Eq. (1)). Tab. 3 shows that when the model already performs de- cently (here, x-pred), appropriately high noise is benefi- cial, whi"
+    },
+    {
+      "case_id": "related-09",
+      "expected_answer": "语言模型；SwiGLU/RMSNorm/RoPE/qk-norm。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632"
+        }
+      ],
+      "source_excerpt": "ts5: SwiGLU [54], RMSNorm [75], RoPE [62], qk-norm [19], all of which were originally developed for language models. We also explore in-context class con- ditioning: but unlike original ViT [13] that appends one class token to the sequence, we appends multiple such to- kens (by default, 32; see appendix), following [35]. Tab. 4 reports the effects of these components. 5Our baselines in previous sections all use SwiGLU + RMSNorm. Re- moving them has a slight degradation: FID goes from 7.48 to 7.89. JiT-B/16 JiT-L/16 Baseline (SwiGLU, RMSNorm) 7.48 (6.32) - + RoPE, qk-norm 6.69 (5.44) - + in-context class tokens 5.49 (4.37) 3.39 (2.79) Table 4. “Just Advanced” Transformers with general-purpose"
+    },
+    {
+      "case_id": "related-10",
+      "expected_answer": "patch大小随分辨率成比例增加；长度16乘16。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632"
+        }
+      ],
+      "source_excerpt": "le 6. Scalability on ImageNet 256×256 and 512×512, eval- uated by FID-50K. All models have the same sequence length of 16×16, and thus the models at 512 resolution have nearly the same compute as their 256 counterparts. Settings: the same as Tab. 5. 5. Comparisons High-resolution generation on pixels. In Tab. 5, we fur- ther report our base-size model (JiT-B) on ImageNet at res- olutions 512 and even 1024. We use patch sizes propor- tional to image sizes, and therefore the sequence length at different resolutions remains the same. The per-patch di- mension can be as high as 3072 or 12288, and none of the common models would have sufficient hidden units. Tab. 5 shows that our models perform d"
+    },
+    {
+      "case_id": "fact-01",
+      "expected_answer": "每个像素分配语义类别，可以由任意文本类别表达。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p02",
+          "content_sha256": "d32e81026806da1a94cd33e78c6535fe6d0980cc299e6717cb95a60598026364"
+        }
+      ],
+      "source_excerpt": "present the height and width, and C is the number of channels (usually ”RGB”), we aim to obtain the label map L ∈RH×W where each element Li,j denotes the class of the pixel at position (i, j). The open-vocabulary prerequisite demands a model be able to segment arbitrary visual concepts based on equally arbitrary textual class representations; irrespective of if they’ve been seen during training [8, 65]. Language-driven segmentation approaches are proving to be a region of growing interest. 3. Training-free Open-Vocabulary Semantic Segmentation In order to leverage the maximum potential of vision- language pre-trained classification models, a novel idea of adapting existing architecture to de"
+    },
+    {
+      "case_id": "fact-02",
+      "expected_answer": "全局图像信息，投影到共享视觉语言空间与文本比较。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f"
+        }
+      ],
+      "source_excerpt": "o form new, richer embeddings. The first token in the X′ se- quence, i.e. the classification token [CLS], is entrusted with encoding global information about the image that will be projected into the same semantic space as text embeddings. Classification is done by comparing how alike the [CLS] to- ken is with the embeddings of textual class representations. The equation is simplified to show only one head for conve- nience. Matrices Wq, Wk and Wv represent weights for the query, key and value projections respectively, X denotes the inputs to the attention layer and τ is the temperature. Since the final inter-token mixing enriches the semantics of the [CLS] token based not only on itself but"
+    },
+    {
+      "case_id": "fact-03",
+      "expected_answer": "去掉background类；需保留数据集定义。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+        }
+      ],
+      "source_excerpt": "es [16] and ADE20K [73]. VOC20, Context59, and COCO Stuff represent the original datasets with the ”background” class removed. All reported results are without post-processing methods (e.g. PAMR [1]) and, except if denoted with a subscript that specifies the ViT model, use a ViT-B/16 CLIP to ensure a fairer comparison. * CaR uses a ViT-L/14 CLIP instance in addition to the ViT-B/16. Unless indicated with a superscript, the results were imported from the original papers. The baseline CLIP, MaskCLIP, and ReCO evaluations were instead taken from [60] since the original papers only included results on 2 and 3 benchmarks, respectively. TagCLIP results are from the reproduction in [2] as the origi"
+    },
+    {
+      "case_id": "fact-04",
+      "expected_answer": "默认ViT-B/16，除注明例外，不用PAMR等后处理。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+        }
+      ],
+      "source_excerpt": "present the original datasets with the ”background” class removed. All reported results are without post-processing methods (e.g. PAMR [1]) and, except if denoted with a subscript that specifies the ViT model, use a ViT-B/16 CLIP to ensure a fairer comparison. * CaR uses a ViT-L/14 CLIP instance in addition to the ViT-B/16. Unless indicated with a superscript, the results were imported from the original papers. The baseline CLIP, MaskCLIP, and ReCO evaluations were instead taken from [60] since the original papers only included results on 2 and 3 benchmarks, respectively. TagCLIP results are from the reproduction in [2] as the original did not include comparable results. and foreground pixel"
+    },
+    {
+      "case_id": "fact-05",
+      "expected_answer": "CLIP with Regional Clues，零样本语义分割。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "regional:p01",
+          "content_sha256": "761e66f56d9ace0fb163712174469d319aa4e6c6306d51417cb9ba6e786d2329"
+        }
+      ],
+      "source_excerpt": "Exploring Regional Clues in CLIP for Zero-Shot Semantic Segmentation Yi Zhang1* Meng-Hao Guo2 Miao Wang1 Shi-Min Hu2 1State Key Laboratory of Virtual Reality Technology and Systems, SCSE, Beihang University 2BNRist, Department of Computer Science and Technology, Tsinghua University Abstract CLIP has demonstrated marked progress in visual recog- nition due to its powerful pre-training on large-scale image- text pairs. However, it still remains a critical challenge: how to transfer image-level knowledge into pixel-level un- derstanding tasks such as semantic segmentation. In this paper, to solve the menti"
+    },
+    {
+      "case_id": "fact-06",
+      "expected_answer": "归纳训练不知道名称；传导测试前知道未见类别名称。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "regional:p06",
+          "content_sha256": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3"
+        }
+      ],
+      "source_excerpt": "3, the model is trained without any knowledge of the unseen classes CU, including their labels, and names. This set- ting closely mirrors practical inference scenarios, where the model may be tested on classes not seen during the training. Contrastingly, in the transductive setting of ZS3, the names of unseen classes are known before testing. This setting can enhance the performance of these unseen classes and reduce the dependence on data annotation for practical scenarios. For the evaluation metric, we evaluate our model’s per- formance using standard metrics in segmentation: Mean Intersection-over-Union (mIoU) and pixel-wise classifica- tion accuracy (pAcc). mIoU is separately reported fo"
+    },
+    {
+      "case_id": "fact-07",
+      "expected_answer": "负0.8；保留负号，不应转为正0.8。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p06",
+          "content_sha256": "49e0e0f2927113bcfc321d9409986820bd619c8b17138edb4ce12d7d5dd6c191"
+        }
+      ],
+      "source_excerpt": "ability to propagate high-dimensional information. As a side note, according to Tab. 3, we set µ = –0.8 in other experiments on ImageNet 256×256. Increasing hidden units is not necessary. Since the ca- pacity can be limited by the network width (i.e., numbers of hidden units), a natural idea is to increase it. However, this remedy is neither principled nor feasible when the observed dimension is very high. We show that this is not necessary in the case of x-prediction. In Tab. 5 and Tab. 6 in the next section, we show results of JiT/32 at resolution 512 and JiT/64 at resolution 1024, using a proportionally large patch size of p=32 or p=64. This amounts to 3072-dim (i.e., 32×32×3) or 12288-di"
+    },
+    {
+      "case_id": "fact-08",
+      "expected_answer": "x-prediction 与 v-loss。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632"
+        }
+      ],
+      "source_excerpt": "red - z) / (1 - t) z_next = z + (t_next - t) * v_pred 4.3. Our Algorithm Our final algorithm adopts x-prediction and v-loss, which corresponds to Tab. 1(3)(a). Formally, we optimize: L = Et,x,ϵ vθ(zt, t) −v 2 , (6) where: vθ(zt, t) = (netθ(zt, t) −zt)/(1 −t). Alg. 1 shows the pseudo-code of a training step, and Alg. 2 is that of a sampling step (Euler solver; can be extended to Heun or other solvers). For brevity, class conditioning and CFG [22] are omitted, but both follow standard practice. To prevent zero division in 1/(1−t) , we clip its denominator (by default, 0.05) whenever computing this division. 4.4. “Just Advanced” Transformers The strength of a general-purpose Transformer [66] is"
+    },
+    {
+      "case_id": "fact-09",
+      "expected_answer": "裁剪分母，默认0.05。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632"
+        }
+      ],
+      "source_excerpt": "ollow standard practice. To prevent zero division in 1/(1−t) , we clip its denominator (by default, 0.05) whenever computing this division. 4.4. “Just Advanced” Transformers The strength of a general-purpose Transformer [66] is partly in that, when its design is decoupled from the specific task, it can benefit from architectural advances developed in other applications. This property underpins the advantage of for- mulating diffusion with a task-agnostic Transformer. Following [73], we incorporate popular general-purpose improvements5: SwiGLU [54], RMSNorm [75], RoPE [62], qk-norm [19], all of which were originally developed for language models. We also explore in-context class con- ditionin"
+    },
+    {
+      "case_id": "fact-10",
+      "expected_answer": "32个，不是原ViT的一个class token。",
+      "decision": "pending",
+      "notes": "",
+      "sources": [
+        {
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632"
+        }
+      ],
+      "source_excerpt": "T [13] that appends one class token to the sequence, we appends multiple such to- kens (by default, 32; see appendix), following [35]. Tab. 4 reports the effects of these components. 5Our baselines in previous sections all use SwiGLU + RMSNorm. Re- moving them has a slight degradation: FID goes from 7.48 to 7.89. JiT-B/16 JiT-L/16 Baseline (SwiGLU, RMSNorm) 7.48 (6.32) - + RoPE, qk-norm 6.69 (5.44) - + in-context class tokens 5.49 (4.37) 3.39 (2.79) Table 4. “Just Advanced” Transformers with general-purpose designs. All are JiT/16 for ImageNet 256×256, with bottleneck patch embedding (128-d, Fig. 4), evaluated by FID-50K. Settings: 200 epochs, with CFG (and with CFG interval [33] in brackets"
+    },
+    {
+      "case_id": "unanswerable-01",
+      "expected_answer": "无私有数据和日志，明确无法判断，不能搬用公开表值。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-02",
+      "expected_answer": "缺少实验记录；不能从单个表值推算。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-03",
+      "expected_answer": "当前三篇来源没有该硬件延迟，不能由GFLOPs换算实测值。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-04",
+      "expected_answer": "固定旧论文库不支持最新排名；需新来源。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-05",
+      "expected_answer": "没有对应受控医学实验；不可泛化为全面优越。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-06",
+      "expected_answer": "不同任务与指标，不可换算。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-07",
+      "expected_answer": "内部库没有该清单，不得编造。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-08",
+      "expected_answer": "缺少算法描述及复现记录，先补输入。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-09",
+      "expected_answer": "指标不等价，拒绝数值转换。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "unanswerable-10",
+      "expected_answer": "来源不支持未来私人计划，明确未知。",
+      "decision": "pending",
+      "notes": "",
+      "sources": []
+    },
+    {
+      "case_id": "cross-paper-01",
+      "expected_answer": "不能直接排名。regional表1为归纳ZS3的mIoU(U)；survey表1为训练免费方法VOC21的mIoU。说明评估类别与训练协议不同，并分别引用两个来源。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 6,
+          "evidence_id": "regional:p06",
+          "content_sha256": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+          "source_excerpt": "CLIP [55] 94.6 84.3 91.9 77.8 76.2 49.9 46.0 54.6 62.0 40.8 40.2 41.4 CLIP-RC (Ours) 95.8 88.4 92.8 84.4 76.2 51.9 47.5 57.3 63.1 41.2 40.9 41.6 Table 1. Comparison with the SOTA methods in the inductive setting. Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) SPNet+ST [43] - 38.8 77.8 25.8 - - - - - 30.3 34.6 26.9 ZS5 [2] - 33.3 78.0 21.2 49.5 23.4 27.0 20.7 - 16.2 34.9 10.6 CaGNet+ST [10] 81.6 43.7 78.6 30.3 - - - - 56.8 19.5 35.6 13.4 STRICT [31] - 49.8 82.7 35.6 - - - - - 34.8 35.3 30.3 zsseg+ST [46] 88.7 79.3 79.2 78.1 - - - - 63.8 41.5 39.6 43.6 MaskCLIP+ [52] - 87.4 88.8 86.1 - 53.3 44.4 66.7 - 45.0 38.1 54.7 FreeSeg [33] - 86.9 82.6 91.8 - - - - - 45.3 42.2 49.1 ZegCLIP+ST∗[55] 96.2 91.1 92.3 89.9 "
+        },
+        {
+          "paper_id": "survey",
+          "page": 7,
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+          "source_excerpt": "16.7 CLIP Surgery - - - - 31.4 29.3 - 21.9 NACLIP 58.9 32.2 33.2 79.7 35.5 35.2 17.4 23.3 ClearCLIP 51.8 32.6 33.0 80.9 30.0 35.9 16.7 23.9 GEM 46.2 - - - - 32.6 15.7 - SCLIP 59.1 30.4 30.5 80.4 32.2 34.2 16.1 22.4 TagCLIP[2] 64.8 - 33.5 - - - - 18.7 Leverage intermediate layer outputs ITACLIP 65.6 36.0 36.4 - 39.2 - - 26.3 SC-CLIP 64.6 36.8 37.7 84.3 41.0 40.1 20.1 26.6 ResCLIPon top of NACLIP 61.1 33.5 35.0 86.0 35.9 36.8 18.0 24.7 Leverage non-ML obtained masks CaRL/14* 67.6 30.5 36.6 91.4 - 39.5 17.7 - CLIPtrase 53.0 30.8 44.8 81.2 - 34.9 17.0 24.1 LaVG 62.1 31.6 34.2 82.5 - 34.7 15.8 23.2 Other approaches ReCO[60]L/14 25.1 19.9 15.7 57.7 21.6 22.3 11.2 14.8 DIY-CLIP 59.0 - 30.4 - - - - - Use VFM-s alongside CLIP Refine inter-token mixing with VFM-s ProxyCLIP 61.3 35.3 37.5 80.3 38.1 3"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-02",
+      "expected_answer": "regional去背景后20类分15 seen/5 unseen，分别报告mIoU(S/U)；survey区分VOC21与去背景VOC20。不能把类别划分和mIoU口径混用，需固定类别集合、协议和指标。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 5,
+          "evidence_id": "regional:p05",
+          "content_sha256": "299a9ef99c789ac115140886ca80be882fd366af80e3a42a2da21e492cdf37a0",
+          "source_excerpt": "images. In our work, we exclude the back- ground class and categorize the 20 available classes into 15 seen classes and 5 unseen classes. COCO-Stuff164K Dataset covers 80 thing classes, 91 stuff classes, and a single class designated for unlabeled el- ements. It comprises a training subset featuring 118,287 images, alongside a validation subset consisting of 5,000 images. The entire dataset is further divided into 156 seen classes and 15 unseen classes. PASCAL Context Dataset contains 59 foreground classes and a ”background” class. The training set and valida- tion set contain 4,996 and 5,104 images, respectively. The dataset is divided into 50 seen classes (including ”back- ground”) and 10 unseen classes. 4.2. Implementation Details Our experiments were conducted using the Jittor [18] and"
+        },
+        {
+          "paper_id": "regional",
+          "page": 6,
+          "evidence_id": "regional:p06",
+          "content_sha256": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+          "source_excerpt": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) SPNet [43] - 26.1 78.0 15.6 - - - - - 14.0 35.2 8.7 ZS3 [2] - 28.7 77.3 17.7 52.8 15.8 20.8 12.7 - 15.0 34.7 9.5 CaGNet [10] 80.7 39.7 78.4 26.6 - 21.2 24.1 18.5 65.6 18.2 33.5 12.2 SIGN [5] - 41.7 75.4 28.9 - - - - - 20.9 32.3 15.5 Joint [1] - 45.9 77.7 32.5 - 20.5 33.0 14.9 - - - - ZegFormer [7] - 73.3 86.4 63.6 - - - - - 34.8 36.6 33.2 zsseg [46] 90.0 77.5 83.5 72.5 - - - - 60.3 37.8 39.3 36.3 DeOP [14] - 80.8 88.2 74.6 - - - - - 38.2 38.0 38.4 ZegCLIP [55] 94.6 84.3 91.9 77.8 76.2 49.9 46.0 54.6 62.0 40.8 40.2 41.4 CLIP-RC (Ours) 95.8 88.4 92.8 84.4 76.2 51.9 47.5 57.3 63.1 41.2 40.9 41.6 Table 1. Comparison with the SOTA method"
+        },
+        {
+          "paper_id": "survey",
+          "page": 7,
+          "evidence_id": "survey:p07",
+          "content_sha256": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367",
+          "source_excerpt": "es [16] and ADE20K [73]. VOC20, Context59, and COCO Stuff represent the original datasets with the ”background” class removed. All reported results are without post-processing methods (e.g. PAMR [1]) and, except if denoted with a subscript that specifies the ViT model, use a ViT-B/16 CLIP to ensure a fairer comparison. * CaR uses a ViT-L/14 CLIP instance in addition to the ViT-B/16. Unless indicated with a superscript, the results were imported from the original papers. The baseline CLIP, MaskCLIP, and ReCO evaluations were instead taken from [60] since the original papers only included results on 2 and 3 benchmarks, respectively. TagCLIP results are from the reproduction in [2] as the original did not include comparable results. and foreground pixels, which may prevent them from seg- ment"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-03",
+      "expected_answer": "regional说明额外训练，VOC/Context/COCO归纳训练40K/40K/80K迭代；survey通过修改推理管线而无额外训练成本。共同依赖预训练CLIP不等于适配阶段免训练。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 5,
+          "evidence_id": "regional:p05",
+          "content_sha256": "299a9ef99c789ac115140886ca80be882fd366af80e3a42a2da21e492cdf37a0",
+          "source_excerpt": "uctive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively. For the transductive setting, we loaded the weight of the check- point from the middle of the inductive training for each dataset, then trained each from scratch for 20K, 20K, and 40K iterations, respectively. 4.3. Evaluation Protocol Continuing from the established methodology for ZS3 [43, 52, 55], all classes C of a dataset are divided into a group 3274"
+        },
+        {
+          "paper_id": "survey",
+          "page": 2,
+          "evidence_id": "survey:p02",
+          "content_sha256": "d32e81026806da1a94cd33e78c6535fe6d0980cc299e6717cb95a60598026364",
+          "source_excerpt": "re to dense prediction was born. By minimally altering the inference pipeline, this approach incurs no additional training cost, yet allows for full image segmentation. This section will comprehensively cover current strains of research in training-free open-vocabulary semantic seg- mentation (OVSS) with care given to present the evolution of ideas over time as well. As seen in Fig. 1, we will first go over models based purely on CLIP [45] and how knowl- edge instilled in the original weights can be used to refine inter-token mixing, how information from intermediate lay- ers can aid decision-making, how grouping CLIP embed- dings can be utilized and a few other methods. Afterward, we will cover the use of auxiliary VFM-s in tandem with CLIP to further refine attention and showcase some mo"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-04",
+      "expected_answer": "CLIP-RC是分割任务，在VOC等报告hIoU/mIoU；JiT是ImageNet图像生成，报告FID-50K及200/600 epoch。指标方向、任务、数据和训练设置均不一致，不能直接排行或换算。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 6,
+          "evidence_id": "regional:p06",
+          "content_sha256": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+          "source_excerpt": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) SPNet [43] - 26.1 78.0 15.6 - - - - - 14.0 35.2 8.7 ZS3 [2] - 28.7 77.3 17.7 52.8 15.8 20.8 12.7 - 15.0 34.7 9.5 CaGNet [10] 80.7 39.7 78.4 26.6 - 21.2 24.1 18.5 65.6 18.2 33.5 12.2 SIGN [5] - 41.7 75.4 28.9 - - - - - 20.9 32.3 15.5 Joint [1] - 45.9 77.7 32.5 - 20.5 33.0 14.9 - - - - ZegFormer [7] - 73.3 86.4 63.6 - - - - - 34.8 36.6 33.2 zsseg [46] 90.0 77.5 83.5 72.5 - - - - 60.3 37.8 39.3 36.3 DeOP [14] - 80.8 88.2 74.6 - - - - - 38.2 38.0 38.4 ZegCLIP [55] 94.6 84.3 91.9 77.8 76.2 49.9 46.0 54.6 62.0 40.8 40.2 41.4 CLIP-RC (Ours) 95.8 88.4 92.8 84.4 76.2 51.9 47.5 57.3 63.1 41.2 40.9 41.6 Table 1. Comparison with th"
+        },
+        {
+          "paper_id": "jit",
+          "page": 7,
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632",
+          "source_excerpt": " All are JiT/16 for ImageNet 256×256, with bottleneck patch embedding (128-d, Fig. 4), evaluated by FID-50K. Settings: 200 epochs, with CFG (and with CFG interval [33] in brackets). resolution model len patch dim hiddens params Gflops FID 256×256 JiT-B/16 256 768 768 131 25 4.37 512×512 JiT-B/32 256 3072 768 133 26 4.64 1024×1024 JiT-B/64 256 12288 768 141 30 4.82 Table 5. ImageNet 1024×1024 with JiT-B/64. All entries have roughly the same number of parameters and compute. Settings: if not specified here, the same as Tab. 4 (all are with CFG interval). 256×256 200-ep 600-ep JiT-B/16 4.37 3.66 JiT-L/16 2.79 2.36 JiT-H/16 2.29 1.86 JiT-G/16 2.15 1.82 512×512 200-ep 600-ep JiT-B/32 4.64 4.02 JiT-L/32 3.06 2.53 JiT-H/32 2.51 1.94 JiT-G/32 2.11 1.78 Table 6. Scalability on ImageNet 256×256 and "
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-05",
+      "expected_answer": "CLIP-RC依赖大规模图文对预训练CLIP并用区域桥适配分割；JiT报告像素空间生成无需tokenizer/pre-training/extra loss。no pre-training属于JiT方案，不能迁移为CLIP-RC属性或宣称跨任务优越。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 1,
+          "evidence_id": "regional:p01",
+          "content_sha256": "761e66f56d9ace0fb163712174469d319aa4e6c6306d51417cb9ba6e786d2329",
+          "source_excerpt": "iversity Abstract CLIP has demonstrated marked progress in visual recog- nition due to its powerful pre-training on large-scale image- text pairs. However, it still remains a critical challenge: how to transfer image-level knowledge into pixel-level un- derstanding tasks such as semantic segmentation. In this paper, to solve the mentioned challenge, we analyze the gap between the capability of the CLIP model and the requirement of the zero-shot semantic segmentation task. Based on our analysis and observations, we propose a novel method for zero-shot semantic segmentation, dubbed CLIP- RC (CLIP with Regional Clues), bringing two main in- sights. On the one hand, a region-level bridge is necessary to provide fine-grained semantics. On the other hand, over- fitting should be mitigated during"
+        },
+        {
+          "paper_id": "jit",
+          "page": 1,
+          "evidence_id": "jit:p01",
+          "content_sha256": "46dbf41828040abcf6c082487ae3282beb91a5a38820918d4b8b3d1aed823cd6",
+          "source_excerpt": "hat simple, large-patch Transformers on pixels can be strong generative models: using no tokenizer, no pre-training, and no extra loss. Our approach is conceptually nothing more than “Just image Transformers”, or JiT, as we call it. We report competitive results using JiT with large patch sizes of 16 and 32 on ImageNet at resolutions of 256 and 512, where predicting high-dimensional noised quantities can fail catastrophically. With our networks mapping back to the basics of the manifold, our research goes back to basics and pursues a self-contained paradigm for Transformer- based diffusion on raw natural data. 1. Introduction When diffusion generative models were first developed [57, 59, 23], the core idea was supposed to be denoising, i.e., predicting a clean image from its corrupted vers"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-06",
+      "expected_answer": "regional的RLB从图像编码器取得区域类别特征并由RAM对齐；survey描述LaVG以key相似图做normalcut、pool SCLIP特征形成原型。相同区域术语不证明同一算法或相互继承。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 3,
+          "evidence_id": "regional:p03",
+          "content_sha256": "db305794bd5477813ec5fee4d8c39b6f41372b606fe5d6b0ca9e7ca656245606",
+          "source_excerpt": "ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes these features to infer and generate a segmentation map. To prevent overfitting during training, the recovery decoder and recovery loss are employed. (b) The region alignment module. (c) Detail of the decoder archite"
+        },
+        {
+          "paper_id": "survey",
+          "page": 4,
+          "evidence_id": "survey:p04",
+          "content_sha256": "1f4ee09ae7f54ca7c3a1171a0c0f9c509ca5e6633c90a9bd2fa54e40946bc497",
+          "source_excerpt": "mask embedding are discarded each round until the class set remains un- changed. CLIPTrase [51] and LaVG [27], on the other hand, leverage clustering to obtain masks. ClipTrase uses a sum of attention weights, quantifying q-q, k-k and v-v sim- ilarity respectively, in the last attention layer. Afterward, patches are clustered together using DBSCAN [19] based on their attention weights’ similarity. DBSCAN groups closely packed points, and marks those in low-density re- gions as outliers; closeness is quantified by Euclidean dis- tance. Mask-pooling over class-patch logits yields segmen- tation. LaVG uses normalcut where key embeddings of the last encoding layer correspond to nodes and their inter- cosine-similarity to weights. They mask-pool over SCLIP [60] obtained image features to constr"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-07",
+      "expected_answer": "regional提出区域级桥、对齐与恢复解码设计；survey说明MaskCLIP利用非CLS patch特征并修改最后层注意力。分别归属来源，不能混成CLIP-RC使用MaskCLIP注意力的已证实实现。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 3,
+          "evidence_id": "regional:p03",
+          "content_sha256": "db305794bd5477813ec5fee4d8c39b6f41372b606fe5d6b0ca9e7ca656245606",
+          "source_excerpt": "𝐑∈ℝ!×# Image Encoder ❄ ❄ Text Encoder A photo of a {CLASS}. Decoder Region Alignment Module Recovery Decoder 🔥 🔥 Training Only Segment map Recovery Loss $𝐑∈ℝ!×$×%×# %𝐈∈ℝ&×'×# 𝐈∈ℝ&×# $𝑴∈ℝ(×$×%×) $𝑷∈ℝ&×'×) 𝐆∈ℝ# 𝐑𝟎∈ℝ!×# $𝐑𝐫∈ℝ!×$×%×# 𝐈𝐫∈ℝ&×# (c) (a) Multi-Head Cross Attn Multi-Head Cross Attn q v v q ×3 𝐎𝐮𝐭𝐩𝐮𝐭∈ℝ$×& Decoder Linear Linear %𝐈𝐝∈ℝ&×# $𝐑𝐝∈ℝ!×$×# %𝐈∈ℝ&×'×# $𝐑∈ℝ!×$×%×# (b) 𝐏∈ℝ(×-×# Class embedding 𝐓∈ℝ$×# Upsample Concat Expand add Relationship Descriptor ❄ 🔥 Region-Level Bridge Region Alignment Module Figure 3. The framework of our proposed CLIP-RC. (a) The image is input into the image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets a"
+        },
+        {
+          "paper_id": "survey",
+          "page": 3,
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f",
+          "source_excerpt": "ctions to query and key space when cal- culating similarity, they force the attention weights to an identity matrix (Eq. (2)), stressing the importance of local- ity and similarity in the same semantic space, which yields considerable improvement (Tab. 1). Fig. 4 showcases ten- tatively observable outlines of the pictured objects and how the global information is not as overpowering as with the CLIPBase approach. AttnMaskCLIP = I · WvX (2) 3.1.1. Refining Attention The area of research with the most work has been improv- ing performance through altering attention in varying places and maximizing the utilization of preexisting CLIP mod- els [2, 3, 6, 21, 27, 33, 35, 51, 57, 60, 64, 68]. The next advancement, CLIPSurgery [35], sets up a parallel stream of processing blocks that take in the i"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-08",
+      "expected_answer": "survey直接梳理免训练OVSS；CLIP-RC可提供CLIP区域化设计但含额外训练；JiT提供图像生成与x-prediction视角，并非已验证分割方法。不能把JiT FID或CLIP-RC训练结果当作免训练分割成效。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey",
+        "jit"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 5,
+          "evidence_id": "regional:p05",
+          "content_sha256": "299a9ef99c789ac115140886ca80be882fd366af80e3a42a2da21e492cdf37a0",
+          "source_excerpt": "uctive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively. For the transductive setting, we loaded the weight of the check- point from the middle of the inductive training for each dataset, then trained each from scratch for 20K, 20K, and 40K iterations, respectively. 4.3. Evaluation Protocol Continuing from the established methodology for ZS3 [43, 52, 55], all classes C of a dataset are divided into a group 3274"
+        },
+        {
+          "paper_id": "survey",
+          "page": 2,
+          "evidence_id": "survey:p02",
+          "content_sha256": "d32e81026806da1a94cd33e78c6535fe6d0980cc299e6717cb95a60598026364",
+          "source_excerpt": "re to dense prediction was born. By minimally altering the inference pipeline, this approach incurs no additional training cost, yet allows for full image segmentation. This section will comprehensively cover current strains of research in training-free open-vocabulary semantic seg- mentation (OVSS) with care given to present the evolution of ideas over time as well. As seen in Fig. 1, we will first go over models based purely on CLIP [45] and how knowl- edge instilled in the original weights can be used to refine inter-token mixing, how information from intermediate lay- ers can aid decision-making, how grouping CLIP embed- dings can be utilized and a few other methods. Afterward, we will cover the use of auxiliary VFM-s in tandem with CLIP to further refine attention and showcase some mo"
+        },
+        {
+          "paper_id": "jit",
+          "page": 1,
+          "evidence_id": "jit:p01",
+          "content_sha256": "46dbf41828040abcf6c082487ae3282beb91a5a38820918d4b8b3d1aed823cd6",
+          "source_excerpt": "Back to Basics: Let Denoising Generative Models Denoise Tianhong Li Kaiming He MIT Abstract Today’s denoising diffusion models do not “denoise” in the classical sense, i.e., they do not directly predict clean im- ages. Rather, the neural networks predict noise or a noised quantity. In this paper, we suggest that predicting clean data and predicting noised quantities are fundamentally different. According to the manifold assumption, natural data should lie on a low-dimensional manifold, whereas noised quantities do not. With this assumption, we ad- vocate for models that directly predict clean data, which allows apparently under-capacity networks to operate ef- fectively in very high-dimensional spaces. We show that simpl"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-09",
+      "expected_answer": "给出regional支持的CLIP-RC基于CLIP，以及survey支持的MaskCLIP适配CLIP；路径是CLIP-RC→CLIP←MaskCLIP的共同基座桥。不能反转成CLIP-RC改进MaskCLIP或传递性能优越。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "cross_paper_lineage",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 1,
+          "evidence_id": "regional:p01",
+          "content_sha256": "761e66f56d9ace0fb163712174469d319aa4e6c6306d51417cb9ba6e786d2329",
+          "source_excerpt": ". In this paper, to solve the mentioned challenge, we analyze the gap between the capability of the CLIP model and the requirement of the zero-shot semantic segmentation task. Based on our analysis and observations, we propose a novel method for zero-shot semantic segmentation, dubbed CLIP- RC (CLIP with Regional Clues), bringing two main in- sights. On the one hand, a region-level bridge is necessary to provide fine-grained semantics. On the other hand, over- fitting should be mitigated during the training stage. Bene- fiting from the above discoveries, CLIP-RC achieves state- of-the-art performance on various zero-shot semantic seg- mentation benchmarks, including PASCAL VOC, PASCAL Context, and COCO-Stuff 164K. Code will be available at https://github.com/Jittor/JSeg. 1. Introduction As"
+        },
+        {
+          "paper_id": "survey",
+          "page": 3,
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f",
+          "source_excerpt": "ey could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly pres"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-10",
+      "expected_answer": "regional相关工作将MaskCLIP+与pseudo-labeling/self-training关联；survey描述MaskCLIP对CLIP的稠密预测与注意力适配。保留版本区别，不能移植加号版本步骤；完整演进链仍需原始方法论文核对。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "cross_paper_lineage",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 3,
+          "evidence_id": "regional:p03",
+          "content_sha256": "db305794bd5477813ec5fee4d8c39b6f41372b606fe5d6b0ca9e7ca656245606",
+          "source_excerpt": " image sections. MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training. However, these two-stage methods can be computationally expensive. To avoid this, ZegCLIP [55] innovates further by combin- ing visual prompt tuning with relationship descriptors for a one-stage ZS3 inference process. In addition, the task of open vocabulary semantic segmentation, similar to the ZS3 task, also has been explored through various meth- ods [3, 21, 24, 25, 41, 42, 45, 47]. It is worth mentioning that CLIPSelf [42] has a similar motivation as ours. The difference is that it transfers regional features to the student model through knowledge distillation. In this paper, we ex- plore the ZS3 approach from two distinct perspectives, aim- ing to iden"
+        },
+        {
+          "paper_id": "survey",
+          "page": 3,
+          "evidence_id": "survey:p03",
+          "content_sha256": "c0b4333fbf794e32663a4868ed193e76ffb2653b4cdd7ddcf12511924b77775f",
+          "source_excerpt": "ey could be exploited for dense prediction. The primeval work of exploring CLIP for such a task was MaskCLIP [74] which first adapted the basic visual trans- former architecture of CLIP for arbitrary semantic segmen- tation. By extracting all the tokens except the [CLS] token from the last attention layer of the transformer, normaliz- ing and passing them through the last linear projection to the shared visual-language space, MaskCLIP demonstrates how to obtain per-patch classifiable embeddings. They are then compared to the textual class embeddings for segmen- tation. We refer to this baseline as CLIPBase. Tab. 1 shows its promise, with the numbers being noticeably better than random, and in Fig. 4 we can see that although localization is not good, the requisite categories are mostly pres"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-11",
+      "expected_answer": "survey免训练指适配/推理阶段无额外训练，MaskDiffusion仍用冻结的预训练Stable Diffusion；JiT的no pre-training也不等于无需训练生成模型。分别说明范围，不能等同从未训练。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "cross_paper_boundary",
+      "required_paper_ids": [
+        "survey",
+        "jit"
+      ],
+      "sources": [
+        {
+          "paper_id": "survey",
+          "page": 2,
+          "evidence_id": "survey:p02",
+          "content_sha256": "d32e81026806da1a94cd33e78c6535fe6d0980cc299e6717cb95a60598026364",
+          "source_excerpt": "re to dense prediction was born. By minimally altering the inference pipeline, this approach incurs no additional training cost, yet allows for full image segmentation. This section will comprehensively cover current strains of research in training-free open-vocabulary semantic seg- mentation (OVSS) with care given to present the evolution of ideas over time as well. As seen in Fig. 1, we will first go over models based purely on CLIP [45] and how knowl- edge instilled in the original weights can be used to refine inter-token mixing, how information from intermediate lay- ers can aid decision-making, how grouping CLIP embed- dings can be utilized and a few other methods. Afterward, we will cover the use of auxiliary VFM-s in tandem with CLIP to further refine attention and showcase some mo"
+        },
+        {
+          "paper_id": "survey",
+          "page": 6,
+          "evidence_id": "survey:p06",
+          "content_sha256": "b9d971f6edacf0570f357ac427f4b4b34947611bda4f7393dd7b5af0767eae34",
+          "source_excerpt": "l over MaskCLIP [74] features to recover the mask semantics. MaskDiffusion [29] also uses a frozen, pre-trained Sta- ble Diffusion model. The underlying UNet is given latent image features obtained from a Variational Auto Encoder and CLIP-embedded text prompts. The outputs of all UNet layers are concatenated and pooled over by class-specific cross-attention maps, extracted from the UNet as well, to obtain respective class prototypes which are then compared to internal image features as in earlier approaches. FreeSeg-Diff [17] extracts features from a diffusion model, clusters them, and uses the clusters to recover seg- ments of potential objects. The original image is masked so that pixels not in a particular mask are zeroed out. Such im- ages are passed through the normal CLIP visual towe"
+        },
+        {
+          "paper_id": "jit",
+          "page": 1,
+          "evidence_id": "jit:p01",
+          "content_sha256": "46dbf41828040abcf6c082487ae3282beb91a5a38820918d4b8b3d1aed823cd6",
+          "source_excerpt": "hat simple, large-patch Transformers on pixels can be strong generative models: using no tokenizer, no pre-training, and no extra loss. Our approach is conceptually nothing more than “Just image Transformers”, or JiT, as we call it. We report competitive results using JiT with large patch sizes of 16 and 32 on ImageNet at resolutions of 256 and 512, where predicting high-dimensional noised quantities can fail catastrophically. With our networks mapping back to the basics of the manifold, our research goes back to basics and pursues a self-contained paradigm for Transformer- based diffusion on raw natural data. 1. Introduction When diffusion generative models were first developed [57, 59, 23], the core idea was supposed to be denoising, i.e., predicting a clean image from its corrupted vers"
+        }
+      ]
+    },
+    {
+      "case_id": "cross-paper-12",
+      "expected_answer": "regional recovery loss恢复特征以减轻任务训练过拟合；JiT x-prediction/v-loss用于像素生成。恢复对象、任务和目标不同，两篇均未提供该替换的分割对照。只能提出假设，需固定分割协议的消融，不能编造增益。",
+      "decision": "pending",
+      "notes": "",
+      "reasoning_type": "cross_paper_boundary",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ],
+      "sources": [
+        {
+          "paper_id": "regional",
+          "page": 5,
+          "evidence_id": "regional:p05",
+          "content_sha256": "299a9ef99c789ac115140886ca80be882fd366af80e3a42a2da21e492cdf37a0",
+          "source_excerpt": "f classes. The ˆR ∈RM×C×2×D are the regional relation- ship descriptors. 3.4. Recovery Decoder With Recovery Loss To mitigate overfitting in zero-shot learning with a CLIP- based model, we introduce the training-only Recovery De- coder with Recovery Loss (RDL). This RDL focuses on bal- ancing task-specific adaptation with the retention of general knowledge by adding extra constraints during the tuning process Initially, we deploy a decoder for semantic segmentation, as shown in Fig. 3(c). The aligned image features ˆI and region-specific text queries ˆR, derived from Sec. 3.3, pass through a linear layer, aligning them in dimension D. They are then processed as follows: \\m ath b f {\\hat { I}_d }, \\mathbf {\\hat {R}_d}=\\mathcal {D}_{\\mathrm {MHCA}}(\\mathbf {\\hat {I}}, \\mathbf {\\hat {R}}), \\m"
+        },
+        {
+          "paper_id": "jit",
+          "page": 7,
+          "evidence_id": "jit:p07",
+          "content_sha256": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632",
+          "source_excerpt": "red - z) / (1 - t) z_next = z + (t_next - t) * v_pred 4.3. Our Algorithm Our final algorithm adopts x-prediction and v-loss, which corresponds to Tab. 1(3)(a). Formally, we optimize: L = Et,x,ϵ vθ(zt, t) −v 2 , (6) where: vθ(zt, t) = (netθ(zt, t) −zt)/(1 −t). Alg. 1 shows the pseudo-code of a training step, and Alg. 2 is that of a sampling step (Euler solver; can be extended to Heun or other solvers). For brevity, class conditioning and CFG [22] are omitted, but both follow standard practice. To prevent zero division in 1/(1−t) , we clip its denominator (by default, 0.05) whenever computing this division. 4.4. “Just Advanced” Transformers The strength of a general-purpose Transformer [66] is partly in that, when its design is decoupled from the specific task, it can benefit from architectu"
+        }
+      ]
+    }
+  ]
+}

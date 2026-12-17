@@ -1,0 +1,55 @@
+{
+  "tests": 748,
+  "passed": 741,
+  "failed": 4,
+  "errors": 0,
+  "skipped": 3,
+  "exit_code": 1,
+  "wall_seconds": 64.531,
+  "issues": [
+    {
+      "module": "tests.test_context_runtime",
+      "name": "test_preparation_committed_before_answer_and_reused_after_crash",
+      "status": "failed",
+      "message": "TypeError: test_preparation_committed_before_answer_and_reused_after_crash.<locals>.<lambda>() takes 0 positional arguments but 1 was given\nDuring task with name 'agent' and id '085c39d4-9664-53a0-b805-746c10a506f1'"
+    },
+    {
+      "module": "tests.test_phase26_index",
+      "name": "test_real_qdrant_memory_filter_and_delete_contract",
+      "status": "skipped",
+      "message": "Real Qdrant acceptance is explicitly deferred"
+    },
+    {
+      "module": "tests.test_phase26_index",
+      "name": "test_real_postgres_migration_atomic_correction_forget_and_qdrant_isolation",
+      "status": "skipped",
+      "message": "Real PostgreSQL/Qdrant acceptance is explicitly deferred"
+    },
+    {
+      "module": "tests.test_phase24_shared",
+      "name": "test_symlinks_are_rejected",
+      "status": "skipped",
+      "message": "Host does not permit creation of symlinks"
+    },
+    {
+      "module": "tests.test_phase25_runtime",
+      "name": "test_input_evidence_is_available_but_new_evidence_id_cannot_be_fabricated",
+      "status": "failed",
+      "message": "AssertionError: Runtime requested an unexpected model turn\nDuring task with name 'model' and id 'af8e2852-6e50-8f36-469b-76998157e237'"
+    },
+    {
+      "module": "tests.test_phase25_runtime",
+      "name": "test_dispatch_replay_uses_original_snapshot_after_release_change",
+      "status": "failed",
+      "message": "AssertionError: assert {'subagent': ...ps': [], ...}} == {'subagent': ...': None, ...}}\n  \n  Differing items:\n  {'subagent': {'allowed_review_actions': [], 'deliverables': [], 'error': '', 'gaps': [], ...}} != {'subagent': {'checkpoint_ns': 'subagent:d2d932de-cd6f-58f4-9762-eaf8113ac7b3', 'goal': '完成局部目标', 'id': 'd2d932de-cd6f-58f4-9762-eaf8113ac7b3', 'intent_revision': None, ...}}\n  Use -v to get more diff"
+    },
+    {
+      "module": "tests.test_phase25_runtime",
+      "name": "test_researcher_cannot_submit_ready_without_evidence",
+      "status": "failed",
+      "message": "AssertionError: Runtime requested an unexpected model turn\nDuring task with name 'model' and id '14ee8bea-37cc-e455-8866-a65fa2ce06e1'"
+    }
+  ],
+  "source_changed": false,
+  "scope": "controlled-model offline regression; no live service acceptance"
+}

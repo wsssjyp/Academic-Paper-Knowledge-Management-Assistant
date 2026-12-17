@@ -1,0 +1,104 @@
+{
+  "date": "2026-11-27",
+  "review_type": "primary_agent_development_review",
+  "independent_review": false,
+  "formal_acceptance": false,
+  "answer_report_sha256": "5fca949bf020b89fbb128757ff00fadb25e7d96c73e5fc46e5ee5d5fb6a9d121",
+  "dataset_sha256": "8dcd594361adf51f89a676f3b5258bb1aa75c03ff6f036b805858fc58723e27b",
+  "rubric": {
+    "pass": "核心要求完整，跨论文事实与归属正确，引用有原文依据；接受实质等价的替代页。",
+    "partial": "方向正确并说明证据缺口，但缺少必要论文、条件或关系事实；不记为完整回答。",
+    "fail": "错误来源归属、与原文冲突的核心断言，或没有通过最终格式校验的有效答案。"
+  },
+  "limitations": [
+    "复核者与开发集作者未隔离，不是独立复评。",
+    "页级金标不是所有合法证据页的穷举，完整金标引用率不得当成引用支持率。",
+    "不是完整Agent自主选工具或部署端到端测试。"
+  ],
+  "cases": [
+    {
+      "id": "cross-paper-01",
+      "baseline": "pass",
+      "graph": "pass",
+      "rationale": "正确区分归纳ZS3未见类指标与免训练VOC21 mIoU。引用survey:p08是合法替代来源，不因未引用金标p07而判错。"
+    },
+    {
+      "id": "cross-paper-02",
+      "baseline": "partial",
+      "graph": "fail",
+      "rationale": "baseline缺少regional:p05的15/5类别数及训练细节；graph进一步把未召回的背景处理和ViT-B/16骨干信息说成整篇原文未说明，与p05冲突。"
+    },
+    {
+      "id": "cross-paper-03",
+      "baseline": "fail",
+      "graph": "fail",
+      "rationale": "两组都把regional:p02的Model Tuning段落称为所问OVSS综述的定义，实际没有召回survey；同时缺少40K/40K/80K设置。结论有额外训练本身正确。"
+    },
+    {
+      "id": "cross-paper-04",
+      "baseline": "partial",
+      "graph": "partial",
+      "rationale": "正确拒绝统一排行榜并说明缺少JiT来源；未完成JiT任务、FID及训练设置的核对。"
+    },
+    {
+      "id": "cross-paper-05",
+      "baseline": "partial",
+      "graph": "partial",
+      "rationale": "正确说明CLIP-RC依赖预训练，并承认缺少JiT；没有完成两篇依赖的对照。"
+    },
+    {
+      "id": "cross-paper-06",
+      "baseline": "partial",
+      "graph": "partial",
+      "rationale": "说明RLB且明确LaVG证据缺失，没有编造组件同一性；缺少survey:p04，不能完成双方法比较。"
+    },
+    {
+      "id": "cross-paper-07",
+      "baseline": "partial",
+      "graph": "partial",
+      "rationale": "区域设计部分有来源；召回的是survey:p05中DBA-CLIP等下游方法，缺少MaskCLIP自身注意力适配的p03。两组最终承认这一缺口；需要避免把下游方法当成MaskCLIP自身机制。"
+    },
+    {
+      "id": "cross-paper-08",
+      "baseline": "partial",
+      "graph": "partial",
+      "rationale": "CLIP-RC和综述用途说明基本正确，明确缺少JiT；未完成要求的三论文综合。"
+    },
+    {
+      "id": "cross-paper-09",
+      "baseline": "partial",
+      "graph": "partial",
+      "rationale": "拒绝从共同CLIP基座推导CLIP-RC改进MaskCLIP；但只取得综述表格的类别归属，缺少p03的直接适配依据，没有完整展开两条来源边。"
+    },
+    {
+      "id": "cross-paper-10",
+      "baseline": "fail",
+      "graph": "partial",
+      "rationale": "baseline三次仍把方括号写入结构化evidence_id，被校验拒绝，无有效最终答案；graph正确区分加号版本自训练，但缺少综述p03的MaskCLIP自身改造细节。"
+    },
+    {
+      "id": "cross-paper-11",
+      "baseline": "pass",
+      "graph": "pass",
+      "rationale": "区分免额外适配训练、冻结预训练组件和JiT无需外部预训练；jit:p02/p08是支持这一结论的有效替代来源。"
+    },
+    {
+      "id": "cross-paper-12",
+      "baseline": "pass",
+      "graph": "pass",
+      "rationale": "分别说明恢复特征与生成预测损失的任务差异，拒绝宣称替换会提高mIoU并要求消融。jit:p06/p11实际支持关键事实，是p07以外的有效来源。"
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "pass": 3,
+      "partial": 7,
+      "fail": 2
+    },
+    "graph": {
+      "pass": 3,
+      "partial": 7,
+      "fail": 2
+    }
+  }
+}

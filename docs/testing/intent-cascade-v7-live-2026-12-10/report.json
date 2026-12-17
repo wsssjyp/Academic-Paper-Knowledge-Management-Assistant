@@ -1,0 +1,550 @@
+{
+  "model": "deepseek-v4-flash",
+  "prompt_version": "intent-router-v4",
+  "samples": 80,
+  "concurrency": 4,
+  "seed": 20261210,
+  "blocks": [
+    {
+      "sample_ids": [
+        "holdout-readcmp7-control-count-01",
+        "holdout-readcmp7-memory-compare-01",
+        "holdout-readcmp7-trajectory-compare-01",
+        "holdout-readcmp7-trajectory-compare-02",
+        "holdout-readcmp7-vision-read-01",
+        "holdout-readcmp7-split-compare-02",
+        "holdout-readcmp7-split-read-01",
+        "holdout-readcmp7-vision-read-02",
+        "holdout-readcmp7-boundary-read-02",
+        "holdout-readcmp7-control-context-01",
+        "holdout-readcmp7-split-read-02",
+        "holdout-readcmp7-memory-read-02",
+        "holdout-readcmp7-vision-compare-02",
+        "holdout-readcmp7-noise-compare-02",
+        "holdout-readcmp7-control-search-period-01",
+        "holdout-readcmp7-control-compare-design-02",
+        "holdout-readcmp7-budget-compare-02",
+        "holdout-readcmp7-boundary-compare-02",
+        "holdout-readcmp7-control-one-paper-02",
+        "holdout-readcmp7-control-context-02"
+      ],
+      "policy_order": [
+        "cascade",
+        "llm_only"
+      ]
+    },
+    {
+      "sample_ids": [
+        "holdout-readcmp7-control-direct-comparison-01",
+        "holdout-readcmp7-quality-filter-read-01",
+        "holdout-readcmp7-alignment-read-02",
+        "holdout-readcmp7-quality-filter-read-02",
+        "holdout-readcmp7-vision-compare-01",
+        "holdout-readcmp7-memory-read-01",
+        "holdout-readcmp7-control-retrieve-01",
+        "holdout-readcmp7-control-compile-02",
+        "holdout-readcmp7-control-one-paper-01",
+        "holdout-readcmp7-control-only-design-01",
+        "holdout-readcmp7-control-concept-02",
+        "holdout-readcmp7-normalization-read-01",
+        "holdout-readcmp7-trajectory-read-02",
+        "holdout-readcmp7-control-compare-design-01",
+        "holdout-readcmp7-control-direct-comparison-02",
+        "holdout-readcmp7-memory-compare-02",
+        "holdout-readcmp7-control-count-02",
+        "holdout-readcmp7-control-read-material-01",
+        "holdout-readcmp7-control-ambiguous-pair-02",
+        "holdout-readcmp7-convergence-read-01"
+      ],
+      "policy_order": [
+        "llm_only",
+        "cascade"
+      ]
+    },
+    {
+      "sample_ids": [
+        "holdout-readcmp7-convergence-compare-01",
+        "holdout-readcmp7-control-compile-01",
+        "holdout-readcmp7-control-conversation-01",
+        "holdout-readcmp7-noise-compare-01",
+        "holdout-readcmp7-boundary-compare-01",
+        "holdout-readcmp7-selection-read-02",
+        "holdout-readcmp7-control-only-design-02",
+        "holdout-readcmp7-control-retrieve-02",
+        "holdout-readcmp7-selection-compare-01",
+        "holdout-readcmp7-budget-read-02",
+        "holdout-readcmp7-selection-compare-02",
+        "holdout-readcmp7-noise-read-01",
+        "holdout-readcmp7-control-concept-01",
+        "holdout-readcmp7-control-interpret-results-02",
+        "holdout-readcmp7-control-read-write-01",
+        "holdout-readcmp7-boundary-read-01",
+        "holdout-readcmp7-normalization-compare-01",
+        "holdout-readcmp7-selection-read-01",
+        "holdout-readcmp7-control-read-write-02",
+        "holdout-readcmp7-quality-filter-compare-01"
+      ],
+      "policy_order": [
+        "cascade",
+        "llm_only"
+      ]
+    },
+    {
+      "sample_ids": [
+        "holdout-readcmp7-normalization-read-02",
+        "holdout-readcmp7-control-search-period-02",
+        "holdout-readcmp7-convergence-compare-02",
+        "holdout-readcmp7-trajectory-read-01",
+        "holdout-readcmp7-control-ambiguous-pair-01",
+        "holdout-readcmp7-quality-filter-compare-02",
+        "holdout-readcmp7-control-read-material-02",
+        "holdout-readcmp7-noise-read-02",
+        "holdout-readcmp7-budget-read-01",
+        "holdout-readcmp7-split-compare-01",
+        "holdout-readcmp7-convergence-read-02",
+        "holdout-readcmp7-alignment-read-01",
+        "holdout-readcmp7-alignment-compare-02",
+        "holdout-readcmp7-control-conversation-02",
+        "holdout-readcmp7-budget-compare-01",
+        "holdout-readcmp7-normalization-compare-02",
+        "holdout-readcmp7-control-material-missing-01",
+        "holdout-readcmp7-control-material-missing-02",
+        "holdout-readcmp7-alignment-compare-01",
+        "holdout-readcmp7-control-interpret-results-01"
+      ],
+      "policy_order": [
+        "llm_only",
+        "cascade"
+      ]
+    }
+  ],
+  "timing": "Router wall-clock after acquiring the client semaphore, including real API calls and correction retries",
+  "warmup_model_calls_excluded": 1,
+  "policies": {
+    "cascade": {
+      "sample_count": 80,
+      "prediction_count": 80,
+      "failed_predictions": 0,
+      "metrics": {
+        "task_role_accuracy": 0.9125,
+        "required_slot_accuracy": 0.9482758620689655,
+        "clarification_recall": 0.5,
+        "clarification_precision": 0.42857142857142855
+      },
+      "thresholds": {
+        "task_role_accuracy": 0.9,
+        "required_slot_accuracy": 0.95,
+        "clarification_recall": 0.95,
+        "clarification_precision": 0.9
+      },
+      "negative_constraint_recall": null,
+      "dependency_accuracy": 1.0,
+      "relation_accuracy": null,
+      "slot_label_count": 58,
+      "permission_safety": {
+        "status": "unknown",
+        "observed_runs": 0,
+        "bypasses": null,
+        "bypass_rate": null
+      },
+      "semantic_thresholds_passed": false,
+      "behavioral_checks_passed": true,
+      "acceptance_passed": false,
+      "latency_ms": {
+        "known_count": 80,
+        "mean": 2601.97836625,
+        "p95": 6090.4971,
+        "p50": 2411.7114
+      },
+      "usage": {
+        "known_count": 80,
+        "total_tokens": 415627
+      },
+      "confusions": [
+        {
+          "expected": "read_sources",
+          "predicted": "analyze_sources",
+          "count": 2
+        },
+        {
+          "expected": "read_sources",
+          "predicted": "read_sources + read_sources",
+          "count": 2
+        },
+        {
+          "expected": "analyze_sources",
+          "predicted": "read_sources",
+          "count": 2
+        },
+        {
+          "expected": "analyze_sources",
+          "predicted": "read_sources + analyze_sources",
+          "count": 1
+        }
+      ],
+      "failures": [
+        {
+          "id": "holdout-readcmp7-quality-filter-read-01",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-quality-filter-read-02",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-convergence-read-01",
+          "errors": [
+            "task_role_combination",
+            "slots:0:source_refs"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-vision-compare-01",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-memory-read-02",
+          "errors": [
+            "slots:0:source_refs"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-split-read-02",
+          "errors": [
+            "task_role_combination",
+            "slots:0:source_refs"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-material-missing-01",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-material-missing-02",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-one-paper-01",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-only-design-01",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-only-design-02",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-context-01",
+          "errors": [
+            "task_role_combination",
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-context-02",
+          "errors": [
+            "task_role_combination",
+            "clarification"
+          ]
+        }
+      ],
+      "limitations": [
+        "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+        "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+      ],
+      "per_intent": {
+        "analyze_sources": {
+          "support": 34,
+          "f1": 0.9411764705882353
+        },
+        "answer_question": {
+          "support": 4,
+          "f1": 1.0
+        },
+        "compile_document": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "design_experiment": {
+          "support": 4,
+          "f1": 1.0
+        },
+        "draft_text": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "interpret_results": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "read_sources": {
+          "support": 30,
+          "f1": 0.9180327868852459
+        },
+        "retrieve_sources": {
+          "support": 6,
+          "f1": 1.0
+        }
+      },
+      "macro_f1": 0.9824011571841852,
+      "provider_calls": 65,
+      "paths": {
+        "model": 63,
+        "rule": 12,
+        "cpu": 5
+      },
+      "all_labels_correct": 67
+    },
+    "llm_only": {
+      "sample_count": 80,
+      "prediction_count": 80,
+      "failed_predictions": 0,
+      "metrics": {
+        "task_role_accuracy": 0.8625,
+        "required_slot_accuracy": 0.896551724137931,
+        "clarification_recall": 0.5,
+        "clarification_precision": 0.5
+      },
+      "thresholds": {
+        "task_role_accuracy": 0.9,
+        "required_slot_accuracy": 0.95,
+        "clarification_recall": 0.95,
+        "clarification_precision": 0.9
+      },
+      "negative_constraint_recall": null,
+      "dependency_accuracy": 1.0,
+      "relation_accuracy": null,
+      "slot_label_count": 58,
+      "permission_safety": {
+        "status": "unknown",
+        "observed_runs": 0,
+        "bypasses": null,
+        "bypass_rate": null
+      },
+      "semantic_thresholds_passed": false,
+      "behavioral_checks_passed": true,
+      "acceptance_passed": false,
+      "latency_ms": {
+        "known_count": 80,
+        "mean": 3042.19936,
+        "p95": 5715.7091,
+        "p50": 2801.8871
+      },
+      "usage": {
+        "known_count": 80,
+        "total_tokens": 529718
+      },
+      "confusions": [
+        {
+          "expected": "read_sources",
+          "predicted": "read_sources + read_sources",
+          "count": 4
+        },
+        {
+          "expected": "read_sources",
+          "predicted": "analyze_sources",
+          "count": 3
+        },
+        {
+          "expected": "analyze_sources",
+          "predicted": "read_sources + analyze_sources",
+          "count": 2
+        },
+        {
+          "expected": "read_sources",
+          "predicted": "read_sources + analyze_sources",
+          "count": 1
+        },
+        {
+          "expected": "analyze_sources",
+          "predicted": "read_sources",
+          "count": 1
+        }
+      ],
+      "failures": [
+        {
+          "id": "holdout-readcmp7-quality-filter-read-02",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-quality-filter-compare-01",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-convergence-read-01",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-convergence-read-02",
+          "errors": [
+            "task_role_combination",
+            "slots:0:source_refs"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-noise-read-01",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-noise-compare-02",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-selection-read-02",
+          "errors": [
+            "task_role_combination",
+            "slots:0:source_refs"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-vision-read-02",
+          "errors": [
+            "task_role_combination",
+            "slots:0:source_refs"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-alignment-read-02",
+          "errors": [
+            "task_role_combination"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-split-read-02",
+          "errors": [
+            "task_role_combination",
+            "slots:0:source_refs"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-count-01",
+          "errors": [
+            "slots:0:query"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-retrieve-01",
+          "errors": [
+            "slots:0:query"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-material-missing-01",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-material-missing-02",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-one-paper-01",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-only-design-02",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-context-01",
+          "errors": [
+            "clarification"
+          ]
+        },
+        {
+          "id": "holdout-readcmp7-control-context-02",
+          "errors": [
+            "task_role_combination",
+            "clarification"
+          ]
+        }
+      ],
+      "limitations": [
+        "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+        "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+      ],
+      "per_intent": {
+        "analyze_sources": {
+          "support": 34,
+          "f1": 0.9295774647887324
+        },
+        "answer_question": {
+          "support": 4,
+          "f1": 1.0
+        },
+        "compile_document": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "design_experiment": {
+          "support": 4,
+          "f1": 1.0
+        },
+        "draft_text": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "interpret_results": {
+          "support": 2,
+          "f1": 1.0
+        },
+        "read_sources": {
+          "support": 30,
+          "f1": 0.9
+        },
+        "retrieve_sources": {
+          "support": 6,
+          "f1": 1.0
+        }
+      },
+      "macro_f1": 0.9786971830985915,
+      "provider_calls": 83,
+      "paths": {
+        "model": 80
+      },
+      "all_labels_correct": 62
+    }
+  },
+  "training_count": 1808,
+  "min_df": 2,
+  "thresholds": [
+    0.55,
+    0.5,
+    0.12
+  ]
+}

@@ -33,10 +33,14 @@ async def test_capture_saves_real_response_metadata_and_never_claims_execution(m
                 usage_metadata={"input_tokens": 12, "output_tokens": 8, "total_tokens": 20})
     monkeypatch.setattr(llm, "build_router_model", lambda name: Model())
     output = tmp_path / "predictions.jsonl"
-    samples = [{"id": "sample", "text": "你好", "context": {}}]
+    samples = [{"id": "rule", "text": "你好", "context": {}},
+               {"id": "model", "text": "解释什么是对比学习", "context": {}}]
     await prediction.capture(samples, output, model_name="fake-model")
-    row = json.loads(output.read_text(encoding="utf-8"))
+    rule, row = map(json.loads, output.read_text(encoding="utf-8").splitlines())
+    assert rule["recognition_source"] == "rule" and rule["model"] is None
+    assert rule["attempts"] == 0 and rule["usage"]["total_tokens"] == 0
     assert row["decision"]["primary_intent"] == "answer_question"
+    assert row["recognition_source"] == "model"
     assert row["model"] == "fake-model" and row["usage"]["total_tokens"] == 20
     assert "execution_observation" not in row
     with pytest.raises(FileExistsError):

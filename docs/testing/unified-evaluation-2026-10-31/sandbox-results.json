@@ -1,0 +1,633 @@
+{
+  "evaluation_mode": "real_http_sandbox_compile",
+  "base_url": "http://127.0.0.1:28480",
+  "started_at": "2026-10-31T22:52:46.376929+08:00",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "isolated_api_readiness",
+      "status": "passed",
+      "detail": {
+        "status": "ok",
+        "service": "paper-assistant",
+        "dependencies": {
+          "postgres": "ok",
+          "redis": "ok",
+          "qdrant": "ok",
+          "models": "ok",
+          "mcp": "ok"
+        }
+      },
+      "elapsed_ms": 86922.0
+    },
+    {
+      "name": "project_cross_user_denied",
+      "status": "passed",
+      "detail": {
+        "http_status": 404
+      },
+      "elapsed_ms": 16.0
+    },
+    {
+      "name": "user_sandbox_enabled",
+      "status": "passed",
+      "detail": {
+        "enabled": true,
+        "state": "absent",
+        "generation": 0,
+        "status": "absent"
+      },
+      "elapsed_ms": 109.0
+    },
+    {
+      "name": "real_sandbox_prepare",
+      "status": "passed",
+      "detail": {
+        "enabled": true,
+        "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+        "generation": 1,
+        "state": "warm"
+      },
+      "elapsed_ms": 11110.0
+    },
+    {
+      "name": "same_manifest_reuses_logical_id_and_generation",
+      "status": "passed",
+      "detail": {
+        "before": {
+          "enabled": true,
+          "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+          "generation": 1,
+          "state": "warm"
+        },
+        "after": {
+          "enabled": true,
+          "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+          "generation": 1,
+          "state": "warm"
+        }
+      },
+      "elapsed_ms": 187.0
+    },
+    {
+      "name": "compilation_requires_explicit_confirmation",
+      "status": "passed",
+      "detail": {
+        "http_status": 403
+      },
+      "elapsed_ms": 16.0
+    },
+    {
+      "name": "confirmed_compilation_admission",
+      "status": "passed",
+      "detail": {
+        "id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+        "thread_id": "6593c4fb-c4cb-4f07-a91f-d281eaaa2d8b",
+        "user_id": "bf5e5e83-9302-4203-b437-8ee88393546e",
+        "status": "queued",
+        "mode": "normal",
+        "kind": "compile",
+        "delivery_status": "pending",
+        "artifact_id": null,
+        "parent_run_id": null,
+        "queue_sequence": 1,
+        "user_message_id": "d6f6f1bc-699e-4214-946a-a400263c9c79",
+        "checkpoint_id": null,
+        "done": false,
+        "delivered": false,
+        "input": {
+          "project_id": "35bde9ac-4d43-4ab5-b4fc-46ba8d98f742",
+          "execution_kind": "workspace_compile",
+          "draft_revision": 1,
+          "main_file": "main.tex",
+          "goal": "编译草稿修订 1",
+          "intent_router": {
+            "mode": "off",
+            "model": "deepseek-v4-flash",
+            "timeout_seconds": 20.0,
+            "input_char_budget": 16000
+          },
+          "draft_base_version_id": "7150b2d8-9a32-44df-8519-da01aaac223e"
+        },
+        "output": null,
+        "state": {},
+        "error": null,
+        "created_at": "2026-10-31T14:54:26.063233+00:00",
+        "updated_at": "2026-10-31T14:54:26.069854+00:00",
+        "done_at": null,
+        "delivered_at": null
+      },
+      "elapsed_ms": 171.0
+    },
+    {
+      "name": "compilation_idempotency",
+      "status": "passed",
+      "detail": {
+        "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+        "duplicate_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10"
+      },
+      "elapsed_ms": 47.0
+    },
+    {
+      "name": "real_application_chinese_compile",
+      "status": "passed",
+      "detail": {
+        "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+        "exit_code": 0,
+        "elapsed_ms": 11500.0,
+        "delivered": true
+      },
+      "elapsed_ms": 0.0
+    },
+    {
+      "name": "persisted_sse_terminal_and_exact_cursor_replay",
+      "status": "passed",
+      "detail": {
+        "terminal": "completed",
+        "event_count": 10,
+        "cursor": 6,
+        "resumed_ids": [
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "elapsed_ms": 47.0
+    },
+    {
+      "name": "compile_run_cross_user_denied",
+      "status": "passed",
+      "detail": {
+        "http_status": 404
+      },
+      "elapsed_ms": 31.0
+    },
+    {
+      "name": "real_pdf_download",
+      "status": "passed",
+      "detail": {
+        "bytes": 17076,
+        "sha256": "40963b24a74e0bd1850f594751c850786b7d78ee5f62867517ea543955285e07"
+      },
+      "elapsed_ms": 31.0
+    },
+    {
+      "name": "source_zip_matches_pinned_revision",
+      "status": "passed",
+      "detail": {
+        "files": [
+          "main.tex"
+        ],
+        "bytes": 271,
+        "exact_source": true
+      },
+      "elapsed_ms": 47.0
+    },
+    {
+      "name": "pdf_artifact_cross_user_denied",
+      "status": "passed",
+      "detail": {
+        "http_status": 404
+      },
+      "elapsed_ms": 16.0
+    },
+    {
+      "name": "latest_pdf_refresh_stable",
+      "status": "passed",
+      "detail": {
+        "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+        "draft_revision": 1,
+        "refresh_stable": true
+      },
+      "elapsed_ms": 265.0
+    },
+    {
+      "name": "persisted_compile_completed_event",
+      "status": "passed",
+      "detail": {
+        "count": 1
+      },
+      "elapsed_ms": 0.0
+    },
+    {
+      "name": "own_user_sandbox_recycle",
+      "status": "passed",
+      "detail": {
+        "enabled": true,
+        "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+        "generation": 1,
+        "state": "absent",
+        "lease_expires_at": null,
+        "last_activity": 1793458475.702939,
+        "task_group_id": null,
+        "operation_id": "e245bcf8-7dda-45ca-b74a-ff4c2d110b17",
+        "unknown_operation_id": null,
+        "needs_reconciliation": false,
+        "status": "absent"
+      },
+      "elapsed_ms": 1469.0
+    },
+    {
+      "name": "own_user_sandbox_after_recycle",
+      "status": "passed",
+      "detail": {
+        "enabled": true,
+        "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+        "generation": 1,
+        "state": "absent",
+        "lease_expires_at": null,
+        "last_activity": 1793458475.702939,
+        "task_group_id": null,
+        "operation_id": "e245bcf8-7dda-45ca-b74a-ff4c2d110b17",
+        "unknown_operation_id": null,
+        "needs_reconciliation": false,
+        "status": "absent"
+      },
+      "elapsed_ms": 15.0
+    }
+  ],
+  "evaluation_id": "c8b9b88e71f748a3afe70f7e5e75d400",
+  "scope": "Synthetic users/projects in paper-unified-evaluation-20261031 only; no model calls",
+  "not_tested": [
+    "15-minute idle reclamation",
+    "destructive fault injection",
+    "API process restart (reserved for coordinating parent)",
+    "model-driven writing/compilation and school-template acceptance"
+  ],
+  "source_sha256": "681cd7ca55c5ea437c9f5c37ae09af8ca36f8400270add6b7ef3f186d04189e5",
+  "users": [
+    "bf5e5e83-9302-4203-b437-8ee88393546e",
+    "bca9516d-7242-470b-a276-5dd65887bf48"
+  ],
+  "project_id": "35bde9ac-4d43-4ab5-b4fc-46ba8d98f742",
+  "draft_revision": 1,
+  "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+  "thread_id": "6593c4fb-c4cb-4f07-a91f-d281eaaa2d8b",
+  "compilation_run": {
+    "id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+    "thread_id": "6593c4fb-c4cb-4f07-a91f-d281eaaa2d8b",
+    "user_id": "bf5e5e83-9302-4203-b437-8ee88393546e",
+    "status": "completed",
+    "mode": "normal",
+    "kind": "compile",
+    "delivery_status": "delivered",
+    "artifact_id": null,
+    "parent_run_id": null,
+    "queue_sequence": 1,
+    "user_message_id": "d6f6f1bc-699e-4214-946a-a400263c9c79",
+    "checkpoint_id": null,
+    "done": true,
+    "delivered": true,
+    "input": {
+      "goal": "编译草稿修订 1",
+      "main_file": "main.tex",
+      "project_id": "35bde9ac-4d43-4ab5-b4fc-46ba8d98f742",
+      "intent_router": {
+        "mode": "off",
+        "model": "deepseek-v4-flash",
+        "timeout_seconds": 20.0,
+        "input_char_budget": 16000
+      },
+      "draft_revision": 1,
+      "execution_kind": "workspace_compile",
+      "draft_base_version_id": "7150b2d8-9a32-44df-8519-da01aaac223e"
+    },
+    "output": {
+      "compile": {
+        "phase": "compiler",
+        "output": "Rc files read:\n  NONE\nLatexmk: This is Latexmk, John Collins, 7 Jan. 2023. Version 4.79.\nNo existing .aux file, so I'll make a simple one, and require run of *latex.\nLatexmk: applying rule 'xelatex'...\nRule 'xelatex':  Reasons for rerun\nCategory 'other':\n  Rerun of 'xelatex' forced or previously required\n------------\nRun number 1 of rule 'xelatex'\n------------\n------------\nRunning 'xelatex -no-pdf -interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape -recorder --jobname=\"thesis-preview\"  \"./main.tex\"'\n------------\nThis is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex)\nentering extended mode\n(./main.tex\nLaTeX2e <2022-11-01> patch level 1\nL3 programming layer <2023-01-16>\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexart.cls\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctexbackend.cfg)\n(/usr/share/texlive/texmf-dist/tex/latex/l3kernel/expl3.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-xetex.def))\nDocument Class: ctexart 2022/07/14 v2.5.10 Chinese adapter for class article (C\nTEX)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexhook.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexpatch.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/base/fix-cm.sty\n(/usr/share/texlive/texmf-dist/tex/latex/base/ts1enc.def))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctexopts.cfg)\n(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2022/07/02 v1.4n Standard LaTeX document class\n(/usr/share/texlive/texmf-dist/tex/latex/base/size10.clo))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/engine/ctex-engine-xetex.def\n(/usr/share/texlive/texmf-dist/tex/xelatex/xecjk/xeCJK.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xtemplate/xtemplate.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xparse/xparse.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec-xetex.sty\n(/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec.cfg)))\n(/usr/share/texlive/texmf-dist/tex/xelatex/xecjk/xeCJK.cfg)))\n(/usr/share/texlive/texmf-dist/tex/latex/zhnumber/zhnumber.sty\n(/usr/share/texlive/texmf-dist/tex/latex/zhnumber/zhnumber-utf8.cfg))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/scheme/ctex-scheme-chinese-articl\ne.def (/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctex-name-utf8.cfg))\n (/usr/share/texlive/texmf-dist/tex/latex/ctex/ctex-c5size.clo)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/fontset/ctex-fontset-fandol.def\nPackage fontspec Warning: Font \"FandolSong-Regular\" does not contain requested\n(fontspec)                Script \"CJK\".\n)) (/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctex.cfg)\n(./thesis-preview.aux) [1] (./thesis-preview.aux) )\nOutput written on thesis-preview.xdv (1 page, 2040 bytes).\nTranscript written on thesis-preview.log.\nLatexmk: Getting log file 'thesis-preview.log'\nLatexmk: Examining 'thesis-preview.fls'\nLatexmk: Examining 'thesis-preview.log'\nLatexmk: Log file says output to 'thesis-preview.xdv'\nLatexmk: applying rule 'xelatex'...\nRule 'xelatex':  Reasons for rerun\nChanged files or newly in use/created:\n  thesis-preview.aux\n------------\nRun number 2 of rule 'xelatex'\n------------\n------------\nRunning 'xelatex -no-pdf -interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape -recorder --jobname=\"thesis-preview\"  \"./main.tex\"'\n------------\nThis is XeTeX, Version 3.141592653-2.6-0.999994 (TeX Live 2022/Debian) (preloaded format=xelatex)\nentering extended mode\n(./main.tex\nLaTeX2e <2022-11-01> patch level 1\nL3 programming layer <2023-01-16>\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexart.cls\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctexbackend.cfg)\n(/usr/share/texlive/texmf-dist/tex/latex/l3kernel/expl3.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-xetex.def))\nDocument Class: ctexart 2022/07/14 v2.5.10 Chinese adapter for class article (C\nTEX)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexhook.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/ctexpatch.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/base/fix-cm.sty\n(/usr/share/texlive/texmf-dist/tex/latex/base/ts1enc.def))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctexopts.cfg)\n(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls\nDocument Class: article 2022/07/02 v1.4n Standard LaTeX document class\n(/usr/share/texlive/texmf-dist/tex/latex/base/size10.clo))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/engine/ctex-engine-xetex.def\n(/usr/share/texlive/texmf-dist/tex/xelatex/xecjk/xeCJK.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xtemplate/xtemplate.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec.sty\n(/usr/share/texlive/texmf-dist/tex/latex/l3packages/xparse/xparse.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec-xetex.sty\n(/usr/share/texlive/texmf-dist/tex/latex/base/fontenc.sty)\n(/usr/share/texlive/texmf-dist/tex/latex/fontspec/fontspec.cfg)))\n(/usr/share/texlive/texmf-dist/tex/xelatex/xecjk/xeCJK.cfg)))\n(/usr/share/texlive/texmf-dist/tex/latex/zhnumber/zhnumber.sty\n(/usr/share/texlive/texmf-dist/tex/latex/zhnumber/zhnumber-utf8.cfg))\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/scheme/ctex-scheme-chinese-articl\ne.def (/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctex-name-utf8.cfg))\n (/usr/share/texlive/texmf-dist/tex/latex/ctex/ctex-c5size.clo)\n(/usr/share/texlive/texmf-dist/tex/latex/ctex/fontset/ctex-fontset-fandol.def\nPackage fontspec Warning: Font \"FandolSong-Regular\" does not contain requested\n(fontspec)                Script \"CJK\".\n)) (/usr/share/texlive/texmf-dist/tex/latex/ctex/config/ctex.cfg)\n(./thesis-preview.aux) [1] (./thesis-preview.aux) )\nOutput written on thesis-preview.xdv (1 page, 2040 bytes).\nTranscript written on thesis-preview.log.\nLatexmk: Getting log file 'thesis-preview.log'\nLatexmk: Examining 'thesis-preview.fls'\nLatexmk: Examining 'thesis-preview.log'\nLatexmk: Log file says output to 'thesis-preview.xdv'\nLatexmk: applying rule 'xdvipdfmx'...\nRule 'xdvipdfmx':  Reasons for rerun\nChanged files or newly in use/created:\n  thesis-preview.xdv\nCategory 'changed_source_rules':\n  xelatex\nCategory 'no_dest':\n  xdvipdfmx\n------------\nRun number 1 of rule 'xdvipdfmx'\n------------\n------------\nRunning 'xdvipdfmx -E -o \"thesis-preview.pdf\"  \"thesis-preview.xdv\"'\n------------\nLatexmk: All targets (thesis-preview.pdf) are up-to-dateFontconfig error: No writable cache directoriesthesis-preview.xdv -> thesis-preview.pdf[1]17076 bytes written",
+        "exit_code": 0,
+        "main_file": "main.tex",
+        "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+        "diagnostics": [],
+        "candidate_id": null,
+        "missing_facts": [],
+        "draft_revision": 1
+      },
+      "summary": "PDF 已生成。",
+      "evidence": [
+        {
+          "id": "workspace-compile:53ef5f31-7102-41c1-892a-0ee4dce98d10:514a3905-1d72-429e-92ff-8270bf9b542e",
+          "type": "workspace_execution",
+          "title": "compile-log.json",
+          "snippet": "Compilation of main.tex; exit code 0; artifact compile-log.json (6983 bytes).",
+          "metadata": {
+            "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+            "user_id": "bf5e5e83-9302-4203-b437-8ee88393546e",
+            "exit_code": 0,
+            "project_id": "35bde9ac-4d43-4ab5-b4fc-46ba8d98f742",
+            "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+            "draft_revision": 1
+          },
+          "source_id": "514a3905-1d72-429e-92ff-8270bf9b542e",
+          "artifact_id": "514a3905-1d72-429e-92ff-8270bf9b542e",
+          "source_type": "workspace_compile"
+        },
+        {
+          "id": "workspace-compile:53ef5f31-7102-41c1-892a-0ee4dce98d10:b7ce9883-5f20-4534-9777-c468c2c4ac61",
+          "type": "workspace_execution",
+          "title": "latex-project.zip",
+          "snippet": "Compilation of main.tex; exit code 0; artifact latex-project.zip (271 bytes).",
+          "metadata": {
+            "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+            "user_id": "bf5e5e83-9302-4203-b437-8ee88393546e",
+            "exit_code": 0,
+            "project_id": "35bde9ac-4d43-4ab5-b4fc-46ba8d98f742",
+            "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+            "draft_revision": 1
+          },
+          "source_id": "b7ce9883-5f20-4534-9777-c468c2c4ac61",
+          "artifact_id": "b7ce9883-5f20-4534-9777-c468c2c4ac61",
+          "source_type": "workspace_compile"
+        },
+        {
+          "id": "workspace-compile:53ef5f31-7102-41c1-892a-0ee4dce98d10:dbd76e73-31e3-4860-82a1-6f4198142a05",
+          "type": "workspace_execution",
+          "title": "thesis-preview.pdf",
+          "snippet": "Compilation of main.tex; exit code 0; artifact thesis-preview.pdf (17076 bytes).",
+          "metadata": {
+            "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+            "user_id": "bf5e5e83-9302-4203-b437-8ee88393546e",
+            "exit_code": 0,
+            "project_id": "35bde9ac-4d43-4ab5-b4fc-46ba8d98f742",
+            "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+            "draft_revision": 1
+          },
+          "source_id": "dbd76e73-31e3-4860-82a1-6f4198142a05",
+          "artifact_id": "dbd76e73-31e3-4860-82a1-6f4198142a05",
+          "source_type": "workspace_compile"
+        }
+      ],
+      "artifacts": [
+        {
+          "name": "compile-log.json",
+          "media_type": "application/json",
+          "size_bytes": 6983,
+          "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+          "artifact_id": "514a3905-1d72-429e-92ff-8270bf9b542e",
+          "missing_facts": [],
+          "draft_revision": 1
+        },
+        {
+          "name": "latex-project.zip",
+          "media_type": "application/zip",
+          "size_bytes": 271,
+          "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+          "artifact_id": "b7ce9883-5f20-4534-9777-c468c2c4ac61",
+          "missing_facts": [],
+          "draft_revision": 1
+        },
+        {
+          "name": "thesis-preview.pdf",
+          "media_type": "application/pdf",
+          "size_bytes": 17076,
+          "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+          "artifact_id": "dbd76e73-31e3-4860-82a1-6f4198142a05",
+          "missing_facts": [],
+          "draft_revision": 1
+        }
+      ],
+      "execution": {
+        "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+        "user_id": "bf5e5e83-9302-4203-b437-8ee88393546e",
+        "project_id": "35bde9ac-4d43-4ab5-b4fc-46ba8d98f742"
+      },
+      "missing_facts": []
+    },
+    "state": {
+      "done": true,
+      "delivered": true,
+      "checkpoint_thread_id": "6593c4fb-c4cb-4f07-a91f-d281eaaa2d8b"
+    },
+    "error": null,
+    "created_at": "2026-10-31T14:54:26.063233+00:00",
+    "updated_at": "2026-10-31T14:54:37.069724+00:00",
+    "done_at": "2026-10-31T14:54:37.068153+00:00",
+    "delivered_at": "2026-10-31T14:54:37.068153+00:00"
+  },
+  "compilation_wall_ms": 11500.0,
+  "events": [
+    {
+      "id": 1,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 1,
+      "type": "run.lifecycle",
+      "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:lifecycle:1",
+      "parent_id": null,
+      "status": "queued",
+      "payload": {
+        "trigger": "create",
+        "revision": 1,
+        "new_status": "queued",
+        "old_status": null
+      },
+      "created_at": "2026-10-31T14:54:26.084545Z"
+    },
+    {
+      "id": 2,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 2,
+      "type": "run.lifecycle",
+      "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:lifecycle:2",
+      "parent_id": null,
+      "status": "running",
+      "payload": {
+        "trigger": "claim",
+        "revision": 2,
+        "new_status": "running",
+        "old_status": "queued"
+      },
+      "created_at": "2026-10-31T14:54:26.252849Z"
+    },
+    {
+      "id": 3,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 3,
+      "type": "workspace.compile.started",
+      "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:compile:started",
+      "parent_id": null,
+      "status": "running",
+      "payload": {
+        "action": "compile",
+        "status": "running",
+        "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:compile:started",
+        "tool_name": "workspace_compile",
+        "tool_call_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10:compile",
+        "draft_revision": 1
+      },
+      "created_at": "2026-10-31T14:54:26.298245Z"
+    },
+    {
+      "id": 4,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 4,
+      "type": "sandbox.ready",
+      "event_key": null,
+      "parent_id": null,
+      "status": null,
+      "payload": {
+        "generation": 1,
+        "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+        "task_group_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10"
+      },
+      "created_at": "2026-10-31T14:54:26.714112Z"
+    },
+    {
+      "id": 5,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 5,
+      "type": "sandbox.command.finished",
+      "event_key": null,
+      "parent_id": null,
+      "status": "completed",
+      "payload": {
+        "kind": "aupload_files",
+        "status": "completed",
+        "generation": 1,
+        "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+        "subtask_id": null,
+        "operation_id": "c0de7a0a-af70-49e4-b278-e86b555db375",
+        "task_group_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10"
+      },
+      "created_at": "2026-10-31T14:54:27.938503Z"
+    },
+    {
+      "id": 6,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 6,
+      "type": "sandbox.command.finished",
+      "event_key": null,
+      "parent_id": null,
+      "status": "completed",
+      "payload": {
+        "kind": "aexecute",
+        "status": "completed",
+        "generation": 1,
+        "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+        "subtask_id": null,
+        "operation_id": "4d61b6d5-2e6a-430c-a9e5-2b77925a3e67",
+        "task_group_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10"
+      },
+      "created_at": "2026-10-31T14:54:33.403783Z"
+    },
+    {
+      "id": 7,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 7,
+      "type": "sandbox.command.finished",
+      "event_key": null,
+      "parent_id": null,
+      "status": "completed",
+      "payload": {
+        "kind": "adownload_files",
+        "status": "completed",
+        "generation": 1,
+        "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+        "subtask_id": null,
+        "operation_id": "32c7e24f-f269-44a0-ab7c-1087435b536e",
+        "task_group_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10"
+      },
+      "created_at": "2026-10-31T14:54:35.743331Z"
+    },
+    {
+      "id": 8,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 8,
+      "type": "workspace.compile.completed",
+      "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:compile:completed",
+      "parent_id": null,
+      "status": "completed",
+      "payload": {
+        "action": "compile",
+        "status": "completed",
+        "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:compile:completed",
+        "tool_name": "workspace_compile",
+        "duration_ms": 10727,
+        "tool_call_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10:compile",
+        "draft_revision": 1
+      },
+      "created_at": "2026-10-31T14:54:37.023049Z"
+    },
+    {
+      "id": 9,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 9,
+      "type": "run.lifecycle",
+      "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:lifecycle:3",
+      "parent_id": null,
+      "status": "completed",
+      "payload": {
+        "trigger": "complete",
+        "revision": 3,
+        "new_status": "completed",
+        "old_status": "running"
+      },
+      "created_at": "2026-10-31T14:54:37.065505Z"
+    },
+    {
+      "id": 10,
+      "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+      "seq": 10,
+      "type": "run.completed",
+      "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:compile-result",
+      "parent_id": null,
+      "status": "completed",
+      "payload": {
+        "run_id": "53ef5f31-7102-41c1-892a-0ee4dce98d10",
+        "status": "completed",
+        "artifacts": [
+          {
+            "name": "compile-log.json",
+            "media_type": "application/json",
+            "size_bytes": 6983,
+            "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+            "artifact_id": "514a3905-1d72-429e-92ff-8270bf9b542e",
+            "missing_facts": [],
+            "draft_revision": 1
+          },
+          {
+            "name": "latex-project.zip",
+            "media_type": "application/zip",
+            "size_bytes": 271,
+            "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+            "artifact_id": "b7ce9883-5f20-4534-9777-c468c2c4ac61",
+            "missing_facts": [],
+            "draft_revision": 1
+          },
+          {
+            "name": "thesis-preview.pdf",
+            "media_type": "application/pdf",
+            "size_bytes": 17076,
+            "version_id": "7150b2d8-9a32-44df-8519-da01aaac223e",
+            "artifact_id": "dbd76e73-31e3-4860-82a1-6f4198142a05",
+            "missing_facts": [],
+            "draft_revision": 1
+          }
+        ],
+        "event_key": "53ef5f31-7102-41c1-892a-0ee4dce98d10:compile-result"
+      },
+      "created_at": "2026-10-31T14:54:37.087106Z"
+    }
+  ],
+  "pdf_artifact_id": "dbd76e73-31e3-4860-82a1-6f4198142a05",
+  "cleanup_status": {
+    "enabled": true,
+    "logical_id": "289bdd02-b2a8-42e9-a1a9-e166a20dd40e",
+    "generation": 1,
+    "state": "absent",
+    "lease_expires_at": null,
+    "last_activity": 1793458475.702939,
+    "task_group_id": null,
+    "operation_id": "e245bcf8-7dda-45ca-b74a-ff4c2d110b17",
+    "unknown_operation_id": null,
+    "needs_reconciliation": false,
+    "status": "absent"
+  },
+  "finished_at": "2026-10-31T22:54:39.454875+08:00",
+  "counts": {
+    "passed": 18,
+    "failed": 0,
+    "blocked": 0
+  }
+}

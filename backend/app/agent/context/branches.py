@@ -157,6 +157,11 @@ async def project_branches(turns: list[Turn], state: dict, *, policy, classifier
                         or not 0 <= classification["confidence"] <= 1):
                     raise ValueError("Invalid branch classification")
             except Exception as exc:
+                if getattr(getattr(exc, "detail", None), "budget", None) is not None:
+                    exc.context_state = record_usage(result, usage_record(None, category="branch_classification",
+                        calls=0 if getattr(exc, "provider_called", True) is False else 1,
+                        elapsed_ms=(time.monotonic() - started) * 1000))
+                    raise
                 classification = {"label": "uncertain", "confidence": 0, "reason": "classification_failed"}
                 response = None
                 budget_exhausted = getattr(exc, "provider_called", True) is False

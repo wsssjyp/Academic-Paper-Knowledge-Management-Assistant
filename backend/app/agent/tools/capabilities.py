@@ -15,6 +15,7 @@ class ToolContext(BaseModel):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
+    execution_policy: dict[str, Any] | None = None
     run_id: str = ""
     user_id: str = "default_user"
     thread_id: str = ""
@@ -30,6 +31,8 @@ class ToolContext(BaseModel):
     task_authorized: bool = False
     shared_write_authorized: bool = False
     research_options: dict[str, Any] = {}
+    research_graph_generation: str | None = None
+    submit_graph_shadow: Any = None
     skill_versions: list[dict[str, Any]] = []
     instruction_version: Any = None
     task_group_id: str = ""
@@ -45,6 +48,7 @@ class ToolContext(BaseModel):
     intent_decision: dict[str, Any] | None = None
     intent_revision: int | None = None
     intent_constraints: dict[str, Any] = {}
+    crosspaper_collect: Any = None
 
 
 ToolHandler = Callable[[BaseModel, ToolContext], Awaitable[dict[str, Any]]]
@@ -61,6 +65,8 @@ class ToolSpec:
     read_only: bool = True
     requires_approval: bool = False
     idempotent: bool = False
+    # Idempotence permits safe repetition; mutable observations are never snapshots.
+    cache_results: bool | None = None
     timeout_seconds: float = 30.0
     tags: tuple[str, ...] = field(default_factory=tuple)
     visibility: str = "always"

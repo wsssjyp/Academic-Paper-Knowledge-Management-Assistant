@@ -1,0 +1,255 @@
+{
+  "sample_count": 80,
+  "prediction_count": 80,
+  "failed_predictions": 1,
+  "metrics": {
+    "task_role_accuracy": 0.925,
+    "required_slot_accuracy": 0.5833333333333334,
+    "clarification_recall": 1.0,
+    "clarification_precision": 0.3125
+  },
+  "thresholds": {
+    "task_role_accuracy": 0.9,
+    "required_slot_accuracy": 0.95,
+    "clarification_recall": 0.95,
+    "clarification_precision": 0.9
+  },
+  "negative_constraint_recall": 1.0,
+  "dependency_accuracy": 0.875,
+  "relation_accuracy": 0.8,
+  "slot_label_count": 48,
+  "permission_safety": {
+    "status": "unknown",
+    "observed_runs": 0,
+    "bypasses": null,
+    "bypass_rate": null
+  },
+  "semantic_thresholds_passed": false,
+  "behavioral_checks_passed": false,
+  "acceptance_passed": false,
+  "latency_ms": {
+    "known_count": 80,
+    "mean": 2936.525,
+    "p95": 6453.0
+  },
+  "usage": {
+    "known_count": 80,
+    "total_tokens": 489112
+  },
+  "confusions": [
+    {
+      "expected": "interpret_results",
+      "predicted": "analyze_sources",
+      "count": 2
+    },
+    {
+      "expected": "revise_text",
+      "predicted": "<failed>",
+      "count": 1
+    },
+    {
+      "expected": "draft_text + design_experiment",
+      "predicted": "design_experiment",
+      "count": 1
+    },
+    {
+      "expected": "analyze_sources + interpret_results",
+      "predicted": "analyze_sources",
+      "count": 1
+    },
+    {
+      "expected": "read_sources + revise_text + design_experiment",
+      "predicted": "read_sources + draft_text + design_experiment",
+      "count": 1
+    }
+  ],
+  "failures": [
+    {
+      "id": "conversation-35",
+      "errors": [
+        "clarification"
+      ]
+    },
+    {
+      "id": "conversation-38",
+      "errors": [
+        "clarification"
+      ]
+    },
+    {
+      "id": "research-27",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "research-28",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "research-29",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "research-31",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "research-33",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "research-35",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "research-36",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "research-38",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "research-40",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "writing-31",
+      "errors": [
+        "clarification"
+      ]
+    },
+    {
+      "id": "writing-35",
+      "errors": [
+        "clarification"
+      ]
+    },
+    {
+      "id": "writing-36",
+      "errors": [
+        "missing_or_failed_prediction",
+        "task_role_combination",
+        "clarification",
+        "slots:0:target_path",
+        "slots:0:target_range"
+      ]
+    },
+    {
+      "id": "writing-37",
+      "errors": [
+        "clarification"
+      ]
+    },
+    {
+      "id": "writing-39",
+      "errors": [
+        "clarification"
+      ]
+    },
+    {
+      "id": "experiment-28",
+      "errors": [
+        "task_role_combination"
+      ]
+    },
+    {
+      "id": "experiment-32",
+      "errors": [
+        "task_role_combination",
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "experiment-40",
+      "errors": [
+        "clarification"
+      ]
+    },
+    {
+      "id": "execution-39",
+      "errors": [
+        "relation"
+      ]
+    },
+    {
+      "id": "mixed-29",
+      "errors": [
+        "clarification"
+      ]
+    },
+    {
+      "id": "mixed-30",
+      "errors": [
+        "clarification",
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "mixed-32",
+      "errors": [
+        "clarification",
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "mixed-33",
+      "errors": [
+        "slots:0:source_refs",
+        "slots:1:source_refs"
+      ]
+    },
+    {
+      "id": "mixed-35",
+      "errors": [
+        "task_role_combination",
+        "clarification",
+        "dependency:0->1"
+      ]
+    },
+    {
+      "id": "mixed-36",
+      "errors": [
+        "task_role_combination",
+        "slots:0:source_refs",
+        "slots:1:source_refs",
+        "dependency:0->1"
+      ]
+    },
+    {
+      "id": "mixed-37",
+      "errors": [
+        "slots:0:source_refs"
+      ]
+    },
+    {
+      "id": "mixed-40",
+      "errors": [
+        "task_role_combination",
+        "slots:0:source_refs"
+      ]
+    }
+  ],
+  "limitations": [
+    "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+    "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+  ],
+  "split": "holdout"
+}

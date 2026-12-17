@@ -1,0 +1,61 @@
+{
+  "run": "phase27-r2-393269de",
+  "python": "3.11.1",
+  "services": {
+    "postgres": "16.16 (Debian 16.16-1.pgdg13+1)",
+    "migration": "0027_research_relations",
+    "neo4j": "Neo4j/5.26.33",
+    "qdrant": "1.13.2",
+    "rabbitmq": "4.4.0"
+  },
+  "clients": {
+    "neo4j": "6.3.0",
+    "asyncpg": "0.31.0",
+    "qdrant-client": "1.19.0",
+    "aio-pika": "9.6.2",
+    "openai": "2.26.0"
+  },
+  "source_sha256": {
+    "backend/alembic/versions/0001_initial.py": "21792d9d1a2c2e098c3e9cbfa88903995279788a36bf3488ba622656eee01333",
+    "backend/app/services/research_records.py": "9f1e961b2f20a659a594820c570fc274401e47de60ac69cfa2916078cfbca1dc",
+    "backend/app/services/tag_extractor.py": "15f6cebf2743dc143d2187727727bb2f65cfe6739e8c6e9faf6aa3d008f9ed9b",
+    "backend/app/services/graph_retrieval.py": "be0e7e3c5d2b7c5a684ffd0c0abb00440d562f1f8dafd2d3ba7f1fc38ed8d67d",
+    "backend/app/maintenance/graph_reconcile.py": "ca85a9d733885354862f4460368bc1a5209a26dc5e83b5d72d4107cfbce76fbc",
+    "backend/scripts/phase27_quality_pilot.py": "5712bad8a96f580803959819928f2f78ddced1b238c61533b4a2af10ee0476cb"
+  },
+  "containers": {
+    "postgres": {
+      "name": "phase27-r2-393269de-postgres",
+      "image": "postgres:16",
+      "port": 57670
+    },
+    "neo4j": {
+      "name": "phase27-r2-393269de-neo4j",
+      "image": "neo4j:5.26.33-community",
+      "port": 57673
+    },
+    "rabbitmq": {
+      "name": "phase27-r2-393269de-rabbitmq",
+      "image": "rabbitmq:4.4.0-management",
+      "port": 57695
+    },
+    "qdrant": {
+      "name": "phase27-r2-393269de-qdrant",
+      "image": "qdrant/qdrant:v1.13.2",
+      "port": 57700
+    }
+  },
+  "application_deployed": false,
+  "application_migrated": false,
+  "final_source_sha256": {
+    "backend/alembic/versions/0001_initial.py": "21792d9d1a2c2e098c3e9cbfa88903995279788a36bf3488ba622656eee01333",
+    "backend/app/services/research_records.py": "d29c6bee244b6e0887754b2f4963733c003dcd9cb1e55ef34c2fc17c5d65f0be",
+    "backend/app/services/tag_extractor.py": "15f6cebf2743dc143d2187727727bb2f65cfe6739e8c6e9faf6aa3d008f9ed9b",
+    "backend/app/services/graph_retrieval.py": "be0e7e3c5d2b7c5a684ffd0c0abb00440d562f1f8dafd2d3ba7f1fc38ed8d67d",
+    "backend/app/maintenance/graph_reconcile.py": "ca85a9d733885354862f4460368bc1a5209a26dc5e83b5d72d4107cfbce76fbc",
+    "backend/scripts/phase27_quality_pilot.py": "5712bad8a96f580803959819928f2f78ddced1b238c61533b4a2af10ee0476cb"
+  },
+  "note": "source_sha256 captured at evaluation; final_source_sha256 additionally includes the case-preserving acronym regression fix.",
+  "acceptance_containers_stopped": true,
+  "acceptance_data_retained": true
+}

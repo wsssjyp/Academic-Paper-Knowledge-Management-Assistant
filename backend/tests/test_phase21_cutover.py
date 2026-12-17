@@ -14,8 +14,7 @@ def config(tmp_path, **changes):
     return SimpleNamespace(**{"accept_new_runs": False, "enable_workers": False,
         "postgres_url": "postgresql+asyncpg://test:test@127.0.0.1:25432/phase21_test",
         "postgres_schema": "app", "langgraph_schema": "langgraph",
-        "artifact_dir": str(tmp_path / "artifacts"), "agent_run_stream": "runs",
-        "agent_run_consumer_group": "workers", **changes})
+        "artifact_dir": str(tmp_path / "artifacts"), **changes})
 
 
 def proof(**changes):
@@ -138,14 +137,14 @@ def fake_resources():
 
 
 @pytest.mark.asyncio
-async def test_redis_unavailable_stops_before_any_checkpoint_file_or_sql_deletion(tmp_path, monkeypatch):
+async def test_checkpoint_unavailable_stops_before_any_checkpoint_file_or_sql_deletion(tmp_path, monkeypatch):
     cfg, resources = config(tmp_path), fake_resources()
     monkeypatch.setattr(cutover, "observed_identity", AsyncMock(return_value="observed"))
     monkeypatch.setattr(cutover, "assert_fixed_scope", AsyncMock())
-    client = SimpleNamespace(ping=AsyncMock(side_effect=ConnectionError("unavailable")))
+    resources.checkpointer.aget_tuple.side_effect = ConnectionError("unavailable")
     session = SimpleNamespace(execute=AsyncMock(), flush=AsyncMock())
     with pytest.raises(ConnectionError):
-        await cutover.apply_manifest(session, resources, client, manifest(cfg), proof(), config=cfg)
+        await cutover.apply_manifest(session, resources, manifest(cfg), proof(), config=cfg)
     resources.checkpointer.adelete_thread.assert_not_called()
     assert len(session.execute.call_args_list) == 1  # Advisory lock only.
 
@@ -163,10 +162,9 @@ async def test_apply_is_bounded_preserves_workspace_and_reports_external_progres
     monkeypatch.setattr(cutover, "observed_identity", AsyncMock(return_value="observed"))
     monkeypatch.setattr(cutover, "assert_fixed_scope", AsyncMock())
     monkeypatch.setattr(cutover, "_all", AsyncMock(return_value=[]))
-    client = SimpleNamespace(ping=AsyncMock(), xrange=AsyncMock(return_value=[]), xinfo_groups=AsyncMock(return_value=[]))
     session = SimpleNamespace(execute=AsyncMock(), flush=AsyncMock())
     progress = []
-    report = await cutover.apply_manifest(session, resources, client, fixed, proof(), config=cfg,
+    report = await cutover.apply_manifest(session, resources, fixed, proof(), config=cfg,
         progress=lambda value: progress.append(dict(value["stages"])))
     assert not artifact.exists()
     assert report["sql_committed"] is False
@@ -178,7 +176,7 @@ async def test_apply_is_bounded_preserves_workspace_and_reports_external_progres
     assert not any(f"DELETE FROM app.{table} " in s for s in statements for table in
         ("workspace_versions", "workspace_candidates", "workspace_projects", "papers", "users"))
     # Reapplying the same fixed scope tolerates the already absent artifact.
-    again = await cutover.apply_manifest(session, resources, client, fixed, proof(), config=cfg)
+    again = await cutover.apply_manifest(session, resources, fixed, proof(), config=cfg)
     assert again["stages"]["artifact_files"] == 0
 
 
@@ -189,11 +187,10 @@ async def test_store_failure_records_checkpoint_stage_and_never_commits_sql(tmp_
     monkeypatch.setattr(cutover, "assert_fixed_scope", AsyncMock())
     monkeypatch.setattr(cutover, "_all", AsyncMock(return_value=[]))
     monkeypatch.setattr(cutover.previous, "clear_scoped_store", AsyncMock(side_effect=ConnectionError()))
-    client = SimpleNamespace(ping=AsyncMock(), xrange=AsyncMock(return_value=[]), xinfo_groups=AsyncMock(return_value=[]))
     session = SimpleNamespace(execute=AsyncMock(), flush=AsyncMock())
     progress = []
     with pytest.raises(ConnectionError):
-        await cutover.apply_manifest(session, resources, client, manifest(cfg), proof(), config=cfg,
+        await cutover.apply_manifest(session, resources, manifest(cfg), proof(), config=cfg,
             progress=lambda value: progress.append(dict(value["stages"])))
     assert progress == [{"checkpoint_threads": 3}]
     session.flush.assert_not_called()

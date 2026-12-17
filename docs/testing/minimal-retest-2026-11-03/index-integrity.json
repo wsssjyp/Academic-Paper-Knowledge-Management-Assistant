@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "key": "dpr",
+      "paper_id": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+      "chunks": 43,
+      "points": 43,
+      "named_vectors_present": true,
+      "query": "Dense Passage Retrieval dual encoder BM25 top-20 accuracy",
+      "top3_paper_ids": [
+        "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+        "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+        "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f"
+      ],
+      "passed": true
+    },
+    {
+      "key": "mpnn",
+      "paper_id": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+      "chunks": 51,
+      "points": 51,
+      "named_vectors_present": true,
+      "query": "Message Passing Neural Networks molecular quantum chemistry",
+      "top3_paper_ids": [
+        "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+        "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+        "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741"
+      ],
+      "passed": true
+    }
+  ],
+  "scope": "two repaired papers, service smoke only; not MCP/Agent retrieval quality",
+  "status": "passed"
+}

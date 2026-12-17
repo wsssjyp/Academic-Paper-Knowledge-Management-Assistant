@@ -31,6 +31,7 @@ from app.api import (
     context,
 )
 from app.services.workers import worker_supervisor
+from app.services.run_event_wakeups import run_event_wakeups
 
 logging.basicConfig(
     level=logging.INFO,
@@ -67,17 +68,20 @@ async def lifespan(_: FastAPI):
         await agent_service.initialize()
     except Exception:
         logger.exception("agent runtime failed to initialize")
-    await worker_supervisor.start()
-    sandbox_reaper = (asyncio.create_task(reap_user_sandboxes())
-        if settings.sandbox_enabled and settings.sandbox_user_enabled else None)
-    logger.info("application initialized")
+    sandbox_reaper = None
+    run_event_wakeups.start()
     try:
+        await worker_supervisor.start()
+        sandbox_reaper = (asyncio.create_task(reap_user_sandboxes())
+            if settings.sandbox_enabled and settings.sandbox_user_enabled else None)
+        logger.info("application initialized")
         yield
     finally:
         if sandbox_reaper:
             sandbox_reaper.cancel()
             await asyncio.gather(sandbox_reaper, return_exceptions=True)
         await worker_supervisor.stop()
+        await run_event_wakeups.stop()
         await agent_service.close()
         await close_db()
 

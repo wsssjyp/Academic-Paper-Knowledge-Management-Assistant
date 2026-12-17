@@ -71,6 +71,8 @@ export default function SettingsPage() {
                   <div className="role-model text-xs">
                     {profile.model}
                   </div>
+                  {profile.capabilities && <p className="mt-2 text-xs leading-5 text-slate-500 tabular-nums">上下文窗口 {profile.capabilities.context_window?.toLocaleString() ?? "未知"} Token · 最大输出 {profile.capabilities.max_output_tokens?.toLocaleString() ?? "未知"} Token<br />有效输入预算 {profile.capabilities.input_budget?.toLocaleString() ?? "未知"} · 来源：{profile.capabilities.source || "未提供"}</p>}
+                  {profile.configuration_error && <p role="alert" className="mt-2 text-xs text-amber-800">{profile.configuration_error}。请在服务端补充模型窗口配置后启用新预算策略。</p>}
                 </div>
                 <span
                   className={`shrink-0 whitespace-nowrap rounded px-2 py-1 text-xs ${

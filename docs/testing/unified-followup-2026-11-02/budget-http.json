@@ -1,0 +1,6 @@
+{
+  "status": "blocked",
+  "cohorts": [],
+  "scope": "new isolated users, real HTTP/model/PG; costs unknown",
+  "error": "RemoteProtocolError: Server disconnected without sending a response."
+}

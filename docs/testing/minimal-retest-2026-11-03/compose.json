@@ -1,0 +1,317 @@
+{
+  "name": "paper-minimal-retest-20261103",
+  "services": {
+    "postgres": {
+      "image": "postgres:16-alpine",
+      "environment": {
+        "POSTGRES_USER": "smoke",
+        "POSTGRES_PASSWORD": "smoke-only",
+        "POSTGRES_DB": "followup_acceptance"
+      },
+      "volumes": [
+        "smoke_pg:/var/lib/postgresql/data"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -U smoke -d followup_acceptance"
+        ],
+        "interval": "2s",
+        "timeout": "3s",
+        "retries": 20
+      }
+    },
+    "redis": {
+      "image": "redis:7-alpine"
+    },
+    "qdrant": {
+      "image": "qdrant/qdrant:v1.13.2",
+      "volumes": [
+        "smoke_qdrant:/qdrant/storage"
+      ]
+    },
+    "bootstrap": {
+      "image": "paper-assistant-recent-smoke:20261031",
+      "environment": {
+        "PYTHONPATH": "/app",
+        "POSTGRES_URL": "postgresql+asyncpg://smoke:smoke-only@postgres:5432/followup_acceptance",
+        "REDIS_URL": "redis://redis:6379/0",
+        "QDRANT_URL": "http://qdrant:6333",
+        "QDRANT_API_KEY": "",
+        "QDRANT_COLLECTION": "followup_acceptance_papers",
+        "CHAT_API_KEY": "${SMOKE_CHAT_API_KEY}",
+        "CHAT_BASE_URL": "${SMOKE_CHAT_BASE_URL}",
+        "CHAT_MODEL": "${SMOKE_CHAT_MODEL}",
+        "OPENAI_API_KEY": "",
+        "EMBEDDING_API_KEY": "${SMOKE_EMBEDDING_API_KEY}",
+        "EMBEDDING_BASE_URL": "${SMOKE_EMBEDDING_BASE_URL}",
+        "EMBEDDING_MODEL": "${SMOKE_EMBEDDING_MODEL}",
+        "MCP_INTERNAL_URL": "http://mcp-tools:8001/mcp",
+        "MCP_INTERNAL_SECRET": "followup-isolated-local-test-secret-20261102",
+        "INTENT_ROUTER_MODE": "on",
+        "CONTEXT_MANAGEMENT_ENABLED": "true",
+        "CHECKPOINT_CACHE_ENABLED": "false",
+        "SANDBOX_ENABLED": "true",
+        "SANDBOX_USER_ENABLED": "true",
+        "ALLOW_ANONYMOUS_DEFAULT_USER": "false",
+        "WORKSPACE_STORAGE_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/projects",
+        "SANDBOX_STORAGE_ROOT": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data",
+        "UPLOAD_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/uploads",
+        "ARTIFACT_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/artifacts",
+        "ENABLE_WORKERS": "true",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "",
+        "MODEL_BUDGET_ENABLED": "true",
+        "MODEL_CAPABILITIES_JSON": "${FOLLOWUP_MODEL_CAPABILITIES_JSON}",
+        "SANDBOX_API_URL": "http://sandbox-server:8090",
+        "SANDBOX_API_KEY": "followup-isolated-control-key-20261102",
+        "SANDBOX_USE_SERVER_PROXY": "true",
+        "SANDBOX_IMAGE": "paper-assistant-sandbox:compile-ready-20261025",
+        "PDF_PREPROCESS_STRATEGY": "${FOLLOWUP_PDF_PREPROCESS_STRATEGY}",
+        "GHOSTSCRIPT_TIMEOUT": "${FOLLOWUP_GHOSTSCRIPT_TIMEOUT}",
+        "MINERU_BASE_URL": "${FOLLOWUP_MINERU_BASE_URL}",
+        "MINERU_MAX_BYTES": "${FOLLOWUP_MINERU_MAX_BYTES}",
+        "MINERU_MAX_PAGES": "${FOLLOWUP_MINERU_MAX_PAGES}",
+        "MINERU_POLL_INTERVAL": "${FOLLOWUP_MINERU_POLL_INTERVAL}",
+        "MINERU_BATCH_TIMEOUT": "${FOLLOWUP_MINERU_BATCH_TIMEOUT}",
+        "MINERU_LANGUAGE": "${FOLLOWUP_MINERU_LANGUAGE}",
+        "MINERU_CONCURRENCY": "${FOLLOWUP_MINERU_CONCURRENCY}"
+      },
+      "command": [
+        "python",
+        "/smoke/bootstrap.py"
+      ],
+      "volumes": [
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/app:/app/app:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/alembic:/app/alembic:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/alembic.ini:/app/alembic.ini:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/recent-smoke:/smoke:ro",
+        "smoke_files:/data",
+        "smoke_files:/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/unified-evaluation:/evaluation:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/followup-evaluation:/followup:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/docs/testing/minimal-retest-2026-11-03:/evaluation-output"
+      ],
+      "depends_on": {
+        "postgres": {
+          "condition": "service_healthy"
+        },
+        "qdrant": {
+          "condition": "service_started"
+        }
+      }
+    },
+    "mcp": {
+      "image": "paper-assistant-recent-smoke:20261031",
+      "environment": {
+        "PYTHONPATH": "/app",
+        "POSTGRES_URL": "postgresql+asyncpg://smoke:smoke-only@postgres:5432/followup_acceptance",
+        "REDIS_URL": "redis://redis:6379/0",
+        "QDRANT_URL": "http://qdrant:6333",
+        "QDRANT_API_KEY": "",
+        "QDRANT_COLLECTION": "followup_acceptance_papers",
+        "CHAT_API_KEY": "${SMOKE_CHAT_API_KEY}",
+        "CHAT_BASE_URL": "${SMOKE_CHAT_BASE_URL}",
+        "CHAT_MODEL": "${SMOKE_CHAT_MODEL}",
+        "OPENAI_API_KEY": "",
+        "EMBEDDING_API_KEY": "${SMOKE_EMBEDDING_API_KEY}",
+        "EMBEDDING_BASE_URL": "${SMOKE_EMBEDDING_BASE_URL}",
+        "EMBEDDING_MODEL": "${SMOKE_EMBEDDING_MODEL}",
+        "MCP_INTERNAL_URL": "http://mcp-tools:8001/mcp",
+        "MCP_INTERNAL_SECRET": "followup-isolated-local-test-secret-20261102",
+        "INTENT_ROUTER_MODE": "on",
+        "CONTEXT_MANAGEMENT_ENABLED": "true",
+        "CHECKPOINT_CACHE_ENABLED": "false",
+        "SANDBOX_ENABLED": "true",
+        "SANDBOX_USER_ENABLED": "true",
+        "ALLOW_ANONYMOUS_DEFAULT_USER": "false",
+        "WORKSPACE_STORAGE_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/projects",
+        "SANDBOX_STORAGE_ROOT": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data",
+        "UPLOAD_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/uploads",
+        "ARTIFACT_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/artifacts",
+        "ENABLE_WORKERS": "true",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "",
+        "MODEL_BUDGET_ENABLED": "true",
+        "MODEL_CAPABILITIES_JSON": "${FOLLOWUP_MODEL_CAPABILITIES_JSON}",
+        "SANDBOX_API_URL": "http://sandbox-server:8090",
+        "SANDBOX_API_KEY": "followup-isolated-control-key-20261102",
+        "SANDBOX_USE_SERVER_PROXY": "true",
+        "SANDBOX_IMAGE": "paper-assistant-sandbox:compile-ready-20261025",
+        "PDF_PREPROCESS_STRATEGY": "${FOLLOWUP_PDF_PREPROCESS_STRATEGY}",
+        "GHOSTSCRIPT_TIMEOUT": "${FOLLOWUP_GHOSTSCRIPT_TIMEOUT}",
+        "MINERU_BASE_URL": "${FOLLOWUP_MINERU_BASE_URL}",
+        "MINERU_MAX_BYTES": "${FOLLOWUP_MINERU_MAX_BYTES}",
+        "MINERU_MAX_PAGES": "${FOLLOWUP_MINERU_MAX_PAGES}",
+        "MINERU_POLL_INTERVAL": "${FOLLOWUP_MINERU_POLL_INTERVAL}",
+        "MINERU_BATCH_TIMEOUT": "${FOLLOWUP_MINERU_BATCH_TIMEOUT}",
+        "MINERU_LANGUAGE": "${FOLLOWUP_MINERU_LANGUAGE}",
+        "MINERU_CONCURRENCY": "${FOLLOWUP_MINERU_CONCURRENCY}"
+      },
+      "command": [
+        "python",
+        "-m",
+        "uvicorn",
+        "app.mcp_tools.server:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8001"
+      ],
+      "volumes": [
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/app:/app/app:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/alembic:/app/alembic:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/alembic.ini:/app/alembic.ini:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/recent-smoke:/smoke:ro",
+        "smoke_files:/data",
+        "smoke_files:/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/unified-evaluation:/evaluation:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/followup-evaluation:/followup:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/docs/testing/minimal-retest-2026-11-03:/evaluation-output"
+      ],
+      "depends_on": {
+        "bootstrap": {
+          "condition": "service_completed_successfully"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health/ready',timeout=3)"
+        ],
+        "interval": "3s",
+        "timeout": "5s",
+        "retries": 20
+      },
+      "networks": {
+        "default": {
+          "aliases": [
+            "mcp-tools"
+          ]
+        }
+      }
+    },
+    "api": {
+      "image": "paper-assistant-recent-smoke:20261031",
+      "environment": {
+        "PYTHONPATH": "/app",
+        "POSTGRES_URL": "postgresql+asyncpg://smoke:smoke-only@postgres:5432/followup_acceptance",
+        "REDIS_URL": "redis://redis:6379/0",
+        "QDRANT_URL": "http://qdrant:6333",
+        "QDRANT_API_KEY": "",
+        "QDRANT_COLLECTION": "followup_acceptance_papers",
+        "CHAT_API_KEY": "${SMOKE_CHAT_API_KEY}",
+        "CHAT_BASE_URL": "${SMOKE_CHAT_BASE_URL}",
+        "CHAT_MODEL": "${SMOKE_CHAT_MODEL}",
+        "OPENAI_API_KEY": "",
+        "EMBEDDING_API_KEY": "${SMOKE_EMBEDDING_API_KEY}",
+        "EMBEDDING_BASE_URL": "${SMOKE_EMBEDDING_BASE_URL}",
+        "EMBEDDING_MODEL": "${SMOKE_EMBEDDING_MODEL}",
+        "MCP_INTERNAL_URL": "http://mcp-tools:8001/mcp",
+        "MCP_INTERNAL_SECRET": "followup-isolated-local-test-secret-20261102",
+        "INTENT_ROUTER_MODE": "on",
+        "CONTEXT_MANAGEMENT_ENABLED": "true",
+        "CHECKPOINT_CACHE_ENABLED": "false",
+        "SANDBOX_ENABLED": "true",
+        "SANDBOX_USER_ENABLED": "true",
+        "ALLOW_ANONYMOUS_DEFAULT_USER": "false",
+        "WORKSPACE_STORAGE_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/projects",
+        "SANDBOX_STORAGE_ROOT": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data",
+        "UPLOAD_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/uploads",
+        "ARTIFACT_DIR": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data/artifacts",
+        "ENABLE_WORKERS": "true",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": "",
+        "MODEL_BUDGET_ENABLED": "true",
+        "MODEL_CAPABILITIES_JSON": "${FOLLOWUP_MODEL_CAPABILITIES_JSON}",
+        "SANDBOX_API_URL": "http://sandbox-server:8090",
+        "SANDBOX_API_KEY": "followup-isolated-control-key-20261102",
+        "SANDBOX_USE_SERVER_PROXY": "true",
+        "SANDBOX_IMAGE": "paper-assistant-sandbox:compile-ready-20261025",
+        "PDF_PREPROCESS_STRATEGY": "${FOLLOWUP_PDF_PREPROCESS_STRATEGY}",
+        "GHOSTSCRIPT_TIMEOUT": "${FOLLOWUP_GHOSTSCRIPT_TIMEOUT}",
+        "MINERU_BASE_URL": "${FOLLOWUP_MINERU_BASE_URL}",
+        "MINERU_MAX_BYTES": "${FOLLOWUP_MINERU_MAX_BYTES}",
+        "MINERU_MAX_PAGES": "${FOLLOWUP_MINERU_MAX_PAGES}",
+        "MINERU_POLL_INTERVAL": "${FOLLOWUP_MINERU_POLL_INTERVAL}",
+        "MINERU_BATCH_TIMEOUT": "${FOLLOWUP_MINERU_BATCH_TIMEOUT}",
+        "MINERU_LANGUAGE": "${FOLLOWUP_MINERU_LANGUAGE}",
+        "MINERU_CONCURRENCY": "${FOLLOWUP_MINERU_CONCURRENCY}"
+      },
+      "command": [
+        "python",
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ],
+      "volumes": [
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/app:/app/app:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/alembic:/app/alembic:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/backend/alembic.ini:/app/alembic.ini:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/recent-smoke:/smoke:ro",
+        "smoke_files:/data",
+        "smoke_files:/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/unified-evaluation:/evaluation:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/followup-evaluation:/followup:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/docs/testing/minimal-retest-2026-11-03:/evaluation-output"
+      ],
+      "depends_on": {
+        "mcp": {
+          "condition": "service_healthy"
+        }
+      },
+      "ports": [
+        "127.0.0.1:28980:8000"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v2/health',timeout=5)"
+        ],
+        "interval": "5s",
+        "timeout": "8s",
+        "retries": 12
+      }
+    },
+    "sandbox-server": {
+      "image": "paper-assistant-sandbox-server:1.1.1",
+      "environment": {
+        "SANDBOX_API_KEY": "followup-isolated-control-key-20261102",
+        "SANDBOX_STORAGE_ROOT": "/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data",
+        "SANDBOX_DOCKER_DESKTOP": "true"
+      },
+      "ports": [
+        "127.0.0.1:28990:8090"
+      ],
+      "volumes": [
+        "/var/run/docker.sock:/var/run/docker.sock",
+        "sandbox_control:/srv/opensandbox",
+        "smoke_files:/var/lib/docker/volumes/paper-minimal-retest-20261103_files/_data",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/sandbox/start_server.py:/opt/paper/start_server.py:ro",
+        "D:/pycharm/projects/\u8bba\u6587\u52a9\u624b/deploy/sandbox/server.toml:/opt/paper/server.toml:ro"
+      ],
+      "extra_hosts": [
+        "host.docker.internal:host-gateway"
+      ]
+    }
+  },
+  "volumes": {
+    "smoke_files": {
+      "name": "paper-minimal-retest-20261103_files"
+    },
+    "smoke_pg": {
+      "name": "paper-minimal-retest-20261103_smoke_pg"
+    },
+    "smoke_qdrant": {
+      "name": "paper-minimal-retest-20261103_smoke_qdrant"
+    },
+    "sandbox_control": {
+      "name": "paper-minimal-retest-20261103_sandbox_control"
+    }
+  }
+}

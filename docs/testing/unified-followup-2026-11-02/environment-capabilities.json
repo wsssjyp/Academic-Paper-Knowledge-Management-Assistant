@@ -1,0 +1,11 @@
+{
+  "configured_models": [
+    "deepseek-v4-flash"
+  ],
+  "context_window": 1048576,
+  "max_output_tokens": 393216,
+  "source": "official_server_configuration",
+  "official_source": "https://api-docs.deepseek.com/api/list-models/",
+  "configuration_scope": "Exact existing provider URL and requested model IDs only; no wildcard/name inference",
+  "ordinary_deployment_changed": false
+}

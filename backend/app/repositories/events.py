@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.orm import Event, Run
+from app.services.run_event_wakeups import wake_run_after_commit
 
 
 class EventRepository:
@@ -41,6 +42,7 @@ class EventRepository:
         )
         session.add(event)
         await session.flush()
+        wake_run_after_commit(session, run_id)
         return event
 
     async def list_after(

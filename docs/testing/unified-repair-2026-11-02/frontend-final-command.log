@@ -1,0 +1,71 @@
+[WebServer] (node:26996) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+[WebServer] (node:38092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+
+Running 49 tests using 1 worker
+
+(node:36732) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[1/49] e2e\chat-improvements.spec.ts:34:5 › authorization is concise, retains shared-write scope, and stays dismissed after stale polls
+[2/49] e2e\chat-improvements.spec.ts:50:5 › failed authorization keeps the card available for retry
+[3/49] e2e\chat-improvements.spec.ts:57:5 › questions have separate suggestions and answers; selecting suggestions never auto-submits
+[4/49] e2e\chat-improvements.spec.ts:72:5 › process shows public actions, actual calls and logs, PDF links, with deduplicated environment
+[5/49] e2e\chat-improvements.spec.ts:88:5 › tool-call summary drafts are kept out of the final answer area
+[6/49] e2e\chat-improvements.spec.ts:104:5 › unknown write offers only a read-only status check and survives reload
+[7/49] e2e\chat-improvements.spec.ts:125:5 › budget stop is explicit and survives reload without submitting another run
+[8/49] e2e\chat-improvements.spec.ts:141:5 › timeline restores structured argument correction and retry labels
+[9/49] e2e\phase23-draft.spec.ts:56:5 › chat compilation appears in draft without reload, preserves edits, and survives refresh
+[10/49] e2e\phase23-draft.spec.ts:73:5 › uploaded template replaces default files and becomes the main file
+[11/49] e2e\phase23-draft.spec.ts:99:5 › template font files are selectable and filename repairs are disclosed before confirmation
+[12/49] e2e\phase23-draft.spec.ts:120:5 › import, edit, save before Agent task, review candidate, accept and refresh
+[13/49] e2e\phase23-draft.spec.ts:143:5 › new candidates never replace unsaved input; overlapping edits require an explicit choice
+[14/49] e2e\phase23-draft.spec.ts:153:5 › save conflicts preserve editor content and can be rebased
+[15/49] e2e\phase23-draft.spec.ts:160:5 › narrow workspace switches code and PDF tabs
+[16/49] e2e\phase23-draft.spec.ts:167:5 › historical compilation failure preserves the last PDF while manual compile is unavailable
+[17/49] e2e\phase23-draft.spec.ts:182:5 › typing while a candidate merge is in flight survives the server response
+[18/49] e2e\phase26-memory.spec.ts:71:5 › pending corrections show evidence and old/new values before explicit confirmation
+[19/49] e2e\phase26-memory.spec.ts:94:5 › forget stops display in active memory and restore requires an explicit action
+[20/49] e2e\phase26-memory.spec.ts:108:5 › 409 and asynchronous refresh preserve manual text and its base revision
+[21/49] e2e\phase26-memory.spec.ts:124:5 › manual global preference is explicit and carries an exact source without actor identity
+[22/49] e2e\phase26-memory.spec.ts:137:5 › project switches reject stale source responses and retain navigation dirty protection
+[23/49] e2e\phase26-memory.spec.ts:214:5 › profile saves carry authoritative entry identity, revision, and stable request identity
+[24/49] e2e\phase26-memory.spec.ts:227:5 › profile version conflicts retain unsaved input and retries use the same idempotency key
+[25/49] e2e\phase26-memory.spec.ts:239:5 › pending profile changes remain separate from confirmed preferences until explicit acceptance
+[26/49] e2e\phase26-memory.spec.ts:252:5 › explicit global preferences remain listed and can be forgotten from the project panel
+[27/49] e2e\phase26-memory.spec.ts:273:5 › applying a conflicting profile suggestion offers explicit confirmation
+(node:29736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[28/49] e2e\context-management.spec.ts:37:5 › disabled capability leaves the chat without context controls
+[29/49] e2e\context-management.spec.ts:44:5 › persisted budget, coverage and context event survive reload
+[30/49] e2e\context-management.spec.ts:57:5 › manual compaction reuses the idempotency key after a queue failure and adds no user message
+[31/49] e2e\context-management.spec.ts:71:5 › context recovery resumes the same run with the durable interruption binding
+[32/49] e2e\context-management.spec.ts:79:5 › paused run blocks a new compaction request
+[33/49] e2e\context-management.spec.ts:86:5 › source reads retain stable reference and paginate the original text
+[34/49] e2e\context-management.spec.ts:98:5 › excluded branch can be restored and stays restored after refresh
+[35/49] e2e\context-management.spec.ts:109:5 › unknown usage is shown as unknown rather than zero
+[36/49] e2e\context-management.spec.ts:115:5 › context controls and original text fit desktop, tablet and phone
+[37/49] e2e\intent-recognition.spec.ts:34:5 › intent events reconcile by run and revision without retaining raw router data
+[38/49] e2e\intent-recognition.spec.ts:43:5 › recognized actions and roles survive duplicate events and refresh
+[39/49] e2e\intent-recognition.spec.ts:56:5 › router service failure resumes the same run with the durable interruption binding
+[40/49] e2e\intent-recognition.spec.ts:77:5 › missing target remains an information request rather than a system retry
+[41/49] e2e\research-process.spec.ts:33:5 › mixed checkpoint metadata merges into one detailed process before and after refresh
+[42/49] e2e\research-process.spec.ts:54:5 › checkpoint-only turns keep separate processes attached to their own answers
+[43/49] e2e\research-process.spec.ts:67:5 › live and historical copies of events reconcile with checkpoint calls
+[44/49] e2e\research-process.spec.ts:77:5 › structured parameters, results and complete logs stay readable without private fields
+[45/49] e2e\research-process.spec.ts:99:5 › errors, unknown outcomes and missing results do not imply success
+[46/49] e2e\research-process.spec.ts:110:5 › process details fit desktop, tablet and phone widths
+[47/49] e2e\research-process.spec.ts:123:5 › call IDs are scoped by run and ambiguous legacy calls are never guessed
+(node:16876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
+[48/49] e2e\phase23-chat.spec.ts:25:5 › historical Markdown, math and cards are safe; real timeline calls survive refresh without duplicates
+[49/49] e2e\phase23-chat.spec.ts:41:5 › streamed Markdown uses the same renderer
+  49 passed (3.4m)

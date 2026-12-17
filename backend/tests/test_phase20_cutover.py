@@ -14,7 +14,7 @@ def configuration(**changes):
         "accept_new_runs": False, "enable_workers": False,
         "postgres_url": "postgresql+asyncpg://user:password@localhost:5432/test",
         "postgres_schema": "app", "langgraph_schema": "langgraph",
-        "agent_run_stream": "agent-runs", "agent_run_consumer_group": "agent-workers", **changes,
+        **changes,
     })
 
 
@@ -114,16 +114,6 @@ async def test_new_run_after_manifest_generation_prevents_cleanup():
         await cutover.assert_fixed_scope(session_rows([thread], [added]), manifest())
 
 
-@pytest.mark.asyncio
-async def test_only_exact_legacy_redis_entries_are_acked_and_deleted():
-    old = ("1-0", {"payload": '{"run_id":"old-run"}'})
-    new = ("2-0", {"payload": '{"run_id":"new-run"}'})
-    malformed = ("3-0", {"payload": "bad-json"})
-    client = SimpleNamespace(xrange=AsyncMock(side_effect=[[old, new, malformed], [old], []]),
-        xack=AsyncMock(), xdel=AsyncMock(return_value=1))
-    assert await cutover.clean_queue(client, stream="runs", group="workers", run_ids={"old-run"}) == 1
-    client.xack.assert_awaited_once_with("runs", "workers", "1-0")
-    client.xdel.assert_awaited_once_with("runs", "1-0")
 
 
 @pytest.mark.asyncio
@@ -144,7 +134,7 @@ async def test_store_cleanup_preserves_user_global_profile_and_project_work_note
 async def test_apply_refuses_memory_fallback_before_deletion():
     resources = SimpleNamespace(backend="memory", checkpointer=SimpleNamespace(adelete_thread=AsyncMock()))
     with pytest.raises(cutover.UnsafeCutover, match="persistent"):
-        await cutover.apply_manifest(SimpleNamespace(), resources, object(), manifest(), proof(), config=configuration())
+        await cutover.apply_manifest(SimpleNamespace(), resources, manifest(), proof(), config=configuration())
     resources.checkpointer.adelete_thread.assert_not_called()
 
 
@@ -154,9 +144,8 @@ async def test_apply_deletes_only_scoped_metadata_and_preserves_workspace_bodies
     store = SimpleNamespace(aget=AsyncMock(return_value=None), adelete=AsyncMock(), asearch=AsyncMock(return_value=[]))
     resources = SimpleNamespace(backend="postgres", store=store,
         checkpointer=SimpleNamespace(adelete_thread=AsyncMock()))
-    client = SimpleNamespace(xrange=AsyncMock(return_value=[]))
     session = SimpleNamespace(execute=AsyncMock(), flush=AsyncMock())
-    report = await cutover.apply_manifest(session, resources, client, manifest(), proof(), config=configuration())
+    report = await cutover.apply_manifest(session, resources, manifest(), proof(), config=configuration())
     assert report["threads"] == 1
     assert [call.args[0] for call in resources.checkpointer.adelete_thread.call_args_list] == ["old-run", "old-thread"]
     sql = [str(call.args[0].compile(dialect=postgresql.dialect())) for call in session.execute.call_args_list]

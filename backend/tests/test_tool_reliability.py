@@ -273,20 +273,3 @@ async def test_nested_agent_tools_have_separate_attempt_budgets():
             assert result.status == "ok"
         assert parent.attempts == 1
     assert submit.await_count == governance.budget.transport_attempts == 2
-
-
-@pytest.mark.asyncio
-async def test_stream_consumer_recovers_initial_redis_failure_and_stops(monkeypatch):
-    from redis.exceptions import ConnectionError as RedisConnectionError
-    from app.services import redis_streams
-    stop = asyncio.Event()
-    client = SimpleNamespace(xgroup_create=AsyncMock(side_effect=[RedisConnectionError(), True]),
-        xreadgroup=AsyncMock(return_value=[("s", [("1-0", {"payload": '{"run_id":"r"}'})])]),
-        xack=AsyncMock(side_effect=RedisConnectionError()), aclose=AsyncMock())
-    monkeypatch.setattr(redis_streams, "redis_client", lambda: client)
-    handler = AsyncMock(side_effect=lambda payload: stop.set())
-    await asyncio.wait_for(redis_streams.consume(stream="s", group="g", consumer="c",
-        handler=handler, stop_event=stop), 2)
-    assert client.xgroup_create.await_count == 2
-    handler.assert_awaited_once_with({"run_id": "r"})
-    client.aclose.assert_awaited_once()

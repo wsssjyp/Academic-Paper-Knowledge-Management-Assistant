@@ -1,0 +1,179 @@
+{
+  "started_at": "2026-11-03T15:36:39.170982+08:00",
+  "profile": "ingestion",
+  "scope": "real synthetic-user HTTP, PG16, MCP, model, embedding, Qdrant; no application data",
+  "checks": [
+    {
+      "name": "ingestion:dpr",
+      "passed": true,
+      "status": "ready",
+      "seconds": 425.84
+    },
+    {
+      "name": "ingestion:mpnn",
+      "passed": true,
+      "status": "ready",
+      "seconds": 515.66
+    }
+  ],
+  "runs": [],
+  "samples_are_small": true,
+  "money_cost": null,
+  "user_id": "36446609-dcac-4aef-93b0-dc7da1d00870",
+  "project_id": "e244dbc9-3ce2-4558-bf4b-2469d747c7d6",
+  "ingestion": [
+    {
+      "key": "dpr",
+      "sha256": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+      "admission": {
+        "upload_id": "6a0da436-d9d9-404c-b3ec-07aa6cb6634f",
+        "paper_id": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+        "status": "queued",
+        "message": "Ingestion queued"
+      },
+      "paper": {
+        "paper_id": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+        "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+        "authors": [],
+        "year": 1999,
+        "abstract": "Open-domain question answering relies on efficient passage retrieval to select candidate contexts, where traditional sparse vector space models, such as TF-IDF or BM25, are the de facto method. In this work, we show that retrieval can be practically implemented using dense representations alone, where embeddings are learned from a small number of questions and passages by a simple dualencoder framework. When evaluated on a wide range of open-domain QA datasets, our dense retriever outperforms a strong Lucene-BM25 system greatly by 9%-19% absolute in terms of top-20 passage retrieval accuracy, and helps our end-to-end QA system establish new state-of-the-art on multiple open-domain QA benchmarks.1",
+        "arxiv_id": "2004.04906",
+        "filename": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f.pdf",
+        "status": "ready",
+        "error": null,
+        "tags": {
+          "directions": [
+            "open-domain question answering",
+            "dense passage retrieval",
+            "dual-encoder retrieval",
+            "sparse vs dense retrieval",
+            "end-to-end QA"
+          ],
+          "proposed_methods": [
+            "Dense Passage Retriever (DPR)",
+            "dual-encoder framework",
+            "in-batch negative training with BM25 hard negatives"
+          ],
+          "compared_methods": [
+            "BM25"
+          ],
+          "datasets": [
+            "Natural Questions",
+            "WebQuestions",
+            "CuratedTREC",
+            "SQuAD",
+            "open-domain QA benchmarks"
+          ],
+          "innovations": [
+            "Shows passage retrieval can be implemented using dense representations alone",
+            "Learns embeddings from a small number of questions and passages with a simple dual-encoder framework",
+            "Uses in-batch negatives and BM25 hard negatives for effective retriever training",
+            "Dense retriever greatly outperforms Lucene-BM25 on top-20 passage retrieval accuracy",
+            "DPR-based end-to-end QA establishes new state-of-the-art on multiple open-domain QA benchmarks"
+          ],
+          "result_summaries": [
+            "Open-domain QA benchmarks | Top-20 passage retrieval accuracy | 9%-19% absolute improvement over Lucene-BM25",
+            "Open-domain QA | Top-5 retrieval accuracy | DPR 65.2% vs BM25 42.9%",
+            "Open-domain QA | Retrieval throughput | DPR 995.0 questions/s vs BM25/Lucene 23.7 questions/s per CPU thread"
+          ],
+          "raw_keywords": [
+            "Dense Passage Retrieval",
+            "DPR",
+            "open-domain question answering",
+            "dual-encoder",
+            "BM25",
+            "passage retrieval"
+          ],
+          "method_improvements": [
+            {
+              "description": "DPR uses dense embeddings learned by a simple dual-encoder and outperforms a strong Lucene-BM25 system by 9%-19% absolute in top-20 passage retrieval accuracy.",
+              "baseline_method": "BM25",
+              "improved_method": "Dense Passage Retriever (DPR)"
+            },
+            {
+              "description": "DPR substantially improves retrieval accuracy, reported as 65.2% vs. 42.9% in Top-5 accuracy over BM25.",
+              "baseline_method": "BM25",
+              "improved_method": "Dense Passage Retriever (DPR)"
+            }
+          ]
+        },
+        "created_at": "2026-11-03T07:36:40.560936Z",
+        "updated_at": "2026-11-03T07:43:45.526811Z"
+      },
+      "elapsed_seconds": 425.84
+    },
+    {
+      "key": "mpnn",
+      "sha256": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+      "admission": {
+        "upload_id": "08a27b44-f027-44f8-83ab-24702df20bea",
+        "paper_id": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+        "status": "queued",
+        "message": "Ingestion queued"
+      },
+      "paper": {
+        "paper_id": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+        "title": "Neural Message Passing for Quantum Chemistry",
+        "authors": [
+          "Justin Gilmer, Samuel S. Schoenholz, Patrick F. Riley, Oriol Vinyals, George E. Dahl"
+        ],
+        "year": 2016,
+        "abstract": "Supervised learning on molecules has incredible potential to be useful in chemistry, drug discovery, and materials science. Luckily, several promising and closely related neural network models invariant to molecular symmetries have already been described in the literature. These models learn a message passing algorithm and aggregation procedure to compute a function of their entire input graph. At this point, the next step is to find a particularly effective variant of this general approach and apply it to chemical prediction benchmarks until we either solve them or reach the limits of the approach. In this paper, we reformulate existing models into a single common framework we call Message Passing Neural Networks (MPNNs) and explore additional novel variations within this framework. Using MPNNs we demonstrate state of the art results on an important molecular property prediction benchmark; these results are strong enough that we believe future work should focus on datasets with larger molecules or more accurate ground truth labels.",
+        "arxiv_id": "1704.01212",
+        "filename": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741.pdf",
+        "status": "ready",
+        "error": null,
+        "tags": {
+          "directions": [
+            "Quantum chemistry",
+            "Molecular property prediction",
+            "Graph neural networks",
+            "Message passing",
+            "Drug discovery and materials science"
+          ],
+          "proposed_methods": [
+            "Message Passing Neural Networks (MPNNs)",
+            "enn-s2s",
+            "enn-s2s-ens5"
+          ],
+          "compared_methods": [
+            "GG-NN"
+          ],
+          "datasets": [
+            "QM9"
+          ],
+          "innovations": [
+            "Unified Message Passing Neural Networks framework for molecular graphs",
+            "Edge network message function for vector-valued edge features",
+            "Set2Set graph-level readout for long-range interactions",
+            "Towers/split-embedding variant for scalability with larger node representations",
+            "Virtual edges and latent master node for long-range interactions"
+          ],
+          "result_summaries": [
+            "QM9 | average MAE | 0.68",
+            "QM9 | average MAE | 0.52",
+            "QM9 | targets within chemical accuracy | 11/13",
+            "QM9 | state-of-the-art targets | 13/13"
+          ],
+          "raw_keywords": [],
+          "method_improvements": [
+            {
+              "description": "Edge network message function with Set2Set readout and explicit hydrogens achieves lower average error than GG-NN on QM9.",
+              "baseline_method": "GG-NN",
+              "improved_method": "enn-s2s"
+            },
+            {
+              "description": "Five-model ensemble of the best MPNN variant achieves the lowest average error among compared models on QM9.",
+              "baseline_method": "GG-NN",
+              "improved_method": "enn-s2s-ens5"
+            }
+          ]
+        },
+        "created_at": "2026-11-03T07:43:46.327091Z",
+        "updated_at": "2026-11-03T07:52:20.026210Z"
+      },
+      "elapsed_seconds": 515.66
+    }
+  ],
+  "status": "passed"
+}

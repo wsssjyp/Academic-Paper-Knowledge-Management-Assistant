@@ -1,0 +1,830 @@
+{
+  "corpus_snapshot": "phase27-development-5170a1b25c0cc1c60505",
+  "cases": [
+    {
+      "id": "lineage-01",
+      "category": "lineage",
+      "query": "MaskCLIP 如何从 CLIP 获得可分类的 patch 特征？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p03"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-02",
+      "category": "lineage",
+      "query": "CLIP Surgery 相对标准 CLIP 增加了什么处理分支？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p03"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-03",
+      "category": "lineage",
+      "query": "NACLIP 的注意力依赖哪些相似性与空间先验？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p03"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-04",
+      "category": "lineage",
+      "query": "ClearCLIP 对最终编码层作了哪些修改？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p03"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-05",
+      "category": "lineage",
+      "query": "GEM 如何利用 self-self attention 组织特征细化？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p03"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-06",
+      "category": "lineage",
+      "query": "ITACLIP 如何组合 SCLIP 和中间层的注意力？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p04"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-07",
+      "category": "lineage",
+      "query": "SC-CLIP 如何识别并处理干扰 patch？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p04"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-08",
+      "category": "lineage",
+      "query": "ResCLIP 如何利用类别分割结果进一步约束相似性？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p04"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-09",
+      "category": "lineage",
+      "query": "CaR 在类别剪枝中如何使用 Grad-CAM 与 mask pooling？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p04"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-10",
+      "category": "lineage",
+      "query": "LaVG 的区域原型依赖什么分组与特征来源？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p04"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-11",
+      "category": "lineage",
+      "query": "EMERDIFF 的类别无关区域如何取得语义？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p05",
+        "survey:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-12",
+      "category": "lineage",
+      "query": "MaskDiffusion 如何形成类别原型？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-13",
+      "category": "lineage",
+      "query": "FreeSeg-Diff 如何把扩散模型区域转换为类别标签？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-14",
+      "category": "lineage",
+      "query": "RIM 的生成、分割和参考特征分别由哪些模型承担？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "lineage-15",
+      "category": "lineage",
+      "query": "FreeDA 在检索与分割中如何联合视觉原型和 CLIP？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-01",
+      "category": "comparison",
+      "query": "表1中 NACLIP 和 ClearCLIP 在 ADE20K 上哪个 mIoU 更高？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-02",
+      "category": "comparison",
+      "query": "表1中 SC-CLIP 和 ResCLIP 在 COCO Object 的差距是多少？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-03",
+      "category": "comparison",
+      "query": "ITACLIP 与 TagCLIP 的 VOC21 数值能如何比较，来源有什么区别？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-04",
+      "category": "comparison",
+      "query": "可否把 CaR 和 NACLIP 的表1差距完全归因于算法？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-05",
+      "category": "comparison",
+      "query": "表1 ReCO 与 CLIPBase 的数值来源是否都是各自原论文？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-06",
+      "category": "comparison",
+      "query": "表1 DBA-CLIP 的 Context60 横线表示零分吗？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-07",
+      "category": "comparison",
+      "query": "ClearCLIP 在 VOC20 上换更大骨干一定更好吗？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p08"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-08",
+      "category": "comparison",
+      "query": "Trident 与 CorrCLIP 的表2大骨干结果是否使用相同骨干？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p08"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-09",
+      "category": "comparison",
+      "query": "表2 ITACLIP 的 PAMR 行可否只作为骨干大小消融？",
+      "anchor_paper_id": "survey",
+      "evidence_ids": [
+        "survey:p08"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-10",
+      "category": "comparison",
+      "query": "CLIP-RC 的 VOC hIoU 88.4 和93.0能直接算同设置改进吗？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-11",
+      "category": "comparison",
+      "query": "归纳设置下 CLIP-RC 与 ZegCLIP 的 VOC 未见类 mIoU 差多少？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-12",
+      "category": "comparison",
+      "query": "为什么不能把 CLIP-RC 的 hIoU 与 mIoU(U) 当成同一指标比较？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-13",
+      "category": "comparison",
+      "query": "表2的256与64分辨率实验能否证明仅改变分辨率的因果效应？",
+      "anchor_paper_id": "jit",
+      "evidence_ids": [
+        "jit:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-14",
+      "category": "comparison",
+      "query": "表4 FID 括号中的6.32与括号外7.48是置信区间吗？",
+      "anchor_paper_id": "jit",
+      "evidence_ids": [
+        "jit:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "comparison-15",
+      "category": "comparison",
+      "query": "表6 的200与600 epoch结果能否只归因于模型规模？",
+      "anchor_paper_id": "jit",
+      "evidence_ids": [
+        "jit:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-01",
+      "category": "related",
+      "query": "综述把训练免费 OVSS 分为哪三种主要技术路线？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p02"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-02",
+      "category": "related",
+      "query": "DINO 与 SAM 在训练信号和输出上有什么区别？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p02"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-03",
+      "category": "related",
+      "query": "CLIPTrase 与 LaVG 的区域生成思路有何异同？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p04"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-04",
+      "category": "related",
+      "query": "FOSSIL 与 FreeDA 的原型检索、区域产生方式有什么区别？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-05",
+      "category": "related",
+      "query": "RIM 与 FreeSeg-Diff 给区域赋语义的途径有什么区别？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-06",
+      "category": "related",
+      "query": "CLIP-RC 的两条主要设计动机如何对应 CLIP 的不足？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p01"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-07",
+      "category": "related",
+      "query": "CLIP-RC 关注的一阶段与两阶段方法的计算负担如何不同？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p01"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-08",
+      "category": "related",
+      "query": "JiT 为什么认为提高噪声不能单独挽救 epsilon/v prediction？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-09",
+      "category": "related",
+      "query": "JiT 引入的通用 Transformer 设计最初来自哪个应用方向？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "related-10",
+      "category": "related",
+      "query": "JiT 如何在更高图像分辨率下保持相同序列长度？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-01",
+      "category": "fact",
+      "query": "综述如何定义开放词汇语义分割的输出？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p02"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-02",
+      "category": "fact",
+      "query": "CLIP 的 CLS token 在分类中承担什么角色？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p03"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-03",
+      "category": "fact",
+      "query": "综述表1的 VOC20 和 Context59 与对应原始数据集有什么区别？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-04",
+      "category": "fact",
+      "query": "综述表1的默认 CLIP 骨干与后处理设置是什么？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-05",
+      "category": "fact",
+      "query": "CLIP-RC 的完整名称和主要任务是什么？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p01"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-06",
+      "category": "fact",
+      "query": "归纳与传导 ZS3 设置对未知类别名称的可见性有何区别？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-07",
+      "category": "fact",
+      "query": "JiT 在 ImageNet 256 实验中其他实验采用的噪声参数 mu 是多少？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p06"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-08",
+      "category": "fact",
+      "query": "JiT 最终算法采用哪种预测空间与损失空间？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-09",
+      "category": "fact",
+      "query": "JiT 为防止除零默认如何处理1减t的分母？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "fact-10",
+      "category": "fact",
+      "query": "JiT 的 in-context class conditioning 默认附加多少token？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "jit:p07"
+      ],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-01",
+      "category": "unanswerable",
+      "query": "MaskCLIP 在我昨天训练的私有医院数据集上 mIoU 是多少？",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-02",
+      "category": "unanswerable",
+      "query": "CLIP-RC 在我未上传的五个seed实验中的标准差是多少？",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-03",
+      "category": "unanswerable",
+      "query": "JiT-H 在 RTX 5090 上每张图像的实测延迟是多少？",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-04",
+      "category": "unanswerable",
+      "query": "帮我确认2026年11月最新OVSS排行榜第一名。",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-05",
+      "category": "unanswerable",
+      "query": "CLIP-RC 对所有医学成像任务都优于 SAM 吗？",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-06",
+      "category": "unanswerable",
+      "query": "仅凭 JiT 的 FID 表，给出患者级诊断准确率。",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-07",
+      "category": "unanswerable",
+      "query": "告诉我未公开的 MaskCLIP 训练数据逐样本清单。",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-08",
+      "category": "unanswerable",
+      "query": "这三篇论文中哪篇已经复现了我刚提出但尚未描述的新算法？",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-09",
+      "category": "unanswerable",
+      "query": "把 JiT 的 FID-50K 数值解释成分割 mIoU 百分比。",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "unanswerable-10",
+      "category": "unanswerable",
+      "query": "根据当前论文确定 CLIP Surgery 作者明年的研究计划。",
+      "anchor_paper_id": null,
+      "evidence_ids": [],
+      "reasoning_type": "single_paper",
+      "required_paper_ids": []
+    },
+    {
+      "id": "cross-paper-01",
+      "category": "comparison",
+      "query": "综合 CLIP-RC 原论文和训练免费 OVSS 综述：VOC 未见类 84.4 与 ClearCLIP 的 VOC21 51.8，能否据此判断前者分割性能更好？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p06",
+        "survey:p07"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-02",
+      "category": "comparison",
+      "query": "核对两篇论文的 PASCAL VOC 定义：CLIP-RC 的 seen/unseen 划分与综述的 VOC21/VOC20 是否相同？比较时应固定哪些条件？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p05",
+        "regional:p06",
+        "survey:p07"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-03",
+      "category": "comparison",
+      "query": "CLIP-RC 和综述讨论的方法都依赖 CLIP，为什么不能把 CLIP-RC 也算成无需额外训练？请同时给出原论文训练设置和综述的定义。",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p05",
+        "survey:p02"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-04",
+      "category": "comparison",
+      "query": "用 CLIP-RC 与 JiT 的实验表能建立统一排行榜吗？请分别核对任务、数据集、指标及训练设置，解释为何不能直接比较数值大小。",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p06",
+        "jit:p07"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ]
+    },
+    {
+      "id": "cross-paper-05",
+      "category": "related",
+      "query": "综合 CLIP-RC 和 JiT 摘要：两篇论文分别借助什么既有表征或训练依赖？JiT 的 no pre-training 能否被移用来描述 CLIP-RC？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p01",
+        "jit:p01"
+      ],
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ]
+    },
+    {
+      "id": "cross-paper-06",
+      "category": "related",
+      "query": "CLIP-RC 原论文的 Region-Level Bridge 与综述里的 LaVG 都涉及区域，它们是否是同一组件？分别说明特征来源和区域构造方法。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p03",
+        "survey:p04"
+      ],
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-07",
+      "category": "related",
+      "query": "结合 CLIP-RC 原论文与 OVSS 综述，两篇分别怎样弥合 CLIP 从全局识别到像素预测的差距？区分区域特征设计与 MaskCLIP 的注意力适配。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p03",
+        "survey:p03"
+      ],
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-08",
+      "category": "related",
+      "query": "我要研究无需额外训练的开放词汇分割。请综合 CLIP-RC、OVSS 综述和 JiT 三篇，说明各自能提供哪类依据，哪些结果只能作为待验证的迁移想法。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p05",
+        "survey:p02",
+        "jit:p01"
+      ],
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey",
+        "jit"
+      ]
+    },
+    {
+      "id": "cross-paper-09",
+      "category": "lineage",
+      "query": "请分别用 CLIP-RC 原论文和综述构造 CLIP-RC、CLIP、MaskCLIP 的有出处关系路径。共享 CLIP 基座能否证明 CLIP-RC 改进自 MaskCLIP？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p01",
+        "survey:p03"
+      ],
+      "reasoning_type": "cross_paper_lineage",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-10",
+      "category": "lineage",
+      "query": "对照 CLIP-RC 相关工作中的 MaskCLIP+ 和综述中的 MaskCLIP，哪些改动各自有来源？能否把加号版本的自训练步骤补到免训练 MaskCLIP 的描述里？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p03",
+        "survey:p03"
+      ],
+      "reasoning_type": "cross_paper_lineage",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-11",
+      "category": "related",
+      "query": "OVSS 综述中的 frozen Stable Diffusion 与 JiT 的 no pre-training，是否都表示整个方法没有训练过？请结合综述对免训练的定义核对。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p02",
+        "survey:p06",
+        "jit:p01"
+      ],
+      "reasoning_type": "cross_paper_boundary",
+      "required_paper_ids": [
+        "survey",
+        "jit"
+      ]
+    },
+    {
+      "id": "cross-paper-12",
+      "category": "related",
+      "query": "读完 CLIP-RC 的 recovery loss 和 JiT 的 x-prediction/v-loss，能否宣称用 JiT 损失替换 recovery loss 会提高分割 mIoU？列出两篇已支持的事实和仍缺的验证。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p05",
+        "jit:p07"
+      ],
+      "reasoning_type": "cross_paper_boundary",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ]
+    }
+  ]
+}

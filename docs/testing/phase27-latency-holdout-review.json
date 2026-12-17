@@ -1,0 +1,209 @@
+{
+  "status": "pending_independent_review",
+  "held_out": true,
+  "author_id": "codex-phase27-latency",
+  "reviewer_id": null,
+  "dataset_sha256": "99ef3cdb1b9a4ddd7afb7f32b870c43ae56633e5a4d7ef27260e83d104d28579",
+  "evidence_sha256": {
+    "jit:p07": "45690b264964c0be05339ba62b9261636ee3742900d3065ace333b20ee091632",
+    "jit:p09": "68b5c728472e0af9f930692eb39ee623448ccbd09d4d3c86289fe93029eb7a04",
+    "jit:p10": "e13d1537985e8bf29f24800ebb1213eaaa48342a5266200e41da0ddef0a5e480",
+    "regional:p03": "db305794bd5477813ec5fee4d8c39b6f41372b606fe5d6b0ca9e7ca656245606",
+    "regional:p05": "299a9ef99c789ac115140886ca80be882fd366af80e3a42a2da21e492cdf37a0",
+    "regional:p06": "ffd5d9ff7b9f2ba78ff3ded4a12755685ca88b64fc3d17f23268b2d56c5c3fc3",
+    "survey:p02": "d32e81026806da1a94cd33e78c6535fe6d0980cc299e6717cb95a60598026364",
+    "survey:p05": "44582c57aaea83c278ce909937eb992d7b05d746c234e172c152994d46d0faec",
+    "survey:p07": "1142b479647e861794e491b47765e05841d0137ed76afaaa6e98d63f3460d367"
+  },
+  "cases": [
+    {
+      "case_id": "latency-holdout-01",
+      "decision": "pending",
+      "expected_answer": "8 块 NVIDIA RTX 3090，所有数据集 batch size 16，输入 512×512。保留这些数值的训练设置归属。",
+      "sources": [
+        {
+          "paper_id": "regional",
+          "evidence_id": "regional:p05",
+          "source_excerpt": "works, with code based on the MMSeg- mentation library [6]. We used the ViT-B/16 model from CLIP, training on 8 NVIDIA RTX 3090 GPUs. The batch size was set at 16 for all datasets, using an input image size of 512 × 512. In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, r"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-02",
+      "decision": "pending",
+      "expected_answer": "使用与 ViT 训练尺寸一致的重叠窗口。分别执行窗口推理，随后还要聚合，两个环节都增加耗时。",
+      "sources": [
+        {
+          "paper_id": "survey",
+          "evidence_id": "survey:p07",
+          "source_excerpt": "To instead base segmenta- tion purely on the other, non-background, class prompts. 4.3. Prevalent Reliance on Window Slide Inference During inference, images are most commonly divided into overlapping windows the size the underlying ViT was trained on; stemming from transformers’ sensitivity to res- olution. This, in turn, incurs additional time both for the i"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-03",
+      "decision": "pending",
+      "expected_answer": "附录表 9 写的是 Heun、50 步、在 [0,1] 上线性分布。不把正文算法示例的 Euler 当成实际配置。",
+      "sources": [
+        {
+          "paper_id": "jit",
+          "evidence_id": "jit:p09",
+          "source_excerpt": ".8, σ = 0.8 noise scale 1.0 × image size / 256 clip of (1 −t) in division 0.05 class token drop (for CFG) 0.1 sampling ODE solver Heun [20] ODE steps 50 time steps linear in [0.0, 1.0] CFG scale sweep range [22] [1.0, 4.0] CFG interval [33] [0.1, 1] (if used) Table 9. Configurations of experiments. 1.0 1.5 2.0 2.5 3.0 CFG scale 0 5 10 15 FID-50K FID=2.88 FI"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-04",
+      "decision": "pending",
+      "expected_answer": "CLIP-RC 为 16，JiT 为 1024。两篇描述不同任务和设置，来源没有同设备、实现、精度和并行策略下的每卡显存，不能由 batch 大小推算显存倍数。",
+      "sources": [
+        {
+          "paper_id": "regional",
+          "evidence_id": "regional:p05",
+          "source_excerpt": "e MMSeg- mentation library [6]. We used the ViT-B/16 model from CLIP, training on 8 NVIDIA RTX 3090 GPUs. The batch size was set at 16 for all datasets, using an input image size of 512 × 512. In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively. For the transduct"
+        },
+        {
+          "paper_id": "jit",
+          "evidence_id": "jit:p09",
+          "source_excerpt": "ck 4 8 10 10 training epochs 200 (ablation), 600 warmup epochs [17] 5 optimizer Adam [31], β1, β2 = 0.9, 0.95 batch size 1024 learning rate 2e-4 learning rate schedule constant weight decay 0 ema decay {0.9996, 0.9998, 0.9999} time sampler logit(t)∼N(µ, σ2), µ = –0.8, σ = 0.8 noise scale 1.0 × image size / 256 clip of (1 −t) in division 0.05 class token"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-05",
+      "decision": "pending",
+      "expected_answer": "CLIP-RC 是分割，给出的输入尺寸为 512×512；JiT 给出 256/512/1024 等生成分辨率实验，输入或评估图像尺寸不是跨任务性能证据。",
+      "sources": [
+        {
+          "paper_id": "regional",
+          "evidence_id": "regional:p05",
+          "source_excerpt": "model from CLIP, training on 8 NVIDIA RTX 3090 GPUs. The batch size was set at 16 for all datasets, using an input image size of 512 × 512. In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively. For the transductive setting, we loaded the weight of the check- poi"
+        },
+        {
+          "paper_id": "jit",
+          "evidence_id": "jit:p07",
+          "source_excerpt": "2 2.11 1.78 Table 6. Scalability on ImageNet 256×256 and 512×512, eval- uated by FID-50K. All models have the same sequence length of 16×16, and thus the models at 512 resolution have nearly the same compute as their 256 counterparts. Settings: the same as Tab. 5. 5. Comparisons High-resolution generation on pixels. In Tab. 5, we fur- ther report our base-si"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-06",
+      "decision": "pending",
+      "expected_answer": "前者在 Cityscapes 等分割基准报告 mIoU；后者用 5 万张生成图对 ImageNet 训练集评估 FID。保持类别/样本与任务口径，不能将两种指标换算。",
+      "sources": [
+        {
+          "paper_id": "survey",
+          "evidence_id": "survey:p07",
+          "source_excerpt": "6.7 43.1 22.4 27.8 CLIPer 65.9 37.6 39.0 85.2 - 41.7 21.4 27.5 Table 1. Open-vocabulary semantic segmentation mIoU comparison of training-free methods on eight benchmarks: PASCAL VOC21/20 [20], PASCAL CONTEXT60/59[40], COCO Object/Stuff [9], Cityscapes [16] and ADE20K [73]. VOC20, Context59, and COCO Stuff represent the original datasets with the ”backg"
+        },
+        {
+          "paper_id": "jit",
+          "evidence_id": "jit:p10",
+          "source_excerpt": "Evaluation. Following common pratice, we evaluate the FID [21] against the ImageNet training set. We evaluate FID on 50K generated images, with 50 samples for each of the 1000 ImageNet classes. We evaluate the Inception Score (IS) [53] on the same 50K images. B. Additional Experiments B.1. Training Loss and Denoised Images In Tab. 2(a), the failure"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-07",
+      "decision": "pending",
+      "expected_answer": "综述描述用外部视觉模型嵌入算相似性并替代 CLIP 最后一层的原有注意力权重，同时使用 CLIP value tokens。DINO 在被比较的外部模型中表现最好，DINO 系列提供空间感知嵌入，不能称其为唯一允许来源。",
+      "sources": [
+        {
+          "paper_id": "survey",
+          "evidence_id": "survey:p05",
+          "source_excerpt": "on weights replace the originals in CLIP’s last encoder layer and intermix normal CLIP value tokens. Although DINO ultimately performed best [12], during evaluation the authors tested out many more VFM-s [23, 32, 42, 46] and found consistent improve- ment. In Fig. 4 we can see the noticeable jump in region co- hesion when advancing from purely CLIP-reliant methods to"
+        },
+        {
+          "paper_id": "survey",
+          "evidence_id": "survey:p02",
+          "source_excerpt": "require explicit labeling. Instead, the inherent order and structure of the data act as training signals. The DINO line [12, 42] champions this approach by constructing space-aware em- beddings. On the other hand, SAM [32] trains in a supervised man- ner and generates class-agnostic masks of objects present in images. 2.3. Problem Definition: Open"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-08",
+      "decision": "pending",
+      "expected_answer": "CLIP-RC 通过区域桥从图像编码器获取区域特征，再通过对齐模块处理；ProxyCLIP 用外部视觉模型嵌入构建最后一层注意力并与 CLIP value tokens 混合。两条有出处的路径共享 CLIP，证据不足以建立相互继承。",
+      "sources": [
+        {
+          "paper_id": "regional",
+          "evidence_id": "regional:p03",
+          "source_excerpt": "image encoder, which then yields the image feature I, the region category information feature R extracted via region-level bridging, and the global feature G. Subsequently, these three feature sets are aligned and combined with the text embedding T to generate the regional relationship descriptors. Finally, a decoder for semantic segmentation then utilizes th"
+        },
+        {
+          "paper_id": "survey",
+          "evidence_id": "survey:p05",
+          "source_excerpt": "quantifying their unmodified self-self similarity on account of their ex- pected better spatial consistency. If the resolutions do not match, bilinear interpolation, respectful of 2D patch rela- tionships, is used before the attention weights replace the originals in CLIP’s last encoder layer and intermix normal CLIP value tokens. Although DIN"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-09",
+      "decision": "pending",
+      "expected_answer": "综述将图像切为 ViT 训练尺寸的重叠窗口再聚合，JiT 随图像分辨率成比例调整 patch 尺寸，在不同分辨率保持序列长度。前者维持窗口输入尺寸，后者维持序列长度，不能用一方证明另一方的实现。",
+      "sources": [
+        {
+          "paper_id": "survey",
+          "evidence_id": "survey:p07",
+          "source_excerpt": "ts. 4.3. Prevalent Reliance on Window Slide Inference During inference, images are most commonly divided into overlapping windows the size the underlying ViT was trained on; stemming from transformers’ sensitivity to res- olution. This, in turn, incurs additional time both for the individual inferences and the subsequent aggregation. Dur- ing our research,"
+        },
+        {
+          "paper_id": "jit",
+          "evidence_id": "jit:p07",
+          "source_excerpt": "geNet at res- olutions 512 and even 1024. We use patch sizes propor- tional to image sizes, and therefore the sequence length at different resolutions remains the same. The per-patch di- mension can be as high as 3072 or 12288, and none of the common models would have sufficient hidden units. Tab. 5 shows that our models perform decently across resolutions. All models have simi"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-10",
+      "decision": "pending",
+      "expected_answer": "CLIP-RC 原论文列出的三项实验主要是 PASCAL VOC 2012、PASCAL Context、COCO-Stuff 164K；综述表包含 Cityscapes 和 MaskCLIP。当前来源不足以给出两者同协议差值，不能挪用其它列。",
+      "sources": [
+        {
+          "paper_id": "regional",
+          "evidence_id": "regional:p06",
+          "source_excerpt": "Methods PASCAL VOC 2012 PASCAL Context COCO-Stuff 164K pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) pAcc hIoU mIoU(S) mIoU(U) SPNet [43] - 26.1 78.0 15.6 - - - - - 14.0 35.2 8.7 ZS3 [2] - 28.7 77.3 17.7 52.8 15.8 20.8 12.7 - 15.0 34.7 9.5 CaGNet"
+        },
+        {
+          "paper_id": "survey",
+          "evidence_id": "survey:p07",
+          "source_excerpt": "DE20K COCO Stuff Purely CLIP based Refine inter-token mixing CLIPBase [60] 18.8 9.9 8.1 49.4 6.5 11.1 3.1 5.7 MaskCLIP[60] 43.4 23.2 20.6 74.9 24.9 26.4 11.9 16.7 CLIP Surgery - - - - 31.4 29.3 - 21.9 NACLIP 58.9 32.2 33.2 79.7 35.5 35.2 17.4 23.3 ClearCLIP 51.8 32.6 33.0 80.9 30.0 35.9 16.7 23.9 GEM 46.2 - - - - 32.6 15.7 - SCLIP 59.1 30.4 30.5 80.4"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-11",
+      "decision": "pending",
+      "expected_answer": "算法 2 是 Euler 伪代码并可扩展到 Heun；附录实际配置为 Heun。两处没有同种子的两个配对 FID，不能推算差值，也不能把伪代码与配置当成自相矛盾。",
+      "sources": [
+        {
+          "paper_id": "jit",
+          "evidence_id": "jit:p07",
+          "source_excerpt": "= (x - z) / (1 - t) x_pred = net(z, t) v_pred = (x_pred - z) / (1 - t) loss = l2 loss(v - v_pred) Algorithm 2 Sampling step (Euler) # z: current samples at t x_pred = net(z, t) v_pred = (x_pred - z) / (1 - t) z_next = z + (t_next - t) * v_pred 4.3. Our Algorithm Our final algorithm adopts x-prediction and v-loss, which corresponds to Tab. 1(3)(a). Formally, w"
+        },
+        {
+          "paper_id": "jit",
+          "evidence_id": "jit:p09",
+          "source_excerpt": ".8, σ = 0.8 noise scale 1.0 × image size / 256 clip of (1 −t) in division 0.05 class token drop (for CFG) 0.1 sampling ODE solver Heun [20] ODE steps 50 time steps linear in [0.0, 1.0] CFG scale sweep range [22] [1.0, 4.0] CFG interval [33] [0.1, 1] (if used) Table 9. Configurations of experiments. 1.0 1.5 2.0 2.5 3.0 CFG scale 0 5 10 15 FID-50K FID=2.88 FI"
+        }
+      ]
+    },
+    {
+      "case_id": "latency-holdout-12",
+      "decision": "pending",
+      "expected_answer": "综述说明滑窗推理和聚合额外耗时，CLIP-RC 给出 RTX 3090 的训练设置。这些不是同卡同尺寸的推理实测，不能给出每图耗时差。",
+      "sources": [
+        {
+          "paper_id": "survey",
+          "evidence_id": "survey:p07",
+          "source_excerpt": "ze the underlying ViT was trained on; stemming from transformers’ sensitivity to res- olution. This, in turn, incurs additional time both for the individual inferences and the subsequent aggregation. Dur- ing our research, we noticed that inference over an image in one pass possibly has unexplored potential and a lot of room for improvement. 7"
+        },
+        {
+          "paper_id": "regional",
+          "evidence_id": "regional:p05",
+          "source_excerpt": "works, with code based on the MMSeg- mentation library [6]. We used the ViT-B/16 model from CLIP, training on 8 NVIDIA RTX 3090 GPUs. The batch size was set at 16 for all datasets, using an input image size of 512 × 512. In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, r"
+        }
+      ]
+    }
+  ]
+}

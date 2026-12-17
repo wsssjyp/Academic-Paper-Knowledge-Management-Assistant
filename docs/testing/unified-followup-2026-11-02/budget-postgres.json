@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "database_version": "PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "migration": "0019_run_budget",
+  "root_run_id": "1d88ea9c-13a8-470b-b284-34f6fb0ec2e1",
+  "checks": [
+    {
+      "name": "concurrent_root_locked_reservations",
+      "passed": true,
+      "detail": {
+        "admitted": 3,
+        "rejected": 3
+      }
+    },
+    {
+      "name": "idempotent_parallel_settlement_unknown_cost",
+      "passed": true,
+      "detail": {
+        "cost": null,
+        "limits": {
+          "max_cost": null,
+          "max_tokens": 200,
+          "max_time_ms": 600000,
+          "max_iterations": 3,
+          "max_tool_calls": 64
+        },
+        "tokens": 30,
+        "iterations": 3,
+        "tool_calls": 0,
+        "unknown_usage_calls": 0
+      }
+    },
+    {
+      "name": "fresh_ledger_identity_does_not_reset_usage",
+      "passed": true,
+      "detail": "settled model identity cannot execute again"
+    },
+    {
+      "name": "persisted_limit_increase_old_child_object_and_unknown_usage",
+      "passed": true,
+      "detail": {
+        "cost": null,
+        "limits": {
+          "max_cost": null,
+          "max_tokens": 200,
+          "max_time_ms": 600000,
+          "max_iterations": 4,
+          "max_tool_calls": 64
+        },
+        "tokens": 50,
+        "iterations": 4,
+        "tool_calls": 0,
+        "unknown_usage_calls": 1
+      }
+    }
+  ],
+  "scope": "real PG16 SQL transaction tests; does not establish application checkpoint continuation"
+}

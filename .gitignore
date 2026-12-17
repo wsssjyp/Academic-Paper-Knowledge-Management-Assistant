@@ -1,0 +1,36 @@
+# Local credentials; keep distributable configuration examples.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python environments and generated caches.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# JavaScript dependencies and build output, including alternate Next builds.
+node_modules/
+.next/
+.next-*/
+*.tsbuildinfo
+playwright-report/
+
+# Private application data and local acceptance artifacts.
+/uploads/
+/artifacts/
+/workspace_storage/
+/backend/uploads/
+/backend/artifacts/
+/backend/workspace_storage/
+/test-results/
+/web/test-results/
+/.taste-skill/
+/deploy/followup-evaluation/generated-compose.json

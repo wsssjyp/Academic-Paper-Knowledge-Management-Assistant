@@ -39,6 +39,19 @@ class Base(DeclarativeBase):
     pass
 
 
+class GraphRelease(Base):
+    __tablename__ = "graph_release"
+    __table_args__ = {"schema": APP_SCHEMA}
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    active_generation: Mapped[str] = mapped_column(String(32))
+    previous_generation: Mapped[str | None] = mapped_column(String(32))
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    change_sequence: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    verified_generation: Mapped[str | None] = mapped_column(String(32))
+    verified_sequence: Mapped[int | None] = mapped_column(BigInteger)
+
+
 class User(Base):
     __tablename__ = "users"
     __table_args__ = {"schema": APP_SCHEMA}
@@ -361,6 +374,8 @@ class Paper(Base):
     innovations: Mapped[list[str]] = mapped_column(JSONB, default=list)
     datasets: Mapped[list[str]] = mapped_column(JSONB, default=list)
     result_summaries: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    experiments: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
+    research_relations: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list, server_default="[]")
     method_improvements: Mapped[list[dict[str, Any]]] = mapped_column(
         JSONB,
         default=list,
@@ -532,3 +547,16 @@ from app.models import memory_updates as _memory_updates  # noqa: E402,F401
 from app.models import sandbox as _sandbox, subtask as _subtask  # noqa: E402,F401
 from app.models import structured_memory as _structured_memory  # noqa: E402,F401
 from app.models import context_history as _context_history  # noqa: E402,F401
+
+
+class RunBudgetCall(Base):
+    """One durable reservation per root task/provider invocation."""
+    __tablename__ = "run_budget_calls"
+    __table_args__ = ({"schema": APP_SCHEMA},)
+    id: Mapped[str] = mapped_column(String(200), primary_key=True)
+    root_run_id: Mapped[str] = mapped_column(String(36), ForeignKey(f"{APP_SCHEMA}.runs.id", ondelete="CASCADE"), index=True)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+
+
+# Include durable parsing tables in schema creation and Alembic metadata.
+from app.models import parsing as _parsing  # noqa: E402,F401

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -19,7 +20,7 @@ from app.agent.tools.capabilities import ToolContext, ToolSpec
 from app.agent.events import EventSink, InMemoryEventSink
 from app.mcp_tools.contracts import MCPUnavailable
 from app.agent.progress import tool_progress
-from app.reliability.errors import ErrorDetail, ReliabilityError, classify, validation_detail
+from app.reliability.errors import BudgetExceeded, ErrorDetail, ReliabilityError, classify, validation_detail
 from app.reliability.retry import call_scope, remaining, record_attempt, wait_retry
 
 
@@ -46,8 +47,8 @@ class RunBudget:
     max_iterations: int = settings.agent_max_iterations
     max_tool_calls: int = settings.agent_max_tool_calls
     max_time_ms: int = settings.agent_max_time_ms
-    max_tokens: int = settings.agent_max_tokens
-    max_cost: float = settings.agent_max_cost
+    max_tokens: int | None = settings.agent_max_tokens
+    max_cost: float | None = settings.agent_max_cost
     started_at: float = field(default_factory=time.monotonic)
     steps: int = 0
     iterations: int = 0
@@ -58,18 +59,13 @@ class RunBudget:
     transport_attempts: int = 0
 
     def check(self) -> None:
-        if self.steps > self.max_steps:
-            raise RuntimeError("run exceeded max_steps")
-        if self.iterations > self.max_iterations:
-            raise RuntimeError("run exceeded max_iterations")
-        if self.tool_calls > self.max_tool_calls:
-            raise RuntimeError("run exceeded max_tool_calls")
-        if (time.monotonic() - self.started_at) * 1000 > self.max_time_ms:
-            raise RuntimeError("run exceeded max_time_ms")
-        if self.tokens > self.max_tokens:
-            raise RuntimeError("run exceeded max_tokens")
-        if self.cost > self.max_cost:
-            raise RuntimeError("run exceeded max_cost")
+        for dimension, used in (("steps", self.steps), ("iterations", self.iterations),
+                ("tool_calls", self.tool_calls),
+                ("time_ms", (time.monotonic() - self.started_at) * 1000),
+                ("tokens", self.tokens), ("cost", self.cost)):
+            limit = getattr(self, "max_" + dimension)
+            if limit is not None and used > limit:
+                raise BudgetExceeded(dimension, limit=limit, used=used)
 
     def add_tokens(self, value: int) -> None:
         self.tokens += max(0, value)
@@ -108,6 +104,8 @@ class Governance:
         self.events = events or InMemoryEventSink()
         self.budget = budget or RunBudget()
         self.max_retries = max_retries
+        self.ledger = None
+        self.invocation_id = ""
         self.loop_detector = LoopDetector()
         self._idempotent_results: dict[str, Receipt] = {}
 
@@ -137,20 +135,31 @@ class Governance:
     ) -> Receipt:
         self.budget.tool_calls += 1
         self.budget.check()
+        reservation = await self.ledger.reserve("tool:" + context.run_id + ":" + context.tool_call_id, kind="tool") if self.ledger else None
         try:
             args_model = spec.args_schema.model_validate(arguments)
         except ValidationError as exc:
+            if reservation:
+                await self.ledger.settle(reservation, {"total_tokens": 0})
             return await self.invalid_arguments(spec, arguments, context, exc, counted=True)
         # A bounded wait can legitimately repeat while another worker progresses.
         # It still consumes the same Run's tool-call and wall-clock budgets.
         if not (spec.read_only and spec.name == "wait_subagents"):
-            self.loop_detector.record(spec.name, arguments)
+            try:
+                self.loop_detector.record(spec.name, arguments)
+            except RuntimeError:
+                if reservation:
+                    await self.ledger.settle(reservation, {"total_tokens": 0})
+                raise
 
         if spec.requires_approval and not approved:
+            if reservation:
+                await self.ledger.settle(reservation, {"total_tokens": 0})
             raise PermissionError(f"approval required for tool: {spec.name}")
 
         idempotency_key = self._idempotency_key(spec, arguments)
-        if spec.idempotent and idempotency_key in self._idempotent_results:
+        reuse_result = spec.idempotent if spec.cache_results is None else spec.cache_results
+        if reuse_result and idempotency_key in self._idempotent_results:
             cached = self._idempotent_results[idempotency_key]
             await self.events.emit(
                 "tool.cache_hit",
@@ -158,6 +167,8 @@ class Governance:
                  "receipt_id": cached.id, "status": cached.status, "duration_ms": 0,
                  **tool_progress(spec.name, arguments, cached.output)},
             )
+            if reservation:
+                await self.ledger.settle(reservation, {"total_tokens": 0})
             return cached
 
         started_at = datetime.now(timezone.utc)
@@ -186,13 +197,16 @@ class Governance:
                 try:
                     if not spec.remote:
                         await record_attempt()
-                    output = await asyncio.wait_for(
-                        spec.handler(args_model, context),
-                        timeout=remaining(),
-                    )
+                    if reservation:
+                        async with self.ledger.execution_timeout(reservation, remaining(), may_mutate=not spec.read_only):
+                            output = await asyncio.wait_for(spec.handler(args_model, context), timeout=remaining())
+                    else:
+                        output = await asyncio.wait_for(spec.handler(args_model, context), timeout=remaining())
                     error = None
                     break
                 except asyncio.CancelledError:
+                    if reservation:
+                        await self.ledger.mark_unknown(reservation)
                     await self.events.emit("tool.cancelled", {"tool_name": spec.name,
                         "tool_call_id": context.tool_call_id, "status": "cancelled",
                         "duration_ms": int((datetime.now(timezone.utc) - started_at).total_seconds() * 1000),
@@ -200,6 +214,8 @@ class Governance:
                     raise
                 except Exception as exc:
                     if isinstance(exc, MCPUnavailable):
+                        if reservation:
+                            await self.ledger.mark_unknown(reservation)
                         await self.events.emit("tool.failed", {"tool_name": spec.name,
                             "tool_call_id": context.tool_call_id, "status": "error",
                             "error_detail": classify(exc).model_dump(mode="json"),
@@ -207,6 +223,8 @@ class Governance:
                             **tool_progress(spec.name, arguments)})
                         raise
                     if isinstance(exc, GraphInterrupt):
+                        if reservation:
+                            await self.ledger.mark_unknown(reservation)
                         raise
                     error = exc
                     if spec.name == "workspace_compile":
@@ -214,6 +232,9 @@ class Governance:
                         if isinstance(exc, CompilationExecutionError):
                             output = exc.compilation_result
                     detail = classify(exc)
+                    if detail.category == "internal":
+                        logging.getLogger(__name__).exception("tool failure run=%s child=%s tool=%s call=%s",
+                            context.run_id, context.subtask_id, spec.name, context.tool_call_id)
                     if attempt < retries and detail.retryable:
                         await wait_retry(exc, attempt)
                     else:
@@ -243,7 +264,7 @@ class Governance:
             receipt.error_detail = classify(ReliabilityError("unknown_result"))
         if error and spec.name != "workspace_compile":
             receipt.error = receipt.error_detail.message
-        if spec.idempotent and error is None:
+        if reuse_result and error is None:
             self._idempotent_results[idempotency_key] = receipt
         await self.events.emit(
             "tool.finished",
@@ -251,6 +272,11 @@ class Governance:
              "duration_ms": int((finished_at - started_at).total_seconds() * 1000),
              **tool_progress(spec.name, arguments, output)},
         )
+        if reservation:
+            if error is not None and (isinstance(error, (TimeoutError, BudgetExceeded)) or receipt.error_detail.outcome == "unknown"):
+                await self.ledger.mark_unknown(reservation)
+            else:
+                await self.ledger.settle(reservation, {"total_tokens": 0})
         return receipt
 
     @staticmethod

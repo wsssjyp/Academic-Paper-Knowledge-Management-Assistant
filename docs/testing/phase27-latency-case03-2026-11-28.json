@@ -1,0 +1,1220 @@
+{
+  "status": "completed",
+  "timing_version": 2,
+  "suite": "development",
+  "dataset_sha256": "8dcd594361adf51f89a676f3b5258bb1aa75c03ff6f036b805858fc58723e27b",
+  "generation": "quality",
+  "arms": {
+    "combined": [
+      "combined",
+      "legacy-v1"
+    ],
+    "incremental": [
+      "combined",
+      "incremental-v1"
+    ]
+  },
+  "repeats": 1,
+  "case_concurrency": 1,
+  "replay_cache": false,
+  "top_k": 4,
+  "context_chars": 3200,
+  "retrieval_mode": "sparse_only",
+  "rerank": {
+    "enabled": true,
+    "model": "qwen3.7-text-rerank",
+    "candidate_limit": 40
+  },
+  "chat_model": "deepseek-v4-flash",
+  "grading": "model_preliminary_pending_independent_review",
+  "p95_basis": "per-arm wall time from first retrieval to final generated answer; excludes paired planning and grading",
+  "cases": [
+    {
+      "id": "cross-paper-03",
+      "repeat": 1,
+      "variants": {
+        "combined": {
+          "coverage": [
+            {
+              "need": 1,
+              "fact": "CLIP-RC 原论文报告的实际训练设置，包括实验数据集/训练划分以及迭代数或训练 schedule 等配置数值",
+              "paper_id": "regional",
+              "status": "supported",
+              "sources": [
+                {
+                  "paper_id": "regional",
+                  "chunk_id": "regional:p05",
+                  "quote": "In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively."
+                }
+              ]
+            },
+            {
+              "need": 2,
+              "fact": "综述对 training-free 的原文定义或判据，尤其是是否允许在目标数据集上额外训练或微调",
+              "paper_id": "survey",
+              "status": "supported",
+              "sources": [
+                {
+                  "paper_id": "survey",
+                  "chunk_id": "survey:p02",
+                  "quote": "By minimally altering the inference pipeline, this approach incurs no additional training cost, y"
+                }
+              ]
+            },
+            {
+              "need": 3,
+              "fact": "CLIP-RC 是否在 CLIP 预训练之外执行了额外训练/微调，而非仅做推理",
+              "paper_id": "regional",
+              "status": "supported",
+              "sources": [
+                {
+                  "paper_id": "regional",
+                  "chunk_id": "regional:p05",
+                  "quote": "we introduce the training-only Recovery De- coder with Recovery Loss (RDL)."
+                }
+              ]
+            }
+          ],
+          "trace": {
+            "variant": "combined",
+            "strategy": "legacy-v1",
+            "timing_version": 2,
+            "queries": [
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "regional:p01",
+                  "regional:p02",
+                  "regional:p05",
+                  "regional:p03",
+                  "regional:p06",
+                  "regional:p09",
+                  "regional:p07",
+                  "regional:p10",
+                  "regional:p11",
+                  "regional:p04",
+                  "regional:p08"
+                ],
+                "rrf": [
+                  "regional:p01",
+                  "regional:p02",
+                  "regional:p05",
+                  "regional:p03",
+                  "regional:p06",
+                  "regional:p09",
+                  "regional:p07",
+                  "regional:p10",
+                  "regional:p11",
+                  "regional:p04",
+                  "regional:p08"
+                ],
+                "ranked": [
+                  "regional:p05",
+                  "regional:p01",
+                  "regional:p06",
+                  "regional:p07"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 52756,
+                  "elapsed_ms": 484,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 16134
+                },
+                "fused": [
+                  "regional:p05",
+                  "regional:p01",
+                  "regional:p06",
+                  "regional:p07"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "CLIP-RC training schedule iterations training split datasets fine-tuning CLIP zero-shot semantic segmentation",
+                "paper_id": "regional",
+                "bridge": false,
+                "round": 0,
+                "index": 0,
+                "elapsed_ms": 641,
+                "error": null
+              },
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p11",
+                  "survey:p10",
+                  "survey:p08",
+                  "survey:p09",
+                  "survey:p06",
+                  "survey:p07",
+                  "survey:p04",
+                  "survey:p03",
+                  "survey:p05"
+                ],
+                "rrf": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p11",
+                  "survey:p10",
+                  "survey:p08",
+                  "survey:p09",
+                  "survey:p06",
+                  "survey:p07",
+                  "survey:p04",
+                  "survey:p03",
+                  "survey:p05"
+                ],
+                "ranked": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p08",
+                  "survey:p06"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 53766,
+                  "elapsed_ms": 547,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 14871
+                },
+                "fused": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p08",
+                  "survey:p06"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "training-free definition no additional training fine-tuning pre-trained CLIP open-vocabulary semantic segmentation survey",
+                "paper_id": "survey",
+                "bridge": false,
+                "round": 0,
+                "index": 1,
+                "elapsed_ms": 672,
+                "error": null
+              },
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "regional:p02",
+                  "regional:p01",
+                  "regional:p03",
+                  "regional:p07",
+                  "regional:p04",
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p09",
+                  "regional:p10",
+                  "regional:p08",
+                  "regional:p11"
+                ],
+                "rrf": [
+                  "regional:p02",
+                  "regional:p01",
+                  "regional:p03",
+                  "regional:p07",
+                  "regional:p04",
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p09",
+                  "regional:p10",
+                  "regional:p08",
+                  "regional:p11"
+                ],
+                "ranked": [
+                  "regional:p02",
+                  "regional:p03",
+                  "regional:p01",
+                  "regional:p08"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 52492,
+                  "elapsed_ms": 860,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 16090
+                },
+                "fused": [
+                  "regional:p02",
+                  "regional:p03",
+                  "regional:p01",
+                  "regional:p08"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "CLIP-RC additional training fine-tuning trainable parameters inference only zero-shot",
+                "paper_id": "regional",
+                "bridge": false,
+                "round": 0,
+                "index": 2,
+                "elapsed_ms": 953,
+                "error": null
+              },
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p07",
+                  "regional:p01",
+                  "regional:p08",
+                  "regional:p02",
+                  "regional:p03",
+                  "regional:p04",
+                  "regional:p10",
+                  "regional:p11",
+                  "regional:p09"
+                ],
+                "rrf": [
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p07",
+                  "regional:p01",
+                  "regional:p08",
+                  "regional:p02",
+                  "regional:p03",
+                  "regional:p04",
+                  "regional:p10",
+                  "regional:p11",
+                  "regional:p09"
+                ],
+                "ranked": [
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p07",
+                  "regional:p01"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 52855,
+                  "elapsed_ms": 516,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 16189
+                },
+                "fused": [
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p07",
+                  "regional:p01"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "CLIP-RC training epochs iterations batch size learning rate seen classes COCO-Stuff PASCAL VOC training split schedule",
+                "paper_id": "regional",
+                "bridge": false,
+                "round": 1,
+                "index": 3,
+                "elapsed_ms": 609,
+                "error": null
+              }
+            ],
+            "assessments": [
+              {
+                "round": 0,
+                "outcome": "ok",
+                "visible_candidates": 11,
+                "visible_chars": 15994,
+                "elapsed_ms": 17344.0,
+                "cache_hit": false,
+                "calls": 1,
+                "category": "crosspaper_assessment",
+                "input_tokens": 5262,
+                "output_tokens": 3078,
+                "total_tokens": 8340,
+                "cache_hit_tokens": 128,
+                "cache_miss_tokens": 5134,
+                "cost": null,
+                "estimated_input": null
+              },
+              {
+                "round": 1,
+                "outcome": "ok",
+                "visible_candidates": 11,
+                "visible_chars": 15994,
+                "elapsed_ms": 9016.0,
+                "cache_hit": false,
+                "calls": 1,
+                "category": "crosspaper_assessment",
+                "input_tokens": 5668,
+                "output_tokens": 1506,
+                "total_tokens": 7174,
+                "cache_hit_tokens": 384,
+                "cache_miss_tokens": 5284,
+                "cost": null,
+                "estimated_input": null
+              }
+            ],
+            "model_calls": 2,
+            "call_sum_ms": 29235,
+            "additional_rounds": 1,
+            "visible_chunk_ids": [
+              "regional:p05",
+              "survey:p02",
+              "survey:p01",
+              "regional:p02"
+            ],
+            "elapsed_ms": 29344
+          },
+          "stop_reason": "complete",
+          "answer_ms": 4562,
+          "elapsed_ms": 33906,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p02",
+              "survey:p01",
+              "regional:p02"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "answer": {
+            "answer": "不能。原论文的CLIP-RC虽使用CLIP的ViT-B/16，但设置了额外训练：在Pascal VOC 2012、Pascal Context、COCO-Stuff 164K上分别训练40K、40K、80K迭代，batch size为16、输入512×512，并引入仅训练用的Recovery Decoder与Recovery Loss [regional:p05]。综述把training-free定义为仅最小改动推理流程、不产生额外训练成本的方法 [survey:p02]。因此CLIP-RC有额外训练组件和迭代训练，不符合该定义，不能算“无需额外训练”。",
+            "citations": [
+              {
+                "evidence_id": "regional:p05"
+              },
+              {
+                "evidence_id": "survey:p02"
+              }
+            ],
+            "reference_valid": true,
+            "corrections": 0,
+            "attempts": [
+              {
+                "raw_answer": "{\"summary\":\"不能。原论文的CLIP-RC虽使用CLIP的ViT-B/16，但设置了额外训练：在Pascal VOC 2012、Pascal Context、COCO-Stuff 164K上分别训练40K、40K、80K迭代，batch size为16、输入512×512，并引入仅训练用的Recovery Decoder与Recovery Loss [regional:p05]。综述把training-free定义为仅最小改动推理流程、不产生额外训练成本的方法 [survey:p02]。因此CLIP-RC有额外训练组件和迭代训练，不符合该定义，不能算“无需额外训练”。\",\"citations\":[{\"evidence_id\":\"regional:p05\"},{\"evidence_id\":\"survey:p02\"}]}",
+                "finish_reason": "stop",
+                "elapsed_ms": 4562,
+                "completion_tokens": 648,
+                "prompt_tokens": 879,
+                "reference_valid": true
+              }
+            ],
+            "context": {
+              "text": "[regional:p05] In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively.\nwe introduce the training-only Recovery De- coder with Recovery Loss (RDL).\n\ntain 4,996 and 5,104 images, respectively. The dataset is divided into 50 seen classes (including ”back- ground”) and 10 unseen classes. 4.2. Implementation Details Our experiments were conducted using the Jittor [18] and PyTorch [32] frameworks, with code based on the MMSeg- mentation library [6]. We used the ViT-B/16 model from CLIP, training on 8 NVIDIA RTX 3090 GPUs. The batch size was set at 16 for all datasets, using an input image size of 512 × 512. In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively. For the transductive setting, we loaded the weight of the check- point from the middle of the inducti\n\n[survey:p02] By minimally altering the inference pipeline, this approach incurs no additional training cost, y\n\nIn order to leverage the maximum potential of vision- language pre-trained classification models, a novel idea of adapting existing architecture to dense prediction was born. By minimally altering the inference pipeline, this approach incurs no additional training cost, yet allows for full image segmentation. This section will comprehensively cover current strains of research in training-free open-vocabulary semantic seg- mentation (OVSS) with care given to present the evolution of ideas over time as well. As seen in Fig. 1, we will first go over models based purely on CLIP [45] and how knowl- edge instilled in the original weights can be used to refine inter-token mixing, how information from intermediate \n\n[survey:p01] would be prohibitively expensive. Researchers have instead turned to training-free methods where they leverage existing models made for tasks where data is more easily acquired. Specifically, this survey will cover the history, nu- ance, idea development and the state-of-the-art in training- free open-vocabulary semantic segmentation that leverages existing multi-modal classification models. We will first give a preliminary on the task definition followed by an overview of popular model archetypes and then spotlight over 30 approaches split into broader research branches: purely CLIP-based, those leveraging auxiliary visual foundation models and ones relying on generative methods. Subse- quently, we will di\n\n[regional:p02] se. The field of Natural Lan- guage Processing (NLP) has recently advanced in parame- ter efficient fine tuning [16, 17, 27], and similar progress is seen in computer vision. Instead of using full fine-tuning as previously done, VPT [20] introduces prompt tuning tokens into transformer layers. At the same time, CoOp [54] trans- forms the fixed text encoder prompts in the original CLIP model into flexible, trainable vectors. However, CoOp ini- tially tended to overfit the training classes. To solve this, CoCoOp [53] creates unique, condition-based tokens for each image, reducing overfitting. Furthermore, Prompt- SRC [23] introduces a self-regulation met",
+              "sources": [
+                {
+                  "evidence_id": "regional:p05",
+                  "source_chars": 947,
+                  "visible_chars": 947,
+                  "truncated": false,
+                  "source_sha256": "1e8d026be7fa150f098e142a5981f1673450a13e4fa70b52682e50ce6eca9590",
+                  "visible_sha256": "1e8d026be7fa150f098e142a5981f1673450a13e4fa70b52682e50ce6eca9590"
+                },
+                {
+                  "evidence_id": "survey:p02",
+                  "source_chars": 815,
+                  "visible_chars": 815,
+                  "truncated": false,
+                  "source_sha256": "427503ead5a72af91f7543bf2093f2f12927a804d2b19a7542ed6190a3b759e4",
+                  "visible_sha256": "427503ead5a72af91f7543bf2093f2f12927a804d2b19a7542ed6190a3b759e4"
+                },
+                {
+                  "evidence_id": "survey:p01",
+                  "source_chars": 716,
+                  "visible_chars": 716,
+                  "truncated": false,
+                  "source_sha256": "af9202bddc4e761c2012e9b68825f865fbe76f517702351f4d182feaaafa99a6",
+                  "visible_sha256": "af9202bddc4e761c2012e9b68825f865fbe76f517702351f4d182feaaafa99a6"
+                },
+                {
+                  "evidence_id": "regional:p02",
+                  "source_chars": 716,
+                  "visible_chars": 660,
+                  "truncated": true,
+                  "source_sha256": "98bd03791878b25d168375a1a847a76423c5dfdb9604b050f9ab7c0df60f47f3",
+                  "visible_sha256": "9918cf6651cba2bb0e719cf903e6d6215c9379733fb06a95e269e541b836c3a1"
+                }
+              ],
+              "available_evidence_ids": [
+                "regional:p05",
+                "survey:p02",
+                "survey:p01",
+                "regional:p02"
+              ],
+              "char_budget": 3200,
+              "per_chunk_chars": 3200
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "completion_tokens": 648,
+            "prompt_tokens": 879,
+            "cited_paper_ids": [
+              "regional",
+              "survey"
+            ],
+            "missing_cited_paper_ids": [],
+            "all_required_papers_cited": true,
+            "gold_evidence_citation_recall": 1.0,
+            "all_gold_evidence_cited": true
+          },
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确区分了两篇来源：将 CLIP-RC 在 VOC/Context/COCO-Stuff 上分别训练 40K/40K/80K 迭代、batch size 16、输入 512×512、训练专用 Recovery Decoder/Loss 等归给 regional:p05，并有原文支持；将 training-free 定义为仅最小改动推理流程且无额外训练成本归给 survey:p02，也有原文支持。回答还明确共同依赖预训练 CLIP 不等于适配阶段免训练，符合评分要点，无归属错误。"
+          }
+        },
+        "incremental": {
+          "coverage": [
+            {
+              "need": 1,
+              "fact": "CLIP-RC 原论文报告的实际训练设置，包括实验数据集/训练划分以及迭代数或训练 schedule 等配置数值",
+              "paper_id": "regional",
+              "status": "supported",
+              "sources": [
+                {
+                  "paper_id": "regional",
+                  "chunk_id": "regional:p05",
+                  "quote": "In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively."
+                }
+              ]
+            },
+            {
+              "need": 2,
+              "fact": "综述对 training-free 的原文定义或判据，尤其是是否允许在目标数据集上额外训练或微调",
+              "paper_id": "survey",
+              "status": "missing",
+              "reason": "no_verified_quote"
+            },
+            {
+              "need": 3,
+              "fact": "CLIP-RC 是否在 CLIP 预训练之外执行了额外训练/微调，而非仅做推理",
+              "paper_id": "regional",
+              "status": "supported",
+              "sources": [
+                {
+                  "paper_id": "regional",
+                  "chunk_id": "regional:p05",
+                  "quote": "Recovery Decoder With Recovery Loss To mitigate overfitting in zero-shot learning with a CLIP- based model, we introduce the training-only Recovery De- coder with Recovery Loss"
+                },
+                {
+                  "paper_id": "regional",
+                  "chunk_id": "regional:p05",
+                  "quote": "g extra constraints during the tuning process Initially, we deploy a decoder for semantic segmentation, as shown in Fig."
+                }
+              ]
+            }
+          ],
+          "trace": {
+            "variant": "combined",
+            "strategy": "incremental-v1",
+            "timing_version": 2,
+            "queries": [
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "regional:p01",
+                  "regional:p02",
+                  "regional:p05",
+                  "regional:p03",
+                  "regional:p06",
+                  "regional:p09",
+                  "regional:p07",
+                  "regional:p10",
+                  "regional:p11",
+                  "regional:p04",
+                  "regional:p08"
+                ],
+                "rrf": [
+                  "regional:p01",
+                  "regional:p02",
+                  "regional:p05",
+                  "regional:p03",
+                  "regional:p06",
+                  "regional:p09",
+                  "regional:p07",
+                  "regional:p10",
+                  "regional:p11",
+                  "regional:p04",
+                  "regional:p08"
+                ],
+                "ranked": [
+                  "regional:p05",
+                  "regional:p01",
+                  "regional:p06",
+                  "regional:p07"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 52756,
+                  "elapsed_ms": 1063,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 16134
+                },
+                "fused": [
+                  "regional:p05",
+                  "regional:p01",
+                  "regional:p06",
+                  "regional:p07"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "CLIP-RC training schedule iterations training split datasets fine-tuning CLIP zero-shot semantic segmentation",
+                "paper_id": "regional",
+                "bridge": false,
+                "round": 0,
+                "index": 0,
+                "elapsed_ms": 1266,
+                "error": null
+              },
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p11",
+                  "survey:p10",
+                  "survey:p08",
+                  "survey:p09",
+                  "survey:p06",
+                  "survey:p07",
+                  "survey:p04",
+                  "survey:p03",
+                  "survey:p05"
+                ],
+                "rrf": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p11",
+                  "survey:p10",
+                  "survey:p08",
+                  "survey:p09",
+                  "survey:p06",
+                  "survey:p07",
+                  "survey:p04",
+                  "survey:p03",
+                  "survey:p05"
+                ],
+                "ranked": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p08",
+                  "survey:p06"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 53766,
+                  "elapsed_ms": 844,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 14871
+                },
+                "fused": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p08",
+                  "survey:p06"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "training-free definition no additional training fine-tuning pre-trained CLIP open-vocabulary semantic segmentation survey",
+                "paper_id": "survey",
+                "bridge": false,
+                "round": 0,
+                "index": 1,
+                "elapsed_ms": 1093,
+                "error": null
+              },
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "regional:p02",
+                  "regional:p01",
+                  "regional:p03",
+                  "regional:p07",
+                  "regional:p04",
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p09",
+                  "regional:p10",
+                  "regional:p08",
+                  "regional:p11"
+                ],
+                "rrf": [
+                  "regional:p02",
+                  "regional:p01",
+                  "regional:p03",
+                  "regional:p07",
+                  "regional:p04",
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p09",
+                  "regional:p10",
+                  "regional:p08",
+                  "regional:p11"
+                ],
+                "ranked": [
+                  "regional:p02",
+                  "regional:p03",
+                  "regional:p01",
+                  "regional:p08"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 52492,
+                  "elapsed_ms": 2344,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 16090
+                },
+                "fused": [
+                  "regional:p02",
+                  "regional:p03",
+                  "regional:p01",
+                  "regional:p08"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "CLIP-RC additional training fine-tuning trainable parameters inference only zero-shot",
+                "paper_id": "regional",
+                "bridge": false,
+                "round": 0,
+                "index": 2,
+                "elapsed_ms": 2469,
+                "error": null
+              },
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p02",
+                  "regional:p01",
+                  "regional:p07",
+                  "regional:p03",
+                  "regional:p08",
+                  "regional:p04",
+                  "regional:p10",
+                  "regional:p11",
+                  "regional:p09"
+                ],
+                "rrf": [
+                  "regional:p05",
+                  "regional:p06",
+                  "regional:p02",
+                  "regional:p01",
+                  "regional:p07",
+                  "regional:p03",
+                  "regional:p08",
+                  "regional:p04",
+                  "regional:p10",
+                  "regional:p11",
+                  "regional:p09"
+                ],
+                "ranked": [
+                  "regional:p05",
+                  "regional:p01",
+                  "regional:p07",
+                  "regional:p06"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 52492,
+                  "elapsed_ms": 562,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 16310
+                },
+                "fused": [
+                  "regional:p05",
+                  "regional:p01",
+                  "regional:p07",
+                  "regional:p06"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "CLIP-RC 原论文在哪些数据集及训练划分上训练，epoch/iteration 数、学习率、batch size 等 training schedule 具体是多少？",
+                "paper_id": "regional",
+                "bridge": false,
+                "round": 1,
+                "index": 3,
+                "elapsed_ms": 672,
+                "error": null
+              },
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "survey:p11",
+                  "survey:p02",
+                  "survey:p01",
+                  "survey:p08",
+                  "survey:p09",
+                  "survey:p10",
+                  "survey:p07",
+                  "survey:p06",
+                  "survey:p05",
+                  "survey:p04",
+                  "survey:p03"
+                ],
+                "rrf": [
+                  "survey:p11",
+                  "survey:p02",
+                  "survey:p01",
+                  "survey:p08",
+                  "survey:p09",
+                  "survey:p10",
+                  "survey:p07",
+                  "survey:p06",
+                  "survey:p05",
+                  "survey:p04",
+                  "survey:p03"
+                ],
+                "ranked": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p07",
+                  "survey:p08"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 53161,
+                  "elapsed_ms": 578,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 15014
+                },
+                "fused": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p07",
+                  "survey:p08"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "综述是否明确把 training-free 定义为不得在目标数据集上额外训练或微调，而不仅是复用预训练 CLIP/视觉语言分类模型？",
+                "paper_id": "survey",
+                "bridge": false,
+                "round": 1,
+                "index": 4,
+                "elapsed_ms": 734,
+                "error": null
+              },
+              {
+                "mode": "sparse_only",
+                "dense": [],
+                "sparse": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p08",
+                  "survey:p11",
+                  "survey:p09",
+                  "survey:p06",
+                  "survey:p10",
+                  "survey:p07",
+                  "survey:p04",
+                  "survey:p05",
+                  "survey:p03"
+                ],
+                "rrf": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p08",
+                  "survey:p11",
+                  "survey:p09",
+                  "survey:p06",
+                  "survey:p10",
+                  "survey:p07",
+                  "survey:p04",
+                  "survey:p05",
+                  "survey:p03"
+                ],
+                "ranked": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p08",
+                  "survey:p07"
+                ],
+                "dense_query_attempts": 0,
+                "rerank": {
+                  "model": "qwen3.7-text-rerank",
+                  "stage": "hybrid_candidates",
+                  "candidate_count": 11,
+                  "status": "applied",
+                  "truncated_documents": 0,
+                  "input_chars": 54118,
+                  "elapsed_ms": 453,
+                  "response_model": "qwen3.7-text-rerank",
+                  "usage_tokens": 14915
+                },
+                "fused": [
+                  "survey:p01",
+                  "survey:p02",
+                  "survey:p08",
+                  "survey:p07"
+                ],
+                "graph_status": "not_requested",
+                "added": [],
+                "query": "survey explicit definition of training-free open-vocabulary semantic segmentation whether additional training or fine-tuning on target dataset is allowed",
+                "paper_id": "survey",
+                "bridge": false,
+                "round": 2,
+                "index": 5,
+                "elapsed_ms": 562,
+                "error": null
+              }
+            ],
+            "assessments": [
+              {
+                "round": 0,
+                "outcome": "ok",
+                "visible_candidates": 20,
+                "visible_chars": 5546,
+                "elapsed_ms": 16812.0,
+                "cache_hit": false,
+                "calls": 1,
+                "category": "crosspaper_assessment",
+                "input_tokens": 2124,
+                "output_tokens": 2701,
+                "total_tokens": 4825,
+                "cache_hit_tokens": 128,
+                "cache_miss_tokens": 1996,
+                "cost": null,
+                "estimated_input": null
+              },
+              {
+                "round": 1,
+                "outcome": "ok",
+                "visible_candidates": 20,
+                "visible_chars": 6068,
+                "elapsed_ms": 10000.0,
+                "cache_hit": false,
+                "calls": 1,
+                "category": "crosspaper_assessment",
+                "input_tokens": 3519,
+                "output_tokens": 1534,
+                "total_tokens": 5053,
+                "cache_hit_tokens": 256,
+                "cache_miss_tokens": 3263,
+                "cost": null,
+                "estimated_input": null
+              },
+              {
+                "round": 2,
+                "outcome": "ok",
+                "visible_candidates": 20,
+                "visible_chars": 5149,
+                "elapsed_ms": 1781.0,
+                "cache_hit": false,
+                "calls": 1,
+                "category": "crosspaper_assessment",
+                "input_tokens": 2311,
+                "output_tokens": 224,
+                "total_tokens": 2535,
+                "cache_hit_tokens": 128,
+                "cache_miss_tokens": 2183,
+                "cost": null,
+                "estimated_input": null
+              }
+            ],
+            "model_calls": 3,
+            "call_sum_ms": 35389,
+            "additional_rounds": 2,
+            "visible_chunk_ids": [
+              "regional:p05",
+              "survey:p01",
+              "regional:p02",
+              "regional:p01"
+            ],
+            "elapsed_ms": 33672
+          },
+          "stop_reason": "no_new_evidence",
+          "answer_ms": 10359,
+          "elapsed_ms": 44031,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p01",
+              "regional:p02",
+              "regional:p01"
+            ],
+            "recall": 0.5,
+            "missed_evidence_ids": [
+              "survey:p02"
+            ],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": false
+          },
+          "answer": {
+            "answer": "不能把 CLIP-RC 算作无需额外训练：综述将 training-free 定义为利用现有多模态分类模型、不额外训练 [survey:p01]；而 CLIP-RC 原论文在归纳设置下于 Pascal VOC 2012、Pascal Context、COCO-Stuff 164K 分别训练 40K、40K、80K iterations，并使用仅训练时的 Recovery Decoder 与 Recovery Loss 在调优中缓解零样本过拟合 [regional:p05]。因此 CLIP-RC 有额外训练/调优，条件不同于综述的 training-free。",
+            "citations": [
+              {
+                "evidence_id": "survey:p01"
+              },
+              {
+                "evidence_id": "regional:p05"
+              }
+            ],
+            "reference_valid": true,
+            "corrections": 1,
+            "attempts": [
+              {
+                "raw_answer": "{\"summary\":\"不能把 CLIP-RC 算作无需额外训练：综述将 training-free 定义为利用现有多模态分类模型、不额外训练 [survey:p01]；而 CLIP-RC 原论文在归纳设置下于 Pascal VOC 2012、Pascal Context、COCO-Stuff 164K 分别训练 40K、40K、80K iterations，并使用仅训练时的 Recovery Decoder 与 Recovery Loss 在调优中缓解零样本过拟合 [regional:p05]。因此 CLIP-RC 有额外训练/调优，条件不同于综述的 training-free。\",\"citations\":[{\"evidence_id\":\"[survey:p01]\"},{\"evidence_id\":\"[regional:p05]\"}]}",
+                "finish_reason": "stop",
+                "elapsed_ms": 6453,
+                "completion_tokens": 995,
+                "prompt_tokens": 876,
+                "reference_valid": false,
+                "issues": [
+                  {
+                    "path": "citations.0",
+                    "reference": "[survey:p01]"
+                  },
+                  {
+                    "path": "citations.1",
+                    "reference": "[regional:p05]"
+                  }
+                ]
+              },
+              {
+                "raw_answer": "{\"summary\":\"不能把 CLIP-RC 算作无需额外训练：综述将 training-free 定义为利用现有多模态分类模型、不额外训练 [survey:p01]；而 CLIP-RC 原论文在归纳设置下于 Pascal VOC 2012、Pascal Context、COCO-Stuff 164K 分别训练 40K、40K、80K iterations，并使用仅训练时的 Recovery Decoder 与 Recovery Loss 在调优中缓解零样本过拟合 [regional:p05]。因此 CLIP-RC 有额外训练/调优，条件不同于综述的 training-free。\",\"citations\":[{\"evidence_id\":\"survey:p01\"},{\"evidence_id\":\"regional:p05\"}]}",
+                "finish_reason": "stop",
+                "elapsed_ms": 3906,
+                "completion_tokens": 647,
+                "prompt_tokens": 1145,
+                "reference_valid": true
+              }
+            ],
+            "context": {
+              "text": "[regional:p05] In the inductive setting, we trained on the Pascal VOC 2012, Pascal Context, and COCO-Stuff 164K datasets for 40K, 40K, and 80K iterations, respectively.\nRecovery Decoder With Recovery Loss To mitigate overfitting in zero-shot learning with a CLIP- based model, we introduce the training-only Recovery De- coder with Recovery Loss\ng extra constraints during the tuning process Initially, we deploy a decoder for semantic segmentation, as shown in Fig.\n\nfeaturing 118,287 images, alongside a validation subset consisting of 5,000 images. The entire dataset is further divided into 156 seen classes and 15 unseen classes. PASCAL Context Dataset contains 59 foreground classes and a ”background” class. The training set and valida- tion set contain 4,996 and 5,104 images, respectively. The dataset is divided into 50 seen classes (including ”back- ground”) and 10 unseen classes. 4.2. Implementation Details Our experiments were conducted using the Jittor [18] and PyTorch [32] frameworks, with code based on the MMSeg- mentation library [6]. We used the ViT-B/16 model from CLIP, training on 8 NVIDIA RTX 3090 GPUs. The batch size was set \n\n[survey:p01] ties of finely annotated data would be prohibitively expensive. Researchers have instead turned to training-free methods where they leverage existing models made for tasks where data is more easily acquired. Specifically, this survey will cover the history, nu- ance, idea development and the state-of-the-art in training- free open-vocabulary semantic segmentation that leverages existing multi-modal classification models. We will first give a preliminary on the task definition followed by an overview of popular model archetypes and then spotlight over 30 approaches split into broader research branches: purely CLIP-based, those leveraging auxiliary visual foundation models and o\n\n[regional:p02] LP) has recently advanced in parame- ter efficient fine tuning [16, 17, 27], and similar progress is seen in computer vision. Instead of using full fine-tuning as previously done, VPT [20] introduces prompt tuning tokens into transformer layers. At the same time, CoOp [54] trans- forms the fixed text encoder prompts in the original CLIP model into flexible, trainable vectors. However, CoOp ini- tially tended to overfit the training classes. To solve this, CoCoOp [53] creates unique, condition-based tokens for each image, reducing overfitting. Furthermore, Prompt- SRC [23] introduces a self-regulation method, further ad- dressing the overfitting issue. CLIP-RC integrates the ex\n\n[regional:p01] l and the requirement of the zero-shot semantic segmentation task. Based on our analysis and observations, we propose a novel method for zero-shot semantic segmentation, dubbed CLIP- RC (CLIP with Regional Clues), bringing two main in- sights. On the one hand, a region-level bridge is necessary to provide fine-grained semantics. On the other hand, over- fitting should be mitigated during the training stage. Bene- fiting from the above discoveries, CLIP-RC achieves state- of-the-art performance on various zero-shot semantic seg- mentation benchmarks, including PASCAL VOC, PASCAL Context, and COCO-Stuff 164K. Code will be ",
+              "sources": [
+                {
+                  "evidence_id": "regional:p05",
+                  "source_chars": 1138,
+                  "visible_chars": 1138,
+                  "truncated": false,
+                  "source_sha256": "97dbc09d631ffcb4a0d5fdc4c324d0675413faded46805d7951bc7dfb1bea046",
+                  "visible_sha256": "97dbc09d631ffcb4a0d5fdc4c324d0675413faded46805d7951bc7dfb1bea046"
+                },
+                {
+                  "evidence_id": "survey:p01",
+                  "source_chars": 685,
+                  "visible_chars": 685,
+                  "truncated": false,
+                  "source_sha256": "29d32af95392f52d8517e2653ceac8ee0fc585dcabfa90cb584934e095fd4b8f",
+                  "visible_sha256": "29d32af95392f52d8517e2653ceac8ee0fc585dcabfa90cb584934e095fd4b8f"
+                },
+                {
+                  "evidence_id": "regional:p02",
+                  "source_chars": 685,
+                  "visible_chars": 685,
+                  "truncated": false,
+                  "source_sha256": "2a1ec770779105fc096a6ae230a3f598a1731ed9d68d7669b9b18b08bdcc3cea",
+                  "visible_sha256": "2a1ec770779105fc096a6ae230a3f598a1731ed9d68d7669b9b18b08bdcc3cea"
+                },
+                {
+                  "evidence_id": "regional:p01",
+                  "source_chars": 685,
+                  "visible_chars": 628,
+                  "truncated": true,
+                  "source_sha256": "ecacf1d073dd5916ba7ca23598f0c47c523786147ede9e36bfa2e6fee121b7b7",
+                  "visible_sha256": "08672603c390d8777c2bd1a9d6d6530d82b124c5e3d8fd54294ed0a6c9d64b8a"
+                }
+              ],
+              "available_evidence_ids": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p02",
+                "regional:p01"
+              ],
+              "char_budget": 3200,
+              "per_chunk_chars": 3200
+            },
+            "response_model": "deepseek-flash",
+            "finish_reason": "stop",
+            "completion_tokens": 1642,
+            "prompt_tokens": 2021,
+            "cited_paper_ids": [
+              "regional",
+              "survey"
+            ],
+            "missing_cited_paper_ids": [],
+            "all_required_papers_cited": true,
+            "gold_evidence_citation_recall": 0.5,
+            "all_gold_evidence_cited": false
+          },
+          "preliminary_grade": {
+            "verdict": "partial",
+            "misattributions": 0,
+            "reason": "回答正确指出 CLIP-RC 在归纳设置下于 VOC/Context/COCO-Stuff 分别训练 40K/40K/80K 迭代，并引用 Recovery Decoder/Loss，说明其并非免训练；也正确引用综述将 training-free 与利用现有多模态分类模型、不额外训练关联。但综述定义缺少评分要点中的“通过修改推理管线而无额外训练成本”这一关键机制，定义不够完整，因此为 partial。"
+          }
+        }
+      },
+      "order": [
+        "combined",
+        "incremental"
+      ],
+      "plan": {
+        "question": "CLIP-RC 和综述讨论的方法都依赖 CLIP，为什么不能把 CLIP-RC 也算成无需额外训练？请同时给出原论文训练设置和综述的定义。",
+        "needs": [
+          {
+            "fact": "CLIP-RC 原论文报告的实际训练设置，包括实验数据集/训练划分以及迭代数或训练 schedule 等配置数值",
+            "query": "CLIP-RC training schedule iterations training split datasets fine-tuning CLIP zero-shot semantic segmentation",
+            "paper_id": "regional",
+            "bridge": false
+          },
+          {
+            "fact": "综述对 training-free 的原文定义或判据，尤其是是否允许在目标数据集上额外训练或微调",
+            "query": "training-free definition no additional training fine-tuning pre-trained CLIP open-vocabulary semantic segmentation survey",
+            "paper_id": "survey",
+            "bridge": false
+          },
+          {
+            "fact": "CLIP-RC 是否在 CLIP 预训练之外执行了额外训练/微调，而非仅做推理",
+            "query": "CLIP-RC additional training fine-tuning trainable parameters inference only zero-shot",
+            "paper_id": "regional",
+            "bridge": false
+          }
+        ]
+      },
+      "planning_ms": 8640,
+      "planning_calls": 1
+    }
+  ],
+  "summary": {
+    "combined": {
+      "cases": 1,
+      "errors": 0,
+      "all_required_papers": 1,
+      "complete_gold_evidence": 1,
+      "mean_gold_recall_at_4": 1.0,
+      "results": {
+        "pass": 1,
+        "partial": 0,
+        "fail": 0
+      },
+      "misattributions": 0,
+      "search_calls": 4,
+      "assessment_calls": 2,
+      "answer_calls": 1,
+      "format_repair_calls": 0,
+      "dense_query_attempts": 0,
+      "rerank_requests": 4,
+      "mean_ms": 33906.0,
+      "p95_ms": 33906
+    },
+    "incremental": {
+      "cases": 1,
+      "errors": 0,
+      "all_required_papers": 1,
+      "complete_gold_evidence": 0,
+      "mean_gold_recall_at_4": 0.5,
+      "results": {
+        "pass": 0,
+        "partial": 1,
+        "fail": 0
+      },
+      "misattributions": 0,
+      "search_calls": 6,
+      "assessment_calls": 3,
+      "answer_calls": 2,
+      "format_repair_calls": 1,
+      "dense_query_attempts": 0,
+      "rerank_requests": 6,
+      "mean_ms": 44031.0,
+      "p95_ms": 44031
+    }
+  },
+  "by_repeat": {
+    "1": {
+      "combined": {
+        "cases": 1,
+        "errors": 0,
+        "all_required_papers": 1,
+        "complete_gold_evidence": 1,
+        "mean_gold_recall_at_4": 1.0,
+        "results": {
+          "pass": 1,
+          "partial": 0,
+          "fail": 0
+        },
+        "misattributions": 0,
+        "search_calls": 4,
+        "assessment_calls": 2,
+        "answer_calls": 1,
+        "format_repair_calls": 0,
+        "dense_query_attempts": 0,
+        "rerank_requests": 4,
+        "mean_ms": 33906.0,
+        "p95_ms": 33906
+      },
+      "incremental": {
+        "cases": 1,
+        "errors": 0,
+        "all_required_papers": 1,
+        "complete_gold_evidence": 0,
+        "mean_gold_recall_at_4": 0.5,
+        "results": {
+          "pass": 0,
+          "partial": 1,
+          "fail": 0
+        },
+        "misattributions": 0,
+        "search_calls": 6,
+        "assessment_calls": 3,
+        "answer_calls": 2,
+        "format_repair_calls": 1,
+        "dense_query_attempts": 0,
+        "rerank_requests": 6,
+        "mean_ms": 44031.0,
+        "p95_ms": 44031
+      }
+    }
+  }
+}

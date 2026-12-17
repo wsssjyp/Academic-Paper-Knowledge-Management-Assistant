@@ -12,6 +12,8 @@ from qdrant_client.http import models as qdrant_models
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
+from sqlalchemy import select
+from app.models.orm import Paper
 from app.models.paper import ParsedPaper
 from app.services.bm25 import postgres_bm25_repository
 
@@ -20,7 +22,6 @@ logger = logging.getLogger(__name__)
 DENSE_VECTOR_NAME = "dense"
 SPARSE_VECTOR_NAME = "sparse"
 RRF_RANK_CONSTANT = 60
-EMBEDDING_BATCH_SIZE = settings.embedding_batch_size
 TAG_LIST_FIELDS = (
     "directions",
     "proposed_methods",
@@ -153,10 +154,15 @@ class VectorStore:
         k: int = 10,
         *,
         paper_id: str | None = None,
+        trace: dict | None = None,
     ) -> list[dict]:
         if not query.strip() or not self._client.collection_exists(self._collection):
             return []
+        if k <= 0:
+            return []
         candidate_limit = max(k * 4, 20)
+        if settings.rerank_enabled:
+            candidate_limit = max(k, min(candidate_limit, settings.rerank_candidate_limit))
         query_filter = (
             qdrant_models.Filter(
                 must=[
@@ -169,25 +175,56 @@ class VectorStore:
             if paper_id
             else None
         )
-        dense = await self._dense_search(query, candidate_limit, query_filter)
+        dense = (await self._dense_search(query, candidate_limit, query_filter)
+                 if settings.retrieval_mode == "hybrid" else [])
         sparse = await self._sparse_search(
             session,
             query,
             candidate_limit,
             query_filter,
         )
-        return self._reciprocal_rank_fusion(dense, sparse, k)
+        candidates = {item["paper_id"] for item in [*dense, *sparse] if item.get("paper_id")}
+        ready = set((await session.scalars(select(Paper.paper_id).where(
+            Paper.paper_id.in_(candidates), Paper.status.in_(("ready", "indexed")),
+        ))).all()) if candidates else set()
+        dense = [item for item in dense if item.get("paper_id") in ready]
+        sparse = [item for item in sparse if item.get("paper_id") in ready]
+        pool = self._reciprocal_rank_fusion(dense, sparse,
+            max(k, settings.rerank_candidate_limit) if settings.rerank_enabled else k)
+        from app.services.reranking import rerank_candidates
+        results = await rerank_candidates(query, pool, k)
+        if settings.rerank_enabled and results:
+            # A provider request may take seconds. Honor withdrawal/deletion
+            # committed while waiting instead of returning a stale paper.
+            still_ready = set((await session.scalars(select(Paper.paper_id).where(
+                Paper.paper_id.in_({row["paper_id"] for row in results}),
+                Paper.status.in_(("ready", "indexed")),
+            ))).all())
+            results = [row for row in results if row["paper_id"] in still_ready]
+        if trace is not None:
+            def ranked(rows):
+                return [row["chunk_id"] for row in rows if row.get("chunk_id")]
+
+            trace.update(mode=settings.retrieval_mode, dense=ranked(dense), sparse=ranked(sparse),
+                         rrf=ranked(pool), ranked=ranked(results),
+                         dense_query_attempts=int(settings.retrieval_mode == "hybrid"),
+                         rerank=results[0].get("rerank", {"status": "disabled"}) if results else None)
+        return results
 
     async def _embed_texts(self, texts: list[str]) -> list[list[float]]:
         vectors: list[list[float]] = []
-        for start in range(0, len(texts), EMBEDDING_BATCH_SIZE):
-            batch = texts[start : start + EMBEDDING_BATCH_SIZE]
+        batch_size = min(settings.embedding_batch_size, settings.embedding_max_batch_size)
+        for start in range(0, len(texts), batch_size):
+            batch = texts[start : start + batch_size]
             from app.reliability.guards import service_protection
             from app.reliability.retry import remaining
             async with service_protection.protect("embedding"):
                 response = await self._embedding_client.embeddings.create(
                     model=settings.embedding_model, input=batch, timeout=remaining(30))
-            vectors.extend(list(item.embedding) for item in response.data)
+            items = sorted(response.data, key=lambda item: item.index)
+            if [item.index for item in items] != list(range(len(batch))):
+                raise ValueError("embedding response indices do not match the input batch")
+            vectors.extend(list(item.embedding) for item in items)
         return vectors
 
     async def _dense_search(

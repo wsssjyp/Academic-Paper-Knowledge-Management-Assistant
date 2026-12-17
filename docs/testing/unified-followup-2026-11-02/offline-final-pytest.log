@@ -1,0 +1,267 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+..........................F............................................. [ 28%]
+.......................................................s.s.............. [ 38%]
+...........................................................s............ [ 48%]
+.......................F...FF........................................... [ 57%]
+........................................................................ [ 67%]
+........................................................................ [ 77%]
+........................................................................ [ 86%]
+........................................................................ [ 96%]
+............................                                             [100%]
+================================== FAILURES ===================================
+_______ test_preparation_committed_before_answer_and_reused_after_crash _______
+
+context_enabled = <test_context_runtime.History object at 0x000001D3ECBCD310>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D3ECBC2750>
+
+    @pytest.mark.asyncio
+    async def test_preparation_committed_before_answer_and_reused_after_crash(context_enabled, monkeypatch):
+        import app.agent.context.integration as integration
+        monkeypatch.setattr(integration, "explicit_token_counter", lambda: lambda text: len(text) // 4)
+        monkeypatch.setattr(settings, "context_work_budget", 14_000)
+        model, saver = Model(fail_answer=True), InMemorySaver()
+        agent = runtime(model, saver)
+        original = []
+        for index in range(8):
+            original.extend([HumanMessage(id=f"u{index}", content=f"必须保持任务步骤{index}"),
+                             AIMessage(id=f"a{index}", content="verified " + "x" * 8000)])
+        await agent.graph.aupdate_state(agent._config("t"), {"messages": original,
+            "control": {"run_id": "old", "status": "completed"}, "final_answer": {"summary": "old"}}, as_node="finalize")
+        with pytest.raises(RuntimeError, match="controlled answer crash"):
+>           await agent.invoke(run_id="r", user_id="u", thread_id="t", goal="必须继续主任务")
+
+tests\test_context_runtime.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\agent\runtime\core.py:1446: in invoke
+    return await self._invoke_graph(state, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\agent\runtime\core.py:1465: in _invoke_graph
+    result = await self.graph.ainvoke(value, config=config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\main.py:4178: in ainvoke
+    async for chunk in self.astream(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\main.py:3529: in astream
+    async for _ in runner.atick(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\_runner.py:397: in atick
+    await arun_with_retry(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\_retry.py:737: in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\_internal\_runnable.py:756: in ainvoke
+    input = await asyncio.create_task(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\_internal\_runnable.py:522: in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\agent\runtime\core.py:321: in _prepare_context_node
+    result = await prepare_runtime_context(self, state, config=config, reserved_input_tokens=reserved)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+runtime = <app.agent.runtime.core.AgentRuntime object at 0x000001D3EBE12950>
+state = {'approval_actions': {}, 'approval_decision': None, 'budget_state': {}, 'clarification': None, ...}
+
+    async def prepare_runtime_context(runtime, state, *, config=None, reserved_input_tokens=0):
+        governance = runtime._governance(state)
+        projected = state
+        if state.get("memory", {}).get("memory26"):
+            from app.agent.memory.runtime import refresh_model_memory
+            projected = await refresh_model_memory(state)
+            refreshed = await runtime._context_node(projected)
+            projected = {**projected, "messages": [*refreshed["messages"],
+                *[m for m in projected.get("messages", []) if m.id not in {"runtime-context", "runtime-instructions"}]]}
+        messages = list(projected.get("messages", []))
+        if not settings.context_management_enabled:
+            from app.agent.memory.context import build_model_context
+            view, delta = await build_model_context(messages, projected.get("memory", {}), runtime.model,
+                budget=settings.agent_context_char_budget)
+            return {"context_input": view, "context_memory_update": delta,
+                "memory": {**projected.get("memory", {}), **delta}}
+    
+        # Old review prompts are transient control messages, never permanent facts.
+        # In particular their embedded child output must not bypass source fences
+        # simply because an older checkpoint represented it as a SystemMessage.
+        current_run = str(projected.get("control", {}).get("run_id", ""))
+        filtered = []
+        for message in messages:
+            identifier = str(message.id or "")
+            review_prompt = isinstance(message, SystemMessage) and (
+                ":review-required:" in identifier or identifier.endswith(":subtask-review"))
+            if review_prompt:
+                if not identifier.startswith(current_run + ":"):
+                    continue
+                message = message.model_copy(update={"content": "子任务已收束。最终交付前查询当前子任务并完成审核；"
+                    "使用受治理的 read_subagent_output 核实结果，只有审核通过结果可以合入。"})
+            filtered.append(message)
+        messages = filtered
+    
+        from .engine import ContextEngine, ContextRecoveryRequired
+        from .history import history_service
+        control = projected.get("control", {})
+        thread = projected.get("thread_data", {})
+        originals = list(state.get("messages", []))
+        user_id, thread_id = str(thread.get("user_id", "")), str(thread.get("thread_id", ""))
+        context = dict(state.get("context_state", {}))
+        tools = [convert_to_openai_tool(tool) for tool in runtime.tools.openai_tools(
+            allowed=runtime._allowed_tools(control))]
+        scope = await history_service.governance_scope(user_id, thread_id, originals,
+            **({"own_subtask_id": control["subtask_id"]} if control.get("subtask_id") else {}))
+        # Indexing is authoritative for externalization. A failed transaction never
+        # grants readiness, and no provider call is made before this has settled.
+        saved = await runtime.checkpointer.aget_tuple(config or runtime._config(thread_id)) if runtime.checkpointer else None
+        projection = await history_service.project_messages(user_id=user_id, thread_id=thread_id,
+            run_id=str(control.get("root_run_id") or control.get("run_id")), messages=history_messages(originals, control),
+            checkpoint_id=saved.config.get("configurable", {}).get("checkpoint_id") if saved else None)
+        scope.update(source_refs=projection.get("refs", {}),
+                     ready_message_ids=list(projection.get("refs", {})) if saved else [])
+        scope["reincluded_turn_ids"] = context.get("reincluded_turn_ids", [])
+        started = time.monotonic()
+>       engine = ContextEngine(model=BudgetedContextModel(runtime.model, governance), token_counter=explicit_token_counter(control))
+                                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: test_preparation_committed_before_answer_and_reused_after_crash.<locals>.<lambda>() takes 0 positional arguments but 1 was given
+E       During task with name 'agent' and id '085c39d4-9664-53a0-b805-746c10a506f1'
+
+app\agent\context\integration.py:95: TypeError
+__ test_input_evidence_is_available_but_new_evidence_id_cannot_be_fabricated __
+
+    @pytest.mark.asyncio
+    async def test_input_evidence_is_available_but_new_evidence_id_cannot_be_fabricated():
+        responses = [tool("read_subagent_skill", {"name": "experiment-design"}),
+            AIMessage(content=json.dumps(handoff("experimenter", ["invented"])))]
+        runtime, _, _, _ = setup(responses)
+        with pytest.raises(ValueError, match="unsupported evidence"):
+>           await invoke_child(runtime, evidence=[{"id": "actual-input", "snippet": "user data"}])
+
+tests\test_phase25_runtime.py:281: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_phase25_runtime.py:261: in invoke_child
+    return await runtime.invoke(run_id="child", root_run_id="parent", thread_id="child-thread", user_id="user",
+app\agent\runtime\core.py:1446: in invoke
+    return await self._invoke_graph(state, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\agent\runtime\core.py:1465: in _invoke_graph
+    result = await self.graph.ainvoke(value, config=config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\main.py:4178: in ainvoke
+    async for chunk in self.astream(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\main.py:3529: in astream
+    async for _ in runner.atick(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\_runner.py:397: in atick
+    await arun_with_retry(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\_retry.py:737: in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\_internal\_runnable.py:756: in ainvoke
+    input = await asyncio.create_task(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\_internal\_runnable.py:522: in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\agent\runtime\core.py:561: in _agent_node
+    response = await stream_response(model, messages, self.events,
+app\agent\runtime\streaming.py:125: in stream_response
+    combined = await model.ainvoke(messages)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_phase25_runtime.ScriptedModel object at 0x000001D3ED28A7D0>
+messages = [SystemMessage(content='你是实验 Agent。只完成主 Agent 交付的局部目标，不负责主计划、审批或最终用户交付。先通过 read_subagent_skill 读取指定技能入口，按需读取 reference..."ok"}', name='read_subagent_skill', id='child:tool:read_subagent_skill-call', tool_call_id='read_subagent_skill-call')]
+
+    async def ainvoke(self, messages):
+        self.calls += 1
+        if not self.responses:
+>           raise AssertionError("Runtime requested an unexpected model turn")
+E           AssertionError: Runtime requested an unexpected model turn
+E           During task with name 'model' and id 'af8e2852-6e50-8f36-469b-76998157e237'
+
+tests\test_phase25_runtime.py:38: AssertionError
+______ test_dispatch_replay_uses_original_snapshot_after_release_change _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001D3ED7DA1D0>
+
+    @pytest.mark.asyncio
+    async def test_dispatch_replay_uses_original_snapshot_after_release_change(monkeypatch):
+        _, executor, scheduler, _ = setup()
+        original = await executor.run(args(), context())
+        snapshot = deepcopy(scheduler.repository.rows[original["subagent"]["id"]]["payload"]["skill_pins"])
+    
+        def must_not_repin(*unused_args, **unused_kwargs):
+            raise AssertionError("Dispatch replay must not read newly deployed skill sources")
+    
+        monkeypatch.setattr("app.agent.subagents.executor.pin_skills", must_not_repin)
+        replay = await executor.run(args(), context())
+>       assert replay == original
+E       AssertionError: assert {'subagent': ...ps': [], ...}} == {'subagent': ...': None, ...}}
+E         
+E         Differing items:
+E         {'subagent': {'allowed_review_actions': [], 'deliverables': [], 'error': '', 'gaps': [], ...}} != {'subagent': {'checkpoint_ns': 'subagent:d2d932de-cd6f-58f4-9762-eaf8113ac7b3', 'goal': '完成局部目标', 'id': 'd2d932de-cd6f-58f4-9762-eaf8113ac7b3', 'intent_revision': None, ...}}
+E         Use -v to get more diff
+
+tests\test_phase25_runtime.py:325: AssertionError
+____________ test_researcher_cannot_submit_ready_without_evidence _____________
+
+    @pytest.mark.asyncio
+    async def test_researcher_cannot_submit_ready_without_evidence():
+        runtime, _, _, _ = setup([tool("read_subagent_skill", {"name": "paper-evidence"}),
+            AIMessage(content=json.dumps(handoff()))])
+        with pytest.raises(ValueError, match="evidence"):
+>           await runtime.invoke(run_id="child", root_run_id="parent", thread_id="child-thread", user_id="user",
+                project_id="project", goal="整理论文", read_only_scope=True,
+                subtask_scope={"subtask_id": "child", "specialist_role": "researcher",
+                    "skill_pins": pin_skills("researcher", ["paper-evidence"]),
+                    "output_dir": "/tasks/parent/child/output"})
+
+tests\test_phase25_runtime.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\agent\runtime\core.py:1446: in invoke
+    return await self._invoke_graph(state, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\agent\runtime\core.py:1465: in _invoke_graph
+    result = await self.graph.ainvoke(value, config=config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\main.py:4178: in ainvoke
+    async for chunk in self.astream(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\main.py:3529: in astream
+    async for _ in runner.atick(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\_runner.py:397: in atick
+    await arun_with_retry(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\pregel\_retry.py:737: in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\_internal\_runnable.py:756: in ainvoke
+    input = await asyncio.create_task(
+C:\Users\easter\AppData\Local\Programs\Python\Python311\Lib\site-packages\langgraph\_internal\_runnable.py:522: in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\agent\runtime\core.py:561: in _agent_node
+    response = await stream_response(model, messages, self.events,
+app\agent\runtime\streaming.py:125: in stream_response
+    combined = await model.ainvoke(messages)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <test_phase25_runtime.ScriptedModel object at 0x000001D3EDCD91D0>
+messages = [SystemMessage(content='你是资料 Agent。只完成主 Agent 交付的局部目标，不负责主计划、审批或最终用户交付。先通过 read_subagent_skill 读取指定技能入口，按需读取 reference..."ok"}', name='read_subagent_skill', id='child:tool:read_subagent_skill-call', tool_call_id='read_subagent_skill-call')]
+
+    async def ainvoke(self, messages):
+        self.calls += 1
+        if not self.responses:
+>           raise AssertionError("Runtime requested an unexpected model turn")
+E           AssertionError: Runtime requested an unexpected model turn
+E           During task with name 'model' and id '14ee8bea-37cc-e455-8866-a65fa2ce06e1'
+
+tests\test_phase25_runtime.py:38: AssertionError
+============================== warnings summary ===============================
+tests/test_phase26_index.py::test_qdrant_local_filters_exclude_other_users_projects_and_global_facts
+  D:\pycharm\projects\论文助手\backend\app\agent\memory\index.py:133: UserWarning: Payload indexes have no effect in the local Qdrant. Please use server Qdrant if you need payload indexes.
+    await self.client.create_payload_index(collection_name=space.collection,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_phase26_index.py:256: Real Qdrant acceptance is explicitly deferred
+SKIPPED [1] tests\test_phase26_index.py:296: Real PostgreSQL/Qdrant acceptance is explicitly deferred
+SKIPPED [1] tests\test_phase24_shared.py:67: Host does not permit creation of symlinks
+FAILED tests/test_context_runtime.py::test_preparation_committed_before_answer_and_reused_after_crash
+FAILED tests/test_phase25_runtime.py::test_input_evidence_is_available_but_new_evidence_id_cannot_be_fabricated
+FAILED tests/test_phase25_runtime.py::test_dispatch_replay_uses_original_snapshot_after_release_change
+FAILED tests/test_phase25_runtime.py::test_researcher_cannot_submit_ready_without_evidence
+4 failed, 741 passed, 3 skipped, 1 warning in 57.56s

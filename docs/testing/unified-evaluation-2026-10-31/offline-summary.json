@@ -1,0 +1,259 @@
+{
+  "evaluation_mode": "offline_regression",
+  "started_at": "2026-10-31T22:48:09.540614+08:00",
+  "finished_at": "2026-10-31T22:48:55.403920+08:00",
+  "command_exit_code": 0,
+  "timed_out": false,
+  "wall_seconds": 45.359,
+  "tests": 397,
+  "passed": 394,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 3,
+  "modules": {
+    "tests.test_agent_runtime": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.109
+    },
+    "tests.test_context_api": {
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.452
+    },
+    "tests.test_context_engine": {
+      "tests": 94,
+      "passed": 94,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.449
+    },
+    "tests.test_context_history": {
+      "tests": 68,
+      "passed": 68,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 6.598
+    },
+    "tests.test_context_runtime": {
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.653
+    },
+    "tests.test_intent_evaluation": {
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.074
+    },
+    "tests.test_intent_prediction": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.046
+    },
+    "tests.test_intent_router": {
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 1.332
+    },
+    "tests.test_phase24_files": {
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.211
+    },
+    "tests.test_phase24_sandbox": {
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 1.148
+    },
+    "tests.test_phase24_shared": {
+      "tests": 6,
+      "passed": 5,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 1,
+      "testcase_seconds": 0.24
+    },
+    "tests.test_phase24_subtasks": {
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.631
+    },
+    "tests.test_phase25_runtime": {
+      "tests": 26,
+      "passed": 26,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 1.267
+    },
+    "tests.test_phase26_index": {
+      "tests": 17,
+      "passed": 15,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 2,
+      "testcase_seconds": 0.113
+    },
+    "tests.test_phase26_lifecycle": {
+      "tests": 45,
+      "passed": 45,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 3.88
+    },
+    "tests.test_phase26_recall": {
+      "tests": 30,
+      "passed": 30,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.119
+    },
+    "tests.test_phase26_runtime": {
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testcase_seconds": 0.665
+    }
+  },
+  "issues": [
+    {
+      "module": "tests.test_phase26_index",
+      "name": "test_real_qdrant_memory_filter_and_delete_contract",
+      "status": "skipped",
+      "message": "Real Qdrant acceptance is explicitly deferred",
+      "details": "D:\\pycharm\\projects\\论文助手\\backend\\tests\\test_phase26_index.py:256: Real Qdrant acceptance is explicitly deferred"
+    },
+    {
+      "module": "tests.test_phase26_index",
+      "name": "test_real_postgres_migration_atomic_correction_forget_and_qdrant_isolation",
+      "status": "skipped",
+      "message": "Real PostgreSQL/Qdrant acceptance is explicitly deferred",
+      "details": "D:\\pycharm\\projects\\论文助手\\backend\\tests\\test_phase26_index.py:296: Real PostgreSQL/Qdrant acceptance is explicitly deferred"
+    },
+    {
+      "module": "tests.test_phase24_shared",
+      "name": "test_symlinks_are_rejected",
+      "status": "skipped",
+      "message": "Host does not permit creation of symlinks",
+      "details": "D:\\pycharm\\projects\\论文助手\\backend\\tests\\test_phase24_shared.py:67: Host does not permit creation of symlinks"
+    }
+  ],
+  "source_changed_during_run": [],
+  "source_hashes_after": {
+    "backend/app/agent/context/__init__.py": "8b77e7d0d58c304cccfd057e9a7a45910bbae933161c937050c169fcc345c2cf",
+    "backend/app/agent/context/branches.py": "0e4be079a1d1249e4114eeb00147f9f3f441a5c515cb89dc3ee090c6473b2ecd",
+    "backend/app/agent/context/budget.py": "5632a7fd2b444953925951aff254d7fb0c550679a68ed4f6b299eb26999d80b7",
+    "backend/app/agent/context/engine.py": "403e769e5593ee52e8304a1c17646d96c5a77470480e9a8dfd09f40ba87346f0",
+    "backend/app/agent/context/history.py": "00142b72bda0ba2b9319bba9e22b9370fcf3463b3b6dc5e2b554bb4c0765f47f",
+    "backend/app/agent/context/history_index.py": "b0dd5d06d74b595896414298dbba00f97311156f01623c43fe1a41dbbd2482ad",
+    "backend/app/agent/context/integration.py": "1ba32b4cd6cdae7b3d188678df8aac6e98150bfa426b4c86c7a64c7651e29ffc",
+    "backend/app/agent/context/tools.py": "5f19c616f155ade3be3ba9e60612cdbfb4db77e31d23e1c29c6a4161ce82391d",
+    "backend/app/agent/context/usage.py": "d48e092ad7e35c21d7b93c360ca33cadf9e9a7978a35aa77b2c5fdab1e0a1b3f",
+    "backend/app/agent/governance.py": "2b6398280448416e439ec2a48035c37b6209786137cbb6ec19d6f472481f79b4",
+    "backend/app/agent/intent/__init__.py": "eee7987782db60a2f2ea01c52425a8efdd84344f282cebf2a0bb4f739a19e404",
+    "backend/app/agent/intent/contracts.py": "eb837acfa8f19e66dd34eb49f55ce74e269b1a44676d21c3cca743a30655c68e",
+    "backend/app/agent/intent/router.py": "153570185be1f713210eae5d7ab9eb260161cc6310914e0cc5bc52a0831e455d",
+    "backend/app/agent/memory/__init__.py": "95cabce291b36ee1ba87ea332cf62eb8a0700c68652f24f61090f9ced0c773a2",
+    "backend/app/agent/memory/backends.py": "551d35bc77c5205048165f74e3a8ce3ee5a7ac955b63778e654ce5c700297e72",
+    "backend/app/agent/memory/chapters.py": "fdcb03764fbc7e943b797780d76cfb7ea2947f0f1714a1fe6c4eacbaf7929f8a",
+    "backend/app/agent/memory/context.py": "a6bb25b3f4f2410f7a2ace7b3208517671f073d1732af3e80e7a70dc33c279a0",
+    "backend/app/agent/memory/evaluation.py": "ccb7212fb99c8da313d71be0b37b139b246b0da4fbf9f453c307257dd34bc2df",
+    "backend/app/agent/memory/files.py": "57804771b94b7f82ba2c4724471f8cb7c27c1ac50056915262bf6911c5b4738d",
+    "backend/app/agent/memory/history.py": "59c6172b2684fd7d3c312937c067534251d84cf1e6cb2888c2ee7de4c09ae5b0",
+    "backend/app/agent/memory/index.py": "af8e7627d60704a1adc9daacb066c9e06e557d9dec2cfa432d407779de9b47d1",
+    "backend/app/agent/memory/maintenance.py": "60dff95cdf959efe3270c905563335f68ce27ab64745450c60965a1790b8282a",
+    "backend/app/agent/memory/middleware.py": "80cbe638237360fde2bc2819ca14d9ae3c631a0dec8e6b5e6a8e961e7d09c9d1",
+    "backend/app/agent/memory/pipeline.py": "dca8354cb79700fc61d1369132fb201f32d03cf59efcbc2105c405e64ba26b7e",
+    "backend/app/agent/memory/recall.py": "da010acb2d610dc253a045fd60c088d00dcc9691131e840fe0623bfadadbd028",
+    "backend/app/agent/memory/runtime.py": "ebfcda7fdac5014649c73e3eeafb5adb7b84e136bf1cfad2f9d6e59c10b4c57e",
+    "backend/app/agent/memory/serialization.py": "f2dfffbac6f9ed69a8f95dccdb095ba8e2048b80dad4f080cef4dce27febee87",
+    "backend/app/agent/memory/service.py": "8a84c28c57691e3c3d9745056636bb3053f907399b567fc22fdf26e465b18f77",
+    "backend/app/agent/memory/structured.py": "f2e961a31cf5a4a6cd1e1d3db009be68c8fb70b820f6946b331bd91076372efc",
+    "backend/app/agent/memory/updates.py": "507b6e841931c41610e0e5b25d6a87aecd99b1fc3a735cdc8479713bfb2213ff",
+    "backend/app/agent/middleware/__init__.py": "4001d46386f215b42610375f944910533ef35d275ba97220facfbbcd74c47024",
+    "backend/app/agent/middleware/core.py": "241af9c403c65631e323c3174372ca69c2a5ffc128ceaad64288cbabda814223",
+    "backend/app/agent/middleware/workspace.py": "21187a7bdacbf01dd767bdf79aba95528d31aa572edd772ce46bd1a8664c210a",
+    "backend/app/agent/runtime/__init__.py": "72b00c39bd6f79053c7d36699d8919b600c17f03a745a9e779e2e38f91533ed2",
+    "backend/app/agent/runtime/core.py": "9d2cf76c18b9cdb4afee9e6f5dedc3f3daaa2abe8169f9ce727dba3a93c7695a",
+    "backend/app/agent/runtime/run_manager.py": "bd3fc332cd3b016cd41f8d52893cfee797e8dddf098e7e9b94321974319cdc12",
+    "backend/app/agent/runtime/streaming.py": "f797f5298bfdd019f79bda019048993b9ac3f9c3e43571ab80dd01f740e96a37",
+    "backend/app/agent/runtime/tool_results.py": "a4b493c1603def7a35764c52369e5941b9a67c0128dcccf96fe4c25550f187e5",
+    "backend/app/agent/sandbox/__init__.py": "5f9fc6f477098932d4f467a54b481d9bf9a74200d66b0c03c449dae4b1eebc70",
+    "backend/app/agent/sandbox/backend.py": "d4414832ff73cedc6af3522fb7acfb2c5345ebb655080d2beb3260f02d04a540",
+    "backend/app/agent/sandbox/manager.py": "9388d595b577c05b6424a3d2a5ddb39f7d1cf7aa72ac5ab36ce2a80fafe9b4c8",
+    "backend/app/agent/sandbox/persistent.py": "d07dbf3fcdd09978e994f80caf7a7b659293b29aee73654dfe947f30c320f431",
+    "backend/app/agent/state/__init__.py": "8826f1dfa29de5b850bd227cf414f8bc401943e7b51a35b9e2254ba2ad2ff854",
+    "backend/app/agent/state/compiler.py": "5508bf7584bffd6a53cc58522f5d01e5b19120cb783b913beccde26983dbf805",
+    "backend/app/agent/state/definitions.py": "7555319025cd9a51d201c9be23de96748928a19f0f46535bb141c2470c3a5390",
+    "backend/app/agent/state/lifecycle.py": "f5bf239b09542e39e1dd5b564c358f3fb7bdddca55ab2b1ac1a71d24bff431ef",
+    "backend/app/agent/state/types.py": "227f71ca10a931b0fcf8b8b0bd667a43cdb4243d3e245d4fe80edf5215a9420b",
+    "backend/app/agent/subagents/__init__.py": "c98c64688bd462355cf4a2d5da16369f722c2b6b46804e829f02ffd285916305",
+    "backend/app/agent/subagents/checkpoints.py": "5c411cd80b78c6b36903a62e1d1f87d5f06eb2bef2396c573a87b769ca09dff1",
+    "backend/app/agent/subagents/durable.py": "0f6799367560ee126639879c7c397f1d44edf4312e25bc9b100aaab3d9ebf761",
+    "backend/app/agent/subagents/executor.py": "3994d048bd0bb9f38d32e5483960eaaf80a318c1a39009b1cde8647f7c380a0a",
+    "backend/app/agent/subagents/roles.py": "a32d17426744ae12df841181dad168c4911b47267530623d42e3d69e870d2f49",
+    "backend/app/agent/tools/__init__.py": "ff0ed1f646ef993af086696ce45367552eea228d437887727d75a2256f165f84",
+    "backend/app/agent/tools/capabilities.py": "11ccacf6473b28cab5027fa82f3986ca82ba6c4da54dc1ab7400354357848317",
+    "backend/app/agent/tools/internal.py": "5bc2bc5d595c615539fb387d4bba3801325167460df310c8e4b158885bcd0e41",
+    "backend/app/agent/tools/workspace.py": "11c63eda30a671a9b40043d7f649173f08b626da3efd100f3cbbd44b7e00d161",
+    "backend/app/agent/tools/workspace_request.py": "71286e4a419e5d1bc024580d44f37d5c57e0b5895da9732be8b45a4906071df1",
+    "backend/app/config.py": "8de03f623dc45fc0409aa72bdff062f9a3e08203f884a6d74f36792801b9356d",
+    "backend/tests/test_agent_runtime.py": "f50af1eb00017ee83ce44eac7ec778156db95435e0c4201eaa04ff117ab61320",
+    "backend/tests/test_context_api.py": "4801633d9244baabfc40f05f29b6aa571c0e24c7e88aa73ac85f2f8e468bbc1f",
+    "backend/tests/test_context_engine.py": "52f4c981b283bed9be218dac38f7b86a709c1bf146c38b2627d48111e3ce3770",
+    "backend/tests/test_context_history.py": "46104bcfee4cc18f0fb9eb266e78f36a50ecc666831290b1ca62fcc9c1822664",
+    "backend/tests/test_context_runtime.py": "e889d400670bf922acd5623dcc7971336b78d173bfc92478a3d59ec923cfa753",
+    "backend/tests/test_intent_evaluation.py": "5639b1d992d28fab838bd3fddaf538e6f37845ff589692b2bb8e3371b65151a4",
+    "backend/tests/test_intent_prediction.py": "af1d66d0fa540b3824068fc0fd0704a6f3a3fcc6b5bfd59eae1be0ac07d972d1",
+    "backend/tests/test_intent_router.py": "5eb7b43d3245b52ad9459586d3b7fe4e44f14de3799a5bee751bd04728a5835b",
+    "backend/tests/test_phase24_files.py": "bf29238982086513dcf5280d5ee9d074b09d60134bd85e46ec94e81f4c229cfc",
+    "backend/tests/test_phase24_sandbox.py": "6f17a807d19081a99a446415bc8ddc0546c6dadcbd8d310bcdd34a1b9265c7cc",
+    "backend/tests/test_phase24_shared.py": "8142f348c8bee8d311cedb4b4e1d578af2fdf7375ff8e0b7eb1559b771d0ab4c",
+    "backend/tests/test_phase24_subtasks.py": "67b261ab41ea4575872310f46b0a65fdc9e4120ec219cb4e393abb5ea79e61cc",
+    "backend/tests/test_phase25_runtime.py": "14557a5d58c83dd7b7a973a8a26e82c1b45420b65339d037315ede9b957b414d",
+    "backend/tests/test_phase26_index.py": "054ac40e7dbfdd27ce269d461ce71bc36c67f3e2f86fb89f82434faf81280d6c",
+    "backend/tests/test_phase26_lifecycle.py": "c8ab6dccb7979a81e670b1e63a8092c516fe9324cc776c070f3ce8442d8c5d27",
+    "backend/tests/test_phase26_recall.py": "0b104926a76b78d5db3cc05b29a219827c22c70e860fd8209ffa126470cd8862",
+    "backend/tests/test_phase26_runtime.py": "a22b46e6857f68989ffe6b3acfa47accdde087c913930587ebc08c898f8b4835"
+  },
+  "limitations": [
+    "Offline deterministic regression only; model, history, persistence and sandbox adapters are controlled test implementations.",
+    "SQLite substitutes do not establish PostgreSQL advisory-lock, JSONB, migration or distributed-concurrency guarantees.",
+    "Qdrant-local/injected embeddings do not measure live vector-service quality or payload-index performance.",
+    "Real model, real PostgreSQL/Qdrant acceptance and real OpenSandbox tests are not part of this offline batch.",
+    "Pass counts are unique within this invocation; do not sum them with overlapping historical batches."
+  ]
+}

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
 import Markdown from "./Markdown";
+import GraphEvidence from "./GraphEvidence";
 import type { Message, RunEvent } from "@/lib/types";
 
 type Resource = { id?: string; title?: string; path?: string; kind?: string };
 type Entry = { key: string; tool: string; action: string; status: string; recovery?: string; retryAttempt?: number; resources: Resource[]; count?: number; duration?: number; args: Record<string, unknown>; output?: unknown; environment?: string; summary?: string; log?: string; error?: string; time?: string; role?: string; subtaskId?: string; goal?: string; review?: { status: string; reason: string; round: number }; skills?: string[]; intent?: { taskKind: string; actions: string[]; roles: string[]; missingSlots: string[]; questions: string[] } };
 const object = (value: unknown): Record<string, unknown> => value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 const str = (value: unknown) => typeof value === "string" ? value : "";
+const graphTool = (name: string) => name === "search_chunks" || name === "postgres_graph_query";
 const roleNames: Record<string, string> = { researcher: "资料 Agent", writer: "写作 Agent", experimenter: "实验 Agent" };
 const roleName = (role?: string) => roleNames[role ?? ""] || "子 Agent";
 const reviewNames: Record<string, string> = { pending: "待审核", accepted: "审核通过", revision_requested: "退回修改", blocked: "审核阻塞" };
@@ -161,7 +163,11 @@ export function timelineEntries(events: RunEvent[], messages: Message[] = []): E
       if (existing) {
         if (!existing.subtaskId && !roleNames[existing.role ?? ""]) {
           existing.args = object(publicData({ ...call.args, ...existing.args }));
-          if (!hasData(existing.output)) existing.output = output;
+          const graphResult = object(output);
+          if (!hasData(existing.output) || (graphTool(call.name) && (
+            hasData(graphResult.graph_retrieval) || hasData(object(graphResult.graph).method_lineage)
+            || hasData(object(graphResult.graph).experiment_comparison)
+          ))) existing.output = output;
           existing.summary ||= str(object(output).summary);
           existing.log ||= str(object(object(output).compile).output) || str(object(output).output);
         }
@@ -247,6 +253,7 @@ export default function ResearchTimeline({ events, messages = [], projectId }: {
       </dl>}
       {entry.summary && <div className="mt-2 text-sm"><Markdown>{entry.summary}</Markdown></div>}
       {entry.error && <p className="mt-2 whitespace-pre-wrap break-words text-rose-800">{entry.error}</p>}
+      {graphTool(entry.tool) && <GraphEvidence output={entry.output} />}
       {entry.action === "compile" && entry.resources.some((item) => item.kind === "artifact") && <div className="mt-2 flex flex-wrap gap-3">{entry.resources.filter((item) => item.kind === "artifact" && item.id).map((item) => <a className="text-teal-800 underline" key={item.id} href={api.artifactDownloadUrl(item.id!)}>{item.title || "下载产物"}</a>)}{projectId && <Link className="text-teal-800 underline" href={`/draft?project_id=${encodeURIComponent(projectId)}`}>在论文草稿中预览 PDF →</Link>}</div>}
       {entry.action !== "plan" && entry.action !== "subtask" && entry.action !== "context" && entry.action !== "intent" && <details className="mt-2 text-xs"><summary className="w-fit cursor-pointer rounded py-1 text-slate-600 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">工具详情</summary>
         <div className="mt-2 min-w-0 space-y-3 border-l border-slate-200 pl-3">

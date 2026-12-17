@@ -93,6 +93,7 @@ class ControlState(TypedDict, total=False):
     collaboration_plan: dict[str, Any]
     collaboration_corrections: int
     specialist_role: str
+    crosspaper_collected: bool
     skill_pins: list[dict[str, Any]]
     input_evidence: list[dict[str, Any]]
     source_subtask_ids: list[str]
@@ -168,6 +169,7 @@ class RunEvent(str, Enum):
     MAINTENANCE_INTERRUPT = "maintenance_interrupt"
     REQUEUE = "requeue"
     CONTINUE = "continue"
+    BUDGET_CONTINUE = "budget_continue"
 
 
 @dataclass(frozen=True)
@@ -184,6 +186,7 @@ class RunTransitionFacts:
     unknown_operations: bool = False
     initial_input_committed: bool = True
     maintenance_graph_matches: bool = False
+    budget_adjustment_valid: bool = False
 
 
 class RunTransitionConflict(ValueError):

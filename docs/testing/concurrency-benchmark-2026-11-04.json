@@ -1,0 +1,508 @@
+{
+  "measured_at_utc": "2026-11-04T15:56:40.562493+00:00",
+  "postgres": "16.15",
+  "redis": "7.4.11",
+  "python": "3.11.17",
+  "logical_cpus": 4,
+  "papers": 12,
+  "chunks": 144,
+  "timeout_seconds": 8,
+  "readiness": {
+    "status": "ok",
+    "service": "paper-assistant",
+    "dependencies": {
+      "postgres": "ok",
+      "redis": "ok",
+      "qdrant": "ok",
+      "models": "missing_credentials",
+      "mcp": "ok"
+    }
+  },
+  "scenarios": {
+    "paper_list": [
+      {
+        "concurrency": 1,
+        "requests": 200,
+        "outcomes": {
+          "ok": 200
+        },
+        "seconds": 2.007,
+        "success_per_second": 99.67,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 9.86,
+          "p95": 11.76,
+          "max": 15.37
+        },
+        "all_latency_ms": {
+          "p50": 9.86,
+          "p95": 11.76,
+          "max": 15.37
+        }
+      },
+      {
+        "concurrency": 4,
+        "requests": 200,
+        "outcomes": {
+          "ok": 200
+        },
+        "seconds": 1.514,
+        "success_per_second": 132.06,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 28.86,
+          "p95": 41.88,
+          "max": 75.09
+        },
+        "all_latency_ms": {
+          "p50": 28.86,
+          "p95": 41.88,
+          "max": 75.09
+        }
+      },
+      {
+        "concurrency": 8,
+        "requests": 200,
+        "outcomes": {
+          "ok": 200
+        },
+        "seconds": 1.453,
+        "success_per_second": 137.6,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 55.03,
+          "p95": 74.57,
+          "max": 141.99
+        },
+        "all_latency_ms": {
+          "p50": 55.03,
+          "p95": 74.57,
+          "max": 141.99
+        }
+      },
+      {
+        "concurrency": 16,
+        "requests": 200,
+        "outcomes": {
+          "ok": 200
+        },
+        "seconds": 1.763,
+        "success_per_second": 113.45,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 105.08,
+          "p95": 349.17,
+          "max": 958.66
+        },
+        "all_latency_ms": {
+          "p50": 105.09,
+          "p95": 349.17,
+          "max": 958.66
+        }
+      },
+      {
+        "concurrency": 32,
+        "requests": 256,
+        "outcomes": {
+          "ok": 256
+        },
+        "seconds": 1.949,
+        "success_per_second": 131.33,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 106.17,
+          "p95": 1443.72,
+          "max": 1924.98
+        },
+        "all_latency_ms": {
+          "p50": 106.17,
+          "p95": 1443.72,
+          "max": 1924.98
+        }
+      },
+      {
+        "concurrency": 64,
+        "requests": 512,
+        "outcomes": {
+          "ok": 512
+        },
+        "seconds": 4.095,
+        "success_per_second": 125.02,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 349.32,
+          "p95": 1385.98,
+          "max": 3913.63
+        },
+        "all_latency_ms": {
+          "p50": 349.32,
+          "p95": 1385.99,
+          "max": 3913.63
+        }
+      }
+    ],
+    "admission_independent_threads": [
+      {
+        "concurrency": 1,
+        "requests": 32,
+        "outcomes": {
+          "ok": 32
+        },
+        "seconds": 0.932,
+        "success_per_second": 34.32,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 25.49,
+          "p95": 40.33,
+          "max": 98.02
+        },
+        "all_latency_ms": {
+          "p50": 25.49,
+          "p95": 40.33,
+          "max": 98.02
+        },
+        "distinct_runs": 32,
+        "durable_dispatches": 32,
+        "matched_idempotency_pairs": null
+      },
+      {
+        "concurrency": 4,
+        "requests": 32,
+        "outcomes": {
+          "ok": 32
+        },
+        "seconds": 0.493,
+        "success_per_second": 64.95,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 57.48,
+          "p95": 79.98,
+          "max": 82.71
+        },
+        "all_latency_ms": {
+          "p50": 57.48,
+          "p95": 79.98,
+          "max": 82.71
+        },
+        "distinct_runs": 32,
+        "durable_dispatches": 32,
+        "matched_idempotency_pairs": null
+      },
+      {
+        "concurrency": 8,
+        "requests": 32,
+        "outcomes": {
+          "ok": 32
+        },
+        "seconds": 0.538,
+        "success_per_second": 59.46,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 105.13,
+          "p95": 228.26,
+          "max": 327.59
+        },
+        "all_latency_ms": {
+          "p50": 105.13,
+          "p95": 228.26,
+          "max": 327.59
+        },
+        "distinct_runs": 32,
+        "durable_dispatches": 32,
+        "matched_idempotency_pairs": null
+      },
+      {
+        "concurrency": 16,
+        "requests": 32,
+        "outcomes": {
+          "ok": 32
+        },
+        "seconds": 0.601,
+        "success_per_second": 53.23,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 225.23,
+          "p95": 486.16,
+          "max": 573.99
+        },
+        "all_latency_ms": {
+          "p50": 225.23,
+          "p95": 486.16,
+          "max": 573.99
+        },
+        "distinct_runs": 32,
+        "durable_dispatches": 32,
+        "matched_idempotency_pairs": null
+      },
+      {
+        "concurrency": 32,
+        "requests": 64,
+        "outcomes": {
+          "ok": 64
+        },
+        "seconds": 1.142,
+        "success_per_second": 56.03,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 435.34,
+          "p95": 946.02,
+          "max": 1077.65
+        },
+        "all_latency_ms": {
+          "p50": 435.35,
+          "p95": 946.03,
+          "max": 1077.65
+        },
+        "distinct_runs": 64,
+        "durable_dispatches": 64,
+        "matched_idempotency_pairs": null
+      },
+      {
+        "concurrency": 64,
+        "requests": 128,
+        "outcomes": {
+          "ok": 128
+        },
+        "seconds": 2.167,
+        "success_per_second": 59.06,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 793.08,
+          "p95": 1849.28,
+          "max": 2053.79
+        },
+        "all_latency_ms": {
+          "p50": 793.08,
+          "p95": 1849.28,
+          "max": 2053.79
+        },
+        "distinct_runs": 128,
+        "durable_dispatches": 128,
+        "matched_idempotency_pairs": null
+      }
+    ],
+    "admission_shared_thread": [
+      {
+        "concurrency": 1,
+        "requests": 32,
+        "outcomes": {
+          "ok": 32
+        },
+        "seconds": 0.7,
+        "success_per_second": 45.74,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 22.64,
+          "p95": 28.24,
+          "max": 30.74
+        },
+        "all_latency_ms": {
+          "p50": 22.64,
+          "p95": 28.24,
+          "max": 30.74
+        },
+        "distinct_runs": 16,
+        "durable_dispatches": 16,
+        "matched_idempotency_pairs": 16
+      },
+      {
+        "concurrency": 4,
+        "requests": 32,
+        "outcomes": {
+          "ok": 32
+        },
+        "seconds": 0.391,
+        "success_per_second": 81.9,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 45.17,
+          "p95": 59.61,
+          "max": 73.64
+        },
+        "all_latency_ms": {
+          "p50": 45.18,
+          "p95": 59.61,
+          "max": 73.64
+        },
+        "distinct_runs": 16,
+        "durable_dispatches": 16,
+        "matched_idempotency_pairs": 16
+      },
+      {
+        "concurrency": 8,
+        "requests": 32,
+        "outcomes": {
+          "ok": 32
+        },
+        "seconds": 0.494,
+        "success_per_second": 64.8,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 103.7,
+          "p95": 184.48,
+          "max": 279.81
+        },
+        "all_latency_ms": {
+          "p50": 103.7,
+          "p95": 184.48,
+          "max": 279.81
+        },
+        "distinct_runs": 16,
+        "durable_dispatches": 16,
+        "matched_idempotency_pairs": 16
+      },
+      {
+        "concurrency": 16,
+        "requests": 32,
+        "outcomes": {
+          "ok": 32
+        },
+        "seconds": 0.554,
+        "success_per_second": 57.71,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 169.33,
+          "p95": 500.1,
+          "max": 548.89
+        },
+        "all_latency_ms": {
+          "p50": 169.33,
+          "p95": 500.1,
+          "max": 548.89
+        },
+        "distinct_runs": 16,
+        "durable_dispatches": 16,
+        "matched_idempotency_pairs": 16
+      },
+      {
+        "concurrency": 32,
+        "requests": 64,
+        "outcomes": {
+          "ok": 64
+        },
+        "seconds": 1.008,
+        "success_per_second": 63.51,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 314.83,
+          "p95": 889.89,
+          "max": 972.75
+        },
+        "all_latency_ms": {
+          "p50": 314.83,
+          "p95": 889.89,
+          "max": 972.75
+        },
+        "distinct_runs": 32,
+        "durable_dispatches": 32,
+        "matched_idempotency_pairs": 32
+      },
+      {
+        "concurrency": 64,
+        "requests": 128,
+        "outcomes": {
+          "ok": 128
+        },
+        "seconds": 2.154,
+        "success_per_second": 59.41,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 815.49,
+          "p95": 1947.26,
+          "max": 2076.29
+        },
+        "all_latency_ms": {
+          "p50": 815.49,
+          "p95": 1947.27,
+          "max": 2076.29
+        },
+        "distinct_runs": 64,
+        "durable_dispatches": 64,
+        "matched_idempotency_pairs": 64
+      }
+    ],
+    "rag_search_chunks": [
+      {
+        "concurrency": 1,
+        "requests": 24,
+        "outcomes": {
+          "ok": 24
+        },
+        "seconds": 5.328,
+        "success_per_second": 4.5,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 223.51,
+          "p95": 234.8,
+          "max": 245.82
+        },
+        "all_latency_ms": {
+          "p50": 223.52,
+          "p95": 234.8,
+          "max": 245.83
+        }
+      },
+      {
+        "concurrency": 4,
+        "requests": 24,
+        "outcomes": {
+          "ok": 24
+        },
+        "seconds": 4.703,
+        "success_per_second": 5.1,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 767.3,
+          "p95": 967.31,
+          "max": 1028.11
+        },
+        "all_latency_ms": {
+          "p50": 767.3,
+          "p95": 967.31,
+          "max": 1028.11
+        }
+      },
+      {
+        "concurrency": 8,
+        "requests": 24,
+        "outcomes": {
+          "ok": 24
+        },
+        "seconds": 4.457,
+        "success_per_second": 5.38,
+        "error_percent": 0.0,
+        "success_latency_ms": {
+          "p50": 1426.3,
+          "p95": 1598.76,
+          "max": 1610.94
+        },
+        "all_latency_ms": {
+          "p50": 1426.3,
+          "p95": 1598.76,
+          "max": 1610.94
+        }
+      },
+      {
+        "concurrency": 16,
+        "requests": 48,
+        "outcomes": {
+          "ok": 1,
+          "TimeoutError": 47
+        },
+        "seconds": 24.697,
+        "success_per_second": 0.04,
+        "error_percent": 97.92,
+        "success_latency_ms": {
+          "p50": 1610.92,
+          "p95": null,
+          "max": 1610.92
+        },
+        "all_latency_ms": {
+          "p50": 8003.78,
+          "p95": 8062.6,
+          "max": 8089.14
+        }
+      }
+    ]
+  }
+}

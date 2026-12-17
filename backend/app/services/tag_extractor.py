@@ -6,11 +6,16 @@ import json
 import logging
 import re
 from collections import defaultdict
+from types import SimpleNamespace
 
 from openai import OpenAI
 
 from app.config import settings
-from app.models.paper import ParsedPaper, TagSet, format_result_summary
+from pydantic import ValidationError
+
+from app.models.paper import ExperimentRecord, ParsedPaper, TagSet, format_result_summary
+from app.models.research import ExperimentEvidence, ResearchRelation
+from app.services.research_records import align_source_quote, bind_span, mentions, resolve_entity, supports_relation
 from app.prompts.tag_extraction import (
     METHOD_CANDIDATE_SYSTEM,
     METHOD_CANDIDATE_USER_TEMPLATE,
@@ -35,6 +40,8 @@ MAX_METHOD_NODES = 4
 MAX_METHOD_IMPROVEMENTS = 2
 MAX_RAW_KEYWORDS = 50
 MIN_CANDIDATE_CONFIDENCE = 0.35
+MAX_RESEARCH_RELATIONS = 64
+MAX_EXPERIMENTS = 32
 
 _KEYWORD_HEADING_RE = re.compile(
     r"^\s*(?:keywords?|index\s+terms?)\s*[:.\-\u2013\u2014]?\s*(.*)$",
@@ -248,16 +255,70 @@ def _normalize_improvements(value: object) -> list[dict]:
         if key in seen:
             continue
         seen.add(key)
+        raw_quote = item.get("evidence_quote")
+        quote = raw_quote.strip()[:2000] if isinstance(raw_quote, str) else ""
         output.append(
             {
                 "improved_method": improved,
                 "baseline_method": baseline,
                 "description": description,
+                **({"evidence_quote": quote} if quote else {}),
             }
         )
         if len(output) >= MAX_METHOD_IMPROVEMENTS:
             break
     return output
+
+
+def _normalize_experiments(value: object) -> list[ExperimentRecord]:
+    if not isinstance(value, list):
+        return []
+    records = []
+    for item in value[:MAX_EXPERIMENTS]:
+        try:
+            records.append(ExperimentRecord.model_validate(item))
+        except (ValidationError, TypeError):
+            continue
+    return records
+
+
+def _source_chunks(paper):
+    return [SimpleNamespace(
+        paper_id=paper.paper_id, chunk_index=index, chunk_id=str(index), content=content,
+        metadata_json=paper.chunk_metadata[index] if index < len(paper.chunk_metadata) else {},
+    ) for index, content in enumerate(paper.chunks)]
+
+
+def _extract_relations(payload, chunks, paper_id):
+    records = []
+    values = payload.get("research_relations", [])
+    if not isinstance(values, list):
+        return records
+    for value in values[:8]:
+        try:
+            relation = ResearchRelation.model_validate(value)
+        except (ValidationError, TypeError):
+            continue
+        bound = bind_span(relation.evidence, chunks, paper_id)
+        if bound is None:
+            continue
+        relation.evidence = bound
+        for entity in (relation.subject, relation.object):
+            if entity.alias_evidence is not None:
+                entity.alias_evidence = bind_span(entity.alias_evidence, chunks, paper_id)
+        subject = resolve_entity(relation.subject, chunks, paper_id)
+        target = resolve_entity(relation.object, chunks, paper_id)
+        quote = relation.evidence.quote
+        if not subject or not target or subject["entity_id"] == target["entity_id"]:
+            continue
+        if not all(mentions(quote, item.mention) for item in (relation.subject, relation.object)):
+            continue
+        if not supports_relation(relation.predicate, relation.subject.mention, relation.object.mention, quote):
+            continue
+        if relation.conditions and relation.conditions not in quote:
+            continue
+        records.append(relation)
+    return records
 
 
 def _normalize_result_summaries(payload: dict) -> list[str]:
@@ -381,6 +442,7 @@ def _build_tagset_from_merge(
             _normalize_string_list(payload.get("innovations", []))
         ),
         result_summaries=_normalize_result_summaries(payload),
+        experiments=_normalize_experiments(payload.get("experiments")),
         raw_keywords=merged_keywords,
         results=_legacy_results(payload),
         method_improvements=_normalize_improvements(
@@ -418,7 +480,7 @@ def _merge_chunk_results(chunk_results: list[dict]) -> TagSet:
     )
 
 
-def extract_tags(paper: ParsedPaper) -> TagSet:
+def extract_tags(paper: ParsedPaper, *, client: OpenAI | None = None) -> TagSet:
     """Extract compact graph tags using chunk candidates and full-text merge."""
     raw_keywords = _extract_raw_keywords(paper.full_text)
 
@@ -432,12 +494,15 @@ def extract_tags(paper: ParsedPaper) -> TagSet:
         return TagSet(raw_keywords=raw_keywords)
 
     try:
-        client = _build_openai_client()
+        client = client or _build_openai_client()
     except Exception as exc:
         logger.error("Failed to initialize OpenAI client: %s", exc)
         return _build_tagset_from_merge({}, raw_keywords, [])
 
     candidates: list[dict] = []
+    experiments: list[ExperimentRecord] = []
+    relations: list[ResearchRelation] = []
+    source_chunks = _source_chunks(paper)
     for index, chunk in enumerate(paper.chunks):
         logger.info(
             "Extracting method candidates from chunk %d/%d for paper %s",
@@ -445,11 +510,43 @@ def extract_tags(paper: ParsedPaper) -> TagSet:
             len(paper.chunks),
             paper.paper_id,
         )
-        payload = _call_openai(client, chunk)
+        # Adjacent source blocks allow table headers/settings to supply field
+        # evidence without asking the model to recreate one synthetic quote.
+        context = "\n\n".join(
+            f"[chunk_index={position}]\n{paper.chunks[position][:CHUNK_MAX_CHARS]}"
+            for position in range(max(0, index - 1), min(len(paper.chunks), index + 2))
+        )
+        payload = _call_openai(client, context)
         if payload is None:
             logger.warning("Chunk %d returned no valid candidate JSON", index + 1)
             continue
         candidates.extend(_normalize_candidates(payload))
+        for relation in _extract_relations(payload, source_chunks, paper.paper_id):
+            if relation not in relations and len(relations) < MAX_RESEARCH_RELATIONS:
+                relations.append(relation)
+        for experiment in _normalize_experiments(payload.get("experiments")):
+            original_quote = experiment.evidence_quote
+            anchor = next((source for source in source_chunks[max(0, index - 1):index + 2]
+                           if align_source_quote(original_quote, source.content) is not None), None)
+            if anchor is None:
+                continue
+            experiment.evidence_quote = align_source_quote(original_quote, anchor.content)
+            if experiment.evidence:
+                primary_fields = sorted({"method", "value"} | {
+                    field for span in experiment.evidence if span.quote == original_quote for field in span.fields
+                })
+                experiment.evidence = [span for span in experiment.evidence if span.quote != original_quote]
+                experiment.evidence.append(ExperimentEvidence(
+                    fields=primary_fields, quote=experiment.evidence_quote, chunk_index=anchor.chunk_index,
+                ))
+            bound = [bind_span(span, source_chunks, paper.paper_id) for span in experiment.evidence]
+            if any(span is None for span in bound):
+                continue
+            experiment.evidence = bound
+            if len(experiments) < MAX_EXPERIMENTS and any(
+                experiment.evidence_quote in source.content for source in source_chunks[max(0, index - 1):index + 2]
+            ) and experiment not in experiments:
+                experiments.append(experiment)
 
     merge_prompt = TAG_MERGE_USER_TEMPLATE.format(
         title=paper.title,
@@ -463,6 +560,10 @@ def extract_tags(paper: ParsedPaper) -> TagSet:
             "Full-text tag merge failed for paper %s; using safe fallback",
             paper.paper_id,
         )
-        return _build_tagset_from_merge({}, raw_keywords, candidates)
+        merged = {}
 
-    return _build_tagset_from_merge(merged, raw_keywords, candidates)
+    tags = _build_tagset_from_merge(merged, raw_keywords, candidates)
+    tags.research_relations = relations
+    tags.experiments = experiments or tags.experiments
+    tags.datasets = deduplicate_strings([*tags.datasets, *(record.dataset for record in experiments)])
+    return tags

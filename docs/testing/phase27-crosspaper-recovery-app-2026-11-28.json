@@ -1,0 +1,595 @@
+{
+  "environment": "phase27_quality",
+  "api_transport": "ASGI",
+  "model": "deepseek-v4-flash",
+  "passed": 0,
+  "profiles": [
+    {
+      "run_id": "e941e9b5-d485-4822-9290-ae4d1a2116b7",
+      "question_kind": "crosspaper-bridge",
+      "model_ledger": false,
+      "status": "failed",
+      "run_status": "failed",
+      "failure_type": "BudgetExceeded",
+      "error": "任务已达到模型迭代预算上限（max_iterations），本次任务已停止。",
+      "request_to_terminal_ms": 249172,
+      "strategy": "excerpts-v2",
+      "final_answer_citations": [],
+      "reviews": [
+        {
+          "child_id": "45a3550e-b8ef-549c-8aa0-a6cc18e2e5d2",
+          "status": "completed",
+          "review_status": "revision_requested",
+          "review_round": 0
+        },
+        {
+          "child_id": "74119cee-6459-5f67-84f2-d56f929ec22a",
+          "status": "completed",
+          "review_status": "accepted",
+          "review_round": 1
+        }
+      ],
+      "main_model_stages": {
+        "planning": 3,
+        "coordination": 4,
+        "review": 5
+      },
+      "wait_windows": 8,
+      "tool_errors": [
+        {
+          "name": "review_subagent",
+          "code": "subtask_review_closed"
+        },
+        {
+          "name": "delegate_subagent",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "review_subagent",
+          "code": "subtask_review_closed"
+        }
+      ],
+      "collections": [
+        {
+          "stop_reason": "budget_exhausted",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "chunks": [
+                "regional:p04",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 3,
+              "status": "supported",
+              "chunks": [
+                "survey:p03"
+              ]
+            },
+            {
+              "need": 4,
+              "status": "missing",
+              "chunks": []
+            }
+          ]
+        },
+        {
+          "stop_reason": "budget_exhausted",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "chunks": [
+                "regional:p04",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 3,
+              "status": "supported",
+              "chunks": [
+                "survey:p03"
+              ]
+            },
+            {
+              "need": 4,
+              "status": "missing",
+              "chunks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "7fc6c91a-9ecb-449e-826a-98e88e350653",
+      "question_kind": "crosspaper-bridge",
+      "model_ledger": true,
+      "status": "failed",
+      "run_status": "failed",
+      "failure_type": "BudgetExceeded",
+      "error": "任务已达到Token预算上限（max_tokens），本次任务已停止。",
+      "request_to_terminal_ms": 371485,
+      "strategy": "excerpts-v2",
+      "final_answer_citations": [],
+      "reviews": [
+        {
+          "child_id": "b2b7e7f6-e68a-5c76-9eaf-165e4924fc6a",
+          "status": "completed",
+          "review_status": "revision_requested",
+          "review_round": 0
+        },
+        {
+          "child_id": "f5b3766f-4f7f-5c4d-9bc8-1b99d973b8c6",
+          "status": "completed",
+          "review_status": "revision_requested",
+          "review_round": 1
+        },
+        {
+          "child_id": "7fceb18b-4932-54d5-a8ca-3758d984417b",
+          "status": "completed",
+          "review_status": null,
+          "review_round": null
+        }
+      ],
+      "main_model_stages": {
+        "planning": 3,
+        "coordination": 6,
+        "review": 5,
+        "tool_selection": 1,
+        "answer": 1
+      },
+      "wait_windows": 13,
+      "tool_errors": [
+        {
+          "name": "delegate_subagent",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "review_subagent",
+          "code": "subtask_review_closed"
+        }
+      ],
+      "collections": [
+        {
+          "stop_reason": "budget_exhausted",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 2,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 3,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 4,
+              "status": "supported",
+              "chunks": [
+                "survey:p03",
+                "survey:p07"
+              ]
+            }
+          ]
+        },
+        {
+          "stop_reason": "budget_exhausted",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 2,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 3,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 4,
+              "status": "supported",
+              "chunks": [
+                "survey:p03"
+              ]
+            }
+          ]
+        },
+        {
+          "stop_reason": "budget_exhausted",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "chunks": [
+                "regional:p02",
+                "regional:p03"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 3,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 4,
+              "status": "supported",
+              "chunks": [
+                "survey:p03"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "3afbf255-f5e6-4f9e-993f-aa20d307fab1",
+      "question_kind": "crosspaper-comparison",
+      "model_ledger": false,
+      "status": "failed",
+      "run_status": "failed",
+      "failure_type": "BudgetExceeded",
+      "error": "任务已达到模型迭代预算上限（max_iterations），本次任务已停止。",
+      "request_to_terminal_ms": 173813,
+      "strategy": "excerpts-v2",
+      "final_answer_citations": [],
+      "reviews": [
+        {
+          "child_id": "daf9c2a8-2d1b-50d1-bb0f-3167ab6c1797",
+          "status": "completed",
+          "review_status": "revision_requested",
+          "review_round": 0
+        },
+        {
+          "child_id": "f301dd31-011e-5003-ac27-7c434bcfd374",
+          "status": "completed",
+          "review_status": null,
+          "review_round": null
+        }
+      ],
+      "main_model_stages": {
+        "planning": 4,
+        "coordination": 5,
+        "review": 3
+      },
+      "wait_windows": 7,
+      "tool_errors": [
+        {
+          "name": "wait_subagents",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "delegate_subagent",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "delegate_subagent",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "review_subagent",
+          "code": "subtask_review_closed"
+        }
+      ],
+      "collections": [
+        {
+          "stop_reason": "no_grounded_query",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "chunks": [
+                "regional:p05",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 3,
+              "status": "supported",
+              "chunks": [
+                "survey:p01",
+                "survey:p01"
+              ]
+            }
+          ]
+        },
+        {
+          "stop_reason": "complete",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "chunks": [
+                "regional:p03",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "chunks": [
+                "regional:p05",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 3,
+              "status": "supported",
+              "chunks": [
+                "survey:p01",
+                "survey:p02"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "1328288c-4de7-439b-a6dc-79ca358dbf50",
+      "question_kind": "crosspaper-comparison",
+      "model_ledger": true,
+      "status": "failed",
+      "run_status": "completed",
+      "failure_type": "AssertionError",
+      "error": null,
+      "request_to_terminal_ms": 218172,
+      "strategy": "excerpts-v2",
+      "final_answer_citations": [
+        "regional:p05",
+        "regional:p03",
+        "survey:p02"
+      ],
+      "reviews": [
+        {
+          "child_id": "48b6fccd-c762-57c6-a2f1-ce91b8275d10",
+          "status": "completed",
+          "review_status": "revision_requested",
+          "review_round": 0
+        },
+        {
+          "child_id": "653a3dc2-da71-53f6-a4db-342bbd0b397c",
+          "status": "completed",
+          "review_status": "accepted",
+          "review_round": 1
+        }
+      ],
+      "main_model_stages": {
+        "planning": 4,
+        "coordination": 4,
+        "review": 4,
+        "tool_selection": 2,
+        "answer": 1
+      },
+      "wait_windows": 7,
+      "tool_errors": [
+        {
+          "name": "delegate_subagent",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "delegate_subagent",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "review_subagent",
+          "code": "subtask_review_closed"
+        }
+      ],
+      "collections": [
+        {
+          "stop_reason": "budget_exhausted",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "chunks": [
+                "regional:p03",
+                "regional:p03"
+              ]
+            },
+            {
+              "need": 3,
+              "status": "supported",
+              "chunks": [
+                "survey:p01",
+                "survey:p02"
+              ]
+            }
+          ]
+        },
+        {
+          "stop_reason": "complete",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "chunks": [
+                "regional:p05",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "chunks": [
+                "regional:p03"
+              ]
+            },
+            {
+              "need": 3,
+              "status": "supported",
+              "chunks": [
+                "survey:p02",
+                "survey:p02"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "6305bf58-e3bb-45a1-880b-0a05eca6df60",
+      "question_kind": "crosspaper-missing",
+      "model_ledger": false,
+      "status": "failed",
+      "run_status": "failed",
+      "failure_type": "ReliabilityError",
+      "error": "Tool execution failed",
+      "request_to_terminal_ms": 140562,
+      "strategy": "excerpts-v2",
+      "final_answer_citations": [],
+      "reviews": [
+        {
+          "child_id": "3fa229c3-1e23-5c85-a5d2-090c83ea53e7",
+          "status": "completed",
+          "review_status": "blocked",
+          "review_round": 0
+        }
+      ],
+      "main_model_stages": {
+        "planning": 3,
+        "coordination": 1,
+        "review": 2
+      },
+      "wait_windows": 4,
+      "tool_errors": [
+        {
+          "name": "read_subagent_output",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "delegate_subagent",
+          "code": "internal_error"
+        }
+      ],
+      "collections": [
+        {
+          "stop_reason": "budget_exhausted",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 2,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 3,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 4,
+              "status": "missing",
+              "chunks": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "run_id": "6e5f8417-d093-4b4f-bb34-06530ecb79bb",
+      "question_kind": "crosspaper-missing",
+      "model_ledger": true,
+      "status": "failed",
+      "run_status": "waiting_for_input",
+      "failure_type": "AssertionError",
+      "error": null,
+      "request_to_terminal_ms": 150375,
+      "strategy": "excerpts-v2",
+      "final_answer_citations": [],
+      "reviews": [
+        {
+          "child_id": "8e8a2983-4174-506a-acf4-330a0c3a6375",
+          "status": "completed",
+          "review_status": "blocked",
+          "review_round": 0
+        }
+      ],
+      "main_model_stages": {
+        "planning": 3,
+        "coordination": 1,
+        "review": 2,
+        "tool_selection": 2
+      },
+      "wait_windows": 4,
+      "tool_errors": [
+        {
+          "name": "read_subagent_output",
+          "code": "invalid_arguments"
+        },
+        {
+          "name": "delegate_subagent",
+          "code": "invalid_arguments"
+        }
+      ],
+      "collections": [
+        {
+          "stop_reason": "budget_exhausted",
+          "checked_needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 2,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 3,
+              "status": "missing",
+              "chunks": []
+            },
+            {
+              "need": 4,
+              "status": "missing",
+              "chunks": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

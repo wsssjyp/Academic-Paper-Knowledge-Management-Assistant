@@ -1,0 +1,41 @@
+[2026-11-02T13:25:25.098670000Z][com.docker.backend.exe.wsl] [2026-11-02T13:25:25.098762599Z][wsl-bootstrap.ipc][W] (bbb706d0-0) 08e70179-wsl-bootstrap C<-S ConnectionClosed GET /forwards/list (402.7µs): Get "http://ipc/forwards/list": dial unix /run/host-services/backend.sock: connect: no such file or directory
+[2026-11-02T13:25:25.980920700Z][com.docker.backend.exe.ipc][W] (fc7725d1-211) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0002671s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:26.081336800Z][com.docker.backend.exe.ipc] (fc7725d1-212) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:27.082243300Z][com.docker.backend.exe.ipc][W] (fc7725d1-212) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0009065s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:27.182663600Z][com.docker.backend.exe.ipc] (fc7725d1-213) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:28.183832600Z][com.docker.backend.exe.ipc][W] (fc7725d1-213) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.001169s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:28.183832600Z][com.docker.backend.exe.enginedependencies] still waiting for init control API to respond after 3m56.2791865s
+[2026-11-02T13:25:28.284147800Z][com.docker.backend.exe.ipc] (fc7725d1-214) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:29.284272300Z][com.docker.backend.exe.ipc][W] (fc7725d1-214) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0001245s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:29.385361500Z][com.docker.backend.exe.ipc] (fc7725d1-215) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:30.219941700Z][com.docker.backend.exe.ipc][W] (7b6fa35d-46) f5aeeadc-desktop_extensions C<-S ConnectionClosed GET /forwards/list (10.0004218s): Get "http://ipc/forwards/list": context deadline exceeded
+[2026-11-02T13:25:30.219941700Z][com.docker.backend.exe.extensions] Get "http://ipc/forwards/list": context deadline exceeded
+[2026-11-02T13:25:30.321702500Z][com.docker.backend.exe.otelmgr][W] still waiting to toggle VM Otel collector settings in the VM after 4m0.1704586s: cannot toggle VM OTel collector, backend is not running
+[2026-11-02T13:25:30.386157100Z][com.docker.backend.exe.ipc][W] (fc7725d1-215) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0007956s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:30.487266400Z][com.docker.backend.exe.ipc] (fc7725d1-216) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:31.487365100Z][com.docker.backend.exe.ipc][W] (fc7725d1-216) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0000987s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:31.587888200Z][com.docker.backend.exe.ipc] (fc7725d1-217) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:31.843663200Z][com.docker.backend.exe.apiproxy] still waiting for the engine to respond to _ping after 4m1.6311269s: HTTP 500: 
+[2026-11-02T13:25:32.588271600Z][com.docker.backend.exe.ipc][W] (fc7725d1-217) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0003834s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:32.688421000Z][com.docker.backend.exe.ipc] (fc7725d1-218) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:33.099507900Z][com.docker.backend.exe.wsl] [2026-11-02T13:25:33.099604919Z][wsl-bootstrap] vpnkit forwarder server not ready yet: Get "http://ipc/forwards/list": dial unix /run/host-services/backend.sock: connect: no such file or directory, retrying in 300ms
+[2026-11-02T13:25:33.400035100Z][com.docker.backend.exe.wsl] [2026-11-02T13:25:33.400398968Z][wsl-bootstrap.ipc] 8947a410-wsl-bootstrap -> /run/host-services/backend.sock BackendAPI
+[2026-11-02T13:25:33.401008900Z][com.docker.backend.exe.wsl] [2026-11-02T13:25:33.400906069Z][wsl-bootstrap.ipc][W] (56242bee-0) 8947a410-wsl-bootstrap C<-S ConnectionClosed GET /forwards/list (386.801µs): Get "http://ipc/forwards/list": dial unix /run/host-services/backend.sock: connect: no such file or directory
+[2026-11-02T13:25:33.689413500Z][com.docker.backend.exe.ipc][W] (fc7725d1-218) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0009925s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:33.689714000Z][com.docker.backend.exe.enginedependencies] still waiting for init control API to respond after 4m1.7850679s
+[2026-11-02T13:25:33.790211600Z][com.docker.backend.exe.ipc] (fc7725d1-219) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:34.790530600Z][com.docker.backend.exe.ipc][W] (fc7725d1-219) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.000319s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:34.890835900Z][com.docker.backend.exe.ipc] (fc7725d1-220) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:35.891338400Z][com.docker.backend.exe.ipc][W] (fc7725d1-220) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0005025s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:35.991639300Z][com.docker.backend.exe.ipc] (fc7725d1-221) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:36.992603400Z][com.docker.backend.exe.ipc][W] (fc7725d1-221) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0009641s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:37.092930200Z][com.docker.backend.exe.ipc] (fc7725d1-222) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:38.093206200Z][com.docker.backend.exe.ipc][W] (fc7725d1-222) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.000276s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:38.194078400Z][com.docker.backend.exe.ipc] (fc7725d1-223) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:39.194681700Z][com.docker.backend.exe.ipc][W] (fc7725d1-223) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0006033s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:39.194681700Z][com.docker.backend.exe.enginedependencies] still waiting for init control API to respond after 4m7.2900356s
+[2026-11-02T13:25:39.295212500Z][com.docker.backend.exe.ipc] (fc7725d1-224) 7b7dd981-engines C->S init GET /ping
+[2026-11-02T13:25:40.220773800Z][com.docker.backend.exe.ipc][W] (7b6fa35d-48) f5aeeadc-desktop_extensions C<-S ConnectionClosed GET /forwards/list (10.000307s): Get "http://ipc/forwards/list": context deadline exceeded
+[2026-11-02T13:25:40.221297100Z][com.docker.backend.exe.extensions] Get "http://ipc/forwards/list": context deadline exceeded
+[2026-11-02T13:25:40.295604300Z][com.docker.backend.exe.ipc][W] (fc7725d1-224) 7b7dd981-engines C<-S ConnectionClosed GET /ping (1.0003918s): Get "http://ipc/ping": context deadline exceeded
+[2026-11-02T13:25:40.396084500Z][com.docker.backend.exe.ipc] (fc7725d1-225) 7b7dd981-engines C->S init GET /ping

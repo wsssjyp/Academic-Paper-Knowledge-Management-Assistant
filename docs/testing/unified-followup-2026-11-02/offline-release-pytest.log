@@ -1,0 +1,22 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 28%]
+.......................................................s.s.............. [ 38%]
+...........................................................s............ [ 47%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 76%]
+........................................................................ [ 85%]
+........................................................................ [ 95%]
+...................................                                      [100%]
+============================== warnings summary ===============================
+tests/test_phase26_index.py::test_qdrant_local_filters_exclude_other_users_projects_and_global_facts
+  D:\pycharm\projects\论文助手\backend\app\agent\memory\index.py:133: UserWarning: Payload indexes have no effect in the local Qdrant. Please use server Qdrant if you need payload indexes.
+    await self.client.create_payload_index(collection_name=space.collection,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_phase26_index.py:256: Real Qdrant acceptance is explicitly deferred
+SKIPPED [1] tests\test_phase26_index.py:296: Real PostgreSQL/Qdrant acceptance is explicitly deferred
+SKIPPED [1] tests\test_phase24_shared.py:67: Host does not permit creation of symlinks
+752 passed, 3 skipped, 1 warning in 59.47s

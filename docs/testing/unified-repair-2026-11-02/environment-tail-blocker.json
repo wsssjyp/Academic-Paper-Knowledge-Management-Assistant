@@ -1,0 +1,14 @@
+{
+  "error": "TimeoutExpired",
+  "timeout_seconds": 5,
+  "observed_at": "2026-11-02T13:24:52.477483+00:00",
+  "remaining_suites": [
+    "memory-persistence-review2",
+    "context-memory-branches-restart",
+    "default20000",
+    "compose-down-with-volumes-retained"
+  ],
+  "status": "blocked_by_docker_engine_initialization",
+  "prior_start": "docker desktop start --timeout45 returned deadline exceeded; backend waits init API/backend.sock",
+  "scope": "No ordinary Docker processes killed or data volumes deleted; source review2-after unchanged; sandbox18/retrieval15 earlier evidence remains separate"
+}

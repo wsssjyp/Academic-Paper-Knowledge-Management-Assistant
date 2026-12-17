@@ -40,9 +40,9 @@ HANDLERS = {
 
 def infer_intent(goal: str) -> str:
     text_value = goal.lower()
-    for intent, words in [("search", ("搜索", "检索", "查找", "search", "find")),
-                          ("read", ("阅读", "原文", "章节", "read")),
-                          ("analyse", ("分析", "比较", "总结", "analyse", "analyze")),
+    for intent, words in [("search", ("搜索", "检索", "查找", "查证", "search", "find")),
+                          ("read", ("阅读", "原文", "原论文", "章节", "出处", "read")),
+                          ("analyse", ("分析", "比较", "对照", "总结", "analyse", "analyze")),
                           ("write", ("创建", "写入", "关系", "write", "create"))]:
         if any(word in text_value for word in words):
             return intent
@@ -61,6 +61,17 @@ def checked_output(name: str, payload: dict[str, Any], identifier: str) -> dict[
         raise ToolFailure("result_too_large", "Tool result exceeds the configured size limit")
     return output
 
+
+def operation_arguments(name, args):
+    """Preserve the operation digest for calls saved before optional flags."""
+    optional_flags = {"postgres_graph_query": ("compare_experiments",),
+                      "search_chunks": ("candidate_pool", "bridge"), "paper_search": ("metadata_only",)}
+    normalized = args.model_dump()
+    for flag in optional_flags.get(name, ()):
+        if not normalized[flag]:
+            del normalized[flag]
+    return normalized
+
 async def record_failure(name: str, arguments: dict[str, Any], claims: dict[str, Any], meta: dict[str, Any], code: str) -> None:
     """Persist known rolled-back failures without overwriting committed outcomes."""
     try:
@@ -69,7 +80,7 @@ async def record_failure(name: str, arguments: dict[str, Any], claims: dict[str,
         # A duplicate request must never overwrite another request's outcome.
         if not contract.read_only:
             return
-        args = contract.args.model_validate(arguments).model_dump()
+        args = operation_arguments(name, contract.args.model_validate(arguments))
         async with session_scope() as session:
             run = await require_run(session, str(claims.get("run_id", "")))
             execution_id = str(claims.get("execution_id", ""))
@@ -85,12 +96,13 @@ async def record_failure(name: str, arguments: dict[str, Any], claims: dict[str,
     except Exception:
         logger.warning("Could not persist MCP failure tool=%s", name)
 
-async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, Any], meta: dict[str, Any]) -> dict[str, Any]:
+async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, Any], meta: dict[str, Any], *,
+                       submit_graph_shadow=None) -> dict[str, Any]:
     contract = CONTRACTS.get(name)
     if contract is None:
         raise ToolFailure("unknown_tool", "Unknown business tool")
     args = contract.args.model_validate(arguments)
-    normalized = args.model_dump()
+    normalized = operation_arguments(name, args)
     root_id = str(claims.get("run_id", ""))
     execution_id = str(claims.get("execution_id", ""))
     call_id = str(meta.get("tool_call_id", ""))
@@ -117,7 +129,13 @@ async def execute_tool(name: str, arguments: dict[str, Any], claims: dict[str, A
             return checked_output(name, operation.result or {}, identifier)
         if operation.status == "rejected":
             raise ToolFailure("approval_required", "Operation was rejected")
-        context = ToolContext(run_id=root_id, user_id=run.user_id, thread_id=run.thread_id)
+        shadow_projects = settings.graph_shadow_project_ids
+        shadow_allowed = not shadow_projects or run.input_json.get("project_id") in shadow_projects
+        context = ToolContext(
+            run_id=root_id, user_id=run.user_id, thread_id=run.thread_id,
+            research_graph_generation=run.input_json.get("research_graph_generation"),
+            submit_graph_shadow=submit_graph_shadow if shadow_allowed else None,
+        )
         if not contract.read_only:
             # session_scope must commit ownership before business execution starts.
             attempt = await claim_write(session, operation)
@@ -197,6 +215,7 @@ async def execute_claimed_write(name: str, arguments: dict[str, Any], identifier
         raise
 
 def create_app() -> FastAPI:
+    shadow = None
     server = Server("paper-assistant-tools", version=CONTRACT_VERSION)
 
     @server.list_tools()
@@ -224,7 +243,8 @@ def create_app() -> FastAPI:
             with call_scope(timeout):
                 async with service_protection.protect("mcp:server", circuit=False,
                     buckets=[("mcp:global", "mcp:global"), ("mcp:user", f"mcp:user:{claims.get('user_id', '')}")]):
-                    return result(await asyncio.wait_for(execute_tool(name, arguments, claims, meta), timeout))
+                    options = {"submit_graph_shadow": shadow.submit} if shadow is not None else {}
+                    return result(await asyncio.wait_for(execute_tool(name, arguments, claims, meta, **options), timeout))
         except ToolFailure as exc:
             if exc.code not in {"forbidden", "unauthorized", "approval_required", "approval_expired", "unknown_tool", "operation_conflict"}:
                 await record_failure(name, arguments, claims, meta, exc.code)
@@ -252,10 +272,23 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        nonlocal shadow
         secret()
-        async with manager.run():
-            yield
-        await close_db()
+        worker = None
+        if settings.effective_graph_rag_mode == "shadow":
+            from app.services.graph_shadow import GraphShadow
+
+            shadow = GraphShadow()
+            worker = asyncio.create_task(shadow.run(), name="graph-shadow")
+        try:
+            async with manager.run():
+                yield
+        finally:
+            shadow = None
+            if worker is not None:
+                worker.cancel()
+                await asyncio.gather(worker, return_exceptions=True)
+            await close_db()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 

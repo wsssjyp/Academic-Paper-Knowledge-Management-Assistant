@@ -1,0 +1,17 @@
+{
+  "mode": "offline_local_preprocessing",
+  "remote_parser_tested": false,
+  "source_bytes": 201375245,
+  "pages": 64,
+  "batches": 31,
+  "paper_id": "cf0e2d7fe7946824c60406736686558793a9dffff3aa9c89faa3960542eeec1b",
+  "elapsed_seconds": 127.813,
+  "parent_initial_rss": 107630592,
+  "parent_peak_rss": 109666304,
+  "parent_rss_delta": 2035712,
+  "process_tree_peak_rss": 449945600,
+  "contiguous_pages": true,
+  "all_batches_within_limits": true,
+  "command": "python -m scripts.parser_memory_probe --output ../test-results/parser-200mb-2026-11-05",
+  "limitations": ["Offline explicit local capacity provider; no PostgreSQL leases tested by this probe", "No remote MinerU, Redis, Qdrant or full ingestion tested", "Single document local preparation; not the two-document 4-core/8GiB acceptance matrix"]
+}

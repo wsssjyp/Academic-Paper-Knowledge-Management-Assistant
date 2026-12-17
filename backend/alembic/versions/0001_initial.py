@@ -31,6 +31,7 @@ def upgrade() -> None:
     future_columns = {
         "threads": {"project_id", "graph_version", "active_run_id", "next_run_sequence"},
         "runs": {"queue_sequence", "idempotency_key", "user_message_id", "checkpoint_id", "lifecycle_revision"},
+        "papers": {"experiments", "research_relations"},
     }
     # Freeze the initial tables' shape rather than creating future migration columns.
     # In particular the phase-20 project FK must not reference a table introduced in 0006.

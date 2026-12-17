@@ -1,0 +1,10 @@
+{
+  "observed_at": "2026-11-02T21:25:09.085148+08:00",
+  "project": "paper-repair-evaluation-20261102",
+  "remaining_project_containers": null,
+  "retained_test_volumes": null,
+  "compose_down_without_volume_deletion": null,
+  "docker_observation_error": "TimeoutExpired",
+  "application_data_change_audit": "not_performed",
+  "authorized_scope_declaration": "Harness targets only isolated evaluation project/database/volumes; no ordinary application data mutation was requested or intentionally performed. Not an audit of all application data."
+}

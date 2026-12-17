@@ -1,0 +1,381 @@
+{
+  "method": "Persisted Run/events/checkpoint and exact current source guards; no rerun or mutation. No original caught-handler traceback recorded.",
+  "cases": [
+    {
+      "case": "experiment",
+      "repetition": 1,
+      "run_id": "45274be0-aeff-463c-9212-deeb14a470a1",
+      "status": "failed",
+      "context_budget": {
+        "input_tokens": 45896,
+        "estimated": true,
+        "method": "utf8_upper_estimate",
+        "calibration": 1.0,
+        "effective_budget": 62208,
+        "work_budget": 62208,
+        "model_window": null,
+        "output_reserve": 8192,
+        "trigger_tokens": 46656,
+        "target_tokens": 31104
+      },
+      "run_usage_at_last_checkpoint": {
+        "steps": 0,
+        "iterations": 6,
+        "tool_calls": 4,
+        "tokens": 54411,
+        "cost": 0.0,
+        "validation_errors": 0,
+        "transport_attempts": 4,
+        "elapsed_ms": 55894.779675999875,
+        "signatures": [
+          "0a5f8060faada8de595feaa0e577d8beb4cb0d23528931700b58cf9e2ee79aa6",
+          "5ac45be8143e143c505078f49c3f60cd04256ab55275f14b3e5ec250ba2c0cd3"
+        ]
+      },
+      "reason": "review_subagent accepted on completed needs_input handoff; server rejection becomes internal_error",
+      "classification": "non_budget_control_error_inferred_from_persisted_handoff_and_source_guard; original_traceback_unavailable"
+    },
+    {
+      "case": "writing",
+      "repetition": 1,
+      "run_id": "f3786131-6731-4c36-a788-b6814d37dcf3",
+      "status": "waiting_for_input",
+      "context_budget": {
+        "input_tokens": 66107,
+        "estimated": true,
+        "method": "utf8_upper_estimate",
+        "calibration": 1.0,
+        "effective_budget": 62466,
+        "work_budget": 62466,
+        "model_window": null,
+        "output_reserve": 8192,
+        "trigger_tokens": 46849,
+        "target_tokens": 31233
+      },
+      "run_usage_at_last_checkpoint": {
+        "steps": 0,
+        "iterations": 8,
+        "tool_calls": 7,
+        "tokens": 94366,
+        "cost": 0.0,
+        "validation_errors": 0,
+        "transport_attempts": 7,
+        "elapsed_ms": 57495.20812700007,
+        "signatures": [
+          "54bb29546a16a7875b2e96b99b23f073dc1b5cff4597e2b8342abaff80d6f9ff",
+          "34a9197defdbdadfad37f13562043078d60af112523b38aadf0170283fb5767b",
+          "ace6f4c1cfd3c363524a42c04b624da38831ca857ac596810560056b81a83a76",
+          "60576f6bf6b29c750818643051cd7e56da558679dfb6508c86c9b2a1fe0f1b49",
+          "d023ed2a6fca14e73ec0bbe40cfa74aeb617f42e4ac91c77045b7cfc57792d5e"
+        ]
+      },
+      "reason": {
+        "type": "context_recovery",
+        "reason": "no_complete_old_turns",
+        "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+      },
+      "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+      "child_reviews": [
+        {
+          "role": "researcher",
+          "status": "completed",
+          "review": "accepted"
+        },
+        {
+          "role": "writer",
+          "status": "completed",
+          "review": "revision_requested"
+        }
+      ]
+    },
+    {
+      "case": "retrieval_research",
+      "repetition": 1,
+      "run_id": "21c116b8-7e27-4a04-939f-5a6bd6268fe3",
+      "status": "failed",
+      "context_budget": {
+        "input_tokens": 31289,
+        "estimated": true,
+        "method": "utf8_upper_estimate",
+        "calibration": 1.0,
+        "effective_budget": 62456,
+        "work_budget": 62456,
+        "model_window": null,
+        "output_reserve": 8192,
+        "trigger_tokens": 46842,
+        "target_tokens": 31228
+      },
+      "run_usage_at_last_checkpoint": {
+        "steps": 0,
+        "iterations": 5,
+        "tool_calls": 3,
+        "tokens": 42726,
+        "cost": 0.0,
+        "validation_errors": 0,
+        "transport_attempts": 3,
+        "elapsed_ms": 39863.05689299934,
+        "signatures": [
+          "417a8edb3c8e16ffa3c2096dfc83b52d9b5373acb7b3be7ab4444c835dcd4ab4",
+          "003ff7002b108563060b5e69572ecc53dfc0cd90bf080906de4fbedad80518ea"
+        ]
+      },
+      "reason": "Research child failed: Handoff contains unsupported evidence references; parent read_subagent_output on failed child becomes internal_error",
+      "classification": "non_budget_control_error_inferred_from_persisted_child_result_and_source_guard; original_traceback_unavailable"
+    },
+    {
+      "case": "experiment",
+      "repetition": 2,
+      "run_id": "4a6810ba-2866-42f8-9ead-7e68cc61982f",
+      "status": "waiting_for_input",
+      "context_budget": {
+        "input_tokens": 66958,
+        "estimated": true,
+        "method": "utf8_upper_estimate",
+        "calibration": 1.0,
+        "effective_budget": 62235,
+        "work_budget": 62235,
+        "model_window": null,
+        "output_reserve": 8192,
+        "trigger_tokens": 46676,
+        "target_tokens": 31117
+      },
+      "run_usage_at_last_checkpoint": {
+        "steps": 0,
+        "iterations": 8,
+        "tool_calls": 8,
+        "tokens": 91684,
+        "cost": 0.0,
+        "validation_errors": 0,
+        "transport_attempts": 8,
+        "elapsed_ms": 53427.54877399966,
+        "signatures": [
+          "6a0aa6db6b50f0dbec88709c53ecfbe7d85f385ecdee75dfa26dbd18c05f3721",
+          "cdae5189f8e048665e6048fe5a6a4f2973001e433b16ea2476cf1edbfd27b07b",
+          "07187696a1555bca9c8d32e9373a14fddae7c26a291b7fe4dc38b3f02ffc2397",
+          "1ff0413cb1d8850f8da06a7ea8603282a197cde451c56e829f59ff8cf61e565a",
+          "0d9e719c23d2e0cc95e51e82088aa9dbc31c935cb1da31cec9f79394e2d32127",
+          "256bb98945dae4080b8a761af41800fbb31d69bf17b6c3df3dba9506f462252d"
+        ]
+      },
+      "reason": {
+        "type": "context_recovery",
+        "reason": "no_complete_old_turns",
+        "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+      },
+      "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+      "child_reviews": [
+        {
+          "role": "researcher",
+          "status": "failed",
+          "review": "blocked"
+        },
+        {
+          "role": "researcher",
+          "status": "completed",
+          "review": "accepted"
+        }
+      ]
+    },
+    {
+      "case": "writing",
+      "repetition": 2,
+      "run_id": "b65c6e82-35fd-439f-8d76-4bfb775b7fce",
+      "status": "waiting_for_input",
+      "context_budget": {
+        "input_tokens": 67381,
+        "estimated": true,
+        "method": "utf8_upper_estimate",
+        "calibration": 1.0,
+        "effective_budget": 62441,
+        "work_budget": 62441,
+        "model_window": null,
+        "output_reserve": 8192,
+        "trigger_tokens": 46830,
+        "target_tokens": 31220
+      },
+      "run_usage_at_last_checkpoint": {
+        "steps": 0,
+        "iterations": 9,
+        "tool_calls": 9,
+        "tokens": 102272,
+        "cost": 0.0,
+        "validation_errors": 0,
+        "transport_attempts": 9,
+        "elapsed_ms": 47779.90953200015,
+        "signatures": [
+          "cf0781ea1911ad051fa86ba48b2db1afc92a9a7f1d6378556c5004daa40cdace",
+          "0f7751d308f997e40754c2a67c0d088b0ff097c561a55de051963f0a68a0b3cd",
+          "d13f3be9a4448ee1cbcabe408f9e7d369cd841ac6ac7095bae3d455aab9db172",
+          "f23c6c75fbc37909a376a91f035a7c88ad97f9225aa67b748309b1289ab9a82f",
+          "b29f82e88872d7812332d9514cb3bde6daf1a54e5524e49be043ce80fbd75fbd",
+          "98f2131a835af139ee7f9f09020e7e67913ad7462f1bfe46fb1bb543f0872896"
+        ]
+      },
+      "reason": {
+        "type": "context_recovery",
+        "reason": "no_complete_old_turns",
+        "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+      },
+      "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+      "child_reviews": [
+        {
+          "role": "researcher",
+          "status": "failed",
+          "review": "blocked"
+        },
+        {
+          "role": "researcher",
+          "status": "completed",
+          "review": "accepted"
+        }
+      ]
+    },
+    {
+      "case": "experiment",
+      "repetition": 3,
+      "run_id": "3aa0d7d5-65d7-415e-9a6b-16d139603962",
+      "status": "waiting_for_input",
+      "context_budget": {
+        "input_tokens": 84345,
+        "estimated": true,
+        "method": "utf8_upper_estimate",
+        "calibration": 1.0,
+        "effective_budget": 62105,
+        "work_budget": 62105,
+        "model_window": null,
+        "output_reserve": 8192,
+        "trigger_tokens": 46578,
+        "target_tokens": 31052
+      },
+      "run_usage_at_last_checkpoint": {
+        "steps": 0,
+        "iterations": 7,
+        "tool_calls": 6,
+        "tokens": 72806,
+        "cost": 0.0,
+        "validation_errors": 0,
+        "transport_attempts": 6,
+        "elapsed_ms": 71738.38078600033,
+        "signatures": [
+          "9d408eb90a1200bbf927ee725e768363553d0e6fdab61ae1b562ab4c2da60594",
+          "0f331d9ec6705c014f05fec94f36b1c7cf7bf045eb66ecb0d2cf7c36b95dc73e",
+          "38706f0c703c52f513528d0b625135619490d27db451add8e0752415e5c2d84b",
+          "4a7c3e100f803c2f4607416576b9b9f2df1c17fe8669a7f06bee51e5e13fa398"
+        ]
+      },
+      "reason": {
+        "type": "context_recovery",
+        "reason": "no_complete_old_turns",
+        "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+      },
+      "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+      "child_reviews": [
+        {
+          "role": "experimenter",
+          "status": "completed",
+          "review": "accepted"
+        }
+      ]
+    },
+    {
+      "case": "writing",
+      "repetition": 3,
+      "run_id": "0c12d79c-876b-4c19-ac65-9dc9f193a060",
+      "status": "waiting_for_input",
+      "context_budget": {
+        "input_tokens": 62832,
+        "estimated": true,
+        "method": "utf8_upper_estimate",
+        "calibration": 1.0,
+        "effective_budget": 62415,
+        "work_budget": 62415,
+        "model_window": null,
+        "output_reserve": 8192,
+        "trigger_tokens": 46811,
+        "target_tokens": 31207
+      },
+      "run_usage_at_last_checkpoint": {
+        "steps": 0,
+        "iterations": 7,
+        "tool_calls": 6,
+        "tokens": 82927,
+        "cost": 0.0,
+        "validation_errors": 0,
+        "transport_attempts": 6,
+        "elapsed_ms": 54923.12302800156,
+        "signatures": [
+          "2c550d4d3771f4119426e681884d9152099a53445be635a6c9ffdb891c6b63bb",
+          "e9b637fd75bba783ce2332a85ed5240a2dfebe0165dbc0ae942193fcbbf74aca",
+          "c24ebc693028450b86075a2026b823609d10ac0dd6940a187497a1eb237138bf",
+          "4b9f12b556203b629beff80e3a1dc58608ef54b1dc25eebf677681e41985a3c5"
+        ]
+      },
+      "reason": {
+        "type": "context_recovery",
+        "reason": "no_complete_old_turns",
+        "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+      },
+      "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+      "child_reviews": [
+        {
+          "role": "researcher",
+          "status": "completed",
+          "review": "accepted"
+        },
+        {
+          "role": "writer",
+          "status": "completed",
+          "review": "pending"
+        }
+      ]
+    },
+    {
+      "case": "retrieval_research",
+      "repetition": 3,
+      "run_id": "18923f39-110f-47b2-92db-309d8de94117",
+      "status": "waiting_for_input",
+      "context_budget": {
+        "input_tokens": 69937,
+        "estimated": true,
+        "method": "utf8_upper_estimate",
+        "calibration": 1.0,
+        "effective_budget": 62501,
+        "work_budget": 62501,
+        "model_window": null,
+        "output_reserve": 8192,
+        "trigger_tokens": 46875,
+        "target_tokens": 31250
+      },
+      "run_usage_at_last_checkpoint": {
+        "steps": 0,
+        "iterations": 6,
+        "tool_calls": 6,
+        "tokens": 64056,
+        "cost": 0.0,
+        "validation_errors": 0,
+        "transport_attempts": 6,
+        "elapsed_ms": 35356.59240500035,
+        "signatures": [
+          "6dee1cc7c04871025586341f60352e1a8158422b9ddaada38a8db43cd18c4d46",
+          "5654968d2bacf96325615dea5dd2e8beb2e5c12d10a495ff0ece80b67002fa3a",
+          "916ed15f1075e8260a726f6ff6152312820db760f5eef19678f492b56bb24116",
+          "38eb36198ea0ab8689632c13e753b6552506112d50786d9597ed33b017fdb7e1",
+          "b6e59124fb916e94ab05c5f797a2e3a6a3b60731203721578b3624dcf1e78729"
+        ]
+      },
+      "reason": {
+        "type": "context_recovery",
+        "reason": "no_complete_old_turns",
+        "message": "上下文超过安全预算，已暂停。可重试上下文整理，原始历史和已完成操作保留。"
+      },
+      "classification": "single_request_context_pressure_not_cumulative_500000_exhaustion",
+      "child_reviews": [
+        {
+          "role": "researcher",
+          "status": "completed",
+          "review": "accepted"
+        }
+      ]
+    }
+  ]
+}

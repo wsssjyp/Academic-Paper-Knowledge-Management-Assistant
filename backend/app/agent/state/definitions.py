@@ -16,9 +16,11 @@ ROUTE_PRIORITY = ("approval", "tools", "validate", "agent")
 # Child tasks never enter the main Run queue, nor recursively delegate.
 SUBTASK_MAX_PARALLEL = 2
 SUBTASK_MAX_REVISIONS = 2
+SUBTASK_MAX_RECOVERIES = 2  # Replacements and review revisions share this allowance.
 SUBTASK_GROUP_BUDGET_SECONDS = 600
 COLLABORATION_POLICY = "specialists-v1"
 COLLABORATION_MAX_CORRECTIONS = 2
+ANSWER_FORMAT_MAX_CORRECTIONS = 2
 
 # A durable write claim survives crashes and must block automatic Run recovery.
 UNCERTAIN_TOOL_OPERATION_STATUSES = frozenset({"started", "executing", "unknown", "running", "uncertain"})
@@ -35,6 +37,53 @@ def collaboration_time_budget(base_ms: int) -> int:
 
 
 SUBTASK_TERMINAL = frozenset({"completed", "failed", "cancelled", "timed_out", "unknown"})
+
+
+def subtask_recovery_metadata(record: dict, siblings: list[dict]) -> dict:
+    """Admission rule, rechecked under the parent SQL lock before insertion.
+
+    Goal text and tool-call IDs never identify recovery budgets. Governed intent
+    tasks identify the work; legacy plans conservatively have one work item per role.
+    """
+    payload = record.get("payload", {})
+    if not payload.get("role"):
+        return {}
+    identifiers = set(payload.get("intent_task_ids", []))
+    revision, role = payload.get("intent_revision"), payload["role"]
+    related = [row for row in siblings if row.get("payload", {}).get("role") == role
+               and row["payload"].get("intent_revision") == revision
+               and (not identifiers or not row["payload"].get("intent_task_ids")
+                    or identifiers & set(row["payload"].get("intent_task_ids", [])))]
+    replacement = payload.get("replaces_subtask_id")
+    if not replacement:
+        if related:
+            raise ValueError("This goal already has an attempt; review it and explicitly use replaces_subtask_id, or consume its accepted result")
+        return {"lineage_id": record["id"], "recovery_count": 0}
+    previous = next((row for row in siblings if row["id"] == replacement), None)
+    if (previous is None or previous not in related or previous.get("user_id") != record.get("user_id")
+            or previous.get("project_id") != record.get("project_id")):
+        raise ValueError("Replacement must belong to the same owner, project, role, intent revision and goal")
+    old = previous["payload"]
+    if identifiers != set(old.get("intent_task_ids", [])):
+        raise ValueError("Replacement cannot change its governed intent tasks")
+    result = previous.get("result") or {}
+    if result.get("review", {}).get("status") != "blocked":
+        raise ValueError("Review the failed attempt as blocked before requesting a replacement")
+    if previous["status"] not in {"failed", "cancelled", "timed_out", "completed"}:
+        raise ValueError("Unknown or active operations cannot be replaced")
+    if result.get("handoff", {}).get("status") == "needs_input":
+        raise ValueError("Missing input requires user clarification, not another attempt")
+    if result.get("has_unknown_operations") or (old.get("may_mutate") and previous["status"] != "completed"):
+        raise ValueError("Possible unknown mutations require reconciliation before replacement")
+    lineage = old.get("lineage_id") or previous["id"]
+    if any(row["id"] != previous["id"] and row["payload"].get("lineage_id", row["id"]) == lineage
+           and int(row["payload"].get("recovery_count", row["payload"].get("revision_round", 0)))
+           >= int(old.get("recovery_count", old.get("revision_round", 0))) for row in related):
+        raise ValueError("An attempt in this lineage has already been replaced")
+    count = max(int(old.get("recovery_count", 0)), int(old.get("revision_round", 0))) + 1
+    if count > SUBTASK_MAX_RECOVERIES:
+        raise ValueError("Subtask recovery limit reached (including review revisions)")
+    return {"lineage_id": lineage, "recovery_count": count}
 SUBTASK_TRANSITIONS = MappingProxyType({
     "queued": frozenset({"running", "cancelled", "timed_out"}),
     "running": frozenset({"queued", "completed", "failed", "cancelled", "timed_out", "unknown"}),
@@ -219,7 +268,13 @@ def _requeue(f: RunTransitionFacts) -> bool:
 
 
 # Each source is deliberately explicit; terminal states never re-enter execution.
+def _budget_continue(f: RunTransitionFacts) -> bool:
+    return (_owned(f) and f.active_available and f.queue_unblocked and f.checkpoint_matches
+            and not f.unknown_operations and f.budget_adjustment_valid)
+
+
 RUN_TRANSITIONS = (
+    RunTransitionRule("failed", RunEvent.BUDGET_CONTINUE, "queued", _budget_continue),
     RunTransitionRule(None, RunEvent.CREATE, "queued", _owned),
     RunTransitionRule("queued", RunEvent.CLAIM, "running", _claim),
     RunTransitionRule("running", RunEvent.WAIT_APPROVAL, "waiting_for_approval", _wait),

@@ -5,13 +5,15 @@ from __future__ import annotations
 from uuid import NAMESPACE_URL, uuid5
 
 import json
+from collections import OrderedDict
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.agent.tools.capabilities import ToolContext, ToolRegistry, ToolSpec
 from app.agent.runtime.core import AgentRuntime
 from app.agent.subagents.checkpoints import NamespaceSaver, FencedNamespaceSaver
-from app.agent.subagents.roles import Role, role_tools, TaskPlan, accepted_children, validate_handoff
+from app.agent.subagents.roles import Role, role_tools, TaskPlan, accepted_children, validate_handoff, SubtaskControlError
+from app.agent.state.definitions import subtask_recovery_metadata, SUBTASK_TERMINAL
 from app.agent.skills.managed import pin_skills, read_pinned_skill, validate_skill_pins
 
 
@@ -25,6 +27,8 @@ class SubagentArgs(BaseModel):
     skill_names: list[str] = Field(default_factory=list, max_length=4)
     source_subtask_ids: list[str] = Field(default_factory=list, max_length=20)
     memory_entry_ids: list[str] = Field(default_factory=list, max_length=12)
+    intent_task_ids: list[str] = Field(default_factory=list, max_length=12)
+    replaces_subtask_id: str | None = Field(default=None, min_length=1, max_length=100)
 
 
 class SubagentExecutor:
@@ -52,10 +56,12 @@ class SubagentExecutor:
             if existing["id"] == child_id:
                 previous_args = dict(existing["payload"].get("dispatch_args") or {})
                 previous_args.setdefault("memory_entry_ids", [])
+                previous_args.setdefault("intent_task_ids", [])
+                previous_args.setdefault("replaces_subtask_id", None)
                 if (existing.get("user_id") != context.user_id or existing.get("project_id") != context.project_id
                         or previous_args != args.model_dump()):
                     raise ValueError("Subtask dispatch identity was reused with different arguments")
-                return {"subagent": self.scheduler.public(existing)}
+                return {"subagent": model_subtask(self.scheduler.public(existing))}
         pins = pin_skills(args.role, args.skill_names)
         candidates = set(context.delegable_tools)
         allowed = role_tools(args.role, candidates)
@@ -67,6 +73,38 @@ class SubagentExecutor:
             allowed &= set(args.allowed_tools)
         allowed.add("read_subagent_skill")
         allowed.add("read_subagent_output")
+        from app.agent.intent.contracts import CONTRACTS
+        tasks = (context.intent_decision or {}).get("tasks", [])
+        matching = {task["id"]: task for task in tasks
+                    if task.get("intent") in CONTRACTS and CONTRACTS[task["intent"]][1] == args.role}
+        task_ids = list(args.intent_task_ids)
+        if not task_ids and matching:
+            if len(matching) != 1:
+                raise SubtaskControlError("Specify intent_task_ids: multiple governed tasks match this role", field="intent_task_ids")
+            task_ids = list(matching)
+        if len(set(task_ids)) != len(task_ids) or any(identifier not in matching for identifier in task_ids):
+            raise SubtaskControlError("intent_task_ids must uniquely reference current tasks of this role", field="intent_task_ids")
+        if tasks and not task_ids:
+            raise SubtaskControlError("This role has no task in the current intent revision", field="intent_task_ids")
+        required = set()
+        for identifier in task_ids:
+            task = matching[identifier]
+            if task["intent"] == "retrieve_sources":
+                required |= {"paper_search", "search_chunks"}
+            elif task["intent"] in {"read_sources", "analyze_sources", "interpret_results"}:
+                refs = task.get("slots", {}).get("source_refs", [])
+                if any(ref.startswith("material:") or ref in context.research_options.get("selected_material_ids", []) for ref in refs):
+                    required.add("project_material_read")
+                if any(ref.startswith("paper:") or ref in context.research_options.get("selected_paper_ids", []) for ref in refs):
+                    required.add("paper_read")
+        if missing := required - allowed:
+            raise SubtaskControlError("Missing required tools: " + ", ".join(sorted(missing))
+                + ". Keep the required tools within authorized role capabilities; context_search searches conversation history, not the paper library.", field="allowed_tools")
+        from app.config import settings
+        from app.agent.subagents.crosspaper import TOOL_NAME
+        if (settings.crosspaper_evidence_enabled and args.role == "researcher"
+                and "search_chunks" in allowed and TOOL_NAME in candidates):
+            allowed.add(TOOL_NAME)
         rows = await self.scheduler.list(context.run_id)
         accepted = {row["id"]: row for row in accepted_children(rows)}
         if any(identifier not in accepted for identifier in args.source_subtask_ids):
@@ -89,15 +127,18 @@ class SubagentExecutor:
             if any(identifier not in available for identifier in args.memory_entry_ids):
                 raise PermissionError("Delegate only task-relevant memory selected in this Run")
             memory_references = [available[identifier] for identifier in args.memory_entry_ids]
-        child = await self.scheduler.dispatch({
+        record = {
             "id": child_id, "parent_run_id": context.run_id, "tool_call_id": context.tool_call_id,
             "user_id": context.user_id, "project_id": context.project_id, "thread_id": context.thread_id,
             "checkpoint_ns": f"subagent:{child_id}", "output_dir": f"/tasks/{context.run_id}/{child_id}/output",
             "status": "queued", "result": {}, "attempts": 0,
-            "payload": {"role": args.role, "goal": args.goal, "context": args.context,
+            "payload": {"execution_policy": getattr(context, "execution_policy", None),
+                "role": args.role, "goal": args.goal, "context": args.context,
                 "memory_references": memory_references,
                 "intent_constraints": context.intent_constraints,
                 "intent_revision": context.intent_revision,
+                "intent_task_ids": task_ids, "replaces_subtask_id": args.replaces_subtask_id,
+                "intent_tasks": [matching[identifier] for identifier in task_ids],
                 "acceptance_criteria": args.acceptance_criteria, "skill_pins": pins,
                 "allowed_tools": sorted(allowed), "may_mutate": "file_write" in allowed,
                 "input_evidence": evidence, "source_subtask_ids": args.source_subtask_ids,
@@ -114,8 +155,14 @@ class SubagentExecutor:
                     "task_type": context.task_type, "target_path": context.target_path},
                 "instruction_version": context.instruction_version, "skill_versions": list(context.skill_versions),
                 "revision_round": 0, "dispatch_args": args.model_dump()},
-        })
-        return {"subagent": child}
+        }
+        try:
+            metadata = subtask_recovery_metadata(record, await self.scheduler.repository.list(context.run_id))
+        except ValueError as exc:
+            raise SubtaskControlError(str(exc), field="replaces_subtask_id") from exc
+        record["payload"].update(metadata)
+        child = await self.scheduler.dispatch(record)
+        return {"subagent": model_subtask(child)}
 
     async def _run_legacy(self, args: SubagentArgs, context: ToolContext) -> dict:
         inherited = {name for name in context.allowed_tools
@@ -146,7 +193,7 @@ class SubagentExecutor:
                     "instruction_version": context.instruction_version,
                     "skill_versions": list(context.skill_versions)},
             })
-            return {"subagent": child}
+            return {"subagent": model_subtask(child)}
         child = AgentRuntime(
             graph_kind="subagent",
             model=self.parent.model,
@@ -187,7 +234,17 @@ class SubagentExecutor:
         return await self._execute_legacy(record)
 
     async def _execute_specialist(self, record):
-        payload = record["payload"]
+        payload = dict(record["payload"])
+        if payload.get("execution_policy"):
+            from app.db import session_scope
+            from app.models.orm import Run
+            async with session_scope() as session:
+                root = await session.get(Run, record["parent_run_id"])
+                if root is None or root.user_id != record["user_id"]:
+                    raise PermissionError("Budget root ownership mismatch")
+                payload["execution_policy"] = root.input_json.get("execution_policy")
+                if not payload["execution_policy"]:
+                    raise PermissionError("Persisted task lost its budget authority")
         role, pins = payload["role"], payload["skill_pins"]
         validate_skill_pins(role, pins)
         allowed = role_tools(role, set(payload["allowed_tools"]))
@@ -203,6 +260,7 @@ class SubagentExecutor:
             store=self.parent.store, events=SubtaskEventSink(self.parent.events, record), allowed_tools=allowed)
         goal = json.dumps({"goal": payload["goal"], "context": payload["context"],
             "acceptance_criteria": payload["acceptance_criteria"], "accepted_inputs": payload.get("source_handoffs", []),
+            "intent_tasks": payload.get("intent_tasks", []),
             "review_feedback": payload.get("review_feedback", [])}, ensure_ascii=False)
         from app.agent.memory.runtime import child_memory
         inherited_memory = (await child_memory(record["user_id"], record["project_id"], payload["memory_references"])
@@ -214,6 +272,7 @@ class SubagentExecutor:
             subtask_scope={"subtask_id": record["id"], "task_group_id": record["parent_run_id"],
                 "output_dir": record["output_dir"], "task_authorized": authorized,
                 "subtask_lease_token": record["lease_token"], "specialist_role": role,
+                "execution_policy": payload.get("execution_policy"),
                 "skill_pins": pins, "input_evidence": payload.get("input_evidence", []),
                 "source_subtask_ids": payload.get("source_subtask_ids", []),
                 "skill_versions": payload.get("skill_versions", []),
@@ -226,7 +285,11 @@ class SubagentExecutor:
             evidence=result.get("evidence", []), output_dir=record["output_dir"])
         # Only evidence actually referenced by the validated handoff is handed downstream.
         evidence = [item for item in result.get("evidence", []) if item.get("id") in handoff["evidence_ids"]]
-        return {"handoff": handoff, "evidence": evidence}
+        from app.agent.subagents.crosspaper import collected_result
+        collection = collected_result(result.get("receipts", [])) if role == "researcher" else None
+        return {"handoff": handoff, "evidence": evidence,
+                **({"crosspaper_review": {"coverage": collection["coverage"], "stop_reason": collection["stop_reason"]}}
+                   if collection is not None else {})}
 
     async def _execute_legacy(self, record):
         """Resume only read-only child capabilities; no unsafe command replay."""
@@ -325,7 +388,7 @@ def register_subagent_tool(
         ToolSpec(
             name="delegate_subagent",
             description=(
-                "Delegate a bounded task to researcher (internal evidence), writer (candidate), or experimenter (read-only design/interpretation). Specify role, context, acceptance_criteria, skill_names; source_subtask_ids must be accepted."
+                "Delegate a bounded task to researcher (internal evidence), writer (candidate), or experimenter (read-only design/interpretation). Specify role, context, acceptance_criteria, skill_names; source_subtask_ids must be accepted. Specify intent_task_ids when the role has multiple tasks. Retrieval requires paper_search and search_chunks, never context_search as a library substitute. To recover a closed failed attempt use replaces_subtask_id; combined recovery/revision limit is two."
             ),
             args_schema=SubagentArgs,
             handler=handler,
@@ -338,6 +401,10 @@ def register_subagent_tool(
         if not context.specialist_role or not context.subtask_id:
             raise PermissionError("Managed skills are loaded only inside their specialist task")
         validate_skill_pins(context.specialist_role, context.skill_pins)
+        names = sorted(pin["name"] for pin in context.skill_pins)
+        if args.name not in names:
+            raise SubtaskControlError("Use a pinned skill name: " + ", ".join(names)
+                + "; references/handoff.md is a path within that skill, not a separate skill name", field="name")
         return read_pinned_skill(context.skill_pins, args.name, args.path)
 
     registry.register(ToolSpec(name="read_subagent_skill", description="Read one selected immutable specialist skill file, SKILL.md or references/handoff.md.",
@@ -358,17 +425,17 @@ def register_subagent_tool(
             rows = await executor.scheduler.list(parent_id)
             row = next((item for item in rows if item["id"] == identifier), None)
             if row is None:
-                raise LookupError("Subtask is outside this Run")
+                raise SubtaskControlError("Subtask is outside this Run")
             if context.subtask_id and (identifier not in context.source_subtask_ids or row not in accepted_children(rows)):
                 raise PermissionError("Children may read only parent-assigned accepted outputs")
             if row["status"] != "completed":
-                raise ValueError("Subtask has no completed output")
+                raise SubtaskControlError("Subtask has no completed output; inspect query_subagents and block unsuccessful tasks")
             return row
 
         def deliverable(row, index):
             items = row.get("result", {}).get("handoff", {}).get("deliverables", [])
             if index >= len(items):
-                raise LookupError("Deliverable does not exist")
+                raise SubtaskControlError("Deliverable does not exist; inspect deliverables before reading", field="deliverable_index")
             return items[index]
 
         async def read_output(args, context):
@@ -406,15 +473,40 @@ def register_subagent_tool(
             args_schema=CandidateSaveArgs, handler=save_candidate, read_only=False, timeout_seconds=60,
             tags=("workspace",), retryable=False))
 
+        terminal_observations: OrderedDict[tuple[str, str | None], tuple] = OrderedDict()
+
+        def observation(rows):
+            pending = [row["id"] for row in rows if row["status"] in SUBTASK_TERMINAL
+                       and row.get("review", {}).get("status", "pending") == "pending"]
+            active = [row["id"] for row in rows if row["status"] not in SUBTASK_TERMINAL]
+            return {"subtasks": [model_subtask(row) for row in rows], "pending_review_ids": pending,
+                    "next_actions": (["review_subagent"] if pending else [])
+                        + (["wait_subagents"] if active else ["integrate_accepted_results_or_explain_blockers"])}
+
         async def query(args, context):
             rows = await executor.scheduler.list(context.run_id)
-            return {"subtasks": [row for row in rows if not args.subtask_id or row["id"] == args.subtask_id]}
+            selected = [row for row in rows if not args.subtask_id or row["id"] == args.subtask_id]
+            if args.subtask_id and not selected:
+                raise SubtaskControlError("Subtask is outside this Run")
+            return observation(selected)
 
         async def wait(args, context):
-            return {"subtasks": await executor.scheduler.wait(context.run_id, args.timeout_seconds, args.subtask_id)}
+            rows = await executor.scheduler.wait(context.run_id, args.timeout_seconds, args.subtask_id)
+            if not rows:
+                raise SubtaskControlError("No matching subtasks; delegate work before waiting")
+            if all(row["status"] in SUBTASK_TERMINAL for row in rows):
+                key = (context.run_id, args.subtask_id)
+                signature = tuple(sorted((row["id"], row["status"], row.get("review", {}).get("status", "pending")) for row in rows))
+                if terminal_observations.get(key) == signature:
+                    raise SubtaskControlError("These subtasks are terminal; call review_subagent/read_subagent_output or integrate accepted results instead of waiting again")
+                terminal_observations[key] = signature
+                terminal_observations.move_to_end(key)
+                if len(terminal_observations) > 1024:
+                    terminal_observations.popitem(last=False)
+            return observation(rows)
 
         async def cancel(args, context):
-            return {"subtasks": await executor.scheduler.cancel(context.run_id, args.subtask_id)}
+            return observation(await executor.scheduler.cancel(context.run_id, args.subtask_id))
 
         async def review(args: ReviewArgs, context: ToolContext):
             if context.subtask_id or context.read_only_scope:
@@ -422,7 +514,7 @@ def register_subagent_tool(
             if not context.tool_call_id:
                 raise ValueError("Persistent reviews require a tool-call ID")
             row = await executor.scheduler.review(context.run_id, args.subtask_id, args.decision, args.reason, context.tool_call_id)
-            return {"subagent": row, "evidence": row.get("result", {}).get("evidence", []) if args.decision == "accepted" else []}
+            return {"subagent": model_subtask(row), "evidence": row.get("result", {}).get("evidence", []) if args.decision == "accepted" else []}
 
         registry.register(ToolSpec(name="review_subagent", description="Review a finished task with a specific reason: accepted, revision_requested (max two), or blocked. Missing input is blocked, never automatically retried.",
             args_schema=ReviewArgs, handler=review, read_only=True, tags=("subagent",)))
@@ -430,5 +522,31 @@ def register_subagent_tool(
         for name, handler in (("query_subagents", query), ("wait_subagents", wait), ("cancel_subagent", cancel)):
             registry.register(ToolSpec(name=name, description="Inspect, wait for, or cancel this Run's child tasks.",
                 args_schema=SubtaskQueryArgs, handler=handler, read_only=True, idempotent=True,
+                cache_results=False,
                 timeout_seconds=35, tags=("subagent",)))
 
+
+
+def model_subtask(row):
+    """Bounded model view; durable rows retain full results for governed reads."""
+    result = row.get("result") or {}
+    handoff = result.get("handoff") or {}
+    review = row.get("review") or result.get("review") or {"status": "pending"}
+    terminal = row.get("status") in SUBTASK_TERMINAL
+    successful = row.get("status") == "completed" and handoff.get("status") != "needs_input"
+    pending = review.get("status", "pending") == "pending"
+    output = {key: row.get(key) for key in ("id", "status", "role", "intent_revision", "intent_task_ids",
+              "replaces_subtask_id", "lineage_id", "recovery_count", "output_dir")}
+    output.update(review={key: review.get(key) for key in ("status", "round", "revision_id")},
+        handoff_status=handoff.get("status"), summary=str(handoff.get("summary", ""))[:1000],
+        gaps=[str(gap)[:300] for gap in handoff.get("gaps", [])[:10]],
+        error=str(result.get("error", ""))[:500],
+        allowed_review_actions=(["accepted", "revision_requested", "blocked"] if successful else ["blocked"])
+            if terminal and pending else [],
+        deliverables=[{"index": index, "title": str(item.get("title", ""))[:200],
+            "kind": item.get("kind"), "total_chars": len(item.get("content", "")),
+            "read_tool": "read_subagent_output"} for index, item in enumerate(handoff.get("deliverables", [])[:30])],
+        reference_data=True)
+    if result.get("crosspaper_review") and review.get("status") != "blocked":
+        output["crosspaper_review"] = result["crosspaper_review"]
+    return output

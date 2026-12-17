@@ -18,6 +18,7 @@ class ErrorDetail(BaseModel):
     operation_id: str | None = None
     attempt: int = 0
     outcome: Literal["not_started", "succeeded", "failed", "unknown"] = "failed"
+    budget: dict[str, str | int | float] | None = None
 
 
 def detail_for(code: str, *, operation_id=None, retry_after_ms=None) -> ErrorDetail:
@@ -49,6 +50,19 @@ class ReliabilityError(RuntimeError):
         self.detail = detail_for(code, retry_after_ms=retry_after_ms)
         self.code = code
         super().__init__(self.detail.message)
+
+
+class BudgetExceeded(ReliabilityError):
+    """A known local budget stop; not a provider failure or unknown write result."""
+
+    def __init__(self, dimension: str, *, limit: int | float, used: int | float):
+        self.code = dimension + "_budget_exhausted"
+        label = {"steps": "执行步骤", "iterations": "模型迭代", "tool_calls": "工具调用",
+                 "time_ms": "执行时间", "tokens": "Token", "cost": "费用"}[dimension]
+        self.detail = ErrorDetail(code=self.code, category="business", next_action="stop",
+            message=f"任务已达到{label}预算上限（max_{dimension}），本次任务已停止。",
+            budget={"dimension": dimension, "limit": limit, "used": used})
+        RuntimeError.__init__(self, self.detail.message)
 
 
 def validation_detail(exc: ValidationError | None = None, *, invalid_json=False) -> ErrorDetail:

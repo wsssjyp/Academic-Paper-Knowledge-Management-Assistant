@@ -2,7 +2,7 @@
 name: paper-evidence
 description: 查找内部论文和项目材料，阅读并整理带来源位置的研究证据。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # 论文阅读与证据整理

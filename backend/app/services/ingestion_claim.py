@@ -10,7 +10,7 @@ from app.config import settings
 
 
 @asynccontextmanager
-async def paper_claim(paper_id: str):
+async def paper_claim(paper_id: str, *, wait: bool = True):
     if not re.fullmatch(r"[a-zA-Z0-9_.-]{1,160}", paper_id):
         raise ValueError("invalid paper identity")
     folder = settings.upload_path / "parsed" / ".claims"
@@ -34,9 +34,12 @@ async def paper_claim(paper_id: str):
             except (BlockingIOError, PermissionError, OSError) as exc:
                 if exc.errno not in (11, 13, 35, 36):
                     raise
+                if not wait:
+                    yield False
+                    return
                 await asyncio.sleep(.1)
         try:
-            yield
+            yield True
         finally:
             handle.seek(0)
             if os.name == "nt":

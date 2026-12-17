@@ -1,0 +1,8 @@
+{
+  "backend/app/agent/intent/contracts.py": "48ae0acdcee4e5ed499cec96f275763369273c9667ecf54eca961fca9eb82d5f",
+  "backend/app/agent/intent/router.py": "2390dabcb989d3d99981b85efaf38f6dd9a9206ec5e1fda204168070b649c937",
+  "backend/app/agent/runtime/core.py": "ebd457b6b7e9e3ba8d38bb2faf7f9eff97ed6705ea8f377d5def6c9b55d60d88",
+  "backend/app/config.py": "8fe2b9b4bc5cfbe741e0d8e0b3aa9eeb7f302cf86f1c8bf15cf321d36a9a38aa",
+  "backend/app/repositories/paper.py": "275136e00091d98aa07545f2848b5a5273de58b00dae51319b4dc93ff41d79d0",
+  "backend/app/services/vector_store.py": "a2aac5aa7af28f91e12d278dcfd10d3794a2747331b5625c5f08fb51a3ddb818"
+}

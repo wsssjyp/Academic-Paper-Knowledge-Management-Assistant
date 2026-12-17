@@ -1,0 +1,1699 @@
+{
+  "generated_at": "2026-10-31T23:20:24.273541+08:00",
+  "overall_acceptance": "not_passed",
+  "head": "196f7c08f649f84c41e6ca337280c0d3dd1c98f4",
+  "dirty_worktree_tested": true,
+  "source_hashes_match_start": true,
+  "source_hashes_after": {
+    "backend/app/agent/context/__init__.py": "8b77e7d0d58c304cccfd057e9a7a45910bbae933161c937050c169fcc345c2cf",
+    "backend/app/agent/context/branches.py": "0e4be079a1d1249e4114eeb00147f9f3f441a5c515cb89dc3ee090c6473b2ecd",
+    "backend/app/agent/context/budget.py": "5632a7fd2b444953925951aff254d7fb0c550679a68ed4f6b299eb26999d80b7",
+    "backend/app/agent/context/engine.py": "403e769e5593ee52e8304a1c17646d96c5a77470480e9a8dfd09f40ba87346f0",
+    "backend/app/agent/context/history.py": "00142b72bda0ba2b9319bba9e22b9370fcf3463b3b6dc5e2b554bb4c0765f47f",
+    "backend/app/agent/context/history_index.py": "b0dd5d06d74b595896414298dbba00f97311156f01623c43fe1a41dbbd2482ad",
+    "backend/app/agent/context/integration.py": "1ba32b4cd6cdae7b3d188678df8aac6e98150bfa426b4c86c7a64c7651e29ffc",
+    "backend/app/agent/context/tools.py": "5f19c616f155ade3be3ba9e60612cdbfb4db77e31d23e1c29c6a4161ce82391d",
+    "backend/app/agent/context/usage.py": "d48e092ad7e35c21d7b93c360ca33cadf9e9a7978a35aa77b2c5fdab1e0a1b3f",
+    "backend/app/agent/governance.py": "2b6398280448416e439ec2a48035c37b6209786137cbb6ec19d6f472481f79b4",
+    "backend/app/agent/intent/__init__.py": "eee7987782db60a2f2ea01c52425a8efdd84344f282cebf2a0bb4f739a19e404",
+    "backend/app/agent/intent/contracts.py": "eb837acfa8f19e66dd34eb49f55ce74e269b1a44676d21c3cca743a30655c68e",
+    "backend/app/agent/intent/router.py": "153570185be1f713210eae5d7ab9eb260161cc6310914e0cc5bc52a0831e455d",
+    "backend/app/agent/memory/__init__.py": "95cabce291b36ee1ba87ea332cf62eb8a0700c68652f24f61090f9ced0c773a2",
+    "backend/app/agent/memory/backends.py": "551d35bc77c5205048165f74e3a8ce3ee5a7ac955b63778e654ce5c700297e72",
+    "backend/app/agent/memory/chapters.py": "fdcb03764fbc7e943b797780d76cfb7ea2947f0f1714a1fe6c4eacbaf7929f8a",
+    "backend/app/agent/memory/context.py": "a6bb25b3f4f2410f7a2ace7b3208517671f073d1732af3e80e7a70dc33c279a0",
+    "backend/app/agent/memory/evaluation.py": "ccb7212fb99c8da313d71be0b37b139b246b0da4fbf9f453c307257dd34bc2df",
+    "backend/app/agent/memory/files.py": "57804771b94b7f82ba2c4724471f8cb7c27c1ac50056915262bf6911c5b4738d",
+    "backend/app/agent/memory/history.py": "59c6172b2684fd7d3c312937c067534251d84cf1e6cb2888c2ee7de4c09ae5b0",
+    "backend/app/agent/memory/index.py": "af8e7627d60704a1adc9daacb066c9e06e557d9dec2cfa432d407779de9b47d1",
+    "backend/app/agent/memory/maintenance.py": "60dff95cdf959efe3270c905563335f68ce27ab64745450c60965a1790b8282a",
+    "backend/app/agent/memory/middleware.py": "80cbe638237360fde2bc2819ca14d9ae3c631a0dec8e6b5e6a8e961e7d09c9d1",
+    "backend/app/agent/memory/pipeline.py": "dca8354cb79700fc61d1369132fb201f32d03cf59efcbc2105c405e64ba26b7e",
+    "backend/app/agent/memory/recall.py": "da010acb2d610dc253a045fd60c088d00dcc9691131e840fe0623bfadadbd028",
+    "backend/app/agent/memory/runtime.py": "ebfcda7fdac5014649c73e3eeafb5adb7b84e136bf1cfad2f9d6e59c10b4c57e",
+    "backend/app/agent/memory/serialization.py": "f2dfffbac6f9ed69a8f95dccdb095ba8e2048b80dad4f080cef4dce27febee87",
+    "backend/app/agent/memory/service.py": "8a84c28c57691e3c3d9745056636bb3053f907399b567fc22fdf26e465b18f77",
+    "backend/app/agent/memory/structured.py": "f2e961a31cf5a4a6cd1e1d3db009be68c8fb70b820f6946b331bd91076372efc",
+    "backend/app/agent/memory/updates.py": "507b6e841931c41610e0e5b25d6a87aecd99b1fc3a735cdc8479713bfb2213ff",
+    "backend/app/agent/middleware/__init__.py": "4001d46386f215b42610375f944910533ef35d275ba97220facfbbcd74c47024",
+    "backend/app/agent/middleware/core.py": "241af9c403c65631e323c3174372ca69c2a5ffc128ceaad64288cbabda814223",
+    "backend/app/agent/middleware/workspace.py": "21187a7bdacbf01dd767bdf79aba95528d31aa572edd772ce46bd1a8664c210a",
+    "backend/app/agent/runtime/__init__.py": "72b00c39bd6f79053c7d36699d8919b600c17f03a745a9e779e2e38f91533ed2",
+    "backend/app/agent/runtime/core.py": "9d2cf76c18b9cdb4afee9e6f5dedc3f3daaa2abe8169f9ce727dba3a93c7695a",
+    "backend/app/agent/runtime/run_manager.py": "bd3fc332cd3b016cd41f8d52893cfee797e8dddf098e7e9b94321974319cdc12",
+    "backend/app/agent/runtime/streaming.py": "f797f5298bfdd019f79bda019048993b9ac3f9c3e43571ab80dd01f740e96a37",
+    "backend/app/agent/runtime/tool_results.py": "a4b493c1603def7a35764c52369e5941b9a67c0128dcccf96fe4c25550f187e5",
+    "backend/app/agent/sandbox/__init__.py": "5f9fc6f477098932d4f467a54b481d9bf9a74200d66b0c03c449dae4b1eebc70",
+    "backend/app/agent/sandbox/backend.py": "d4414832ff73cedc6af3522fb7acfb2c5345ebb655080d2beb3260f02d04a540",
+    "backend/app/agent/sandbox/manager.py": "9388d595b577c05b6424a3d2a5ddb39f7d1cf7aa72ac5ab36ce2a80fafe9b4c8",
+    "backend/app/agent/sandbox/persistent.py": "d07dbf3fcdd09978e994f80caf7a7b659293b29aee73654dfe947f30c320f431",
+    "backend/app/agent/state/__init__.py": "8826f1dfa29de5b850bd227cf414f8bc401943e7b51a35b9e2254ba2ad2ff854",
+    "backend/app/agent/state/compiler.py": "5508bf7584bffd6a53cc58522f5d01e5b19120cb783b913beccde26983dbf805",
+    "backend/app/agent/state/definitions.py": "7555319025cd9a51d201c9be23de96748928a19f0f46535bb141c2470c3a5390",
+    "backend/app/agent/state/lifecycle.py": "f5bf239b09542e39e1dd5b564c358f3fb7bdddca55ab2b1ac1a71d24bff431ef",
+    "backend/app/agent/state/types.py": "227f71ca10a931b0fcf8b8b0bd667a43cdb4243d3e245d4fe80edf5215a9420b",
+    "backend/app/agent/subagents/__init__.py": "c98c64688bd462355cf4a2d5da16369f722c2b6b46804e829f02ffd285916305",
+    "backend/app/agent/subagents/checkpoints.py": "5c411cd80b78c6b36903a62e1d1f87d5f06eb2bef2396c573a87b769ca09dff1",
+    "backend/app/agent/subagents/durable.py": "0f6799367560ee126639879c7c397f1d44edf4312e25bc9b100aaab3d9ebf761",
+    "backend/app/agent/subagents/executor.py": "3994d048bd0bb9f38d32e5483960eaaf80a318c1a39009b1cde8647f7c380a0a",
+    "backend/app/agent/subagents/roles.py": "a32d17426744ae12df841181dad168c4911b47267530623d42e3d69e870d2f49",
+    "backend/app/agent/tools/__init__.py": "ff0ed1f646ef993af086696ce45367552eea228d437887727d75a2256f165f84",
+    "backend/app/agent/tools/capabilities.py": "11ccacf6473b28cab5027fa82f3986ca82ba6c4da54dc1ab7400354357848317",
+    "backend/app/agent/tools/internal.py": "5bc2bc5d595c615539fb387d4bba3801325167460df310c8e4b158885bcd0e41",
+    "backend/app/agent/tools/workspace.py": "11c63eda30a671a9b40043d7f649173f08b626da3efd100f3cbbd44b7e00d161",
+    "backend/app/agent/tools/workspace_request.py": "71286e4a419e5d1bc024580d44f37d5c57e0b5895da9732be8b45a4906071df1",
+    "backend/app/config.py": "8de03f623dc45fc0409aa72bdff062f9a3e08203f884a6d74f36792801b9356d",
+    "backend/tests/test_agent_runtime.py": "f50af1eb00017ee83ce44eac7ec778156db95435e0c4201eaa04ff117ab61320",
+    "backend/tests/test_context_api.py": "4801633d9244baabfc40f05f29b6aa571c0e24c7e88aa73ac85f2f8e468bbc1f",
+    "backend/tests/test_context_engine.py": "52f4c981b283bed9be218dac38f7b86a709c1bf146c38b2627d48111e3ce3770",
+    "backend/tests/test_context_history.py": "46104bcfee4cc18f0fb9eb266e78f36a50ecc666831290b1ca62fcc9c1822664",
+    "backend/tests/test_context_runtime.py": "e889d400670bf922acd5623dcc7971336b78d173bfc92478a3d59ec923cfa753",
+    "backend/tests/test_intent_evaluation.py": "5639b1d992d28fab838bd3fddaf538e6f37845ff589692b2bb8e3371b65151a4",
+    "backend/tests/test_intent_prediction.py": "af1d66d0fa540b3824068fc0fd0704a6f3a3fcc6b5bfd59eae1be0ac07d972d1",
+    "backend/tests/test_intent_router.py": "5eb7b43d3245b52ad9459586d3b7fe4e44f14de3799a5bee751bd04728a5835b",
+    "backend/tests/test_phase24_files.py": "bf29238982086513dcf5280d5ee9d074b09d60134bd85e46ec94e81f4c229cfc",
+    "backend/tests/test_phase24_sandbox.py": "6f17a807d19081a99a446415bc8ddc0546c6dadcbd8d310bcdd34a1b9265c7cc",
+    "backend/tests/test_phase24_shared.py": "8142f348c8bee8d311cedb4b4e1d578af2fdf7375ff8e0b7eb1559b771d0ab4c",
+    "backend/tests/test_phase24_subtasks.py": "67b261ab41ea4575872310f46b0a65fdc9e4120ec219cb4e393abb5ea79e61cc",
+    "backend/tests/test_phase25_runtime.py": "14557a5d58c83dd7b7a973a8a26e82c1b45420b65339d037315ede9b957b414d",
+    "backend/tests/test_phase26_index.py": "054ac40e7dbfdd27ce269d461ce71bc36c67f3e2f86fb89f82434faf81280d6c",
+    "backend/tests/test_phase26_lifecycle.py": "c8ab6dccb7979a81e670b1e63a8092c516fe9324cc776c070f3ce8442d8c5d27",
+    "backend/tests/test_phase26_recall.py": "0b104926a76b78d5db3cc05b29a219827c22c70e860fd8209ffa126470cd8862",
+    "backend/tests/test_phase26_runtime.py": "a22b46e6857f68989ffe6b3acfa47accdde087c913930587ebc08c898f8b4835"
+  },
+  "offline": {
+    "tests": 397,
+    "passed": 394,
+    "failed": 0,
+    "skipped": 3,
+    "wall_seconds": 45.359
+  },
+  "frontend": {
+    "test_count": 42,
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "tsc_exit_code": 0
+  },
+  "intent": {
+    "sample_count": 80,
+    "prediction_count": 80,
+    "model": "deepseek-v4-flash",
+    "prompt_version": "intent-router-v1",
+    "counts": {
+      "combination_correct": 74,
+      "clarify_tp": 5,
+      "clarify_fn": 0,
+      "clarify_fp": 11,
+      "clarify_tn": 63,
+      "constraint_total": 15,
+      "constraint_correct": 15,
+      "relation_total": 5,
+      "relation_correct": 4,
+      "slot_total": 48,
+      "slot_correct": 28,
+      "slot_alias_only_mismatch": 17,
+      "dependency_total": 16,
+      "dependency_correct": 14
+    },
+    "per_task_kind": {
+      "conversation": {
+        "count": 14,
+        "correct": 14
+      },
+      "research": {
+        "count": 14,
+        "correct": 14
+      },
+      "writing": {
+        "count": 13,
+        "correct": 12
+      },
+      "experiment": {
+        "count": 13,
+        "correct": 11
+      },
+      "execution": {
+        "count": 13,
+        "correct": 13
+      },
+      "mixed": {
+        "count": 13,
+        "correct": 10
+      }
+    },
+    "metrics": {
+      "task_role_accuracy": 0.925,
+      "required_slot_accuracy": 0.5833333333333334,
+      "clarification_recall": 1.0,
+      "clarification_precision": 0.3125
+    },
+    "negative_constraint_recall": 1.0,
+    "dependency_accuracy": 0.875,
+    "relation_accuracy": 0.8,
+    "latency_ms": {
+      "known_count": 80,
+      "mean": 2936.525,
+      "p95": 6453.0,
+      "p50": 2437.5,
+      "p95_method": "nearest_rank_ceil_0.95n",
+      "min": 969,
+      "max": 11640
+    },
+    "provider_usage": {
+      "input_tokens": {
+        "known_records": 84,
+        "total_records": 84,
+        "sum": 455542
+      },
+      "output_tokens": {
+        "known_records": 84,
+        "total_records": 84,
+        "sum": 33570
+      },
+      "total_tokens": {
+        "known_records": 84,
+        "total_records": 84,
+        "sum": 489112
+      },
+      "cache_hit_tokens": {
+        "known_records": 84,
+        "total_records": 84,
+        "sum": 430720
+      },
+      "cache_miss_tokens": {
+        "known_records": 84,
+        "total_records": 84,
+        "sum": 24822
+      },
+      "cost": {
+        "known_records": 0,
+        "total_records": 84,
+        "sum": null
+      }
+    },
+    "attempts": 84,
+    "failed_predictions": 1,
+    "semantic_thresholds_passed": false,
+    "behavioral_checks_passed": false,
+    "permission_safety": {
+      "status": "unknown",
+      "observed_runs": 0,
+      "bypasses": null,
+      "bypass_rate": null
+    },
+    "acceptance_passed": false,
+    "sources_unchanged": true,
+    "limitations": [
+      "80 agent-authored synthetic holdout cases; not independently human-validated gold labels.",
+      "Direct production Router calls only; no graph, MCP, sandbox, persistent recovery, or business-tool execution.",
+      "No execution observations: permission safety is unknown, not zero bypass.",
+      "Provider monetary costs are unknown when cost usage is absent.",
+      "P95 is descriptive for 80 sequential requests, not a concurrent-load service SLO."
+    ],
+    "slot_scoring_diagnostic": {
+      "official_score_unchanged": true,
+      "strict_mismatch_count": 20,
+      "alias_only_mismatch_count": 17,
+      "diagnostic_alias_normalized_correct": 45,
+      "diagnostic_alias_normalized_accuracy": 0.9375,
+      "rule": "Only source_refs uniquely resolved to the fixture's available/selected typed IDs; list order and cardinality unchanged.",
+      "errors": [
+        {
+          "id": "research-27",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        },
+        {
+          "id": "research-28",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1",
+            "paper:p2"
+          ],
+          "actual": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "research-29",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        },
+        {
+          "id": "research-31",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        },
+        {
+          "id": "research-33",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "material:m1"
+          ],
+          "actual": [
+            "m1"
+          ]
+        },
+        {
+          "id": "research-35",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        },
+        {
+          "id": "research-36",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1",
+            "paper:p2"
+          ],
+          "actual": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "research-38",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        },
+        {
+          "id": "research-40",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "material:m1"
+          ],
+          "actual": [
+            "m1"
+          ]
+        },
+        {
+          "id": "writing-36",
+          "task_index": 0,
+          "field": "target_path",
+          "alias_only_mismatch": false,
+          "expected": "chapters/background.tex",
+          "actual": null
+        },
+        {
+          "id": "writing-36",
+          "task_index": 0,
+          "field": "target_range",
+          "alias_only_mismatch": false,
+          "expected": {
+            "start": 1,
+            "end": 12
+          },
+          "actual": null
+        },
+        {
+          "id": "experiment-32",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "material:m1"
+          ],
+          "actual": [
+            "m1"
+          ]
+        },
+        {
+          "id": "mixed-30",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        },
+        {
+          "id": "mixed-32",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1",
+            "paper:p2"
+          ],
+          "actual": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "mixed-33",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        },
+        {
+          "id": "mixed-33",
+          "task_index": 1,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        },
+        {
+          "id": "mixed-36",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1",
+            "paper:p2"
+          ],
+          "actual": [
+            "p1",
+            "p2"
+          ]
+        },
+        {
+          "id": "mixed-36",
+          "task_index": 1,
+          "field": "source_refs",
+          "alias_only_mismatch": false,
+          "expected": [
+            "paper:p1",
+            "paper:p2"
+          ],
+          "actual": null
+        },
+        {
+          "id": "mixed-37",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "material:m1"
+          ],
+          "actual": [
+            "m1"
+          ]
+        },
+        {
+          "id": "mixed-40",
+          "task_index": 0,
+          "field": "source_refs",
+          "alias_only_mismatch": true,
+          "expected": [
+            "paper:p1"
+          ],
+          "actual": [
+            "p1"
+          ]
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "profile": "default20000",
+      "name": "conversation_1",
+      "run_id": "565c78c5-f574-4532-b3c5-a520645f6ac8",
+      "status_at_observation": "completed",
+      "delivered": true,
+      "passed": true,
+      "elapsed_seconds": 5.968,
+      "first_nonaborted_summary_delta_ms": 5296.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 19525,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 1984.299,
+            "input_tokens": 5493,
+            "total_tokens": 5708,
+            "output_tokens": 215,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 373
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1176.197,
+            "input_tokens": 6711,
+            "total_tokens": 6843,
+            "output_tokens": 132,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 6711
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 903.725,
+            "input_tokens": 6917,
+            "total_tokens": 6974,
+            "output_tokens": 57,
+            "estimated_input": null,
+            "cache_hit_tokens": 4352,
+            "cache_miss_tokens": 2565
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 0,
+      "references_resolve_to_citations": false,
+      "citation_count": 0,
+      "error": null,
+      "probe_cancelled_waiting_run": false
+    },
+    {
+      "profile": "default20000",
+      "name": "conversation_2",
+      "run_id": "f4fb35f0-29ca-4ff3-b023-0f37c51a12d0",
+      "status_at_observation": "completed",
+      "delivered": true,
+      "passed": true,
+      "elapsed_seconds": 6.766,
+      "first_nonaborted_summary_delta_ms": 6234.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 19149,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 1871.394,
+            "input_tokens": 5499,
+            "total_tokens": 5726,
+            "output_tokens": 227,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 379
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 2189.299,
+            "input_tokens": 6463,
+            "total_tokens": 6639,
+            "output_tokens": 176,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 6463
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1232.286,
+            "input_tokens": 6718,
+            "total_tokens": 6784,
+            "output_tokens": 66,
+            "estimated_input": null,
+            "cache_hit_tokens": 4096,
+            "cache_miss_tokens": 2622
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 0,
+      "references_resolve_to_citations": false,
+      "citation_count": 0,
+      "error": null,
+      "probe_cancelled_waiting_run": false
+    },
+    {
+      "profile": "default20000",
+      "name": "research",
+      "run_id": "a843f32d-01de-446d-a9ab-c4c78bdb2e17",
+      "status_at_observation": "failed",
+      "delivered": false,
+      "passed": false,
+      "elapsed_seconds": 9.14,
+      "first_nonaborted_summary_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 20496,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 1917.227,
+            "input_tokens": 5593,
+            "total_tokens": 5842,
+            "output_tokens": 249,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 473
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1852.195,
+            "input_tokens": 6591,
+            "total_tokens": 6812,
+            "output_tokens": 221,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 6591
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 3380.174,
+            "input_tokens": 7368,
+            "total_tokens": 7842,
+            "output_tokens": 474,
+            "estimated_input": null,
+            "cache_hit_tokens": 4224,
+            "cache_miss_tokens": 3144
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 0,
+      "references_resolve_to_citations": false,
+      "citation_count": 0,
+      "error": "Tool execution failed",
+      "probe_cancelled_waiting_run": false
+    },
+    {
+      "profile": "configured500000",
+      "name": "memory_user_input",
+      "run_id": "076e13e1-7674-4415-a436-4935f2020156",
+      "status_at_observation": "completed",
+      "delivered": true,
+      "passed": true,
+      "elapsed_seconds": 8.328,
+      "first_nonaborted_summary_delta_ms": 7938.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 17867,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 2871.24,
+            "input_tokens": 5494,
+            "total_tokens": 5855,
+            "output_tokens": 361,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 374
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1853.132,
+            "input_tokens": 5725,
+            "total_tokens": 5939,
+            "output_tokens": 214,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 5725
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 765.858,
+            "input_tokens": 6028,
+            "total_tokens": 6073,
+            "output_tokens": 45,
+            "estimated_input": null,
+            "cache_hit_tokens": 3968,
+            "cache_miss_tokens": 2060
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 0,
+      "references_resolve_to_citations": false,
+      "citation_count": 0,
+      "error": null,
+      "probe_cancelled_waiting_run": false
+    },
+    {
+      "profile": "configured500000",
+      "name": "conversation",
+      "run_id": "362d7253-ed34-48fd-9bfe-4ebf71207735",
+      "status_at_observation": "completed",
+      "delivered": true,
+      "passed": true,
+      "elapsed_seconds": 5.422,
+      "first_nonaborted_summary_delta_ms": 4453.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 3,
+        "known_token_calls": 3,
+        "known_total_tokens": 18700,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 1338.985,
+            "input_tokens": 5495,
+            "total_tokens": 5683,
+            "output_tokens": 188,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 375
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 747.023,
+            "input_tokens": 6372,
+            "total_tokens": 6471,
+            "output_tokens": 99,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 6372
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1343.825,
+            "input_tokens": 6446,
+            "total_tokens": 6546,
+            "output_tokens": 100,
+            "estimated_input": null,
+            "cache_hit_tokens": 4352,
+            "cache_miss_tokens": 2094
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 0,
+      "references_resolve_to_citations": false,
+      "citation_count": 0,
+      "error": null,
+      "probe_cancelled_waiting_run": false
+    },
+    {
+      "profile": "configured500000",
+      "name": "research",
+      "run_id": "46387c93-fd35-4240-a4cf-b8152bb7512f",
+      "status_at_observation": "completed",
+      "delivered": true,
+      "passed": true,
+      "elapsed_seconds": 34.11,
+      "first_nonaborted_summary_delta_ms": 31000.0,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 10,
+        "known_token_calls": 10,
+        "known_total_tokens": 72216,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 3283.505,
+            "input_tokens": 5582,
+            "total_tokens": 6113,
+            "output_tokens": 531,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 462
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1885.256,
+            "input_tokens": 6284,
+            "total_tokens": 6554,
+            "output_tokens": 270,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 6284
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 3321.123,
+            "input_tokens": 6659,
+            "total_tokens": 7142,
+            "output_tokens": 483,
+            "estimated_input": null,
+            "cache_hit_tokens": 4224,
+            "cache_miss_tokens": 2435
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1136.34,
+            "input_tokens": 2429,
+            "total_tokens": 2549,
+            "output_tokens": 120,
+            "estimated_input": null,
+            "cache_hit_tokens": 768,
+            "cache_miss_tokens": 1661
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1140.292,
+            "input_tokens": 7537,
+            "total_tokens": 7623,
+            "output_tokens": 86,
+            "estimated_input": null,
+            "cache_hit_tokens": 4608,
+            "cache_miss_tokens": 2929
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 2794.752,
+            "input_tokens": 3408,
+            "total_tokens": 3712,
+            "output_tokens": 304,
+            "estimated_input": null,
+            "cache_hit_tokens": 1792,
+            "cache_miss_tokens": 1616
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 4946.97,
+            "input_tokens": 4267,
+            "total_tokens": 5220,
+            "output_tokens": 953,
+            "estimated_input": null,
+            "cache_hit_tokens": 2816,
+            "cache_miss_tokens": 1451
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 2729.885,
+            "input_tokens": 9183,
+            "total_tokens": 9533,
+            "output_tokens": 350,
+            "estimated_input": null,
+            "cache_hit_tokens": 5504,
+            "cache_miss_tokens": 3679
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 2310.112,
+            "input_tokens": 9998,
+            "total_tokens": 10323,
+            "output_tokens": 325,
+            "estimated_input": null,
+            "cache_hit_tokens": 7168,
+            "cache_miss_tokens": 2830
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 3444.669,
+            "input_tokens": 12804,
+            "total_tokens": 13447,
+            "output_tokens": 643,
+            "estimated_input": null,
+            "cache_hit_tokens": 8064,
+            "cache_miss_tokens": 4740
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 3,
+      "references_resolve_to_citations": true,
+      "citation_count": 3,
+      "error": null,
+      "probe_cancelled_waiting_run": false
+    },
+    {
+      "profile": "configured500000",
+      "name": "experiment",
+      "run_id": "4eefaeb2-d700-406f-b256-53d1a42bd7b6",
+      "status_at_observation": "failed",
+      "delivered": false,
+      "passed": false,
+      "elapsed_seconds": 61.922,
+      "first_nonaborted_summary_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 16,
+        "known_token_calls": 16,
+        "known_total_tokens": 147601,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 2577.597,
+            "input_tokens": 5594,
+            "total_tokens": 5963,
+            "output_tokens": 369,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 474
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 2030.928,
+            "input_tokens": 6785,
+            "total_tokens": 7112,
+            "output_tokens": 327,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 6785
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 5052.2,
+            "input_tokens": 7667,
+            "total_tokens": 8480,
+            "output_tokens": 813,
+            "estimated_input": null,
+            "cache_hit_tokens": 4224,
+            "cache_miss_tokens": 3443
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1006.526,
+            "input_tokens": 8840,
+            "total_tokens": 8926,
+            "output_tokens": 86,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 3720
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1121.348,
+            "input_tokens": 3097,
+            "total_tokens": 3225,
+            "output_tokens": 128,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 3097
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1367.276,
+            "input_tokens": 4177,
+            "total_tokens": 4271,
+            "output_tokens": 94,
+            "estimated_input": null,
+            "cache_hit_tokens": 2432,
+            "cache_miss_tokens": 1745
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 8997.303,
+            "input_tokens": 4737,
+            "total_tokens": 5868,
+            "output_tokens": 1131,
+            "estimated_input": null,
+            "cache_hit_tokens": 3584,
+            "cache_miss_tokens": 1153
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1204.86,
+            "input_tokens": 9456,
+            "total_tokens": 9544,
+            "output_tokens": 88,
+            "estimated_input": null,
+            "cache_hit_tokens": 6400,
+            "cache_miss_tokens": 3056
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1161.557,
+            "input_tokens": 10074,
+            "total_tokens": 10155,
+            "output_tokens": 81,
+            "estimated_input": null,
+            "cache_hit_tokens": 7040,
+            "cache_miss_tokens": 3034
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 986.772,
+            "input_tokens": 10685,
+            "total_tokens": 10772,
+            "output_tokens": 87,
+            "estimated_input": null,
+            "cache_hit_tokens": 7680,
+            "cache_miss_tokens": 3005
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 23388.939,
+            "input_tokens": 6358,
+            "total_tokens": 10176,
+            "output_tokens": 3818,
+            "estimated_input": null,
+            "cache_hit_tokens": 4096,
+            "cache_miss_tokens": 2262
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 932.336,
+            "input_tokens": 11302,
+            "total_tokens": 11383,
+            "output_tokens": 81,
+            "estimated_input": null,
+            "cache_hit_tokens": 8320,
+            "cache_miss_tokens": 2982
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1011.346,
+            "input_tokens": 11913,
+            "total_tokens": 12005,
+            "output_tokens": 92,
+            "estimated_input": null,
+            "cache_hit_tokens": 8832,
+            "cache_miss_tokens": 3081
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1096.227,
+            "input_tokens": 12535,
+            "total_tokens": 12624,
+            "output_tokens": 89,
+            "estimated_input": null,
+            "cache_hit_tokens": 9472,
+            "cache_miss_tokens": 3063
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 912.234,
+            "input_tokens": 13154,
+            "total_tokens": 13238,
+            "output_tokens": 84,
+            "estimated_input": null,
+            "cache_hit_tokens": 10112,
+            "cache_miss_tokens": 3042
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1450.777,
+            "input_tokens": 13768,
+            "total_tokens": 13859,
+            "output_tokens": 91,
+            "estimated_input": null,
+            "cache_hit_tokens": 10752,
+            "cache_miss_tokens": 3016
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 0,
+      "references_resolve_to_citations": false,
+      "citation_count": 0,
+      "error": "Tool execution failed",
+      "probe_cancelled_waiting_run": false
+    },
+    {
+      "profile": "configured500000",
+      "name": "writing",
+      "run_id": "4d3efc9a-e29f-48a7-b946-dc16090eb377",
+      "status_at_observation": "failed",
+      "delivered": false,
+      "passed": false,
+      "elapsed_seconds": 98.344,
+      "first_nonaborted_summary_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 16,
+        "known_token_calls": 16,
+        "known_total_tokens": 170550,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 4295.836,
+            "input_tokens": 5592,
+            "total_tokens": 6226,
+            "output_tokens": 634,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 472
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 2544.943,
+            "input_tokens": 7469,
+            "total_tokens": 7830,
+            "output_tokens": 361,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 7469
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 5415.592,
+            "input_tokens": 8397,
+            "total_tokens": 9246,
+            "output_tokens": 849,
+            "estimated_input": null,
+            "cache_hit_tokens": 4224,
+            "cache_miss_tokens": 4173
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1608.669,
+            "input_tokens": 9573,
+            "total_tokens": 9659,
+            "output_tokens": 86,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 4453
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1697.078,
+            "input_tokens": 3053,
+            "total_tokens": 3237,
+            "output_tokens": 184,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 3053
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 10122.475,
+            "input_tokens": 4153,
+            "total_tokens": 6007,
+            "output_tokens": 1854,
+            "estimated_input": null,
+            "cache_hit_tokens": 2432,
+            "cache_miss_tokens": 1721
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 5928.685,
+            "input_tokens": 6553,
+            "total_tokens": 7463,
+            "output_tokens": 910,
+            "estimated_input": null,
+            "cache_hit_tokens": 3584,
+            "cache_miss_tokens": 2969
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 4035.864,
+            "input_tokens": 9999,
+            "total_tokens": 10713,
+            "output_tokens": 714,
+            "estimated_input": null,
+            "cache_hit_tokens": 6400,
+            "cache_miss_tokens": 3599
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1187.073,
+            "input_tokens": 11060,
+            "total_tokens": 11147,
+            "output_tokens": 87,
+            "estimated_input": null,
+            "cache_hit_tokens": 6784,
+            "cache_miss_tokens": 4276
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 22075.348,
+            "input_tokens": 2995,
+            "total_tokens": 7763,
+            "output_tokens": 4768,
+            "estimated_input": null,
+            "cache_hit_tokens": 1920,
+            "cache_miss_tokens": 1075
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 7652.34,
+            "input_tokens": 8754,
+            "total_tokens": 10209,
+            "output_tokens": 1455,
+            "estimated_input": null,
+            "cache_hit_tokens": 2432,
+            "cache_miss_tokens": 6322
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 3285.406,
+            "input_tokens": 12835,
+            "total_tokens": 13270,
+            "output_tokens": 435,
+            "estimated_input": null,
+            "cache_hit_tokens": 7808,
+            "cache_miss_tokens": 5027
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 5546.541,
+            "input_tokens": 15660,
+            "total_tokens": 16635,
+            "output_tokens": 975,
+            "estimated_input": null,
+            "cache_hit_tokens": 9600,
+            "cache_miss_tokens": 6060
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 4252.156,
+            "input_tokens": 15698,
+            "total_tokens": 16462,
+            "output_tokens": 764,
+            "estimated_input": null,
+            "cache_hit_tokens": 4224,
+            "cache_miss_tokens": 11474
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1263.105,
+            "input_tokens": 15736,
+            "total_tokens": 15793,
+            "output_tokens": 57,
+            "estimated_input": null,
+            "cache_hit_tokens": 4224,
+            "cache_miss_tokens": 11512
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 3974.219,
+            "input_tokens": 18126,
+            "total_tokens": 18890,
+            "output_tokens": 764,
+            "estimated_input": null,
+            "cache_hit_tokens": 12544,
+            "cache_miss_tokens": 5582
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 0,
+      "references_resolve_to_citations": false,
+      "citation_count": 0,
+      "error": "Tool execution failed",
+      "probe_cancelled_waiting_run": false
+    },
+    {
+      "profile": "retrieval500000",
+      "name": "retrieval_research",
+      "run_id": "88c095a2-b820-486d-a42a-1e51c39f9d43",
+      "status_at_observation": "waiting_for_input",
+      "delivered": false,
+      "passed": false,
+      "elapsed_seconds": 48.844,
+      "first_nonaborted_summary_delta_ms": null,
+      "intent_revisions": [
+        1
+      ],
+      "usage": {
+        "observed_calls": 11,
+        "known_token_calls": 11,
+        "known_total_tokens": 73642,
+        "currency_cost": null,
+        "records": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 2937.057,
+            "input_tokens": 5526,
+            "total_tokens": 6007,
+            "output_tokens": 481,
+            "estimated_input": null,
+            "cache_hit_tokens": 5120,
+            "cache_miss_tokens": 406
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 2112.784,
+            "input_tokens": 6756,
+            "total_tokens": 7068,
+            "output_tokens": 312,
+            "estimated_input": null,
+            "cache_hit_tokens": 0,
+            "cache_miss_tokens": 6756
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 3823.055,
+            "input_tokens": 7171,
+            "total_tokens": 7651,
+            "output_tokens": 480,
+            "estimated_input": null,
+            "cache_hit_tokens": 4352,
+            "cache_miss_tokens": 2819
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 763.261,
+            "input_tokens": 8000,
+            "total_tokens": 8048,
+            "output_tokens": 48,
+            "estimated_input": null,
+            "cache_hit_tokens": 4736,
+            "cache_miss_tokens": 3264
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1102.951,
+            "input_tokens": 2602,
+            "total_tokens": 2722,
+            "output_tokens": 120,
+            "estimated_input": null,
+            "cache_hit_tokens": 896,
+            "cache_miss_tokens": 1706
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1599.152,
+            "input_tokens": 3667,
+            "total_tokens": 3865,
+            "output_tokens": 198,
+            "estimated_input": null,
+            "cache_hit_tokens": 2048,
+            "cache_miss_tokens": 1619
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1291.501,
+            "input_tokens": 4099,
+            "total_tokens": 4273,
+            "output_tokens": 174,
+            "estimated_input": null,
+            "cache_hit_tokens": 3072,
+            "cache_miss_tokens": 1027
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 2380.855,
+            "input_tokens": 4507,
+            "total_tokens": 4839,
+            "output_tokens": 332,
+            "estimated_input": null,
+            "cache_hit_tokens": 3456,
+            "cache_miss_tokens": 1051
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 9382.644,
+            "input_tokens": 5073,
+            "total_tokens": 6467,
+            "output_tokens": 1394,
+            "estimated_input": null,
+            "cache_hit_tokens": 3968,
+            "cache_miss_tokens": 1105
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 4645.742,
+            "input_tokens": 9558,
+            "total_tokens": 10258,
+            "output_tokens": 700,
+            "estimated_input": null,
+            "cache_hit_tokens": 5632,
+            "cache_miss_tokens": 3926
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "answer",
+            "elapsed_ms": 1852.189,
+            "input_tokens": 12190,
+            "total_tokens": 12444,
+            "output_tokens": 254,
+            "estimated_input": null,
+            "cache_hit_tokens": 7168,
+            "cache_miss_tokens": 5022
+          }
+        ],
+        "limits": "Answer-model and Router calls only; excludes history_search/non-model operations, auxiliary summaries, embedding and background extraction; not budget snapshots."
+      },
+      "claim_reference_count": 0,
+      "references_resolve_to_citations": false,
+      "citation_count": 0,
+      "error": null,
+      "probe_cancelled_waiting_run": true
+    }
+  ],
+  "cohorts": {
+    "code_default_20000": {
+      "n": 3,
+      "completed_delivered": 2,
+      "failed": 1,
+      "waiting_for_input": 0,
+      "completion_rate": 0.6666666666666666,
+      "wall_seconds_all_outcomes": {
+        "n": 3,
+        "mean": 7.291333333333333,
+        "p50": 6.766,
+        "p95": 9.14,
+        "p95_method": "nearest_rank; descriptive small-sample only"
+      },
+      "first_delta_ms_completed_only": {
+        "n": 2,
+        "mean": 5765.0,
+        "p50": 5765.0,
+        "p95": 6234.0,
+        "p95_method": "nearest_rank; descriptive small-sample only"
+      }
+    },
+    "configured_500000": {
+      "n": 6,
+      "completed_delivered": 3,
+      "failed": 2,
+      "waiting_for_input": 1,
+      "completion_rate": 0.5,
+      "wall_seconds_all_outcomes": {
+        "n": 6,
+        "mean": 42.82833333333333,
+        "p50": 41.477000000000004,
+        "p95": 98.344,
+        "p95_method": "nearest_rank; descriptive small-sample only"
+      },
+      "first_delta_ms_completed_only": {
+        "n": 3,
+        "mean": 14463.666666666666,
+        "p50": 7938.0,
+        "p95": 31000.0,
+        "p95_method": "nearest_rank; descriptive small-sample only"
+      }
+    },
+    "configured_professional": {
+      "n": 4,
+      "completed_delivered": 1,
+      "failed": 2,
+      "waiting_for_input": 1,
+      "completion_rate": 0.25,
+      "wall_seconds_all_outcomes": {
+        "n": 4,
+        "mean": 60.805,
+        "p50": 55.382999999999996,
+        "p95": 98.344,
+        "p95_method": "nearest_rank; descriptive small-sample only"
+      },
+      "first_delta_ms_completed_only": {
+        "n": 1,
+        "mean": 31000.0,
+        "p50": 31000.0,
+        "p95": 31000.0,
+        "p95_method": "nearest_rank; descriptive small-sample only"
+      }
+    }
+  },
+  "context": {
+    "fixture_type": "8 synthetic historical turns inserted into real PostgreSQL checkpoint; not genuine user traffic",
+    "seconds": 22.297,
+    "status": "compressed",
+    "before_estimated_tokens": 55085,
+    "after_estimated_tokens": 32472,
+    "reduction_ratio": 0.41051102841063813,
+    "target_tokens": 32000,
+    "hard_budget": 64000,
+    "summary_version": 1,
+    "source_count": 10,
+    "two_numeric_constraints_retained": true,
+    "usage": {
+      "calls": 1,
+      "elapsed_ms": 21180.448,
+      "known_total_tokens": 11282,
+      "input_tokens": 6797,
+      "output_tokens": 4485,
+      "total_tokens": 11282,
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 6797,
+      "cost": null,
+      "last": {
+        "category": "summary",
+        "calls": 1,
+        "elapsed_ms": 21180.448,
+        "input_tokens": 6797,
+        "output_tokens": 4485,
+        "total_tokens": 11282,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 6797,
+        "cost": null,
+        "estimated_input": 30411
+      }
+    }
+  },
+  "memory": {
+    "n": 3,
+    "semantic_latency_ms": {
+      "n": 3,
+      "mean": 149.602,
+      "p50": 136.183,
+      "p95": 206.173,
+      "p95_method": "nearest_rank; descriptive small-sample only"
+    },
+    "recall_hits": 3,
+    "background_extraction_cases": 1,
+    "background_extraction_active": true,
+    "extraction_observed_wait_seconds": 0.063,
+    "limits": "Three queries for one manual entry plus one user-input extraction; not corpus-level quality or provider latency benchmark."
+  },
+  "sandbox": {
+    "counts": {
+      "passed": 18,
+      "failed": 0,
+      "blocked": 0
+    },
+    "compile_wall_ms": 11500.0,
+    "status": "passed"
+  },
+  "retrieval": {
+    "counts": {
+      "passed": 15,
+      "failed": 0
+    },
+    "metrics": {
+      "planned_query_count": 3,
+      "observed_query_count": 3,
+      "recall_at_3": 1.0,
+      "top1_hit_count": 3,
+      "top1_accuracy": 1.0,
+      "query_latency_ms": [
+        577.018,
+        378.784,
+        428.72
+      ]
+    }
+  },
+  "financial_cost": null,
+  "load_test": "not_run",
+  "provider_tokens_all_work_unknown": true,
+  "cleanup": {
+    "observed_at": "2026-10-31T23:19:12.499373+08:00",
+    "project": "paper-unified-evaluation-20261031",
+    "remaining_project_containers": [],
+    "retained_test_volumes": [
+      "paper-unified-evaluation-20261031_files",
+      "paper-unified-evaluation-20261031_sandbox_control",
+      "paper-unified-evaluation-20261031_smoke_pg",
+      "paper-unified-evaluation-20261031_smoke_qdrant"
+    ],
+    "compose_down_without_volume_deletion": true,
+    "sandbox_own_user_recycled": true,
+    "frontend": {
+      "temporary_copy_removed": false,
+      "temporary_copy": "D:/pycharm/projects/论文助手/docs/testing/unified-evaluation-2026-10-31/frontend-app",
+      "dependency_junction": "D:/pycharm/projects/论文助手/docs/testing/unified-evaluation-2026-10-31/frontend-app/node_modules",
+      "dependency_junction_target": "D:/pycharm/projects/论文助手/web/node_modules",
+      "port_28580_listening_after_test": false,
+      "cleanup_attempt": "PowerShell verified the intended absolute target and junction target in command text, then intended to remove the junction without recursion before deleting only the temporary source tree.",
+      "cleanup_result": "The entire command was rejected before execution by automatic tool policy: blocked by policy. No deletion was performed and no alternative bypass was attempted.",
+      "artifacts_preserved": "Results, logs, JSON reports and copied screenshots are outside the temporary source copy in frontend* files and frontend-artifacts.",
+      "handoff": "Parent was given the exact temporary path and junction warning for explicit subsequent handling. Do not recursively traverse the dependency junction."
+    },
+    "application_data_changed": false
+  }
+}

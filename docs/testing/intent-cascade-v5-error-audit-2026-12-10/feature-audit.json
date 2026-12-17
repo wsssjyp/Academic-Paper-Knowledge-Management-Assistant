@@ -1,0 +1,4004 @@
+{
+  "samples": 96,
+  "error_count": 16,
+  "training_count": 1584,
+  "pairs": [
+    {
+      "a": "design_experiment",
+      "b": "fallback",
+      "a_to_b": 3,
+      "b_to_a": 3,
+      "pair_errors": 6,
+      "all_errors_from_both": 10,
+      "share": 0.6
+    },
+    {
+      "a": "read_sources",
+      "b": "analyze_sources",
+      "a_to_b": 0,
+      "b_to_a": 2,
+      "pair_errors": 2,
+      "all_errors_from_both": 3,
+      "share": 0.6666666666666666
+    },
+    {
+      "a": "draft_text",
+      "b": "fallback",
+      "a_to_b": 0,
+      "b_to_a": 2,
+      "pair_errors": 2,
+      "all_errors_from_both": 7,
+      "share": 0.2857142857142857
+    },
+    {
+      "a": "interpret_results",
+      "b": "fallback",
+      "a_to_b": 1,
+      "b_to_a": 1,
+      "pair_errors": 2,
+      "all_errors_from_both": 8,
+      "share": 0.25
+    },
+    {
+      "a": "answer_question",
+      "b": "design_experiment",
+      "a_to_b": 1,
+      "b_to_a": 0,
+      "pair_errors": 1,
+      "all_errors_from_both": 5,
+      "share": 0.2
+    },
+    {
+      "a": "retrieve_sources",
+      "b": "analyze_sources",
+      "a_to_b": 0,
+      "b_to_a": 1,
+      "pair_errors": 1,
+      "all_errors_from_both": 3,
+      "share": 0.3333333333333333
+    },
+    {
+      "a": "read_sources",
+      "b": "fallback",
+      "a_to_b": 0,
+      "b_to_a": 1,
+      "pair_errors": 1,
+      "all_errors_from_both": 7,
+      "share": 0.14285714285714285
+    }
+  ],
+  "errors_by_expected": {
+    "design_experiment": 3,
+    "interpret_results": 1,
+    "fallback": 7,
+    "answer_question": 2,
+    "analyze_sources": 3
+  },
+  "cases": [
+    {
+      "id": "holdout-focus5-holdout-design-cache-placement-02",
+      "text": "Set up a study of where to place the embedding cache so peak memory can be compared fairly.",
+      "expected": "design_experiment",
+      "predicted": "fallback",
+      "actual_local_source": "fallback",
+      "matched_features": 139,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "fallback",
+        "space_punctuation": "fallback",
+        "canonical_leading_decimals": "fallback"
+      },
+      "cue_coverage": [
+        {
+          "cue": "Set up",
+          "in_request": true,
+          "training_examples_by_label": {
+            "design_experiment": 5
+          },
+          "ngrams": [
+            {
+              "gram": " u",
+              "df": 56,
+              "model_feature": true
+            },
+            {
+              "gram": " up",
+              "df": 13,
+              "model_feature": true
+            },
+            {
+              "gram": "et",
+              "df": 213,
+              "model_feature": true
+            },
+            {
+              "gram": "et ",
+              "df": 68,
+              "model_feature": true
+            },
+            {
+              "gram": "se",
+              "df": 418,
+              "model_feature": true
+            },
+            {
+              "gram": "set",
+              "df": 44,
+              "model_feature": true
+            },
+            {
+              "gram": "t ",
+              "df": 583,
+              "model_feature": true
+            },
+            {
+              "gram": "t u",
+              "df": 16,
+              "model_feature": true
+            },
+            {
+              "gram": "up",
+              "df": 144,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "study",
+          "in_request": true,
+          "training_examples_by_label": {
+            "retrieve_sources": 10,
+            "draft_text": 11,
+            "design_experiment": 12,
+            "fallback": 7
+          },
+          "ngrams": [
+            {
+              "gram": "dy",
+              "df": 41,
+              "model_feature": true
+            },
+            {
+              "gram": "st",
+              "df": 295,
+              "model_feature": true
+            },
+            {
+              "gram": "stu",
+              "df": 57,
+              "model_feature": true
+            },
+            {
+              "gram": "tu",
+              "df": 102,
+              "model_feature": true
+            },
+            {
+              "gram": "tud",
+              "df": 57,
+              "model_feature": true
+            },
+            {
+              "gram": "ud",
+              "df": 76,
+              "model_feature": true
+            },
+            {
+              "gram": "udy",
+              "df": 40,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "compared fairly",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " f",
+              "df": 346,
+              "model_feature": true
+            },
+            {
+              "gram": " fa",
+              "df": 6,
+              "model_feature": true
+            },
+            {
+              "gram": "ai",
+              "df": 105,
+              "model_feature": true
+            },
+            {
+              "gram": "air",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "ar",
+              "df": 353,
+              "model_feature": true
+            },
+            {
+              "gram": "are",
+              "df": 52,
+              "model_feature": true
+            },
+            {
+              "gram": "co",
+              "df": 317,
+              "model_feature": true
+            },
+            {
+              "gram": "com",
+              "df": 126,
+              "model_feature": true
+            },
+            {
+              "gram": "d ",
+              "df": 428,
+              "model_feature": true
+            },
+            {
+              "gram": "d f",
+              "df": 17,
+              "model_feature": true
+            },
+            {
+              "gram": "ed",
+              "df": 362,
+              "model_feature": true
+            },
+            {
+              "gram": "ed ",
+              "df": 270,
+              "model_feature": true
+            },
+            {
+              "gram": "fa",
+              "df": 6,
+              "model_feature": true
+            },
+            {
+              "gram": "fai",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ir",
+              "df": 10,
+              "model_feature": true
+            },
+            {
+              "gram": "irl",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ly",
+              "df": 36,
+              "model_feature": true
+            },
+            {
+              "gram": "mp",
+              "df": 125,
+              "model_feature": true
+            },
+            {
+              "gram": "mpa",
+              "df": 64,
+              "model_feature": true
+            },
+            {
+              "gram": "om",
+              "df": 173,
+              "model_feature": true
+            },
+            {
+              "gram": "omp",
+              "df": 122,
+              "model_feature": true
+            },
+            {
+              "gram": "pa",
+              "df": 345,
+              "model_feature": true
+            },
+            {
+              "gram": "par",
+              "df": 133,
+              "model_feature": true
+            },
+            {
+              "gram": "re",
+              "df": 559,
+              "model_feature": true
+            },
+            {
+              "gram": "red",
+              "df": 97,
+              "model_feature": true
+            },
+            {
+              "gram": "rl",
+              "df": 15,
+              "model_feature": true
+            },
+            {
+              "gram": "rly",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "peak memory",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " m",
+              "df": 351,
+              "model_feature": true
+            },
+            {
+              "gram": " me",
+              "df": 112,
+              "model_feature": true
+            },
+            {
+              "gram": "ak",
+              "df": 68,
+              "model_feature": true
+            },
+            {
+              "gram": "ak ",
+              "df": 66,
+              "model_feature": true
+            },
+            {
+              "gram": "ea",
+              "df": 303,
+              "model_feature": true
+            },
+            {
+              "gram": "eak",
+              "df": 68,
+              "model_feature": true
+            },
+            {
+              "gram": "em",
+              "df": 74,
+              "model_feature": true
+            },
+            {
+              "gram": "emo",
+              "df": 10,
+              "model_feature": true
+            },
+            {
+              "gram": "k ",
+              "df": 118,
+              "model_feature": true
+            },
+            {
+              "gram": "k m",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "me",
+              "df": 203,
+              "model_feature": true
+            },
+            {
+              "gram": "mem",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "mo",
+              "df": 25,
+              "model_feature": true
+            },
+            {
+              "gram": "mor",
+              "df": 10,
+              "model_feature": true
+            },
+            {
+              "gram": "or",
+              "df": 478,
+              "model_feature": true
+            },
+            {
+              "gram": "ory",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "pe",
+              "df": 322,
+              "model_feature": true
+            },
+            {
+              "gram": "pea",
+              "df": 5,
+              "model_feature": true
+            },
+            {
+              "gram": "ry",
+              "df": 13,
+              "model_feature": true
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "ir",
+          "tfidf": 0.11526777802340014,
+          "df": 10,
+          "wrong_minus_gold_gap_change": 0.08559619419578846
+        },
+        {
+          "gram": "rl",
+          "tfidf": 0.10803379703878839,
+          "df": 15,
+          "wrong_minus_gold_gap_change": 0.07739451263177871
+        },
+        {
+          "gram": "tu",
+          "tfidf": 0.07208257532692644,
+          "df": 102,
+          "wrong_minus_gold_gap_change": 0.05361244443422908
+        },
+        {
+          "gram": "y.",
+          "tfidf": 0.12399398285927073,
+          "df": 6,
+          "wrong_minus_gold_gap_change": 0.048035070574288685
+        },
+        {
+          "gram": "her",
+          "tfidf": 0.10927980343516432,
+          "df": 14,
+          "wrong_minus_gold_gap_change": 0.04428982310744867
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "an ",
+          "tfidf": 0.06685931053605583,
+          "df": 134,
+          "wrong_minus_gold_gap_change": -0.04677269950744489
+        },
+        {
+          "gram": "et ",
+          "tfidf": 0.0798171525738065,
+          "df": 68,
+          "wrong_minus_gold_gap_change": -0.04426789555437616
+        },
+        {
+          "gram": "mbe",
+          "tfidf": 0.10927980343516432,
+          "df": 14,
+          "wrong_minus_gold_gap_change": -0.034525100624968275
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-design-perturbation-order-02",
+      "text": "Devise a way to measure the effect of augmentation order by varying the order across otherwise identical groups.",
+      "expected": "design_experiment",
+      "predicted": "fallback",
+      "actual_local_source": "fallback",
+      "matched_features": 161,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "fallback",
+        "space_punctuation": "fallback",
+        "canonical_leading_decimals": "fallback"
+      },
+      "cue_coverage": [
+        {
+          "cue": "Devise",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "de",
+              "df": 109,
+              "model_feature": true
+            },
+            {
+              "gram": "dev",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ev",
+              "df": 133,
+              "model_feature": true
+            },
+            {
+              "gram": "evi",
+              "df": 54,
+              "model_feature": true
+            },
+            {
+              "gram": "is",
+              "df": 338,
+              "model_feature": true
+            },
+            {
+              "gram": "ise",
+              "df": 37,
+              "model_feature": true
+            },
+            {
+              "gram": "se",
+              "df": 418,
+              "model_feature": true
+            },
+            {
+              "gram": "vi",
+              "df": 149,
+              "model_feature": true
+            },
+            {
+              "gram": "vis",
+              "df": 102,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "by varying",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " v",
+              "df": 43,
+              "model_feature": true
+            },
+            {
+              "gram": " va",
+              "df": 33,
+              "model_feature": true
+            },
+            {
+              "gram": "ar",
+              "df": 353,
+              "model_feature": true
+            },
+            {
+              "gram": "ary",
+              "df": 12,
+              "model_feature": true
+            },
+            {
+              "gram": "by",
+              "df": 21,
+              "model_feature": true
+            },
+            {
+              "gram": "by ",
+              "df": 21,
+              "model_feature": true
+            },
+            {
+              "gram": "in",
+              "df": 509,
+              "model_feature": true
+            },
+            {
+              "gram": "ing",
+              "df": 231,
+              "model_feature": true
+            },
+            {
+              "gram": "ng",
+              "df": 242,
+              "model_feature": true
+            },
+            {
+              "gram": "ry",
+              "df": 13,
+              "model_feature": true
+            },
+            {
+              "gram": "ryi",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "va",
+              "df": 107,
+              "model_feature": true
+            },
+            {
+              "gram": "var",
+              "df": 19,
+              "model_feature": true
+            },
+            {
+              "gram": "y ",
+              "df": 231,
+              "model_feature": true
+            },
+            {
+              "gram": "y v",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "yi",
+              "df": 2,
+              "model_feature": true
+            },
+            {
+              "gram": "yin",
+              "df": 2,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "augmentation order",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " o",
+              "df": 401,
+              "model_feature": true
+            },
+            {
+              "gram": " or",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "at",
+              "df": 549,
+              "model_feature": true
+            },
+            {
+              "gram": "ati",
+              "df": 358,
+              "model_feature": true
+            },
+            {
+              "gram": "au",
+              "df": 3,
+              "model_feature": true
+            },
+            {
+              "gram": "aug",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "de",
+              "df": 109,
+              "model_feature": true
+            },
+            {
+              "gram": "der",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "en",
+              "df": 340,
+              "model_feature": true
+            },
+            {
+              "gram": "ent",
+              "df": 265,
+              "model_feature": true
+            },
+            {
+              "gram": "er",
+              "df": 493,
+              "model_feature": true
+            },
+            {
+              "gram": "gm",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "gme",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "io",
+              "df": 665,
+              "model_feature": true
+            },
+            {
+              "gram": "ion",
+              "df": 664,
+              "model_feature": true
+            },
+            {
+              "gram": "me",
+              "df": 203,
+              "model_feature": true
+            },
+            {
+              "gram": "men",
+              "df": 102,
+              "model_feature": true
+            },
+            {
+              "gram": "n ",
+              "df": 711,
+              "model_feature": true
+            },
+            {
+              "gram": "n o",
+              "df": 120,
+              "model_feature": true
+            },
+            {
+              "gram": "nt",
+              "df": 411,
+              "model_feature": true
+            },
+            {
+              "gram": "nta",
+              "df": 82,
+              "model_feature": true
+            },
+            {
+              "gram": "on",
+              "df": 739,
+              "model_feature": true
+            },
+            {
+              "gram": "on ",
+              "df": 574,
+              "model_feature": true
+            },
+            {
+              "gram": "or",
+              "df": 478,
+              "model_feature": true
+            },
+            {
+              "gram": "ord",
+              "df": 11,
+              "model_feature": true
+            },
+            {
+              "gram": "rd",
+              "df": 15,
+              "model_feature": true
+            },
+            {
+              "gram": "rde",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ta",
+              "df": 135,
+              "model_feature": true
+            },
+            {
+              "gram": "tat",
+              "df": 88,
+              "model_feature": true
+            },
+            {
+              "gram": "ti",
+              "df": 649,
+              "model_feature": true
+            },
+            {
+              "gram": "tio",
+              "df": 593,
+              "model_feature": true
+            },
+            {
+              "gram": "ug",
+              "df": 12,
+              "model_feature": true
+            },
+            {
+              "gram": "ugm",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "identical groups",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " g",
+              "df": 102,
+              "model_feature": true
+            },
+            {
+              "gram": " gr",
+              "df": 96,
+              "model_feature": true
+            },
+            {
+              "gram": "al",
+              "df": 349,
+              "model_feature": true
+            },
+            {
+              "gram": "al ",
+              "df": 101,
+              "model_feature": true
+            },
+            {
+              "gram": "ca",
+              "df": 203,
+              "model_feature": true
+            },
+            {
+              "gram": "cal",
+              "df": 154,
+              "model_feature": true
+            },
+            {
+              "gram": "de",
+              "df": 109,
+              "model_feature": true
+            },
+            {
+              "gram": "den",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "en",
+              "df": 340,
+              "model_feature": true
+            },
+            {
+              "gram": "ent",
+              "df": 265,
+              "model_feature": true
+            },
+            {
+              "gram": "gr",
+              "df": 164,
+              "model_feature": true
+            },
+            {
+              "gram": "gro",
+              "df": 32,
+              "model_feature": true
+            },
+            {
+              "gram": "ic",
+              "df": 156,
+              "model_feature": true
+            },
+            {
+              "gram": "ica",
+              "df": 34,
+              "model_feature": true
+            },
+            {
+              "gram": "id",
+              "df": 25,
+              "model_feature": true
+            },
+            {
+              "gram": "ide",
+              "df": 21,
+              "model_feature": true
+            },
+            {
+              "gram": "l ",
+              "df": 168,
+              "model_feature": true
+            },
+            {
+              "gram": "l g",
+              "df": 13,
+              "model_feature": true
+            },
+            {
+              "gram": "nt",
+              "df": 411,
+              "model_feature": true
+            },
+            {
+              "gram": "nti",
+              "df": 88,
+              "model_feature": true
+            },
+            {
+              "gram": "ou",
+              "df": 315,
+              "model_feature": true
+            },
+            {
+              "gram": "oup",
+              "df": 16,
+              "model_feature": true
+            },
+            {
+              "gram": "ps",
+              "df": 13,
+              "model_feature": true
+            },
+            {
+              "gram": "ro",
+              "df": 269,
+              "model_feature": true
+            },
+            {
+              "gram": "rou",
+              "df": 45,
+              "model_feature": true
+            },
+            {
+              "gram": "ti",
+              "df": 649,
+              "model_feature": true
+            },
+            {
+              "gram": "tic",
+              "df": 31,
+              "model_feature": true
+            },
+            {
+              "gram": "up",
+              "df": 144,
+              "model_feature": true
+            },
+            {
+              "gram": "ups",
+              "df": 13,
+              "model_feature": true
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "wi",
+          "tfidf": 0.10077185307214723,
+          "df": 12,
+          "wrong_minus_gold_gap_change": 0.05625460013815506
+        },
+        {
+          "gram": "g t",
+          "tfidf": 0.09948501947003284,
+          "df": 13,
+          "wrong_minus_gold_gap_change": 0.05274316443324062
+        },
+        {
+          "gram": "rd",
+          "tfidf": 0.16451691348842218,
+          "df": 15,
+          "wrong_minus_gold_gap_change": 0.0475686847718039
+        },
+        {
+          "gram": " o",
+          "tfidf": 0.09828236134518073,
+          "df": 401,
+          "wrong_minus_gold_gap_change": 0.04648487115188274
+        },
+        {
+          "gram": "th",
+          "tfidf": 0.06798239872669047,
+          "df": 666,
+          "wrong_minus_gold_gap_change": 0.04173274000591631
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "fec",
+          "tfidf": 0.10077185307214723,
+          "df": 12,
+          "wrong_minus_gold_gap_change": -0.05440966926343793
+        },
+        {
+          "gram": "eff",
+          "tfidf": 0.1036726315345387,
+          "df": 10,
+          "wrong_minus_gold_gap_change": -0.04838230510320929
+        },
+        {
+          "gram": " ef",
+          "tfidf": 0.1036726315345387,
+          "df": 10,
+          "wrong_minus_gold_gap_change": -0.04838230510320929
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-design-index-recall-02",
+      "text": "How would you structure a benchmark to compare two index configurations on recall using the same queries?",
+      "expected": "design_experiment",
+      "predicted": "fallback",
+      "actual_local_source": "fallback",
+      "matched_features": 171,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "fallback",
+        "space_punctuation": "fallback",
+        "canonical_leading_decimals": "fallback"
+      },
+      "cue_coverage": [
+        {
+          "cue": "structure",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "ct",
+              "df": 276,
+              "model_feature": true
+            },
+            {
+              "gram": "ctu",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "re",
+              "df": 559,
+              "model_feature": true
+            },
+            {
+              "gram": "ru",
+              "df": 28,
+              "model_feature": true
+            },
+            {
+              "gram": "ruc",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "st",
+              "df": 295,
+              "model_feature": true
+            },
+            {
+              "gram": "str",
+              "df": 78,
+              "model_feature": true
+            },
+            {
+              "gram": "tr",
+              "df": 267,
+              "model_feature": true
+            },
+            {
+              "gram": "tru",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "tu",
+              "df": 102,
+              "model_feature": true
+            },
+            {
+              "gram": "tur",
+              "df": 28,
+              "model_feature": true
+            },
+            {
+              "gram": "uc",
+              "df": 26,
+              "model_feature": true
+            },
+            {
+              "gram": "uct",
+              "df": 23,
+              "model_feature": true
+            },
+            {
+              "gram": "ur",
+              "df": 162,
+              "model_feature": true
+            },
+            {
+              "gram": "ure",
+              "df": 73,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "benchmark",
+          "in_request": true,
+          "training_examples_by_label": {
+            "design_experiment": 2,
+            "interpret_results": 1
+          },
+          "ngrams": [
+            {
+              "gram": "ar",
+              "df": 353,
+              "model_feature": true
+            },
+            {
+              "gram": "ark",
+              "df": 4,
+              "model_feature": true
+            },
+            {
+              "gram": "be",
+              "df": 79,
+              "model_feature": true
+            },
+            {
+              "gram": "ben",
+              "df": 3,
+              "model_feature": true
+            },
+            {
+              "gram": "ch",
+              "df": 133,
+              "model_feature": true
+            },
+            {
+              "gram": "chm",
+              "df": 3,
+              "model_feature": true
+            },
+            {
+              "gram": "en",
+              "df": 340,
+              "model_feature": true
+            },
+            {
+              "gram": "enc",
+              "df": 38,
+              "model_feature": true
+            },
+            {
+              "gram": "hm",
+              "df": 3,
+              "model_feature": true
+            },
+            {
+              "gram": "hma",
+              "df": 3,
+              "model_feature": true
+            },
+            {
+              "gram": "ma",
+              "df": 234,
+              "model_feature": true
+            },
+            {
+              "gram": "mar",
+              "df": 35,
+              "model_feature": true
+            },
+            {
+              "gram": "nc",
+              "df": 122,
+              "model_feature": true
+            },
+            {
+              "gram": "nch",
+              "df": 3,
+              "model_feature": true
+            },
+            {
+              "gram": "rk",
+              "df": 91,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "same queries",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " q",
+              "df": 18,
+              "model_feature": true
+            },
+            {
+              "gram": " qu",
+              "df": 18,
+              "model_feature": true
+            },
+            {
+              "gram": "am",
+              "df": 8,
+              "model_feature": true
+            },
+            {
+              "gram": "ame",
+              "df": 6,
+              "model_feature": true
+            },
+            {
+              "gram": "e ",
+              "df": 768,
+              "model_feature": true
+            },
+            {
+              "gram": "e q",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "er",
+              "df": 493,
+              "model_feature": true
+            },
+            {
+              "gram": "eri",
+              "df": 76,
+              "model_feature": true
+            },
+            {
+              "gram": "es",
+              "df": 374,
+              "model_feature": true
+            },
+            {
+              "gram": "ie",
+              "df": 159,
+              "model_feature": true
+            },
+            {
+              "gram": "ies",
+              "df": 21,
+              "model_feature": true
+            },
+            {
+              "gram": "me",
+              "df": 203,
+              "model_feature": true
+            },
+            {
+              "gram": "me ",
+              "df": 21,
+              "model_feature": true
+            },
+            {
+              "gram": "qu",
+              "df": 19,
+              "model_feature": true
+            },
+            {
+              "gram": "que",
+              "df": 2,
+              "model_feature": true
+            },
+            {
+              "gram": "ri",
+              "df": 351,
+              "model_feature": true
+            },
+            {
+              "gram": "rie",
+              "df": 70,
+              "model_feature": true
+            },
+            {
+              "gram": "sa",
+              "df": 18,
+              "model_feature": true
+            },
+            {
+              "gram": "sam",
+              "df": 6,
+              "model_feature": true
+            },
+            {
+              "gram": "ue",
+              "df": 28,
+              "model_feature": true
+            },
+            {
+              "gram": "uer",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "configurations",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "at",
+              "df": 549,
+              "model_feature": true
+            },
+            {
+              "gram": "ati",
+              "df": 358,
+              "model_feature": true
+            },
+            {
+              "gram": "co",
+              "df": 317,
+              "model_feature": true
+            },
+            {
+              "gram": "con",
+              "df": 101,
+              "model_feature": true
+            },
+            {
+              "gram": "fi",
+              "df": 86,
+              "model_feature": true
+            },
+            {
+              "gram": "fig",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "gu",
+              "df": 22,
+              "model_feature": true
+            },
+            {
+              "gram": "gur",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ig",
+              "df": 46,
+              "model_feature": true
+            },
+            {
+              "gram": "igu",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "io",
+              "df": 665,
+              "model_feature": true
+            },
+            {
+              "gram": "ion",
+              "df": 664,
+              "model_feature": true
+            },
+            {
+              "gram": "nf",
+              "df": 16,
+              "model_feature": true
+            },
+            {
+              "gram": "nfi",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ns",
+              "df": 51,
+              "model_feature": true
+            },
+            {
+              "gram": "on",
+              "df": 739,
+              "model_feature": true
+            },
+            {
+              "gram": "onf",
+              "df": 10,
+              "model_feature": true
+            },
+            {
+              "gram": "ons",
+              "df": 37,
+              "model_feature": true
+            },
+            {
+              "gram": "ra",
+              "df": 386,
+              "model_feature": true
+            },
+            {
+              "gram": "rat",
+              "df": 114,
+              "model_feature": true
+            },
+            {
+              "gram": "ti",
+              "df": 649,
+              "model_feature": true
+            },
+            {
+              "gram": "tio",
+              "df": 593,
+              "model_feature": true
+            },
+            {
+              "gram": "ur",
+              "df": 162,
+              "model_feature": true
+            },
+            {
+              "gram": "ura",
+              "df": 13,
+              "model_feature": true
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "g t",
+          "tfidf": 0.09809202367470769,
+          "df": 13,
+          "wrong_minus_gold_gap_change": 0.054790199641439497
+        },
+        {
+          "gram": "us",
+          "tfidf": 0.05903994045203072,
+          "df": 136,
+          "wrong_minus_gold_gap_change": 0.05219343953009359
+        },
+        {
+          "gram": "re ",
+          "tfidf": 0.10606399376890734,
+          "df": 110,
+          "wrong_minus_gold_gap_change": 0.04832959938664039
+        },
+        {
+          "gram": "tu",
+          "tfidf": 0.06392378769050107,
+          "df": 102,
+          "wrong_minus_gold_gap_change": 0.04100635709658673
+        },
+        {
+          "gram": "ies",
+          "tfidf": 0.0903535090233916,
+          "df": 21,
+          "wrong_minus_gold_gap_change": 0.039143858778838525
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "nc",
+          "tfidf": 0.06088554398191002,
+          "df": 122,
+          "wrong_minus_gold_gap_change": -0.020473210248832308
+        },
+        {
+          "gram": "eca",
+          "tfidf": 0.0947678453257614,
+          "df": 16,
+          "wrong_minus_gold_gap_change": -0.018809926411177846
+        },
+        {
+          "gram": "ld",
+          "tfidf": 0.07497969734236692,
+          "df": 53,
+          "wrong_minus_gold_gap_change": -0.018531042338439052
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-interpret-label-agreement-02",
+      "text": "Rater agreement rose from .59 to .72 with the new instructions, but one item group stayed at .40. Explain that pattern.",
+      "expected": "interpret_results",
+      "predicted": "fallback",
+      "actual_local_source": "fallback",
+      "matched_features": 173,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "fallback",
+        "space_punctuation": "fallback",
+        "canonical_leading_decimals": "fallback"
+      },
+      "cue_coverage": [
+        {
+          "cue": "rater agreement",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " a",
+              "df": 547,
+              "model_feature": true
+            },
+            {
+              "gram": " ag",
+              "df": 10,
+              "model_feature": true
+            },
+            {
+              "gram": "ag",
+              "df": 151,
+              "model_feature": true
+            },
+            {
+              "gram": "agr",
+              "df": 59,
+              "model_feature": true
+            },
+            {
+              "gram": "at",
+              "df": 549,
+              "model_feature": true
+            },
+            {
+              "gram": "ate",
+              "df": 112,
+              "model_feature": true
+            },
+            {
+              "gram": "ee",
+              "df": 24,
+              "model_feature": true
+            },
+            {
+              "gram": "eem",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "em",
+              "df": 74,
+              "model_feature": true
+            },
+            {
+              "gram": "eme",
+              "df": 33,
+              "model_feature": true
+            },
+            {
+              "gram": "en",
+              "df": 340,
+              "model_feature": true
+            },
+            {
+              "gram": "ent",
+              "df": 265,
+              "model_feature": true
+            },
+            {
+              "gram": "er",
+              "df": 493,
+              "model_feature": true
+            },
+            {
+              "gram": "er ",
+              "df": 100,
+              "model_feature": true
+            },
+            {
+              "gram": "gr",
+              "df": 164,
+              "model_feature": true
+            },
+            {
+              "gram": "gre",
+              "df": 10,
+              "model_feature": true
+            },
+            {
+              "gram": "me",
+              "df": 203,
+              "model_feature": true
+            },
+            {
+              "gram": "men",
+              "df": 102,
+              "model_feature": true
+            },
+            {
+              "gram": "nt",
+              "df": 411,
+              "model_feature": true
+            },
+            {
+              "gram": "r ",
+              "df": 400,
+              "model_feature": true
+            },
+            {
+              "gram": "r a",
+              "df": 60,
+              "model_feature": true
+            },
+            {
+              "gram": "ra",
+              "df": 386,
+              "model_feature": true
+            },
+            {
+              "gram": "rat",
+              "df": 114,
+              "model_feature": true
+            },
+            {
+              "gram": "re",
+              "df": 559,
+              "model_feature": true
+            },
+            {
+              "gram": "ree",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "te",
+              "df": 438,
+              "model_feature": true
+            },
+            {
+              "gram": "ter",
+              "df": 106,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "rose from",
+          "in_request": true,
+          "training_examples_by_label": {
+            "interpret_results": 1
+          },
+          "ngrams": [
+            {
+              "gram": " f",
+              "df": 346,
+              "model_feature": true
+            },
+            {
+              "gram": " fr",
+              "df": 46,
+              "model_feature": true
+            },
+            {
+              "gram": "e ",
+              "df": 768,
+              "model_feature": true
+            },
+            {
+              "gram": "e f",
+              "df": 70,
+              "model_feature": true
+            },
+            {
+              "gram": "fr",
+              "df": 46,
+              "model_feature": true
+            },
+            {
+              "gram": "fro",
+              "df": 46,
+              "model_feature": true
+            },
+            {
+              "gram": "om",
+              "df": 173,
+              "model_feature": true
+            },
+            {
+              "gram": "os",
+              "df": 76,
+              "model_feature": true
+            },
+            {
+              "gram": "ose",
+              "df": 61,
+              "model_feature": true
+            },
+            {
+              "gram": "ro",
+              "df": 269,
+              "model_feature": true
+            },
+            {
+              "gram": "rom",
+              "df": 47,
+              "model_feature": true
+            },
+            {
+              "gram": "ros",
+              "df": 24,
+              "model_feature": true
+            },
+            {
+              "gram": "se",
+              "df": 418,
+              "model_feature": true
+            },
+            {
+              "gram": "se ",
+              "df": 120,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "stayed",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "ay",
+              "df": 87,
+              "model_feature": true
+            },
+            {
+              "gram": "aye",
+              "df": 66,
+              "model_feature": true
+            },
+            {
+              "gram": "ed",
+              "df": 362,
+              "model_feature": true
+            },
+            {
+              "gram": "st",
+              "df": 295,
+              "model_feature": true
+            },
+            {
+              "gram": "sta",
+              "df": 26,
+              "model_feature": true
+            },
+            {
+              "gram": "ta",
+              "df": 135,
+              "model_feature": true
+            },
+            {
+              "gram": "tay",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ye",
+              "df": 72,
+              "model_feature": true
+            },
+            {
+              "gram": "yed",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "Explain",
+          "in_request": true,
+          "training_examples_by_label": {
+            "answer_question": 10,
+            "analyze_sources": 10,
+            "interpret_results": 20,
+            "fallback": 2
+          },
+          "ngrams": [
+            {
+              "gram": "ai",
+              "df": 105,
+              "model_feature": true
+            },
+            {
+              "gram": "ain",
+              "df": 81,
+              "model_feature": true
+            },
+            {
+              "gram": "ex",
+              "df": 211,
+              "model_feature": true
+            },
+            {
+              "gram": "exp",
+              "df": 113,
+              "model_feature": true
+            },
+            {
+              "gram": "in",
+              "df": 509,
+              "model_feature": true
+            },
+            {
+              "gram": "la",
+              "df": 327,
+              "model_feature": true
+            },
+            {
+              "gram": "lai",
+              "df": 63,
+              "model_feature": true
+            },
+            {
+              "gram": "pl",
+              "df": 146,
+              "model_feature": true
+            },
+            {
+              "gram": "pla",
+              "df": 94,
+              "model_feature": true
+            },
+            {
+              "gram": "xp",
+              "df": 113,
+              "model_feature": true
+            },
+            {
+              "gram": "xpl",
+              "df": 52,
+              "model_feature": true
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": ", ",
+          "tfidf": 0.07988454721536567,
+          "df": 33,
+          "wrong_minus_gold_gap_change": 0.01941345110888648
+        },
+        {
+          "gram": " ne",
+          "tfidf": 0.08563102435508878,
+          "df": 23,
+          "wrong_minus_gold_gap_change": 0.01939697597194312
+        },
+        {
+          "gram": "n.",
+          "tfidf": 0.08308779629695108,
+          "df": 27,
+          "wrong_minus_gold_gap_change": 0.01921029364930571
+        },
+        {
+          "gram": "wi",
+          "tfidf": 0.09574622138024465,
+          "df": 12,
+          "wrong_minus_gold_gap_change": 0.018392816519126165
+        },
+        {
+          "gram": "it",
+          "tfidf": 0.08748672206797813,
+          "df": 187,
+          "wrong_minus_gold_gap_change": 0.01783192621837093
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": ". ",
+          "tfidf": 0.08563102435508878,
+          "df": 23,
+          "wrong_minus_gold_gap_change": -0.010105991956790072
+        },
+        {
+          "gram": "oup",
+          "tfidf": 0.09132031486812285,
+          "df": 16,
+          "wrong_minus_gold_gap_change": -0.008071872590315499
+        },
+        {
+          "gram": "exp",
+          "tfidf": 0.05992424761110773,
+          "df": 113,
+          "wrong_minus_gold_gap_change": -0.007577301200368036
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-compound-find-justify-01",
+      "text": "为讨论低秩检索的可解释性写一段背景，先找到可引用的论文再落笔。",
+      "expected": "fallback",
+      "predicted": "draft_text",
+      "actual_local_source": "fallback",
+      "matched_features": 11,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "draft_text",
+        "space_punctuation": "draft_text",
+        "canonical_leading_decimals": "draft_text"
+      },
+      "cue_coverage": [
+        {
+          "cue": "先找到",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "先找",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "先找到",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "找到",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "可引用",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "可引",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "可引用",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "引用",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "再落笔",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "再落",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "再落笔",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "落笔",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "写一段",
+          "in_request": true,
+          "training_examples_by_label": {
+            "draft_text": 10
+          },
+          "ngrams": [
+            {
+              "gram": "一段",
+              "df": 17,
+              "model_feature": true
+            },
+            {
+              "gram": "写一",
+              "df": 31,
+              "model_feature": true
+            },
+            {
+              "gram": "写一段",
+              "df": 10,
+              "model_feature": true
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "写一",
+          "tfidf": 0.2921169577634777,
+          "df": 31,
+          "wrong_minus_gold_gap_change": 0.4674928418487947
+        },
+        {
+          "gram": "讨论",
+          "tfidf": 0.3372629356752858,
+          "df": 14,
+          "wrong_minus_gold_gap_change": 0.259989252605271
+        },
+        {
+          "gram": "写一段",
+          "tfidf": 0.3557432204570535,
+          "df": 10,
+          "wrong_minus_gold_gap_change": 0.2379042768387336
+        },
+        {
+          "gram": "一段",
+          "tfidf": 0.32639948007961406,
+          "df": 17,
+          "wrong_minus_gold_gap_change": 0.15058680656020274
+        },
+        {
+          "gram": "低秩",
+          "tfidf": 0.2480869285174873,
+          "df": 66,
+          "wrong_minus_gold_gap_change": 0.08922780204495151
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "检索",
+          "tfidf": 0.30925821892154587,
+          "df": 23,
+          "wrong_minus_gold_gap_change": -0.22834741670816444
+        },
+        {
+          "gram": "的论文",
+          "tfidf": 0.3068258794187699,
+          "df": 24,
+          "wrong_minus_gold_gap_change": -0.19951287191125883
+        },
+        {
+          "gram": "的论",
+          "tfidf": 0.3068258794187699,
+          "df": 24,
+          "wrong_minus_gold_gap_change": -0.19951287191125883
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-compound-find-justify-02",
+      "text": "Find relevant evidence on selective routing so the related-work paragraph you draft can cite it.",
+      "expected": "fallback",
+      "predicted": "draft_text",
+      "actual_local_source": "fallback",
+      "matched_features": 157,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "draft_text",
+        "space_punctuation": "draft_text",
+        "canonical_leading_decimals": "draft_text"
+      },
+      "cue_coverage": [
+        {
+          "cue": "find",
+          "in_request": true,
+          "training_examples_by_label": {
+            "retrieve_sources": 32,
+            "draft_text": 1,
+            "fallback": 6
+          },
+          "ngrams": [
+            {
+              "gram": "fi",
+              "df": 86,
+              "model_feature": true
+            },
+            {
+              "gram": "fin",
+              "df": 49,
+              "model_feature": true
+            },
+            {
+              "gram": "in",
+              "df": 509,
+              "model_feature": true
+            },
+            {
+              "gram": "ind",
+              "df": 49,
+              "model_feature": true
+            },
+            {
+              "gram": "nd",
+              "df": 166,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "so the",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " t",
+              "df": 701,
+              "model_feature": true
+            },
+            {
+              "gram": " th",
+              "df": 661,
+              "model_feature": true
+            },
+            {
+              "gram": "he",
+              "df": 641,
+              "model_feature": true
+            },
+            {
+              "gram": "o ",
+              "df": 126,
+              "model_feature": true
+            },
+            {
+              "gram": "o t",
+              "df": 3,
+              "model_feature": true
+            },
+            {
+              "gram": "so",
+              "df": 67,
+              "model_feature": true
+            },
+            {
+              "gram": "so ",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "th",
+              "df": 666,
+              "model_feature": true
+            },
+            {
+              "gram": "the",
+              "df": 640,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "related-work",
+          "in_request": true,
+          "training_examples_by_label": {
+            "draft_text": 10,
+            "fallback": 5
+          },
+          "ngrams": [
+            {
+              "gram": "-w",
+              "df": 15,
+              "model_feature": true
+            },
+            {
+              "gram": "-wo",
+              "df": 15,
+              "model_feature": true
+            },
+            {
+              "gram": "at",
+              "df": 549,
+              "model_feature": true
+            },
+            {
+              "gram": "ate",
+              "df": 112,
+              "model_feature": true
+            },
+            {
+              "gram": "d-",
+              "df": 15,
+              "model_feature": true
+            },
+            {
+              "gram": "d-w",
+              "df": 15,
+              "model_feature": true
+            },
+            {
+              "gram": "ed",
+              "df": 362,
+              "model_feature": true
+            },
+            {
+              "gram": "ed-",
+              "df": 15,
+              "model_feature": true
+            },
+            {
+              "gram": "el",
+              "df": 179,
+              "model_feature": true
+            },
+            {
+              "gram": "ela",
+              "df": 36,
+              "model_feature": true
+            },
+            {
+              "gram": "la",
+              "df": 327,
+              "model_feature": true
+            },
+            {
+              "gram": "lat",
+              "df": 167,
+              "model_feature": true
+            },
+            {
+              "gram": "or",
+              "df": 478,
+              "model_feature": true
+            },
+            {
+              "gram": "ork",
+              "df": 87,
+              "model_feature": true
+            },
+            {
+              "gram": "re",
+              "df": 559,
+              "model_feature": true
+            },
+            {
+              "gram": "rel",
+              "df": 26,
+              "model_feature": true
+            },
+            {
+              "gram": "rk",
+              "df": 91,
+              "model_feature": true
+            },
+            {
+              "gram": "te",
+              "df": 438,
+              "model_feature": true
+            },
+            {
+              "gram": "ted",
+              "df": 116,
+              "model_feature": true
+            },
+            {
+              "gram": "wo",
+              "df": 97,
+              "model_feature": true
+            },
+            {
+              "gram": "wor",
+              "df": 87,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "draft",
+          "in_request": true,
+          "training_examples_by_label": {
+            "draft_text": 43,
+            "compile_document": 40,
+            "revise_text": 20,
+            "fallback": 9
+          },
+          "ngrams": [
+            {
+              "gram": "af",
+              "df": 123,
+              "model_feature": true
+            },
+            {
+              "gram": "aft",
+              "df": 121,
+              "model_feature": true
+            },
+            {
+              "gram": "dr",
+              "df": 113,
+              "model_feature": true
+            },
+            {
+              "gram": "dra",
+              "df": 112,
+              "model_feature": true
+            },
+            {
+              "gram": "ft",
+              "df": 181,
+              "model_feature": true
+            },
+            {
+              "gram": "ra",
+              "df": 386,
+              "model_feature": true
+            },
+            {
+              "gram": "raf",
+              "df": 112,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "cite",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "ci",
+              "df": 10,
+              "model_feature": true
+            },
+            {
+              "gram": "cit",
+              "df": 2,
+              "model_feature": true
+            },
+            {
+              "gram": "it",
+              "df": 187,
+              "model_feature": true
+            },
+            {
+              "gram": "ite",
+              "df": 68,
+              "model_feature": true
+            },
+            {
+              "gram": "te",
+              "df": 438,
+              "model_feature": true
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "ra",
+          "tfidf": 0.09428210569144849,
+          "df": 386,
+          "wrong_minus_gold_gap_change": 0.11879466836794
+        },
+        {
+          "gram": "dra",
+          "tfidf": 0.06787506772581077,
+          "df": 112,
+          "wrong_minus_gold_gap_change": 0.0527026074979286
+        },
+        {
+          "gram": "raf",
+          "tfidf": 0.06787506772581077,
+          "df": 112,
+          "wrong_minus_gold_gap_change": 0.0527026074979286
+        },
+        {
+          "gram": "dr",
+          "tfidf": 0.06771081889524942,
+          "df": 113,
+          "wrong_minus_gold_gap_change": 0.052653352389150365
+        },
+        {
+          "gram": "ph",
+          "tfidf": 0.06483712316574378,
+          "df": 132,
+          "wrong_minus_gold_gap_change": 0.04953722399284766
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": " it",
+          "tfidf": 0.1226014086072275,
+          "df": 5,
+          "wrong_minus_gold_gap_change": -0.06753148063123826
+        },
+        {
+          "gram": "o ",
+          "tfidf": 0.06569768156502373,
+          "df": 126,
+          "wrong_minus_gold_gap_change": -0.05524481960602956
+        },
+        {
+          "gram": "cit",
+          "tfidf": 0.13552314268537824,
+          "df": 2,
+          "wrong_minus_gold_gap_change": -0.04696113032379784
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-compound-interpret-edit-01",
+      "text": "分层指标从 .65 到 .66。请说明差值的含义，并把稿中‘提升明显’修成证据支持的措辞。",
+      "expected": "fallback",
+      "predicted": "interpret_results",
+      "actual_local_source": "fallback",
+      "matched_features": 11,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "interpret_results",
+        "space_punctuation": "interpret_results",
+        "canonical_leading_decimals": "fallback"
+      },
+      "cue_coverage": [
+        {
+          "cue": "分层指标",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "分层",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "分层指",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "层指",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "层指标",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "指标",
+              "df": 16,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "差值",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "差值",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "并把",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "并把",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "改成",
+          "in_request": false,
+          "training_examples_by_label": {
+            "revise_text": 1
+          },
+          "ngrams": [
+            {
+              "gram": "改成",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "到 ",
+          "tfidf": 0.25184290446590085,
+          "df": 9,
+          "wrong_minus_gold_gap_change": 0.10036336631667678
+        },
+        {
+          "gram": "指标",
+          "tfidf": 0.2298118516293116,
+          "df": 16,
+          "wrong_minus_gold_gap_change": 0.07679938573885264
+        },
+        {
+          "gram": "。请",
+          "tfidf": 0.2730517758083987,
+          "df": 5,
+          "wrong_minus_gold_gap_change": 0.06875301693256947
+        },
+        {
+          "gram": "从 ",
+          "tfidf": 0.2806215496433508,
+          "df": 4,
+          "wrong_minus_gold_gap_change": 0.06686009256793995
+        },
+        {
+          "gram": "据支",
+          "tfidf": 0.2806215496433508,
+          "df": 4,
+          "wrong_minus_gold_gap_change": 0.04458755795014008
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": " 到 ",
+          "tfidf": 0.30183042098584867,
+          "df": 2,
+          "wrong_minus_gold_gap_change": -0.03438329674928514
+        },
+        {
+          "gram": " 到",
+          "tfidf": 0.30183042098584867,
+          "df": 2,
+          "wrong_minus_gold_gap_change": -0.03438329674928514
+        },
+        {
+          "gram": " .",
+          "tfidf": 0.4908200090853257,
+          "df": 3,
+          "wrong_minus_gold_gap_change": -0.011622725127566319
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-compound-read-draft-01",
+      "text": "先从所选项目资料提炼研究动机，再把动机写进论文摘要。",
+      "expected": "fallback",
+      "predicted": "read_sources",
+      "actual_local_source": "fallback",
+      "matched_features": 6,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "read_sources",
+        "space_punctuation": "read_sources",
+        "canonical_leading_decimals": "read_sources"
+      },
+      "cue_coverage": [
+        {
+          "cue": "所选",
+          "in_request": true,
+          "training_examples_by_label": {
+            "read_sources": 10,
+            "analyze_sources": 20,
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "所选",
+              "df": 31,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "提炼",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "提炼",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "再把",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "再把",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "写进",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "写进",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "论文摘要",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "摘要",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "文摘",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "文摘要",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "论文",
+              "df": 151,
+              "model_feature": true
+            },
+            {
+              "gram": "论文摘",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "资料",
+          "tfidf": 0.5417512398998315,
+          "df": 2,
+          "wrong_minus_gold_gap_change": 0.7109358825319387
+        },
+        {
+          "gram": "所选",
+          "tfidf": 0.36534955620427717,
+          "df": 31,
+          "wrong_minus_gold_gap_change": 0.23488468521495587
+        },
+        {
+          "gram": "项目",
+          "tfidf": 0.4269549118832942,
+          "df": 13,
+          "wrong_minus_gold_gap_change": 0.12911052461123784
+        },
+        {
+          "gram": "论文",
+          "tfidf": 0.24923422854513821,
+          "df": 151,
+          "wrong_minus_gold_gap_change": 0.04631705909425782
+        },
+        {
+          "gram": "研究",
+          "tfidf": 0.35254301138152305,
+          "df": 37,
+          "wrong_minus_gold_gap_change": 0.03870668350583023
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": ",再",
+          "tfidf": 0.45202933921883715,
+          "df": 9,
+          "wrong_minus_gold_gap_change": -0.35956083210962436
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-compound-design-write-01",
+      "text": "为检查时序数据泄漏拟定对照实验，并整理成给论文附录用的方案说明。",
+      "expected": "fallback",
+      "predicted": "design_experiment",
+      "actual_local_source": "fallback",
+      "matched_features": 12,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "design_experiment",
+        "space_punctuation": "design_experiment",
+        "canonical_leading_decimals": "design_experiment"
+      },
+      "cue_coverage": [
+        {
+          "cue": "拟定",
+          "in_request": true,
+          "training_examples_by_label": {
+            "design_experiment": 15
+          },
+          "ngrams": [
+            {
+              "gram": "拟定",
+              "df": 15,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "对照实验",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 4
+          },
+          "ngrams": [
+            {
+              "gram": "实验",
+              "df": 88,
+              "model_feature": true
+            },
+            {
+              "gram": "对照",
+              "df": 46,
+              "model_feature": true
+            },
+            {
+              "gram": "对照实",
+              "df": 4,
+              "model_feature": true
+            },
+            {
+              "gram": "照实",
+              "df": 4,
+              "model_feature": true
+            },
+            {
+              "gram": "照实验",
+              "df": 4,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "并整理",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "并整",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "并整理",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "整理",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "论文附录",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "文附",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "文附录",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "论文",
+              "df": 151,
+              "model_feature": true
+            },
+            {
+              "gram": "论文附",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "附录",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "实验",
+          "tfidf": 0.1989738389983168,
+          "df": 88,
+          "wrong_minus_gold_gap_change": 0.27849760958851766
+        },
+        {
+          "gram": "拟定",
+          "tfidf": 0.286982782070449,
+          "df": 15,
+          "wrong_minus_gold_gap_change": 0.19193807376596778
+        },
+        {
+          "gram": "验,",
+          "tfidf": 0.37283406764610555,
+          "df": 2,
+          "wrong_minus_gold_gap_change": 0.1497502413194854
+        },
+        {
+          "gram": "数据",
+          "tfidf": 0.29029269426377075,
+          "df": 14,
+          "wrong_minus_gold_gap_change": 0.11245095780513581
+        },
+        {
+          "gram": "时序",
+          "tfidf": 0.21353613241480854,
+          "df": 66,
+          "wrong_minus_gold_gap_change": 0.055786191351539505
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "论文",
+          "tfidf": 0.17152339373012646,
+          "df": 151,
+          "wrong_minus_gold_gap_change": -0.22226974975531888
+        },
+        {
+          "gram": "照实验",
+          "tfidf": 0.3466359470359331,
+          "df": 4,
+          "wrong_minus_gold_gap_change": -0.08121160384260656
+        },
+        {
+          "gram": "对照实",
+          "tfidf": 0.3466359470359331,
+          "df": 4,
+          "wrong_minus_gold_gap_change": -0.08121160384260656
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-compound-design-write-02",
+      "text": "Devise a temporal-leakage study and produce a methods paragraph describing the proposed protocol.",
+      "expected": "fallback",
+      "predicted": "design_experiment",
+      "actual_local_source": "fallback",
+      "matched_features": 145,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "design_experiment",
+        "space_punctuation": "design_experiment",
+        "canonical_leading_decimals": "design_experiment"
+      },
+      "cue_coverage": [
+        {
+          "cue": "Devise",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "de",
+              "df": 109,
+              "model_feature": true
+            },
+            {
+              "gram": "dev",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ev",
+              "df": 133,
+              "model_feature": true
+            },
+            {
+              "gram": "evi",
+              "df": 54,
+              "model_feature": true
+            },
+            {
+              "gram": "is",
+              "df": 338,
+              "model_feature": true
+            },
+            {
+              "gram": "ise",
+              "df": 37,
+              "model_feature": true
+            },
+            {
+              "gram": "se",
+              "df": 418,
+              "model_feature": true
+            },
+            {
+              "gram": "vi",
+              "df": 149,
+              "model_feature": true
+            },
+            {
+              "gram": "vis",
+              "df": 102,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "study",
+          "in_request": true,
+          "training_examples_by_label": {
+            "retrieve_sources": 10,
+            "draft_text": 11,
+            "design_experiment": 12,
+            "fallback": 7
+          },
+          "ngrams": [
+            {
+              "gram": "dy",
+              "df": 41,
+              "model_feature": true
+            },
+            {
+              "gram": "st",
+              "df": 295,
+              "model_feature": true
+            },
+            {
+              "gram": "stu",
+              "df": 57,
+              "model_feature": true
+            },
+            {
+              "gram": "tu",
+              "df": 102,
+              "model_feature": true
+            },
+            {
+              "gram": "tud",
+              "df": 57,
+              "model_feature": true
+            },
+            {
+              "gram": "ud",
+              "df": 76,
+              "model_feature": true
+            },
+            {
+              "gram": "udy",
+              "df": 40,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "and produce",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " p",
+              "df": 429,
+              "model_feature": true
+            },
+            {
+              "gram": " pr",
+              "df": 130,
+              "model_feature": true
+            },
+            {
+              "gram": "an",
+              "df": 350,
+              "model_feature": true
+            },
+            {
+              "gram": "and",
+              "df": 75,
+              "model_feature": true
+            },
+            {
+              "gram": "ce",
+              "df": 200,
+              "model_feature": true
+            },
+            {
+              "gram": "d ",
+              "df": 428,
+              "model_feature": true
+            },
+            {
+              "gram": "d p",
+              "df": 156,
+              "model_feature": true
+            },
+            {
+              "gram": "du",
+              "df": 24,
+              "model_feature": true
+            },
+            {
+              "gram": "duc",
+              "df": 22,
+              "model_feature": true
+            },
+            {
+              "gram": "nd",
+              "df": 166,
+              "model_feature": true
+            },
+            {
+              "gram": "nd ",
+              "df": 146,
+              "model_feature": true
+            },
+            {
+              "gram": "od",
+              "df": 69,
+              "model_feature": true
+            },
+            {
+              "gram": "odu",
+              "df": 22,
+              "model_feature": true
+            },
+            {
+              "gram": "pr",
+              "df": 264,
+              "model_feature": true
+            },
+            {
+              "gram": "pro",
+              "df": 68,
+              "model_feature": true
+            },
+            {
+              "gram": "ro",
+              "df": 269,
+              "model_feature": true
+            },
+            {
+              "gram": "rod",
+              "df": 22,
+              "model_feature": true
+            },
+            {
+              "gram": "uc",
+              "df": 26,
+              "model_feature": true
+            },
+            {
+              "gram": "uce",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "methods paragraph",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": " p",
+              "df": 429,
+              "model_feature": true
+            },
+            {
+              "gram": " pa",
+              "df": 249,
+              "model_feature": true
+            },
+            {
+              "gram": "ag",
+              "df": 151,
+              "model_feature": true
+            },
+            {
+              "gram": "agr",
+              "df": 59,
+              "model_feature": true
+            },
+            {
+              "gram": "ap",
+              "df": 314,
+              "model_feature": true
+            },
+            {
+              "gram": "aph",
+              "df": 122,
+              "model_feature": true
+            },
+            {
+              "gram": "ar",
+              "df": 353,
+              "model_feature": true
+            },
+            {
+              "gram": "ara",
+              "df": 61,
+              "model_feature": true
+            },
+            {
+              "gram": "ds",
+              "df": 41,
+              "model_feature": true
+            },
+            {
+              "gram": "ds ",
+              "df": 31,
+              "model_feature": true
+            },
+            {
+              "gram": "et",
+              "df": 213,
+              "model_feature": true
+            },
+            {
+              "gram": "eth",
+              "df": 52,
+              "model_feature": true
+            },
+            {
+              "gram": "gr",
+              "df": 164,
+              "model_feature": true
+            },
+            {
+              "gram": "gra",
+              "df": 137,
+              "model_feature": true
+            },
+            {
+              "gram": "ho",
+              "df": 143,
+              "model_feature": true
+            },
+            {
+              "gram": "hod",
+              "df": 42,
+              "model_feature": true
+            },
+            {
+              "gram": "me",
+              "df": 203,
+              "model_feature": true
+            },
+            {
+              "gram": "met",
+              "df": 43,
+              "model_feature": true
+            },
+            {
+              "gram": "od",
+              "df": 69,
+              "model_feature": true
+            },
+            {
+              "gram": "ods",
+              "df": 30,
+              "model_feature": true
+            },
+            {
+              "gram": "pa",
+              "df": 345,
+              "model_feature": true
+            },
+            {
+              "gram": "par",
+              "df": 133,
+              "model_feature": true
+            },
+            {
+              "gram": "ph",
+              "df": 132,
+              "model_feature": true
+            },
+            {
+              "gram": "ra",
+              "df": 386,
+              "model_feature": true
+            },
+            {
+              "gram": "rag",
+              "df": 59,
+              "model_feature": true
+            },
+            {
+              "gram": "rap",
+              "df": 122,
+              "model_feature": true
+            },
+            {
+              "gram": "s ",
+              "df": 457,
+              "model_feature": true
+            },
+            {
+              "gram": "s p",
+              "df": 2,
+              "model_feature": true
+            },
+            {
+              "gram": "th",
+              "df": 666,
+              "model_feature": true
+            },
+            {
+              "gram": "tho",
+              "df": 47,
+              "model_feature": true
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "po",
+          "tfidf": 0.1258486004896864,
+          "df": 86,
+          "wrong_minus_gold_gap_change": 0.06034801376300131
+        },
+        {
+          "gram": "rop",
+          "tfidf": 0.10658025639263977,
+          "df": 15,
+          "wrong_minus_gold_gap_change": 0.04916645610233611
+        },
+        {
+          "gram": "opo",
+          "tfidf": 0.10658025639263977,
+          "df": 15,
+          "wrong_minus_gold_gap_change": 0.04916645610233611
+        },
+        {
+          "gram": "pr",
+          "tfidf": 0.11146495697322287,
+          "df": 264,
+          "wrong_minus_gold_gap_change": 0.04493116560009647
+        },
+        {
+          "gram": "pos",
+          "tfidf": 0.09661413715726544,
+          "df": 26,
+          "wrong_minus_gold_gap_change": 0.04470985994517973
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": " p",
+          "tfidf": 0.1047440534209928,
+          "df": 429,
+          "wrong_minus_gold_gap_change": -0.07246836737920365
+        },
+        {
+          "gram": "g t",
+          "tfidf": 0.10912358081035696,
+          "df": 13,
+          "wrong_minus_gold_gap_change": -0.057657750772250854
+        },
+        {
+          "gram": "tu",
+          "tfidf": 0.07111274036797244,
+          "df": 102,
+          "wrong_minus_gold_gap_change": -0.052062928187654706
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-context-style-reference-01",
+      "text": "后一个也按你刚刚的解释方式来。",
+      "expected": "fallback",
+      "predicted": "design_experiment",
+      "actual_local_source": "fallback",
+      "matched_features": 3,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "design_experiment",
+        "space_punctuation": "design_experiment",
+        "canonical_leading_decimals": "design_experiment"
+      },
+      "cue_coverage": [
+        {
+          "cue": "后一个",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "一个",
+              "df": 24,
+              "model_feature": true
+            },
+            {
+              "gram": "后一",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "后一个",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "刚刚",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "刚刚",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "解释方式",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "方式",
+              "df": 2,
+              "model_feature": true
+            },
+            {
+              "gram": "解释",
+              "df": 44,
+              "model_feature": true
+            },
+            {
+              "gram": "解释方",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "释方",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "释方式",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "一个",
+          "tfidf": 0.5144968779157632,
+          "df": 24,
+          "wrong_minus_gold_gap_change": 0.23263241865436027
+        },
+        {
+          "gram": "解释",
+          "tfidf": 0.4557695206394069,
+          "df": 44,
+          "wrong_minus_gold_gap_change": 0.03432441056058258
+        },
+        {
+          "gram": "方式",
+          "tfidf": 0.7263381489850698,
+          "df": 2,
+          "wrong_minus_gold_gap_change": 0.021282046255890058
+        }
+      ],
+      "strongest_gold_support": []
+    },
+    {
+      "id": "holdout-focus5-holdout-control-greeting-01",
+      "text": "下午好！",
+      "expected": "answer_question",
+      "predicted": null,
+      "actual_local_source": "rule",
+      "matched_features": 0,
+      "normalization_probes": {
+        "trim_sentence_punctuation": null,
+        "space_punctuation": null,
+        "canonical_leading_decimals": null
+      },
+      "cue_coverage": [
+        {
+          "cue": "下午好",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "下午",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "下午好",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "午好",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [],
+      "strongest_gold_support": []
+    },
+    {
+      "id": "holdout-focus5-holdout-control-greeting-02",
+      "text": "Good evening!",
+      "expected": "answer_question",
+      "predicted": "design_experiment",
+      "actual_local_source": "rule",
+      "matched_features": 17,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "design_experiment",
+        "space_punctuation": "design_experiment",
+        "canonical_leading_decimals": "design_experiment"
+      },
+      "cue_coverage": [
+        {
+          "cue": "Good",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "go",
+              "df": 2,
+              "model_feature": true
+            },
+            {
+              "gram": "goo",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "od",
+              "df": 69,
+              "model_feature": true
+            },
+            {
+              "gram": "oo",
+              "df": 18,
+              "model_feature": true
+            },
+            {
+              "gram": "ood",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        },
+        {
+          "cue": "evening",
+          "in_request": true,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "en",
+              "df": 340,
+              "model_feature": true
+            },
+            {
+              "gram": "eni",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "ev",
+              "df": 133,
+              "model_feature": true
+            },
+            {
+              "gram": "eve",
+              "df": 6,
+              "model_feature": true
+            },
+            {
+              "gram": "in",
+              "df": 509,
+              "model_feature": true
+            },
+            {
+              "gram": "ing",
+              "df": 231,
+              "model_feature": true
+            },
+            {
+              "gram": "ng",
+              "df": 242,
+              "model_feature": true
+            },
+            {
+              "gram": "ni",
+              "df": 109,
+              "model_feature": true
+            },
+            {
+              "gram": "nin",
+              "df": 97,
+              "model_feature": true
+            },
+            {
+              "gram": "ve",
+              "df": 89,
+              "model_feature": true
+            },
+            {
+              "gram": "ven",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": " ev",
+          "tfidf": 0.31313257288432067,
+          "df": 11,
+          "wrong_minus_gold_gap_change": 0.04917355715579841
+        },
+        {
+          "gram": "eve",
+          "tfidf": 0.34181945688594517,
+          "df": 6,
+          "wrong_minus_gold_gap_change": 0.04705295880640728
+        },
+        {
+          "gram": " e",
+          "tfidf": 0.1626026628201837,
+          "df": 202,
+          "wrong_minus_gold_gap_change": 0.042560864787444475
+        },
+        {
+          "gram": "ing",
+          "tfidf": 0.15549575291336998,
+          "df": 231,
+          "wrong_minus_gold_gap_change": 0.03684397910724291
+        },
+        {
+          "gram": "d e",
+          "tfidf": 0.28087234955705137,
+          "df": 21,
+          "wrong_minus_gold_gap_change": 0.03228872188627452
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "ni",
+          "tfidf": 0.19521361403826276,
+          "df": 109,
+          "wrong_minus_gold_gap_change": -0.013730247273034624
+        },
+        {
+          "gram": "go",
+          "tfidf": 0.3869149916486227,
+          "df": 2,
+          "wrong_minus_gold_gap_change": -0.007079935220382305
+        },
+        {
+          "gram": "od",
+          "tfidf": 0.21926951198500555,
+          "df": 69,
+          "wrong_minus_gold_gap_change": -0.00458444604145164
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-control-compare-methods-01",
+      "text": "比较当前已选文献的方法",
+      "expected": "analyze_sources",
+      "predicted": "read_sources",
+      "actual_local_source": "rule",
+      "matched_features": 8,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "read_sources",
+        "space_punctuation": "read_sources",
+        "canonical_leading_decimals": "read_sources"
+      },
+      "cue_coverage": [
+        {
+          "cue": "比较",
+          "in_request": true,
+          "training_examples_by_label": {
+            "analyze_sources": 10,
+            "fallback": 8,
+            "design_experiment": 1
+          },
+          "ngrams": [
+            {
+              "gram": "比较",
+              "df": 19,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "已选",
+          "in_request": true,
+          "training_examples_by_label": {
+            "read_sources": 21,
+            "fallback": 5
+          },
+          "ngrams": [
+            {
+              "gram": "已选",
+              "df": 26,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "文献",
+          "in_request": true,
+          "training_examples_by_label": {
+            "retrieve_sources": 22,
+            "read_sources": 10,
+            "analyze_sources": 30,
+            "fallback": 6
+          },
+          "ngrams": [
+            {
+              "gram": "文献",
+              "df": 68,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "方法",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "方法",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "已选",
+          "tfidf": 0.32833711415853983,
+          "df": 26,
+          "wrong_minus_gold_gap_change": 0.24767527603338385
+        },
+        {
+          "gram": "献的",
+          "tfidf": 0.36638385048014765,
+          "df": 14,
+          "wrong_minus_gold_gap_change": 0.17575269241526104
+        },
+        {
+          "gram": "文献的",
+          "tfidf": 0.36638385048014765,
+          "df": 14,
+          "wrong_minus_gold_gap_change": 0.17575269241526104
+        },
+        {
+          "gram": "当前",
+          "tfidf": 0.3756465990086516,
+          "df": 12,
+          "wrong_minus_gold_gap_change": 0.06462526763901116
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "比较",
+          "tfidf": 0.3477625298402021,
+          "df": 19,
+          "wrong_minus_gold_gap_change": -0.14655363205430566
+        },
+        {
+          "gram": "选文",
+          "tfidf": 0.3808276689021472,
+          "df": 11,
+          "wrong_minus_gold_gap_change": -0.13323523495173678
+        },
+        {
+          "gram": "选文献",
+          "tfidf": 0.3808276689021472,
+          "df": 11,
+          "wrong_minus_gold_gap_change": -0.13323523495173667
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-control-compare-two-01",
+      "text": "对比当前选中的两篇论文的方法",
+      "expected": "analyze_sources",
+      "predicted": "read_sources",
+      "actual_local_source": "rule",
+      "matched_features": 11,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "read_sources",
+        "space_punctuation": "read_sources",
+        "canonical_leading_decimals": "read_sources"
+      },
+      "cue_coverage": [
+        {
+          "cue": "对比",
+          "in_request": true,
+          "training_examples_by_label": {
+            "answer_question": 6,
+            "retrieve_sources": 6,
+            "read_sources": 6,
+            "analyze_sources": 6,
+            "draft_text": 6,
+            "revise_text": 6,
+            "design_experiment": 7,
+            "interpret_results": 6,
+            "workspace_analyze": 6,
+            "compile_document": 6,
+            "unsupported": 6,
+            "fallback": 4
+          },
+          "ngrams": [
+            {
+              "gram": "对比",
+              "df": 71,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "两篇",
+          "in_request": true,
+          "training_examples_by_label": {
+            "analyze_sources": 10,
+            "retrieve_sources": 1
+          },
+          "ngrams": [
+            {
+              "gram": "两篇",
+              "df": 11,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "论文",
+          "in_request": true,
+          "training_examples_by_label": {
+            "retrieve_sources": 34,
+            "read_sources": 20,
+            "analyze_sources": 20,
+            "draft_text": 24,
+            "revise_text": 12,
+            "compile_document": 10,
+            "unsupported": 10,
+            "fallback": 21
+          },
+          "ngrams": [
+            {
+              "gram": "论文",
+              "df": 151,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "方法",
+          "in_request": true,
+          "training_examples_by_label": {
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "方法",
+              "df": 1,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "选中",
+          "tfidf": 0.26950297404239754,
+          "df": 26,
+          "wrong_minus_gold_gap_change": 0.22336768623924788
+        },
+        {
+          "gram": "文的",
+          "tfidf": 0.23783826864497012,
+          "df": 48,
+          "wrong_minus_gold_gap_change": 0.08151084638510842
+        },
+        {
+          "gram": "论文的",
+          "tfidf": 0.23783826864497012,
+          "df": 48,
+          "wrong_minus_gold_gap_change": 0.08151084638510842
+        },
+        {
+          "gram": "选中的",
+          "tfidf": 0.38624190533693276,
+          "df": 2,
+          "wrong_minus_gold_gap_change": 0.07602938367568368
+        },
+        {
+          "gram": "当前",
+          "tfidf": 0.30833515693525937,
+          "df": 12,
+          "wrong_minus_gold_gap_change": 0.04324159743369038
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "两篇",
+          "tfidf": 0.31258784018307634,
+          "df": 11,
+          "wrong_minus_gold_gap_change": -0.05772656089309747
+        },
+        {
+          "gram": "论文",
+          "tfidf": 0.1776917083313992,
+          "df": 151,
+          "wrong_minus_gold_gap_change": -0.027854280534169495
+        },
+        {
+          "gram": "篇论文",
+          "tfidf": 0.38624190533693276,
+          "df": 2,
+          "wrong_minus_gold_gap_change": -0.020444211947129753
+        }
+      ]
+    },
+    {
+      "id": "holdout-focus5-holdout-control-single-for-compare-01",
+      "text": "对比当前所选的两篇论文的方法",
+      "expected": "analyze_sources",
+      "predicted": "retrieve_sources",
+      "actual_local_source": "fallback",
+      "matched_features": 9,
+      "normalization_probes": {
+        "trim_sentence_punctuation": "retrieve_sources",
+        "space_punctuation": "retrieve_sources",
+        "canonical_leading_decimals": "retrieve_sources"
+      },
+      "cue_coverage": [
+        {
+          "cue": "对比",
+          "in_request": true,
+          "training_examples_by_label": {
+            "answer_question": 6,
+            "retrieve_sources": 6,
+            "read_sources": 6,
+            "analyze_sources": 6,
+            "draft_text": 6,
+            "revise_text": 6,
+            "design_experiment": 7,
+            "interpret_results": 6,
+            "workspace_analyze": 6,
+            "compile_document": 6,
+            "unsupported": 6,
+            "fallback": 4
+          },
+          "ngrams": [
+            {
+              "gram": "对比",
+              "df": 71,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "所选",
+          "in_request": true,
+          "training_examples_by_label": {
+            "read_sources": 10,
+            "analyze_sources": 20,
+            "fallback": 1
+          },
+          "ngrams": [
+            {
+              "gram": "所选",
+              "df": 31,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "两篇",
+          "in_request": true,
+          "training_examples_by_label": {
+            "analyze_sources": 10,
+            "retrieve_sources": 1
+          },
+          "ngrams": [
+            {
+              "gram": "两篇",
+              "df": 11,
+              "model_feature": true
+            }
+          ]
+        },
+        {
+          "cue": "论文方法",
+          "in_request": false,
+          "training_examples_by_label": {},
+          "ngrams": [
+            {
+              "gram": "文方",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "文方法",
+              "df": 0,
+              "model_feature": false
+            },
+            {
+              "gram": "方法",
+              "df": 1,
+              "model_feature": false
+            },
+            {
+              "gram": "论文",
+              "df": 151,
+              "model_feature": true
+            },
+            {
+              "gram": "论文方",
+              "df": 0,
+              "model_feature": false
+            }
+          ]
+        }
+      ],
+      "strongest_wrong_support": [
+        {
+          "gram": "篇论",
+          "tfidf": 0.4457077952187976,
+          "df": 2,
+          "wrong_minus_gold_gap_change": 0.14508220114299625
+        },
+        {
+          "gram": "篇论文",
+          "tfidf": 0.4457077952187976,
+          "df": 2,
+          "wrong_minus_gold_gap_change": 0.14508220114299625
+        },
+        {
+          "gram": "论文",
+          "tfidf": 0.20504916337330567,
+          "df": 151,
+          "wrong_minus_gold_gap_change": 0.05400592194248793
+        }
+      ],
+      "strongest_gold_support": [
+        {
+          "gram": "所选",
+          "tfidf": 0.3005791831876252,
+          "df": 31,
+          "wrong_minus_gold_gap_change": -0.21052684885223882
+        },
+        {
+          "gram": "论文的",
+          "tfidf": 0.2744559015260981,
+          "df": 48,
+          "wrong_minus_gold_gap_change": -0.1325873734669169
+        },
+        {
+          "gram": "文的",
+          "tfidf": 0.2744559015260981,
+          "df": 48,
+          "wrong_minus_gold_gap_change": -0.1325873734669169
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "observed_at": "2026-10-31T23:16:54.860132+08:00",
+  "settings": {
+    "chat_model": "deepseek-v4-flash",
+    "embedding_model": "qwen3.7-text-embedding-flash",
+    "agent_max_tokens": 500000,
+    "context_management_enabled": true,
+    "context_work_budget": 64000,
+    "context_model_window": null,
+    "intent_router_mode": "on",
+    "sandbox_enabled": true,
+    "sandbox_user_enabled": true
+  },
+  "migration_revision": "0018_context_history"
+}

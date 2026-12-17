@@ -77,9 +77,24 @@ def runtime(model, saver=None, tools=None):
 
 
 @pytest.mark.asyncio
+async def test_answer_reference_repair_survives_governed_preparation(context_enabled):
+    from test_phase22_runtime import runtime_for, invoke, lookup_call
+    from test_answer_references import output
+    instance, _ = runtime_for([lookup_call(), output("结果 [p06]"), output("结果 [ev-1]")])
+    result = await invoke(instance)
+    assert result["validation"]["valid"]
+    assert result["control"]["answer_format_corrections"] == 1
+    assert not instance._allowed_tools(result["control"])
+    instance.model.responses.append(output("继续"))
+    await instance.invoke(run_id="next", thread_id="research-thread", user_id="user", goal="继续下一题",
+        research_options={})
+    assert not any(str(m.id).endswith(":answer-format") for m in instance.model.messages[-1])
+
+
+@pytest.mark.asyncio
 async def test_preparation_committed_before_answer_and_reused_after_crash(context_enabled, monkeypatch):
     import app.agent.context.integration as integration
-    monkeypatch.setattr(integration, "explicit_token_counter", lambda: lambda text: len(text) // 4)
+    monkeypatch.setattr(integration, "explicit_token_counter", lambda *args, **kwargs: lambda text: len(text) // 4)
     monkeypatch.setattr(settings, "context_work_budget", 14_000)
     model, saver = Model(fail_answer=True), InMemorySaver()
     agent = runtime(model, saver)
@@ -256,7 +271,10 @@ async def test_auxiliary_budget_stops_many_old_classifications(context_enabled):
         original.extend([HumanMessage(id=f"u{index}", content=f"unrelated topic{index}"),
                          AIMessage(id=f"a{index}", content="complete")])
     original.append(HumanMessage(id="current", content="new question"))
-    _, state = await ContextEngine(model=guarded, similarity=lambda *_: 0).prepare(original)
+    from app.agent.context.budget import AuxiliaryBudgetExceeded
+    with pytest.raises(AuxiliaryBudgetExceeded) as stopped:
+        await ContextEngine(model=guarded, similarity=lambda *_: 0).prepare(original)
+    state = stopped.value.context_state
     assert model.calls == 1
     assert state["usage"]["branch_classification"]["calls"] == 1
     assert not state.get("branches")

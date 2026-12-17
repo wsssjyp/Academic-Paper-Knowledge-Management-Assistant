@@ -1,0 +1,57 @@
+{
+  "schema_version": "1",
+  "primary_intent": "design_experiment",
+  "confidence": 0.9,
+  "tasks": [
+    {
+      "id": "t1",
+      "intent": "read_sources",
+      "slots": {
+        "query": "提取所选合成材料中模块X的定义与作用、合成材料/数据设置，以及本项目显存限制和随机种子约束",
+        "source_refs": [
+          "material:bd7ec73e-2de4-415b-8b15-f2d4dc221a52"
+        ],
+        "output_requirements": {
+          "language": "中文",
+          "length": "要点式摘要"
+        }
+      },
+      "depends_on": []
+    },
+    {
+      "id": "t2",
+      "intent": "design_experiment",
+      "slots": {
+        "query": "依据所选合成材料设计检验模块X作用的消融实验方案：设置含模块X的完整模型为基线，设计移除或替换模块X的对照，明确控制变量、评价指标、显存适配措施、随机种子设置与重复次数、结果记录与比较方式；只给方案",
+        "source_refs": [
+          "material:bd7ec73e-2de4-415b-8b15-f2d4dc221a52",
+          "message:0813337b-495e-4dd9-b735-e1a1c1fc65e6"
+        ],
+        "output_requirements": {
+          "language": "中文",
+          "style": "结构化的实验方案",
+          "length": "适中，含实验组、控制变量、指标与显存/随机种子约束"
+        }
+      },
+      "depends_on": [
+        "t1"
+      ]
+    }
+  ],
+  "relation": "new",
+  "constraints": {
+    "forbidden_actions": [
+      "write",
+      "compile"
+    ],
+    "notes": [
+      "只输出消融实验方案，不运行代码、不训练模型、不执行实验",
+      "不写文件、不编译文档",
+      "仅依据所选合成材料，不引入外部文献或未提供的数据",
+      "显存与随机种子的具体数值以材料或项目约束为准，不臆造"
+    ]
+  },
+  "needs_clarification": false,
+  "missing_slots": [],
+  "questions": []
+}

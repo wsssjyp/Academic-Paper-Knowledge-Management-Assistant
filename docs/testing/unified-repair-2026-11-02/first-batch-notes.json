@@ -1,0 +1,45 @@
+{
+  "first_batch": {
+    "profile": "configured500000",
+    "planned": 18,
+    "observed": 18,
+    "completed_delivered": 9,
+    "goal_completed_program_checks": 9,
+    "failed": 1,
+    "waiting": 8,
+    "source_changed_during_execution": [
+      "deploy/repair-evaluation/live_probe.py",
+      "deploy/repair-evaluation/memory_persistence_probe.py"
+    ],
+    "production_source_changed_during_execution": false,
+    "memory_exact_code_active": true
+  },
+  "workflow_issues": [
+    {
+      "case": "experiment_1",
+      "run_id": "8c04971c-9f6c-43f6-86e4-de7f28c651b0",
+      "evidence": "Illegal read_subagent_skill name=handoff, although only experiment-design pinned; generic internal_error. Read-only diagnostic replay confirmed ValueError Skill is not pinned for this task. Parent also paused intent_context_overflow."
+    },
+    {
+      "case": "writing_1",
+      "run_id": "04204ade-8dab-4888-9f7f-28d730f6fee3",
+      "evidence": "Researcher accepted and writer completed, but parent paused context_recovery/no_complete_old_turns before writer review."
+    },
+    {
+      "case": "retrieval_research_1",
+      "run_id": "524e66b0-77b8-4cc6-b45c-1aa26cfd8878",
+      "evidence": "Actual library search and accepted researcher, but parent paused context_recovery/no_complete_old_turns."
+    },
+    {
+      "case": "memory_user_input_3",
+      "run_id": "379921ea-4263-48a9-818b-839f0d964c19",
+      "evidence": "Model answer rejected for unsupported evidence references; API generic internal_error, not a budget failure."
+    },
+    {
+      "case": "retrieval_research_3",
+      "run_id": "509fc33d-78cb-4133-8902-64b527aecdba",
+      "evidence": "User forbids external search, but Router output forbids all search and requests clarification."
+    }
+  ],
+  "repeat_policy": "First batch retained. A second and final repair batch has identical 18 planned inputs and conservative business requirements, a new source version and separate evidence; never pooled into one success rate."
+}

@@ -1,0 +1,1282 @@
+{
+  "profile": "isolated-quality",
+  "model": "deepseek-v4-flash",
+  "api_transport": "ASGI",
+  "main_specialist_policy": true,
+  "context_management": false,
+  "intent_router": "off",
+  "status": "failed",
+  "question_kind": "crosspaper-bridge",
+  "run_id": "9becdf72-5efb-4ab6-baac-bc6a69b70af5",
+  "run_status": "failed",
+  "error": "任务已达到模型迭代预算上限（max_iterations），本次任务已停止。",
+  "answer": null,
+  "collections": [
+    {
+      "role": "researcher",
+      "status": "completed",
+      "queries": [
+        {
+          "rrf": [
+            "regional:p01",
+            "regional:p02",
+            "regional:p03",
+            "regional:p05",
+            "regional:p08",
+            "regional:p07",
+            "regional:p11",
+            "regional:p04",
+            "regional:p10",
+            "regional:p09",
+            "regional:p06"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p01",
+            "regional:p03",
+            "regional:p02",
+            "regional:p08"
+          ],
+          "query": "we propose CLIP-RC built upon CLIP regional clues frozen CLIP backbone zero-shot semantic segmentation",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p01",
+            "regional:p03",
+            "regional:p02",
+            "regional:p08"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 532,
+            "input_chars": 52679,
+            "usage_tokens": 16145,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p01",
+            "regional:p02",
+            "regional:p03",
+            "regional:p05",
+            "regional:p08",
+            "regional:p07",
+            "regional:p11",
+            "regional:p04",
+            "regional:p10",
+            "regional:p09",
+            "regional:p06"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p06",
+            "regional:p03",
+            "regional:p11",
+            "regional:p07",
+            "regional:p02",
+            "regional:p10",
+            "regional:p01",
+            "regional:p04",
+            "regional:p05",
+            "regional:p09",
+            "regional:p08"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p06",
+            "regional:p03",
+            "regional:p04",
+            "regional:p09"
+          ],
+          "query": "MaskCLIP attention value projection modify CLIP baseline comparison previous methods",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p06",
+            "regional:p03",
+            "regional:p04",
+            "regional:p09"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 672,
+            "input_chars": 52481,
+            "usage_tokens": 16068,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p06",
+            "regional:p03",
+            "regional:p11",
+            "regional:p07",
+            "regional:p02",
+            "regional:p10",
+            "regional:p01",
+            "regional:p04",
+            "regional:p05",
+            "regional:p09",
+            "regional:p08"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p03",
+            "regional:p04",
+            "regional:p02",
+            "regional:p05",
+            "regional:p06",
+            "regional:p01",
+            "regional:p08",
+            "regional:p07",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p02",
+            "regional:p01",
+            "regional:p03",
+            "regional:p04"
+          ],
+          "query": "built upon follow extend inspired by derived from previous regional CLIP method improvement",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p02",
+            "regional:p01",
+            "regional:p03",
+            "regional:p04"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 500,
+            "input_chars": 52558,
+            "usage_tokens": 16079,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p03",
+            "regional:p04",
+            "regional:p02",
+            "regional:p05",
+            "regional:p06",
+            "regional:p01",
+            "regional:p08",
+            "regional:p07",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p02",
+            "survey:p01",
+            "survey:p11",
+            "survey:p06",
+            "survey:p09",
+            "survey:p03",
+            "survey:p10",
+            "survey:p07",
+            "survey:p05",
+            "survey:p08",
+            "survey:p04"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p03",
+            "survey:p04",
+            "survey:p06",
+            "survey:p07"
+          ],
+          "query": "MaskCLIP attention value projection class category training-free open-vocabulary semantic segmentation taxonomy",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p03",
+            "survey:p04",
+            "survey:p06",
+            "survey:p07"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 453,
+            "input_chars": 53656,
+            "usage_tokens": 14838,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p02",
+            "survey:p01",
+            "survey:p11",
+            "survey:p06",
+            "survey:p09",
+            "survey:p03",
+            "survey:p10",
+            "survey:p07",
+            "survey:p05",
+            "survey:p08",
+            "survey:p04"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p01",
+            "survey:p08",
+            "survey:p03",
+            "survey:p06",
+            "survey:p05",
+            "survey:p02",
+            "survey:p07",
+            "survey:p04",
+            "survey:p11",
+            "survey:p10",
+            "survey:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p03",
+            "survey:p08",
+            "survey:p04",
+            "survey:p01"
+          ],
+          "query": "Exploring Regional Clues in CLIP regional clues category taxonomy survey",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p03",
+            "survey:p08",
+            "survey:p04",
+            "survey:p01"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 438,
+            "input_chars": 53227,
+            "usage_tokens": 14805,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p01",
+            "survey:p08",
+            "survey:p03",
+            "survey:p06",
+            "survey:p05",
+            "survey:p02",
+            "survey:p07",
+            "survey:p04",
+            "survey:p11",
+            "survey:p10",
+            "survey:p09"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p07",
+            "survey:p03",
+            "survey:p05",
+            "survey:p08",
+            "survey:p04",
+            "survey:p06",
+            "survey:p10",
+            "survey:p02",
+            "survey:p11",
+            "survey:p01",
+            "survey:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p03",
+            "survey:p05",
+            "survey:p07",
+            "survey:p06"
+          ],
+          "query": "regional CLIP built upon MaskCLIP improvement lineage follow previous method",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p03",
+            "survey:p05",
+            "survey:p07",
+            "survey:p06"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 485,
+            "input_chars": 53271,
+            "usage_tokens": 14805,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p07",
+            "survey:p03",
+            "survey:p05",
+            "survey:p08",
+            "survey:p04",
+            "survey:p06",
+            "survey:p10",
+            "survey:p02",
+            "survey:p11",
+            "survey:p01",
+            "survey:p09"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p08",
+            "survey:p07",
+            "survey:p03",
+            "survey:p01",
+            "survey:p02",
+            "survey:p06",
+            "survey:p05",
+            "survey:p11",
+            "survey:p09",
+            "survey:p10",
+            "survey:p04"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p03",
+            "survey:p07",
+            "survey:p01",
+            "survey:p06"
+          ],
+          "query": "survey CLIP-RC built upon MaskCLIP improvement lineage same category training-free OVSS",
+          "round": 1,
+          "bridge": false,
+          "ranked": [
+            "survey:p03",
+            "survey:p07",
+            "survey:p01",
+            "survey:p06"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 453,
+            "input_chars": 53392,
+            "usage_tokens": 14860,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p08",
+            "survey:p07",
+            "survey:p03",
+            "survey:p01",
+            "survey:p02",
+            "survey:p06",
+            "survey:p05",
+            "survey:p11",
+            "survey:p09",
+            "survey:p10",
+            "survey:p04"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p03",
+            "regional:p02",
+            "regional:p06",
+            "regional:p01",
+            "regional:p05",
+            "regional:p04",
+            "regional:p08",
+            "regional:p07",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p03",
+            "regional:p02",
+            "regional:p01",
+            "regional:p08"
+          ],
+          "query": "CLIP-RC built upon follow extend inspired by derived from previous regional CLIP method MaskCLIP CLIPSelf",
+          "round": 1,
+          "bridge": false,
+          "ranked": [
+            "regional:p03",
+            "regional:p02",
+            "regional:p01",
+            "regional:p08"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 1297,
+            "input_chars": 52712,
+            "usage_tokens": 16178,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p03",
+            "regional:p02",
+            "regional:p06",
+            "regional:p01",
+            "regional:p05",
+            "regional:p04",
+            "regional:p08",
+            "regional:p07",
+            "regional:p10",
+            "regional:p11",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        }
+      ],
+      "variant": "combined",
+      "coverage": [
+        {
+          "fact": "原论文提出自己的方法并命名（是否称 CLIP-RC），以及它声明以 CLIP 为基础/骨干（built upon CLIP、frozen CLIP）的原文",
+          "need": 1,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "Based on our analysis and observations, we propose a novel method for zero-shot semantic segmentation, dubbed CLIP- RC (CLIP with Regional Clues)",
+              "chunk_id": "regional:p01",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "原论文是否提及 MaskCLIP，以及在什么语境（baseline、对比方法、被引用先前工作、还是完全未提及）",
+          "need": 2,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training.",
+              "chunk_id": "regional:p03",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "原论文是否声明其方法继承、改进、扩展自某个先前 CLIP 区域化方法（follow / built upon / extend / inspired by / derived from）",
+          "need": 3,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "regional"
+        },
+        {
+          "fact": "综述如何归类 MaskCLIP（属于哪一类 training-free OVSS 方法，基于 CLIP attention value projection 等）",
+          "need": 4,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "survey"
+        },
+        {
+          "fact": "综述是否提及 CLIP-RC 或 Exploring Regional Clues in CLIP，并归入哪一类方法谱系",
+          "need": 5,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "survey"
+        },
+        {
+          "fact": "综述是否明确陈述 CLIP-RC 改进自/建立在 MaskCLIP 之上，或仅把两者并列在同一类",
+          "need": 6,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "survey"
+        }
+      ],
+      "event_key": "4a81e440-cafd-5967-be05-0602c8ab57dd:research.evidence_collected",
+      "elapsed_ms": 55250,
+      "subtask_id": "4a81e440-cafd-5967-be05-0602c8ab57dd",
+      "model_calls": 2,
+      "stop_reason": "no_new_evidence",
+      "tool_call_id": "call_00_pHfFCfpykUTfIEW1hL939636",
+      "task_group_id": "9becdf72-5efb-4ab6-baac-bc6a69b70af5",
+      "additional_rounds": 1,
+      "visible_chunk_ids": [
+        "regional:p01",
+        "regional:p03",
+        "regional:p06",
+        "regional:p02"
+      ]
+    },
+    {
+      "role": "researcher",
+      "status": "completed",
+      "queries": [
+        {
+          "rrf": [
+            "regional:p01",
+            "regional:p02",
+            "regional:p05",
+            "regional:p03",
+            "regional:p11",
+            "regional:p07",
+            "regional:p10",
+            "regional:p09",
+            "regional:p06",
+            "regional:p08",
+            "regional:p04"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p01",
+            "regional:p03",
+            "regional:p02",
+            "regional:p08"
+          ],
+          "query": "CLIP-RC based on frozen CLIP backbone zero-shot semantic segmentation",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p01",
+            "regional:p03",
+            "regional:p02",
+            "regional:p08"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 719,
+            "input_chars": 52316,
+            "usage_tokens": 16079,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p01",
+            "regional:p02",
+            "regional:p05",
+            "regional:p03",
+            "regional:p11",
+            "regional:p07",
+            "regional:p10",
+            "regional:p09",
+            "regional:p06",
+            "regional:p08",
+            "regional:p04"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p06",
+            "regional:p03",
+            "regional:p07",
+            "regional:p02",
+            "regional:p01",
+            "regional:p10",
+            "regional:p11",
+            "regional:p05",
+            "regional:p08",
+            "regional:p04",
+            "regional:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p03",
+            "regional:p06",
+            "regional:p10",
+            "regional:p09"
+          ],
+          "query": "MaskCLIP comparison baseline previous CLIP-based methods",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p03",
+            "regional:p06",
+            "regional:p10",
+            "regional:p09"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 547,
+            "input_chars": 52173,
+            "usage_tokens": 16035,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p06",
+            "regional:p03",
+            "regional:p07",
+            "regional:p02",
+            "regional:p01",
+            "regional:p10",
+            "regional:p11",
+            "regional:p05",
+            "regional:p08",
+            "regional:p04",
+            "regional:p09"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p03",
+            "regional:p02",
+            "regional:p06",
+            "regional:p11",
+            "regional:p05",
+            "regional:p10",
+            "regional:p09",
+            "regional:p01",
+            "regional:p07",
+            "regional:p08",
+            "regional:p04"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p03",
+            "regional:p06",
+            "regional:p11",
+            "regional:p02"
+          ],
+          "query": "MaskCLIP ZegCLIP related work CLIP adaptation semantic segmentation difference",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p03",
+            "regional:p06",
+            "regional:p11",
+            "regional:p02"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 453,
+            "input_chars": 52415,
+            "usage_tokens": 16090,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p03",
+            "regional:p02",
+            "regional:p06",
+            "regional:p11",
+            "regional:p05",
+            "regional:p10",
+            "regional:p09",
+            "regional:p01",
+            "regional:p07",
+            "regional:p08",
+            "regional:p04"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "regional:p07",
+            "regional:p06",
+            "regional:p08",
+            "regional:p01",
+            "regional:p05",
+            "regional:p02",
+            "regional:p09",
+            "regional:p03",
+            "regional:p10",
+            "regional:p11",
+            "regional:p04"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "regional:p06",
+            "regional:p08",
+            "regional:p07",
+            "regional:p01"
+          ],
+          "query": "MaskCLIP results table PASCAL VOC comparison zero-shot",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "regional:p06",
+            "regional:p08",
+            "regional:p07",
+            "regional:p01"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 750,
+            "input_chars": 52151,
+            "usage_tokens": 16057,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "regional:p07",
+            "regional:p06",
+            "regional:p08",
+            "regional:p01",
+            "regional:p05",
+            "regional:p02",
+            "regional:p09",
+            "regional:p03",
+            "regional:p10",
+            "regional:p11",
+            "regional:p04"
+          ],
+          "paper_id": "regional",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p01",
+            "survey:p06",
+            "survey:p05",
+            "survey:p03",
+            "survey:p02",
+            "survey:p07",
+            "survey:p04",
+            "survey:p10",
+            "survey:p11",
+            "survey:p09",
+            "survey:p08"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p06",
+            "survey:p03",
+            "survey:p05",
+            "survey:p04"
+          ],
+          "query": "MaskCLIP value embedding modification CLIP-based training-free segmentation",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p06",
+            "survey:p03",
+            "survey:p05",
+            "survey:p04"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 469,
+            "input_chars": 53260,
+            "usage_tokens": 14794,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p01",
+            "survey:p06",
+            "survey:p05",
+            "survey:p03",
+            "survey:p02",
+            "survey:p07",
+            "survey:p04",
+            "survey:p10",
+            "survey:p11",
+            "survey:p09",
+            "survey:p08"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p02",
+            "survey:p10",
+            "survey:p09",
+            "survey:p11",
+            "survey:p06",
+            "survey:p01",
+            "survey:p04",
+            "survey:p05",
+            "survey:p07",
+            "survey:p08",
+            "survey:p03"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p03",
+            "survey:p02",
+            "survey:p08",
+            "survey:p06"
+          ],
+          "query": "CLIP-RC regional clues zero-shot segmentation",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p03",
+            "survey:p02",
+            "survey:p08",
+            "survey:p06"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 469,
+            "input_chars": 52930,
+            "usage_tokens": 14761,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p02",
+            "survey:p10",
+            "survey:p09",
+            "survey:p11",
+            "survey:p06",
+            "survey:p01",
+            "survey:p04",
+            "survey:p05",
+            "survey:p07",
+            "survey:p08",
+            "survey:p03"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p01",
+            "survey:p06",
+            "survey:p05",
+            "survey:p07",
+            "survey:p02",
+            "survey:p03",
+            "survey:p08",
+            "survey:p04",
+            "survey:p10",
+            "survey:p09",
+            "survey:p11"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p03",
+            "survey:p06",
+            "survey:p07",
+            "survey:p05"
+          ],
+          "query": "purely CLIP-based approaches taxonomy categories MaskCLIP region",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p03",
+            "survey:p06",
+            "survey:p07",
+            "survey:p05"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 625,
+            "input_chars": 53139,
+            "usage_tokens": 14783,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p01",
+            "survey:p06",
+            "survey:p05",
+            "survey:p07",
+            "survey:p02",
+            "survey:p03",
+            "survey:p08",
+            "survey:p04",
+            "survey:p10",
+            "survey:p09",
+            "survey:p11"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p02",
+            "survey:p11",
+            "survey:p08",
+            "survey:p05",
+            "survey:p06",
+            "survey:p10",
+            "survey:p01",
+            "survey:p04",
+            "survey:p07",
+            "survey:p03",
+            "survey:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p02",
+            "survey:p03",
+            "survey:p08",
+            "survey:p06"
+          ],
+          "query": "CLIP foundation model backbone pre-trained image-text",
+          "round": 0,
+          "bridge": false,
+          "ranked": [
+            "survey:p02",
+            "survey:p03",
+            "survey:p08",
+            "survey:p06"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 1953,
+            "input_chars": 53018,
+            "usage_tokens": 14761,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p02",
+            "survey:p11",
+            "survey:p08",
+            "survey:p05",
+            "survey:p06",
+            "survey:p10",
+            "survey:p01",
+            "survey:p04",
+            "survey:p07",
+            "survey:p03",
+            "survey:p09"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p01",
+            "survey:p02",
+            "survey:p10",
+            "survey:p08",
+            "survey:p09",
+            "survey:p06",
+            "survey:p11",
+            "survey:p05",
+            "survey:p04",
+            "survey:p07",
+            "survey:p03"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p01",
+            "survey:p02",
+            "survey:p08",
+            "survey:p03"
+          ],
+          "query": "survey CLIP-RC regional clues zero-shot semantic segmentation category",
+          "round": 1,
+          "bridge": false,
+          "ranked": [
+            "survey:p01",
+            "survey:p02",
+            "survey:p08",
+            "survey:p03"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 453,
+            "input_chars": 53205,
+            "usage_tokens": 14794,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p01",
+            "survey:p02",
+            "survey:p10",
+            "survey:p08",
+            "survey:p09",
+            "survey:p06",
+            "survey:p11",
+            "survey:p05",
+            "survey:p04",
+            "survey:p07",
+            "survey:p03"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        },
+        {
+          "rrf": [
+            "survey:p08",
+            "survey:p02",
+            "survey:p05",
+            "survey:p01",
+            "survey:p07",
+            "survey:p03",
+            "survey:p06",
+            "survey:p04",
+            "survey:p10",
+            "survey:p11",
+            "survey:p09"
+          ],
+          "mode": "sparse_only",
+          "added": [],
+          "dense": [],
+          "fused": [
+            "survey:p07",
+            "survey:p01",
+            "survey:p03",
+            "survey:p06"
+          ],
+          "query": "survey MaskCLIP CLIP-RC same taxonomy branch purely CLIP-based",
+          "round": 1,
+          "bridge": false,
+          "ranked": [
+            "survey:p07",
+            "survey:p01",
+            "survey:p03",
+            "survey:p06"
+          ],
+          "rerank": {
+            "model": "qwen3.7-text-rerank",
+            "stage": "hybrid_candidates",
+            "status": "applied",
+            "elapsed_ms": 453,
+            "input_chars": 53117,
+            "usage_tokens": 14827,
+            "response_model": "qwen3.7-text-rerank",
+            "candidate_count": 11,
+            "truncated_documents": 0
+          },
+          "sparse": [
+            "survey:p08",
+            "survey:p02",
+            "survey:p05",
+            "survey:p01",
+            "survey:p07",
+            "survey:p03",
+            "survey:p06",
+            "survey:p04",
+            "survey:p10",
+            "survey:p11",
+            "survey:p09"
+          ],
+          "paper_id": "survey",
+          "graph_status": "not_requested",
+          "dense_query_attempts": 0
+        }
+      ],
+      "variant": "combined",
+      "coverage": [
+        {
+          "fact": "CLIP-RC 原论文如何声明自己基于/构建于 CLIP（backbone, based on CLIP）",
+          "need": 1,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "we analyze the gap between the capability of the CLIP model and the requirement of the zero-shot semantic segmentation task.",
+              "chunk_id": "regional:p01",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "CLIP-RC 原论文是否提及 MaskCLIP 及其方式（引用、对比基线、继承声明）",
+          "need": 2,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training.",
+              "chunk_id": "regional:p03",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "CLIP-RC 原论文对既有 CLIP 适配类方法（如 MaskCLIP、ZegCLIP）的归类与差异陈述",
+          "need": 3,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "MaskCLIP+ [52] improves upon previous ZS3 methods significantly by in- corporating pseudo-labeling and self-training.",
+              "chunk_id": "regional:p03",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "CLIP-RC 原论文中与 MaskCLIP 的实验对比数据或表格",
+          "need": 4,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "MaskCLIP+ [52] - 87.4 88.8 86.1 - 53.3 44.4 66.7 - 45.0 38.1 54.7",
+              "chunk_id": "regional:p06",
+              "paper_id": "regional"
+            }
+          ],
+          "paper_id": "regional"
+        },
+        {
+          "fact": "综述中对 MaskCLIP 的方法描述与归类（哪个研究分支）",
+          "need": 5,
+          "status": "supported",
+          "sources": [
+            {
+              "quote": "Purely CLIP based Refine inter-token mixing CLIPBase [60] 18.8 9.9 8.1 49.4 6.5 11.1 3.1 5.7 MaskCLIP[60] 43.4 23.2 20.6 74.9 24.9 26.4 11.9 16.7",
+              "chunk_id": "survey:p07",
+              "paper_id": "survey"
+            }
+          ],
+          "paper_id": "survey"
+        },
+        {
+          "fact": "综述中是否提及 CLIP-RC 及其归类位置",
+          "need": 6,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "survey"
+        },
+        {
+          "fact": "综述中 MaskCLIP 与 CLIP-RC 是否被并列在同一方法谱系/分类分支",
+          "need": 7,
+          "reason": "no_verified_quote",
+          "status": "missing",
+          "paper_id": "survey"
+        },
+        {
+          "fact": "综述对 CLIP 作为基础骨干/模型范式的描述",
+          "need": 8,
+          "reason": "context_limit",
+          "status": "missing",
+          "paper_id": "survey"
+        }
+      ],
+      "event_key": "db41a25c-38ab-56ad-849f-9047fa870d3c:research.evidence_collected",
+      "elapsed_ms": 96969,
+      "subtask_id": "db41a25c-38ab-56ad-849f-9047fa870d3c",
+      "model_calls": 1,
+      "stop_reason": "budget_exhausted",
+      "tool_call_id": "call_00_NitCpdZ3V6mT9SQSaTAh6377",
+      "task_group_id": "9becdf72-5efb-4ab6-baac-bc6a69b70af5",
+      "additional_rounds": 1,
+      "visible_chunk_ids": [
+        "regional:p03",
+        "regional:p01",
+        "regional:p06",
+        "survey:p07"
+      ]
+    }
+  ]
+}

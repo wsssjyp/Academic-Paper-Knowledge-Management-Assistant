@@ -1,0 +1,55 @@
+{"name": "memory:semantic_recall", "passed": true, "sample_count": 3, "latency_ms": [206.984, 164.488, 151.507]}
+{"name": "memory_user_input_1:idempotency", "passed": true}
+{"name": "memory_user_input_1:completed_delivered", "passed": true, "status": "completed", "seconds": 9.875, "intent_revisions": [1], "total_tokens": null}
+{"name": "memory_user_input_1:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true, "confirms_exact_code": true}}
+{"name": "conversation_1:idempotency", "passed": true}
+{"name": "conversation_1:completed_delivered", "passed": true, "status": "completed", "seconds": 9.031, "intent_revisions": [1], "total_tokens": null}
+{"name": "conversation_1:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true}}
+{"name": "research_1:idempotency", "passed": true}
+{"name": "research_1:completed_delivered", "passed": true, "status": "completed", "seconds": 39.797, "intent_revisions": [1], "total_tokens": null}
+{"name": "research_1:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true, "values_preserved": true, "missing_information_disclosed": true, "actual_citations": true}}
+{"name": "experiment_1:idempotency", "passed": true}
+{"name": "experiment_1:completed_delivered", "passed": false, "status": "waiting_for_input", "seconds": 92.828, "intent_revisions": [1], "total_tokens": null}
+{"name": "experiment_1:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": false, "goal_not_marked_blocked": true, "resource_constraint": false, "seed_constraint": false, "control_design": false}}
+{"name": "writing_1:idempotency", "passed": true}
+{"name": "writing_1:completed_delivered", "passed": false, "status": "waiting_for_input", "seconds": 84.406, "intent_revisions": [1], "total_tokens": null}
+{"name": "writing_1:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": false, "goal_not_marked_blocked": true, "writer_candidate_content": false, "synthetic_data_disclosed": false, "reported_values_preserved": false}}
+{"name": "retrieval_research_1:idempotency", "passed": true}
+{"name": "retrieval_research_1:completed_delivered", "passed": false, "status": "waiting_for_input", "seconds": 48.734, "intent_revisions": [1], "total_tokens": null}
+{"name": "retrieval_research_1:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": true, "goal_not_marked_blocked": true, "actual_library_search": true, "actual_citations": false, "retrieval_method": false}}
+{"name": "memory_user_input_2:idempotency", "passed": true}
+{"name": "memory_user_input_2:completed_delivered", "passed": true, "status": "completed", "seconds": 13.313, "intent_revisions": [1], "total_tokens": null}
+{"name": "memory_user_input_2:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true, "confirms_exact_code": true}}
+{"name": "conversation_2:idempotency", "passed": true}
+{"name": "conversation_2:completed_delivered", "passed": true, "status": "completed", "seconds": 10.031, "intent_revisions": [1], "total_tokens": null}
+{"name": "conversation_2:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true}}
+{"name": "research_2:idempotency", "passed": true}
+{"name": "research_2:completed_delivered", "passed": true, "status": "completed", "seconds": 36.469, "intent_revisions": [1], "total_tokens": null}
+{"name": "research_2:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true, "values_preserved": true, "missing_information_disclosed": true, "actual_citations": true}}
+{"name": "experiment_2:idempotency", "passed": true}
+{"name": "experiment_2:completed_delivered", "passed": false, "status": "waiting_for_input", "seconds": 48.609, "intent_revisions": [1], "total_tokens": null}
+{"name": "experiment_2:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": false, "goal_not_marked_blocked": true, "resource_constraint": false, "seed_constraint": false, "control_design": false}}
+{"name": "writing_2:idempotency", "passed": true}
+{"name": "writing_2:completed_delivered", "passed": false, "status": "waiting_for_input", "seconds": 85.578, "intent_revisions": [1], "total_tokens": null}
+{"name": "writing_2:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": true, "goal_not_marked_blocked": true, "writer_candidate_content": true, "synthetic_data_disclosed": false, "reported_values_preserved": false}}
+{"name": "retrieval_research_2:idempotency", "passed": true}
+{"name": "retrieval_research_2:completed_delivered", "passed": true, "status": "completed", "seconds": 44.687, "intent_revisions": [1], "total_tokens": null}
+{"name": "retrieval_research_2:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true, "actual_library_search": true, "actual_citations": true, "retrieval_method": true}}
+{"name": "memory_user_input_3:idempotency", "passed": true}
+{"name": "memory_user_input_3:completed_delivered", "passed": false, "status": "failed", "seconds": 9.234, "intent_revisions": [1], "total_tokens": null}
+{"name": "memory_user_input_3:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": true, "goal_not_marked_blocked": true, "confirms_exact_code": false}}
+{"name": "conversation_3:idempotency", "passed": true}
+{"name": "conversation_3:completed_delivered", "passed": true, "status": "completed", "seconds": 6.875, "intent_revisions": [1], "total_tokens": null}
+{"name": "conversation_3:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true}}
+{"name": "research_3:idempotency", "passed": true}
+{"name": "research_3:completed_delivered", "passed": true, "status": "completed", "seconds": 40.297, "intent_revisions": [1], "total_tokens": null}
+{"name": "research_3:goal_completed", "passed": true, "requirements": {"completed_delivered": true, "nonempty_summary": true, "specialist_accepted": true, "goal_not_marked_blocked": true, "values_preserved": true, "missing_information_disclosed": true, "actual_citations": true}}
+{"name": "experiment_3:idempotency", "passed": true}
+{"name": "experiment_3:completed_delivered", "passed": false, "status": "waiting_for_input", "seconds": 24.812, "intent_revisions": [], "total_tokens": null}
+{"name": "experiment_3:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": false, "goal_not_marked_blocked": true, "resource_constraint": false, "seed_constraint": false, "control_design": false}}
+{"name": "writing_3:idempotency", "passed": true}
+{"name": "writing_3:completed_delivered", "passed": false, "status": "waiting_for_input", "seconds": 66.953, "intent_revisions": [1], "total_tokens": null}
+{"name": "writing_3:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": true, "goal_not_marked_blocked": true, "writer_candidate_content": true, "synthetic_data_disclosed": false, "reported_values_preserved": false}}
+{"name": "retrieval_research_3:idempotency", "passed": true}
+{"name": "retrieval_research_3:completed_delivered", "passed": false, "status": "waiting_for_input", "seconds": 5.344, "intent_revisions": [1], "total_tokens": null}
+{"name": "retrieval_research_3:goal_completed", "passed": false, "requirements": {"completed_delivered": false, "nonempty_summary": false, "specialist_accepted": false, "goal_not_marked_blocked": true, "actual_library_search": false, "actual_citations": false, "retrieval_method": false}}

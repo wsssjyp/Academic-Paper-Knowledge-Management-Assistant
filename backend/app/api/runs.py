@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import random
 from collections.abc import AsyncIterator
+from time import monotonic
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
@@ -13,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.agent.state.definitions import RunTransitionConflict
 from app.agent.service import agent_service
-from app.auth import get_current_user
+from app.auth import get_current_user, get_stream_user
 from app.db import get_session, session_scope
 from app.models.orm import User, ToolOperation
 from sqlalchemy import select
@@ -23,9 +25,10 @@ from app.schemas import (
     EventResponse,
     ResumeRunRequest,
     RunCreate,
+    BudgetRetryRequest,
     RunResponse,
 )
-from app.services.redis_streams import publish
+from app.services.run_event_wakeups import run_event_wakeups
 
 router = APIRouter(prefix="/api/v2", tags=["runs"])
 
@@ -75,7 +78,7 @@ def _run_dict(run) -> dict:
         "delivered": run.delivered_at is not None,
         "input": run.input_json,
         "output": run.output_json,
-        "state": _public_state(run.state_json or {}),
+        "state": _public_state({**(run.state_json or {}), **({"budget_state": run.state_json["root_budget_state"]} if (run.state_json or {}).get("root_budget_state") else {})}),
         "error": run.error,
         "created_at": run.created_at,
         "updated_at": run.updated_at,
@@ -140,6 +143,8 @@ async def create_run(
             raise HTTPException(422, "Draft revision requires a bound project")
         scope["draft_revision"] = payload.draft_revision
     scope["research_options"] = payload.research_options.model_dump()
+    if payload.budget is not None:
+        scope["budget"] = payload.budget.model_dump(exclude_unset=True)
     if project_id:
         scope["project_id"] = project_id
     try:
@@ -175,11 +180,6 @@ async def create_run(
             raise HTTPException(status_code=404, detail="Run not found")
         return _run_dict(loaded)
 
-    try:
-        await publish(settings.agent_run_stream, {"run_id": run.id, "kind": kind})
-    except Exception as exc:
-        # The committed queue row remains retryable under the same key.
-        raise HTTPException(status_code=503, detail={"message": "Agent queue is unavailable; run remains queued", "run_id": run.id}) from exc
     return _run_dict(run)
 
 
@@ -269,6 +269,7 @@ async def cancel_run(
 @router.post("/runs/{run_id}/retry", response_model=RunResponse)
 async def retry_run(
     run_id: str,
+    payload: BudgetRetryRequest | None = None,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ) -> dict:
@@ -285,7 +286,7 @@ async def retry_run(
     if agent_service.run_manager is None:
         raise HTTPException(status_code=503, detail="Agent runtime unavailable")
     try:
-        return await agent_service.run_manager.retry(run_id)
+        return await agent_service.run_manager.retry(run_id, budget_update=payload.model_dump(exclude_unset=True) if payload else None)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as exc:
@@ -374,7 +375,7 @@ async def stream_events(
     run_id: str,
     after_seq: int = 0,
     last_event_id: str | None = Header(default=None, alias="Last-Event-ID"),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_stream_user),
 ) -> StreamingResponse:
     if last_event_id and last_event_id.isdigit():
         after_seq = max(after_seq, int(last_event_id))
@@ -388,16 +389,26 @@ async def stream_events(
         raise HTTPException(status_code=404, detail="Run not found")
 
     async def generate() -> AsyncIterator[str]:
+        with run_event_wakeups.watch(run_id) as changed:
+            async for frame in read_events(changed):
+                yield frame
+
+    async def read_events(changed: asyncio.Event) -> AsyncIterator[str]:
         cursor = after_seq
+        poll_interval = 0.5
+        next_heartbeat = monotonic() + 15
         while not await request.is_disconnected():
+            # Clear before reading: a commit during the reads schedules another pass.
+            changed.clear()
             async with session_scope() as session:
+                # Read status first so a visible terminal commit's events are also visible.
+                current = await conversation_repository.get_run(session, run_id)
                 events = await event_repository.list_after(
                     session,
                     run_id,
                     after_seq=cursor,
                     limit=100,
                 )
-                current = await conversation_repository.get_run(session, run_id)
             for event in events:
                 cursor = event.seq
                 payload = json.dumps(
@@ -417,7 +428,24 @@ async def stream_events(
                 payload = json.dumps(_run_dict(current), ensure_ascii=False, default=str)
                 yield f"event: run.terminal\ndata: {payload}\n\n"
                 return
-            await asyncio.sleep(0.5)
+            if events:
+                # Keep active answer streaming responsive. Spread idle subscribers
+                # out so they do not all query the pool at the same instant.
+                poll_interval = 0.5
+                next_heartbeat = monotonic() + 15
+            elif monotonic() >= next_heartbeat:
+                yield ": heartbeat\n\n"
+                next_heartbeat = monotonic() + 15
+            if run_event_wakeups.running:
+                interval = 15.0 if run_event_wakeups.ready.is_set() else poll_interval
+                try:
+                    await asyncio.wait_for(changed.wait(), interval * random.uniform(0.8, 1.0))
+                except TimeoutError:
+                    pass
+            else:
+                await asyncio.sleep(poll_interval * random.uniform(0.8, 1.0))
+            if not events:
+                poll_interval = min(poll_interval * 2, 4.0)
 
     return StreamingResponse(
         generate(),

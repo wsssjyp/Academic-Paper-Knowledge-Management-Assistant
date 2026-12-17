@@ -1,0 +1,189 @@
+{
+  "corpus_snapshot": "phase27-development-5170a1b25c0cc1c60505",
+  "cases": [
+    {
+      "id": "cross-paper-01",
+      "category": "comparison",
+      "query": "综合 CLIP-RC 原论文和训练免费 OVSS 综述：VOC 未见类 84.4 与 ClearCLIP 的 VOC21 51.8，能否据此判断前者分割性能更好？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p06",
+        "survey:p07"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-02",
+      "category": "comparison",
+      "query": "核对两篇论文的 PASCAL VOC 定义：CLIP-RC 的 seen/unseen 划分与综述的 VOC21/VOC20 是否相同？比较时应固定哪些条件？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p05",
+        "regional:p06",
+        "survey:p07"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-03",
+      "category": "comparison",
+      "query": "CLIP-RC 和综述讨论的方法都依赖 CLIP，为什么不能把 CLIP-RC 也算成无需额外训练？请同时给出原论文训练设置和综述的定义。",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p05",
+        "survey:p02"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-04",
+      "category": "comparison",
+      "query": "用 CLIP-RC 与 JiT 的实验表能建立统一排行榜吗？请分别核对任务、数据集、指标及训练设置，解释为何不能直接比较数值大小。",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p06",
+        "jit:p07"
+      ],
+      "reasoning_type": "multi_paper_comparison",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ]
+    },
+    {
+      "id": "cross-paper-05",
+      "category": "related",
+      "query": "综合 CLIP-RC 和 JiT 摘要：两篇论文分别借助什么既有表征或训练依赖？JiT 的 no pre-training 能否被移用来描述 CLIP-RC？",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p01",
+        "jit:p01"
+      ],
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ]
+    },
+    {
+      "id": "cross-paper-06",
+      "category": "related",
+      "query": "CLIP-RC 原论文的 Region-Level Bridge 与综述里的 LaVG 都涉及区域，它们是否是同一组件？分别说明特征来源和区域构造方法。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p03",
+        "survey:p04"
+      ],
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-07",
+      "category": "related",
+      "query": "结合 CLIP-RC 原论文与 OVSS 综述，两篇分别怎样弥合 CLIP 从全局识别到像素预测的差距？区分区域特征设计与 MaskCLIP 的注意力适配。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p03",
+        "survey:p03"
+      ],
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-08",
+      "category": "related",
+      "query": "我要研究无需额外训练的开放词汇分割。请综合 CLIP-RC、OVSS 综述和 JiT 三篇，说明各自能提供哪类依据，哪些结果只能作为待验证的迁移想法。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p05",
+        "survey:p02",
+        "jit:p01"
+      ],
+      "reasoning_type": "cross_paper_synthesis",
+      "required_paper_ids": [
+        "regional",
+        "survey",
+        "jit"
+      ]
+    },
+    {
+      "id": "cross-paper-09",
+      "category": "lineage",
+      "query": "请分别用 CLIP-RC 原论文和综述构造 CLIP-RC、CLIP、MaskCLIP 的有出处关系路径。共享 CLIP 基座能否证明 CLIP-RC 改进自 MaskCLIP？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p01",
+        "survey:p03"
+      ],
+      "reasoning_type": "cross_paper_lineage",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-10",
+      "category": "lineage",
+      "query": "对照 CLIP-RC 相关工作中的 MaskCLIP+ 和综述中的 MaskCLIP，哪些改动各自有来源？能否把加号版本的自训练步骤补到免训练 MaskCLIP 的描述里？",
+      "anchor_paper_id": "regional",
+      "evidence_ids": [
+        "regional:p03",
+        "survey:p03"
+      ],
+      "reasoning_type": "cross_paper_lineage",
+      "required_paper_ids": [
+        "regional",
+        "survey"
+      ]
+    },
+    {
+      "id": "cross-paper-11",
+      "category": "related",
+      "query": "OVSS 综述中的 frozen Stable Diffusion 与 JiT 的 no pre-training，是否都表示整个方法没有训练过？请结合综述对免训练的定义核对。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "survey:p02",
+        "survey:p06",
+        "jit:p01"
+      ],
+      "reasoning_type": "cross_paper_boundary",
+      "required_paper_ids": [
+        "survey",
+        "jit"
+      ]
+    },
+    {
+      "id": "cross-paper-12",
+      "category": "related",
+      "query": "读完 CLIP-RC 的 recovery loss 和 JiT 的 x-prediction/v-loss，能否宣称用 JiT 损失替换 recovery loss 会提高分割 mIoU？列出两篇已支持的事实和仍缺的验证。",
+      "anchor_paper_id": null,
+      "evidence_ids": [
+        "regional:p05",
+        "jit:p07"
+      ],
+      "reasoning_type": "cross_paper_boundary",
+      "required_paper_ids": [
+        "regional",
+        "jit"
+      ]
+    }
+  ]
+}

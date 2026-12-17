@@ -1,0 +1,4381 @@
+{
+  "mode": "controlled_ingestion_with_real_postgres_redis_qdrant_workers",
+  "external_mineru_tested": false,
+  "external_models_tested": false,
+  "upload_http_auth_tested": false,
+  "limits": {
+    "upload_bytes": 1073741824,
+    "io_chunk_bytes": 1048576,
+    "uploads": 2,
+    "unfinished": 4,
+    "documents": 2,
+    "cpu_processes": 2,
+    "remote_batches": 4,
+    "batches_per_document": 2,
+    "batch_window": 4,
+    "max_pages": 5000,
+    "max_batches": 1024,
+    "batch_pdf_bytes": 10000000,
+    "batch_pdf_pages": 2,
+    "batch_markdown_bytes": 4194304,
+    "markdown_bytes": 16777216,
+    "image_bytes": 33554432,
+    "images_bytes": 2147483648,
+    "workspace_bytes": 8589934592,
+    "total_workspace_bytes": 34359738368,
+    "min_free_bytes": 8589934592,
+    "pdf_timeout": 900.0,
+    "pdf_rss_bytes": 1610612736,
+    "submit_per_minute": 6.0,
+    "poll_per_second": 2.0,
+    "batch_timeout": 900.0,
+    "poll_interval": 3.0,
+    "language": "ch",
+    "preprocess_strategy": "split_only",
+    "ghostscript_timeout": 120.0,
+    "ghostscript_executable": "gs"
+  },
+  "started_at_utc": "2026-11-05T08:39:24.414464+00:00",
+  "passed": true,
+  "jobs": {
+    "1e40d626-3f52-4c80-9a8a-6f7f1aebcd4a": {
+      "stage": "index",
+      "status": "ready",
+      "error_code": null
+    },
+    "16396a03-ad2c-402f-a8ad-1f10e23741df": {
+      "stage": "index",
+      "status": "ready",
+      "error_code": null
+    }
+  },
+  "lease_peaks": {
+    "cpu": 2,
+    "document": 2,
+    "remote": 4
+  },
+  "submissions": [
+    {
+      "task_id": "fixture-task-0",
+      "at_seconds": 26.962
+    },
+    {
+      "task_id": "fixture-task-1",
+      "at_seconds": 37.01
+    },
+    {
+      "task_id": "fixture-task-2",
+      "at_seconds": 47.113
+    },
+    {
+      "task_id": "fixture-task-3",
+      "at_seconds": 57.151
+    }
+  ],
+  "batch_states": [
+    {
+      "ordinal": 0,
+      "state": "done"
+    },
+    {
+      "ordinal": 0,
+      "state": "done"
+    },
+    {
+      "ordinal": 1,
+      "state": "done"
+    },
+    {
+      "ordinal": 1,
+      "state": "done"
+    }
+  ],
+  "chunks_by_paper": {
+    "1ff4df350772e8109fd67c38009ab042c65e2fbf766a46eccb9416a84a83fe97": 4,
+    "e9631a21c5461322557c84858b392d20730bcbfd88bd8a60bcfbe9c2122ee93a": 4
+  },
+  "uploaded_batches": 4,
+  "source_pdf_pages_each": 3,
+  "source_pdf_bytes": [
+    1754,
+    1754
+  ],
+  "elapsed_seconds": 67.806,
+  "samples": [
+    {
+      "at_seconds": 0.127,
+      "leases": {}
+    },
+    {
+      "at_seconds": 0.255,
+      "leases": {
+        "cpu": 1
+      }
+    },
+    {
+      "at_seconds": 0.379,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 0.492,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 0.598,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 0.704,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 0.81,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 0.916,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.027,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.135,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.245,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.357,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.479,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.612,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.722,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.827,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 1.937,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.041,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.152,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.265,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.379,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.499,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.605,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.713,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.818,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 2.923,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.031,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.136,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.243,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.352,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.457,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.564,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.671,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.777,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.882,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 3.988,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.094,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.201,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.307,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.412,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.517,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.626,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.744,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.849,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 4.954,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.06,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.165,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.271,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.379,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.485,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.593,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.699,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.804,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 5.911,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.02,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.127,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.232,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.337,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.444,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.549,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.653,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.761,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.868,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 6.974,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.08,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.187,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.293,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.398,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.507,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.612,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.718,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.824,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 7.929,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 8.034,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 8.14,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 8.247,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 8.353,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 8.459,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 8.565,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 8.67,
+      "leases": {
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 8.783,
+      "leases": {
+        "cpu": 1
+      }
+    },
+    {
+      "at_seconds": 8.887,
+      "leases": {
+        "cpu": 1
+      }
+    },
+    {
+      "at_seconds": 8.992,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.098,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.203,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.308,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.412,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.519,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.624,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.728,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.835,
+      "leases": {}
+    },
+    {
+      "at_seconds": 9.938,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.044,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.149,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.254,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.359,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.463,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.568,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.672,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.779,
+      "leases": {}
+    },
+    {
+      "at_seconds": 10.891,
+      "leases": {}
+    },
+    {
+      "at_seconds": 11.026,
+      "leases": {}
+    },
+    {
+      "at_seconds": 11.133,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 11.239,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 11.345,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 11.451,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 11.556,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 11.661,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 11.772,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 11.878,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 11.983,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.096,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.214,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.331,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.434,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.547,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.659,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.765,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.869,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 12.975,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.087,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.195,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.3,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.405,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.511,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.623,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.729,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.835,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 13.942,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.05,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.156,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.263,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.369,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.474,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.58,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.686,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.791,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 14.897,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.003,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.114,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.218,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.324,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.43,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.536,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.648,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.754,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.859,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 15.964,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.071,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.177,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.282,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.389,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.494,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.6,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.706,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.813,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 16.919,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.024,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.131,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.241,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.347,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.452,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.559,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.667,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.773,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.878,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 17.984,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.093,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.199,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.306,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.412,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.518,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.639,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.744,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.849,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 18.957,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.062,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.167,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.272,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.387,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.495,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.6,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.71,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.823,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 19.935,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.049,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.161,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.267,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.372,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.487,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.611,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.727,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.832,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 20.938,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.044,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.15,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.261,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.37,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.477,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.585,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.694,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.8,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 21.905,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.01,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.117,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.221,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.327,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.434,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.544,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.65,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.757,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.864,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 22.971,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.077,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.182,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.289,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.395,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.504,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.612,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.718,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.825,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 23.93,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.036,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.144,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.252,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.358,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.462,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.568,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.676,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.782,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.889,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 24.995,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.101,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.207,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.312,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.428,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.535,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.641,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.748,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.856,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 25.961,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 26.067,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 26.173,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 26.279,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 26.385,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 26.491,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 26.596,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 26.701,
+      "leases": {
+        "document": 2,
+        "cpu": 2
+      }
+    },
+    {
+      "at_seconds": 26.814,
+      "leases": {
+        "document": 2,
+        "cpu": 1
+      }
+    },
+    {
+      "at_seconds": 26.924,
+      "leases": {
+        "document": 2
+      }
+    },
+    {
+      "at_seconds": 27.04,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.147,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.252,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.358,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.472,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.576,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.68,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.787,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.892,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 27.997,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.103,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.21,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.316,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.42,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.525,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.631,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.737,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.841,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 28.947,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.052,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.158,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.264,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.37,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.475,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.581,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.687,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.794,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 29.9,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.006,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.112,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.217,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.322,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.427,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.533,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.641,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.745,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.85,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 30.955,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.062,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.168,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.273,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.378,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.482,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.591,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.698,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.802,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 31.908,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.013,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.12,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.226,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.33,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.435,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.541,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.648,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.753,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.859,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 32.964,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.069,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.175,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.281,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.386,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.491,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.596,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.702,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.807,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 33.913,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.018,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.122,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.229,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.333,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.437,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.542,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.646,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.752,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.857,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 34.962,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.066,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.171,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.277,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.381,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.487,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.591,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.7,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.804,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 35.909,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.014,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.118,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.223,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.327,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.433,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.537,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.644,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.749,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.853,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 36.958,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.067,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.172,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.277,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.382,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.487,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.592,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.698,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.803,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 37.908,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.014,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.119,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.224,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.328,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.435,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.54,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.645,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.749,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.853,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 38.957,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.061,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.165,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.27,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.375,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.479,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.585,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.691,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.8,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 39.906,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.02,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.123,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.228,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.333,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.437,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.542,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.646,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.753,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.859,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 40.964,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.069,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.175,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.281,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.386,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.491,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.597,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.702,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.807,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 41.915,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.022,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.131,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.236,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.341,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.446,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.551,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.658,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.766,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.871,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 42.975,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.083,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.188,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.293,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.398,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.503,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.608,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.713,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.82,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 43.926,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.031,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.138,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.243,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.347,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.454,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.559,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.666,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.771,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.878,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 44.983,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.087,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.192,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.297,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.401,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.506,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.61,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.714,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.818,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 45.925,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.03,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.137,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.244,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.349,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.453,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.559,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.666,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.771,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.876,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 46.981,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.087,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.194,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.298,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.402,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.506,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.611,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.716,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.82,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 47.925,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.031,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.135,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.24,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.344,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.449,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.555,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.66,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.765,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.87,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 48.975,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.079,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.185,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.29,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.394,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.5,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.605,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.712,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.817,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 49.922,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.027,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.132,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.237,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.341,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.445,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.55,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.654,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.759,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.863,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 50.968,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.073,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.179,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.283,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.388,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.492,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.597,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.7,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.805,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 51.91,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.015,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.132,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.239,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.343,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.448,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.553,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.658,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.763,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.87,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 52.975,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.081,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.186,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.29,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.397,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.501,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.606,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.711,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.816,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 53.921,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.026,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.131,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.236,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.34,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.444,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.549,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.654,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.757,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.863,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 54.968,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.072,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.177,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.281,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.386,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.489,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.593,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.7,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.805,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 55.91,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.014,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.119,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.226,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.331,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.436,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.541,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.646,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.75,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.854,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 56.959,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.065,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.22,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.325,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.429,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.535,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.641,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.745,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.85,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 57.956,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.061,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.166,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.287,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.394,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.498,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.602,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.709,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.814,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 58.918,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.023,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.127,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.231,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.335,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.44,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.545,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.648,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.753,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.859,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 59.964,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 60.068,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 60.172,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 60.284,
+      "leases": {
+        "document": 2,
+        "remote": 4
+      }
+    },
+    {
+      "at_seconds": 60.398,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 60.504,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 60.609,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 60.716,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 60.82,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 60.924,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 61.029,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 61.134,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 61.239,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 61.348,
+      "leases": {
+        "document": 2,
+        "remote": 3
+      }
+    },
+    {
+      "at_seconds": 61.454,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 61.562,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 61.666,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 61.771,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 61.876,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 61.982,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 62.087,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 62.192,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 62.297,
+      "leases": {
+        "document": 2,
+        "remote": 2
+      }
+    },
+    {
+      "at_seconds": 62.409,
+      "leases": {
+        "document": 2,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 62.513,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 62.618,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 62.723,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 62.828,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 62.932,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.038,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.142,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.246,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.352,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.458,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.564,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.668,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.774,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.879,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 63.983,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 64.089,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 64.193,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 64.299,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 64.403,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 64.512,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 64.672,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 64.777,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 64.938,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.046,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.165,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.277,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.382,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.487,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.593,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.698,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.802,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 65.908,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 66.015,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 66.121,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 66.226,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 66.33,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 66.434,
+      "leases": {
+        "document": 1,
+        "remote": 1
+      }
+    },
+    {
+      "at_seconds": 66.541,
+      "leases": {}
+    },
+    {
+      "at_seconds": 66.695,
+      "leases": {}
+    },
+    {
+      "at_seconds": 66.874,
+      "leases": {}
+    },
+    {
+      "at_seconds": 66.983,
+      "leases": {}
+    },
+    {
+      "at_seconds": 67.087,
+      "leases": {}
+    },
+    {
+      "at_seconds": 67.194,
+      "leases": {}
+    },
+    {
+      "at_seconds": 67.3,
+      "leases": {}
+    },
+    {
+      "at_seconds": 67.405,
+      "leases": {}
+    },
+    {
+      "at_seconds": 67.515,
+      "leases": {}
+    },
+    {
+      "at_seconds": 67.671,
+      "leases": {}
+    }
+  ],
+  "note": "MinerU transport holds POST responses until four calls overlap; model responses are deterministic.",
+  "post_completion_checks": {
+    "migration": "0022_parser_pipeline",
+    "admission_released": 2,
+    "leases_remaining": 0,
+    "ready_jobs": 2,
+    "persisted_chunks": 8,
+    "fixture_context_chunks": 8,
+    "directions": 1
+  },
+  "source_sha256": {
+    "deploy/reliability/ingestion_retest.py": "069a1def6034a4480cb94f2ac90ac91dad728ee1b6adc355de121de6a59c5e3b",
+    "deploy/reliability/ingestion_model_fixture.py": "7010c49b4413263f4120aa90fc937639c405a2e98205946d59082e5b3463dbee",
+    "backend/app/services/mineru.py": "f58c264f148c96d30c91768ce6d81e9e72aa0fec7035fdb78b7724ecba1a3135",
+    "backend/app/services/ingestion.py": "1827bb90a4ebb7ba1fe196ee653c70d76679881c003fc8cd0035f34f3aa2dd89",
+    "backend/app/services/parser_resources.py": "af6657ed29f08bc14c7bb2e31caaec340229c4430a1eac3a49d0c3f1ceb15bd4",
+    "backend/app/services/paper_worker.py": "528e4d34bc380371619320ee30a9c057a72cb5c1470588cae730cdb04abfa802",
+    "backend/app/services/parser_observability.py": "7fc875a0c7d07a1b11ed8709f132089c1df374f0368fb3f716cd3cb092071a7e"
+  }
+}

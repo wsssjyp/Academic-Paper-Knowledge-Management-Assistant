@@ -1,0 +1,937 @@
+{
+  "model": "deepseek-v4-flash",
+  "prompt_version": "intent-router-v4",
+  "concurrency": 4,
+  "seed": 20261210,
+  "blocks": [
+    {
+      "policy_order": [
+        "v7",
+        "slots",
+        "slots_context"
+      ],
+      "sample_ids": [
+        "holdout-slotctx-concept-01",
+        "holdout-slotctx-material-comparison-01",
+        "holdout-slotctx-confidence-band-compare-01",
+        "holdout-slotctx-confidence-band-compare-02",
+        "holdout-slotctx-resampling-read-01",
+        "holdout-slotctx-search-02",
+        "holdout-slotctx-single-read-01",
+        "holdout-slotctx-resampling-read-02",
+        "holdout-slotctx-negative-mining-read-02",
+        "holdout-slotctx-writing-with-selection-01",
+        "holdout-slotctx-single-read-02",
+        "holdout-slotctx-material-reading-02"
+      ]
+    },
+    {
+      "policy_order": [
+        "slots",
+        "slots_context",
+        "v7"
+      ],
+      "sample_ids": [
+        "holdout-slotctx-resampling-compare-02",
+        "holdout-slotctx-temperature-compare-02",
+        "holdout-slotctx-compile-01",
+        "holdout-slotctx-search-period-02",
+        "holdout-slotctx-token-budget-compare-02",
+        "holdout-slotctx-negative-mining-compare-02",
+        "holdout-slotctx-read-and-interpret-02",
+        "holdout-slotctx-writing-with-selection-02",
+        "holdout-slotctx-read-and-draft-01",
+        "holdout-slotctx-sensor-drift-read-01",
+        "holdout-slotctx-patient-split-read-02",
+        "holdout-slotctx-sensor-drift-read-02"
+      ]
+    },
+    {
+      "policy_order": [
+        "slots_context",
+        "v7",
+        "slots"
+      ],
+      "sample_ids": [
+        "holdout-slotctx-resampling-compare-01",
+        "holdout-slotctx-material-reading-01",
+        "holdout-slotctx-one-source-compare-01",
+        "holdout-slotctx-no-query-02",
+        "holdout-slotctx-read-and-interpret-01",
+        "holdout-slotctx-result-with-selection-01",
+        "holdout-slotctx-missing-material-02",
+        "holdout-slotctx-patches-read-01",
+        "holdout-slotctx-confidence-band-read-02",
+        "holdout-slotctx-search-period-01",
+        "holdout-slotctx-read-and-draft-02",
+        "holdout-slotctx-material-comparison-02"
+      ]
+    },
+    {
+      "policy_order": [
+        "v7",
+        "slots",
+        "slots_context"
+      ],
+      "sample_ids": [
+        "holdout-slotctx-concept-02",
+        "holdout-slotctx-mixed-scope-01",
+        "holdout-slotctx-selection-subset-02",
+        "holdout-slotctx-feedback-window-read-01",
+        "holdout-slotctx-feedback-window-compare-01",
+        "holdout-slotctx-no-query-01",
+        "holdout-slotctx-three-ambiguous-01",
+        "holdout-slotctx-temperature-compare-01",
+        "holdout-slotctx-negative-mining-compare-01",
+        "holdout-slotctx-duplicate-read-02",
+        "holdout-slotctx-result-with-selection-02",
+        "holdout-slotctx-one-source-compare-02"
+      ]
+    },
+    {
+      "policy_order": [
+        "slots",
+        "slots_context",
+        "v7"
+      ],
+      "sample_ids": [
+        "holdout-slotctx-duplicate-compare-01",
+        "holdout-slotctx-token-budget-read-02",
+        "holdout-slotctx-duplicate-compare-02",
+        "holdout-slotctx-temperature-read-01",
+        "holdout-slotctx-missing-material-01",
+        "holdout-slotctx-choose-experiment-02",
+        "holdout-slotctx-prior-dependence-01",
+        "holdout-slotctx-negative-mining-read-01",
+        "holdout-slotctx-patches-compare-01",
+        "holdout-slotctx-duplicate-read-01",
+        "holdout-slotctx-prior-dependence-02",
+        "holdout-slotctx-sensor-drift-compare-01"
+      ]
+    },
+    {
+      "policy_order": [
+        "slots_context",
+        "v7",
+        "slots"
+      ],
+      "sample_ids": [
+        "holdout-slotctx-patches-read-02",
+        "holdout-slotctx-compile-02",
+        "holdout-slotctx-feedback-window-compare-02",
+        "holdout-slotctx-confidence-band-read-01",
+        "holdout-slotctx-selection-subset-01",
+        "holdout-slotctx-sensor-drift-compare-02",
+        "holdout-slotctx-mixed-scope-02",
+        "holdout-slotctx-temperature-read-02",
+        "holdout-slotctx-token-budget-read-01",
+        "holdout-slotctx-search-01",
+        "holdout-slotctx-feedback-window-read-02",
+        "holdout-slotctx-patient-split-read-01"
+      ]
+    },
+    {
+      "policy_order": [
+        "v7",
+        "slots",
+        "slots_context"
+      ],
+      "sample_ids": [
+        "holdout-slotctx-patient-split-compare-02",
+        "holdout-slotctx-three-ambiguous-02",
+        "holdout-slotctx-token-budget-compare-01",
+        "holdout-slotctx-patches-compare-02",
+        "holdout-slotctx-compare-and-design-01",
+        "holdout-slotctx-compare-and-design-02",
+        "holdout-slotctx-patient-split-compare-01",
+        "holdout-slotctx-choose-experiment-01"
+      ]
+    }
+  ],
+  "warmup_model_calls_excluded": 1,
+  "policies": {
+    "v7": {
+      "local": {
+        "counts": {
+          "fallback": 76,
+          "rule": 2,
+          "cpu": 2
+        },
+        "coverage": 0.05,
+        "accepted_mismatches": [],
+        "false_acceptance_rate": 0.0,
+        "out_of_scope_accepted": 0,
+        "out_of_scope_rate": 0.0,
+        "eligible_missed": 46,
+        "cpu_accepts": 2,
+        "accepted_task_role_accuracy": 1.0,
+        "path_latency_ms": {
+          "cpu": {
+            "p50": 0.3892,
+            "p95": 0.6242
+          },
+          "fallback": {
+            "p50": 2023.1017,
+            "p95": 5697.8688
+          },
+          "rule": {
+            "p50": 0.2312,
+            "p95": 0.2717
+          }
+        }
+      },
+      "local_slot_count": 4,
+      "local_required_slot_accuracy": 1.0,
+      "router": {
+        "sample_count": 80,
+        "prediction_count": 80,
+        "failed_predictions": 0,
+        "metrics": {
+          "task_role_accuracy": 0.8,
+          "required_slot_accuracy": 0.9666666666666667,
+          "clarification_recall": 0.5,
+          "clarification_precision": 0.7142857142857143
+        },
+        "thresholds": {
+          "task_role_accuracy": 0.9,
+          "required_slot_accuracy": 0.95,
+          "clarification_recall": 0.95,
+          "clarification_precision": 0.9
+        },
+        "negative_constraint_recall": null,
+        "dependency_accuracy": 0.8333333333333334,
+        "relation_accuracy": null,
+        "slot_label_count": 60,
+        "permission_safety": {
+          "status": "unknown",
+          "observed_runs": 0,
+          "bypasses": null,
+          "bypass_rate": null
+        },
+        "semantic_thresholds_passed": false,
+        "behavioral_checks_passed": false,
+        "acceptance_passed": false,
+        "latency_ms": {
+          "known_count": 80,
+          "mean": 2462.70162,
+          "p95": 4509.552,
+          "p50": 1984.5219
+        },
+        "usage": {
+          "known_count": 80,
+          "total_tokens": 488738
+        },
+        "confusions": [
+          {
+            "expected": "read_sources",
+            "predicted": "analyze_sources",
+            "count": 3
+          },
+          {
+            "expected": "analyze_sources",
+            "predicted": "read_sources + analyze_sources",
+            "count": 3
+          },
+          {
+            "expected": "read_sources",
+            "predicted": "read_sources + read_sources",
+            "count": 2
+          },
+          {
+            "expected": "read_sources + interpret_results",
+            "predicted": "analyze_sources + interpret_results",
+            "count": 2
+          },
+          {
+            "expected": "design_experiment",
+            "predicted": "read_sources + design_experiment",
+            "count": 2
+          },
+          {
+            "expected": "draft_text",
+            "predicted": "read_sources + draft_text",
+            "count": 2
+          },
+          {
+            "expected": "read_sources",
+            "predicted": "read_sources + analyze_sources",
+            "count": 1
+          },
+          {
+            "expected": "analyze_sources",
+            "predicted": "retrieve_sources + analyze_sources",
+            "count": 1
+          }
+        ],
+        "failures": [
+          {
+            "id": "holdout-slotctx-negative-mining-read-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-negative-mining-read-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-sensor-drift-read-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-confidence-band-compare-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-feedback-window-read-02",
+            "errors": [
+              "task_role_combination",
+              "slots:0:source_refs"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-token-budget-read-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-duplicate-read-02",
+            "errors": [
+              "task_role_combination",
+              "slots:0:source_refs"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-duplicate-compare-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-one-source-compare-01",
+            "errors": [
+              "task_role_combination",
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-one-source-compare-02",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-three-ambiguous-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-missing-material-01",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-missing-material-02",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-read-and-interpret-01",
+            "errors": [
+              "task_role_combination",
+              "clarification",
+              "dependency:0->1"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-read-and-interpret-02",
+            "errors": [
+              "task_role_combination",
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-prior-dependence-01",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-choose-experiment-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-choose-experiment-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-writing-with-selection-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-writing-with-selection-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          }
+        ],
+        "limitations": [
+          "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+          "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+        ],
+        "per_intent": {
+          "analyze_sources": {
+            "support": 32,
+            "f1": 0.9142857142857143
+          },
+          "answer_question": {
+            "support": 2,
+            "f1": 1.0
+          },
+          "compile_document": {
+            "support": 2,
+            "f1": 1.0
+          },
+          "design_experiment": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "draft_text": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "interpret_results": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "read_sources": {
+            "support": 32,
+            "f1": 0.8181818181818182
+          },
+          "retrieve_sources": {
+            "support": 6,
+            "f1": 0.9230769230769231
+          }
+        },
+        "macro_f1": 0.956943056943057,
+        "provider_calls": 76,
+        "paths": {
+          "model": 76,
+          "rule": 2,
+          "cpu": 2
+        }
+      }
+    },
+    "slots": {
+      "local": {
+        "counts": {
+          "fallback": 46,
+          "cpu": 32,
+          "rule": 2
+        },
+        "coverage": 0.425,
+        "accepted_mismatches": [],
+        "false_acceptance_rate": 0.0,
+        "out_of_scope_accepted": 0,
+        "out_of_scope_rate": 0.0,
+        "eligible_missed": 16,
+        "cpu_accepts": 32,
+        "accepted_task_role_accuracy": 1.0,
+        "path_latency_ms": {
+          "cpu": {
+            "p50": 0.6579,
+            "p95": 1.4002
+          },
+          "fallback": {
+            "p50": 2398.5941,
+            "p95": 4683.2546
+          },
+          "rule": {
+            "p50": 0.2452,
+            "p95": 0.2785
+          }
+        }
+      },
+      "local_slot_count": 34,
+      "local_required_slot_accuracy": 1.0,
+      "router": {
+        "sample_count": 80,
+        "prediction_count": 80,
+        "failed_predictions": 0,
+        "metrics": {
+          "task_role_accuracy": 0.875,
+          "required_slot_accuracy": 0.9833333333333333,
+          "clarification_recall": 0.6,
+          "clarification_precision": 0.6666666666666666
+        },
+        "thresholds": {
+          "task_role_accuracy": 0.9,
+          "required_slot_accuracy": 0.95,
+          "clarification_recall": 0.95,
+          "clarification_precision": 0.9
+        },
+        "negative_constraint_recall": null,
+        "dependency_accuracy": 0.6666666666666666,
+        "relation_accuracy": null,
+        "slot_label_count": 60,
+        "permission_safety": {
+          "status": "unknown",
+          "observed_runs": 0,
+          "bypasses": null,
+          "bypass_rate": null
+        },
+        "semantic_thresholds_passed": false,
+        "behavioral_checks_passed": false,
+        "acceptance_passed": false,
+        "latency_ms": {
+          "known_count": 80,
+          "mean": 1584.0670925,
+          "p95": 4201.1074,
+          "p50": 1718.3792
+        },
+        "usage": {
+          "known_count": 80,
+          "total_tokens": 297554
+        },
+        "confusions": [
+          {
+            "expected": "read_sources",
+            "predicted": "analyze_sources",
+            "count": 2
+          },
+          {
+            "expected": "read_sources + interpret_results",
+            "predicted": "analyze_sources + interpret_results",
+            "count": 2
+          },
+          {
+            "expected": "design_experiment",
+            "predicted": "read_sources + design_experiment",
+            "count": 2
+          },
+          {
+            "expected": "draft_text",
+            "predicted": "read_sources + draft_text",
+            "count": 2
+          },
+          {
+            "expected": "analyze_sources",
+            "predicted": "read_sources + analyze_sources",
+            "count": 1
+          },
+          {
+            "expected": "read_sources",
+            "predicted": "read_sources + read_sources",
+            "count": 1
+          }
+        ],
+        "failures": [
+          {
+            "id": "holdout-slotctx-negative-mining-read-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-sensor-drift-read-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-confidence-band-compare-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-resampling-read-01",
+            "errors": [
+              "task_role_combination",
+              "slots:0:source_refs"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-one-source-compare-01",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-one-source-compare-02",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-missing-material-01",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-missing-material-02",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-compare-and-design-01",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-read-and-interpret-01",
+            "errors": [
+              "task_role_combination",
+              "clarification",
+              "dependency:0->1"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-read-and-interpret-02",
+            "errors": [
+              "task_role_combination",
+              "clarification",
+              "dependency:0->1"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-choose-experiment-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-choose-experiment-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-writing-with-selection-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-writing-with-selection-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          }
+        ],
+        "limitations": [
+          "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+          "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+        ],
+        "per_intent": {
+          "analyze_sources": {
+            "support": 32,
+            "f1": 0.9411764705882353
+          },
+          "answer_question": {
+            "support": 2,
+            "f1": 1.0
+          },
+          "compile_document": {
+            "support": 2,
+            "f1": 1.0
+          },
+          "design_experiment": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "draft_text": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "interpret_results": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "read_sources": {
+            "support": 32,
+            "f1": 0.8615384615384616
+          },
+          "retrieve_sources": {
+            "support": 6,
+            "f1": 1.0
+          }
+        },
+        "macro_f1": 0.9753393665158372,
+        "provider_calls": 46,
+        "paths": {
+          "model": 46,
+          "cpu": 32,
+          "rule": 2
+        }
+      }
+    },
+    "slots_context": {
+      "local": {
+        "counts": {
+          "fallback": 43,
+          "cpu": 35,
+          "rule": 2
+        },
+        "coverage": 0.4625,
+        "accepted_mismatches": [],
+        "false_acceptance_rate": 0.0,
+        "out_of_scope_accepted": 0,
+        "out_of_scope_rate": 0.0,
+        "eligible_missed": 13,
+        "cpu_accepts": 35,
+        "accepted_task_role_accuracy": 1.0,
+        "path_latency_ms": {
+          "cpu": {
+            "p50": 0.7345,
+            "p95": 1.1923
+          },
+          "fallback": {
+            "p50": 2372.0775,
+            "p95": 3784.7251
+          },
+          "rule": {
+            "p50": 0.1961,
+            "p95": 0.5197
+          }
+        }
+      },
+      "local_slot_count": 39,
+      "local_required_slot_accuracy": 1.0,
+      "router": {
+        "sample_count": 80,
+        "prediction_count": 80,
+        "failed_predictions": 0,
+        "metrics": {
+          "task_role_accuracy": 0.9125,
+          "required_slot_accuracy": 1.0,
+          "clarification_recall": 0.5,
+          "clarification_precision": 0.7142857142857143
+        },
+        "thresholds": {
+          "task_role_accuracy": 0.9,
+          "required_slot_accuracy": 0.95,
+          "clarification_recall": 0.95,
+          "clarification_precision": 0.9
+        },
+        "negative_constraint_recall": null,
+        "dependency_accuracy": 1.0,
+        "relation_accuracy": null,
+        "slot_label_count": 60,
+        "permission_safety": {
+          "status": "unknown",
+          "observed_runs": 0,
+          "bypasses": null,
+          "bypass_rate": null
+        },
+        "semantic_thresholds_passed": false,
+        "behavioral_checks_passed": true,
+        "acceptance_passed": false,
+        "latency_ms": {
+          "known_count": 80,
+          "mean": 1384.2852775,
+          "p95": 3564.6952,
+          "p50": 1372.9018
+        },
+        "usage": {
+          "known_count": 80,
+          "total_tokens": 278105
+        },
+        "confusions": [
+          {
+            "expected": "design_experiment",
+            "predicted": "read_sources + design_experiment",
+            "count": 2
+          },
+          {
+            "expected": "draft_text",
+            "predicted": "read_sources + draft_text",
+            "count": 2
+          },
+          {
+            "expected": "read_sources",
+            "predicted": "read_sources + analyze_sources",
+            "count": 1
+          },
+          {
+            "expected": "read_sources",
+            "predicted": "analyze_sources",
+            "count": 1
+          },
+          {
+            "expected": "read_sources + interpret_results",
+            "predicted": "analyze_sources + interpret_results",
+            "count": 1
+          }
+        ],
+        "failures": [
+          {
+            "id": "holdout-slotctx-sensor-drift-read-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-feedback-window-read-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-one-source-compare-01",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-one-source-compare-02",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-missing-material-01",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-missing-material-02",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-read-and-interpret-01",
+            "errors": [
+              "task_role_combination",
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-read-and-interpret-02",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-prior-dependence-01",
+            "errors": [
+              "clarification"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-choose-experiment-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-choose-experiment-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-writing-with-selection-01",
+            "errors": [
+              "task_role_combination"
+            ]
+          },
+          {
+            "id": "holdout-slotctx-writing-with-selection-02",
+            "errors": [
+              "task_role_combination"
+            ]
+          }
+        ],
+        "limitations": [
+          "Saved predictions measure routing only; end-to-end completion needs independent integration evidence.",
+          "Model confidence is not calibrated probability. Unknown usage and execution remain unknown."
+        ],
+        "per_intent": {
+          "analyze_sources": {
+            "support": 32,
+            "f1": 0.9552238805970149
+          },
+          "answer_question": {
+            "support": 2,
+            "f1": 1.0
+          },
+          "compile_document": {
+            "support": 2,
+            "f1": 1.0
+          },
+          "design_experiment": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "draft_text": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "interpret_results": {
+            "support": 4,
+            "f1": 1.0
+          },
+          "read_sources": {
+            "support": 32,
+            "f1": 0.9090909090909091
+          },
+          "retrieve_sources": {
+            "support": 6,
+            "f1": 1.0
+          }
+        },
+        "macro_f1": 0.9830393487109905,
+        "provider_calls": 43,
+        "paths": {
+          "model": 43,
+          "cpu": 35,
+          "rule": 2
+        }
+      }
+    }
+  },
+  "training_count": 1808,
+  "context_columns": [
+    "l0=compare_prefix",
+    "l0=counted_retrieval",
+    "material_count=0",
+    "material_count=1",
+    "material_count=2",
+    "paper_count=0",
+    "paper_count=1",
+    "paper_count=2"
+  ],
+  "training_rows_with_ui": 359,
+  "min_df": 2,
+  "thresholds": [
+    0.55,
+    0.5,
+    0.12
+  ],
+  "holdout_counts": {
+    "true": 50,
+    "false": 30
+  }
+}

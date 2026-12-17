@@ -3,6 +3,7 @@ import asyncio
 import json
 from copy import deepcopy
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -12,7 +13,7 @@ from pydantic import BaseModel, ValidationError
 
 from app.config import settings
 from app.agent.intent.contracts import IntentDecision, restrict_tools, validate_plan
-from app.agent.intent.router import build_input, validate_context
+from app.agent.intent.router import build_input, source_message_hashes, validate_context
 from app.agent.runtime.core import AgentRuntime
 from app.agent.state.definitions import interruption_status, route_context
 from app.agent.tools.capabilities import ToolContext, ToolRegistry, ToolSpec
@@ -54,6 +55,7 @@ def isolate(monkeypatch):
     monkeypatch.setattr(settings, "context_management_enabled", False)
     monkeypatch.setattr(settings, "agent_clarification_min_chars", 0)
     monkeypatch.setattr(settings, "intent_router_mode", "off")
+    monkeypatch.setattr(settings, "intent_router_cpu_model_path", None)
 
 
 def runtime(router, *answers, saver=None):
@@ -74,8 +76,8 @@ def runtime(router, *answers, saver=None):
         middleware=middleware, checkpointer=saver or InMemorySaver(), store=InMemoryStore(), events=InMemoryEventSink())
 
 
-async def invoke(agent, **changes):
-    return await agent.invoke(run_id="r1", thread_id="thread", user_id="u1", goal="解释什么是对比学习",
+async def invoke(agent, *, goal="解释什么是对比学习", **changes):
+    return await agent.invoke(run_id="r1", thread_id="thread", user_id="u1", goal=goal,
         intent_router={"mode": "on", "timeout_seconds": .5, "input_char_budget": 16000}, **changes)
 
 
@@ -158,6 +160,79 @@ async def test_cached_decision_is_invalidated_before_it_can_reenter_model_input(
 
 
 @pytest.mark.asyncio
+async def test_specialist_delivery_keeps_intent_when_progress_changes_governance(monkeypatch):
+    monkeypatch.setattr(settings, "context_management_enabled", True)
+    async def scope(user_id, thread_id, messages, **kwargs):
+        return {"governance_revision": f"progress-{sum(isinstance(m, ToolMessage) for m in messages)}"}
+    monkeypatch.setattr("app.agent.context.history.history_service", SimpleNamespace(
+        governance_scope=scope, sync_subtask_review=AsyncMock(),
+        project_messages=AsyncMock(return_value={"refs": {}, "coverage": {"complete": True}})))
+    async def prepared(runtime, state, **kwargs):
+        messages = state["messages"]
+        return {"context_input": messages, "context_state": await scope("u1", "thread", messages)}
+    monkeypatch.setattr("app.agent.context.integration.prepare_runtime_context", prepared)
+    research_plan = {"task_kind": "research", "goal": "阅读材料", "required_roles": ["researcher"]}
+    child = {"id": "child", "role": "researcher", "intent_revision": 1,
+             "status": "completed", "review": {"status": "accepted"},
+             "result": {"handoff": {"status": "ready"}}}
+    router = Model(decision("read_sources", {"source_refs": ["material:m1"]}))
+    agent = runtime(router, call("plan_research_task", research_plan),
+                    call("review_subagent", {}, "review"), ANSWER)
+    agent.specialist_policy = True
+    class Empty(BaseModel):
+        pass
+    async def review(args, context):
+        return {"subagent": child}
+    agent.tools.register(ToolSpec(name="review_subagent", description="Review", args_schema=Empty, handler=review))
+    agent.subtask_scheduler = SimpleNamespace(list=AsyncMock(return_value=[child]), cancel=AsyncMock())
+    result = await invoke(agent, research_options={"selected_material_ids": ["m1"]})
+    assert result["final_answer"]["summary"] == ANSWER["summary"]
+    assert len(router.inputs) == 1
+    assert result["intent_state"]["revision"] == 1
+    assert result["control"]["collaboration_plan_intent_revision"] == 1
+    assert result["intent_state"]["source_message_hashes"]
+    agent.subtask_scheduler.cancel.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change", ["content", "visibility"])
+async def test_cached_intent_still_invalidates_changed_or_denied_sources(monkeypatch, change):
+    monkeypatch.setattr(settings, "context_management_enabled", True)
+    agent = runtime(Model())
+    source = HumanMessage(id="user", content="原始要求", additional_kwargs={"run_id": "r1"})
+    visible = [source.model_copy(update={"content": "更正后的要求"})] if change == "content" else []
+    async def prepared(*args, **kwargs):
+        return {"context_input": visible, "context_state": {"governance_revision": "unchanged"}}
+    monkeypatch.setattr("app.agent.context.integration.prepare_runtime_context", prepared)
+    agent.subtask_scheduler = SimpleNamespace(cancel=AsyncMock())
+    state = {"messages": [source], "control": {"run_id": "r1", "intent_router_mode": "on"},
+             "intent_state": {"status": "recognized", "revision": 1, "decision": decision(),
+                 "source_message_ids": ["user"], "source_message_hashes": source_message_hashes([source], ["user"]),
+                 "source_governance_revision": "unchanged"}}
+    result = await agent._prepare_context_node(state, agent._config("thread"))
+    assert result["intent_state"]["revision"] == 2
+    assert result["intent_state"]["decision"] is None
+    assert result["intent_state"]["status"] == "pending"
+    agent.subtask_scheduler.cancel.assert_awaited_once_with("r1")
+
+
+@pytest.mark.asyncio
+async def test_legacy_intent_rechecks_changed_governance_without_fingerprints(monkeypatch):
+    monkeypatch.setattr(settings, "context_management_enabled", True)
+    agent = runtime(Model())
+    source = HumanMessage(id="user", content="继续", additional_kwargs={"run_id": "r1"})
+    async def prepared(*args, **kwargs):
+        return {"context_input": [source], "context_state": {"governance_revision": "new"}}
+    monkeypatch.setattr("app.agent.context.integration.prepare_runtime_context", prepared)
+    state = {"messages": [source], "control": {"run_id": "r1", "intent_router_mode": "on"},
+             "intent_state": {"status": "recognized", "revision": 1, "decision": decision(),
+                 "source_message_ids": ["user"], "source_governance_revision": "old"}}
+    result = await agent._prepare_context_node(state, agent._config("thread"))
+    assert result["intent_state"]["revision"] == 2
+    assert result["intent_state"]["status"] == "pending"
+
+
+@pytest.mark.asyncio
 async def test_user_correction_replans_roles_preserves_old_plan_and_skips_old_tool_batch():
     from app.agent.tools.internal import register_internal_tools
     router = Model(decision("retrieve_sources", {"query": "对比学习"}), decision())
@@ -184,6 +259,69 @@ def test_constraints_cover_children_shell_and_write_tools():
     names = {"paper_search", "search_chunks", "workspace_compile", "file_write", "sandbox_execute", "paper_read", "read_chunk"}
     assert restrict_tools(names, {"forbidden_actions": ["search", "write", "compile"]}) == {"paper_read", "read_chunk"}
     assert interruption_status({"type": "intent_recovery"}) == "waiting_for_input"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("goal", ["你好！", " Thank you! "])
+async def test_small_talk_rule_skips_the_router_model_and_checkpoints_the_decision(monkeypatch, goal):
+    def unexpected_router(*args):
+        pytest.fail("The rule path built a Router model")
+    monkeypatch.setattr("app.agent.llm.build_router_model", unexpected_router)
+    agent = runtime(None, call("plan_research_task", PLAN), ANSWER)
+    result = await invoke(agent, goal=goal)
+    intent = result["intent_state"]
+    assert intent["decision"]["primary_intent"] == "answer_question"
+    assert intent["recognition_source"] == "rule" and intent["attempts"] == 0 and not intent["usage"]
+    assert intent["source_message_ids"] == ["r1:user"]
+    snapshot = await agent.graph.aget_state(agent._config("thread"))
+    assert snapshot.values["intent_state"]["recognition_source"] == "rule"
+    event = next(payload for name, payload in agent.events.events if name == "intent.recognized")
+    assert event["recognition_source"] == "rule" and event["model"] is None
+    assert result["final_answer"]["summary"] == ANSWER["summary"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("goal", "options"), [
+    ("你好，帮我找论文", {}),
+    ("继续", {}),
+    ("你好", {"research_options": {"selected_paper_ids": ["p1"]}}),
+    ("你好", {"attachment_ids": ["attachment-1"]}),
+])
+async def test_rule_miss_uses_the_model_then_checks_required_slots(goal, options):
+    router = Model(decision("retrieve_sources", {"query": "  "}))
+    agent = runtime(router)
+    result = await invoke(agent, goal=goal, **options)
+    assert len(router.inputs) == 1 and not agent.model.inputs
+    assert result["intent_state"]["recognition_source"] == "model"
+    assert result["intent_state"]["decision"]["missing_slots"] == ["t1.query"]
+    assert result["__interrupt__"][0].value["questions"][0]["question"] == "你希望检索哪个研究主题？"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("has_model", [True, False])
+async def test_cpu_stage_precedes_the_llm_and_uses_the_same_graph(has_model, monkeypatch, tmp_path):
+    path = tmp_path / "intent.json"
+    if has_model:
+        path.write_text(json.dumps({
+            "version": 1, "vocabulary": {"什么": 0}, "idf": [1.0],
+            "domains": {"labels": ["conversation", "research"], "weights": [[-4.0]], "bias": [0.0]},
+            "intents": {
+                "conversation": {"labels": ["answer_question"], "weights": [], "bias": []},
+                "research": {"labels": ["retrieve_sources"], "weights": [], "bias": []},
+            },
+        }), encoding="utf-8")
+    monkeypatch.setattr(settings, "intent_router_cpu_model_path", str(path))
+    router = Model(decision())
+    agent = runtime(router, call("plan_research_task", PLAN), ANSWER)
+    result = await invoke(agent, goal="什么是对比学习？")
+    intent = result["intent_state"]
+    assert intent["recognition_source"] == ("cpu" if has_model else "model")
+    assert len(router.inputs) == intent["attempts"] == (0 if has_model else 1)
+    if has_model:
+        assert intent["decision"]["tasks"][0]["slots"]["query"] == "对比学习"
+        event = next(payload for name, payload in agent.events.events if name == "intent.recognized")
+        assert event["recognition_source"] == "cpu" and event["model"] is None
+    assert result["final_answer"]["summary"] == ANSWER["summary"]
 
 
 @pytest.mark.asyncio
@@ -226,7 +364,7 @@ async def test_timeout_does_not_retry_or_start_planner():
         return AIMessage(content=json.dumps(decision()))
     router = Model(slow)
     agent = runtime(router)
-    result = await agent.invoke(run_id="r1", thread_id="thread", user_id="u1", goal="你好",
+    result = await agent.invoke(run_id="r1", thread_id="thread", user_id="u1", goal="解释什么是对比学习",
         intent_router={"mode": "on", "timeout_seconds": .001})
     assert result["__interrupt__"][0].value["type"] == "intent_recovery"
     assert len(router.inputs) == 1 and not agent.model.inputs
@@ -311,8 +449,10 @@ async def test_budget_rejection_does_not_charge_uncalled_provider_input():
     from app.agent.intent.router import recognize
     agent = runtime(Model())
     state = {"control": {"run_id": "r1", "max_iterations": 0},
-        "context_input": [HumanMessage(content="你好", id="user", additional_kwargs={"run_id": "r1"})],
+        "context_input": [HumanMessage(content="解释对比学习", id="user", additional_kwargs={"run_id": "r1"})],
         "intent_state": {"revision": 1}}
-    result = await recognize(agent, state)
-    assert result["intent_state"]["status"] == "failed"
-    assert result["budget_state"]["tokens"] == 0 and not agent.intent_model.inputs
+    from app.agent.context.budget import AuxiliaryBudgetExceeded
+    with pytest.raises(AuxiliaryBudgetExceeded):
+        await recognize(agent, state)
+    budget = agent._governance(state).budget
+    assert budget.tokens == 0 and budget.iterations == 0 and not agent.intent_model.inputs

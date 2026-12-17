@@ -6,6 +6,7 @@ class StrictArgs(BaseModel):
 class SearchArgs(StrictArgs):
     query: str = Field(min_length=1, max_length=2000)
     k: int = Field(default=8, ge=1, le=30)
+    metadata_only: bool = False
 
 
 class PaperIdArgs(StrictArgs):
@@ -19,12 +20,15 @@ class EmptyArgs(StrictArgs):
 class GraphQueryArgs(StrictArgs):
     paper_id: str = Field(min_length=1, max_length=300)
     depth: int = Field(default=2, ge=1, le=3)
+    compare_experiments: bool = False
 
 
 class ChunkSearchArgs(StrictArgs):
     query: str = Field(min_length=1, max_length=2000)
     paper_id: str | None = Field(default=None, max_length=300)
     k: int = Field(default=8, ge=1, le=30)
+    candidate_pool: bool = False
+    bridge: bool = False
 
 
 class ChunkIdArgs(StrictArgs):

@@ -306,22 +306,13 @@ async def clear_compile_counters(store, manifest):
     return len(manifest["compile_counters"])
 
 
-async def preflight_resources(resources, client, manifest, config):
+async def preflight_resources(resources, manifest):
     if not callable(getattr(resources.checkpointer, "aget_tuple", None)):
         raise UnsafeCutover("Checkpointer lacks a readable connectivity probe")
     await resources.checkpointer.aget_tuple({"configurable": {
         "thread_id": manifest["checkpoint_threads"][0] if manifest["checkpoint_threads"] else "phase21:probe",
         "checkpoint_ns": ""}})
     await resources.store.aget(("sandbox", "control"), "instances")
-    await client.ping()
-    await client.xrange(config.agent_run_stream, min="-", max="+", count=1)
-    try:
-        await client.xinfo_groups(config.agent_run_stream)
-    except Exception as exc:
-        # An empty installation has no stream/groups yet; all other failures
-        # must stop before any irreversible external deletion.
-        if "no such key" not in str(exc).lower():
-            raise
 
 
 def validate_progress_path(path, *, manifest_path, proof_path, config=settings):
@@ -335,7 +326,7 @@ def validate_progress_path(path, *, manifest_path, proof_path, config=settings):
     return target
 
 
-async def apply_manifest(session, resources, client, manifest, proof, *, config=settings, progress=None):
+async def apply_manifest(session, resources, manifest, proof, *, config=settings, progress=None):
     assert_maintenance(proof, config=config)
     validate_manifest(manifest)
     if resources.backend != "postgres":
@@ -349,7 +340,7 @@ async def apply_manifest(session, resources, client, manifest, proof, *, config=
         raise UnsafeCutover("Checkpointer lacks bounded thread deletion")
     await session.execute(text("SELECT pg_advisory_xact_lock(hashtextextended('phase21:cutover', 0))"))
     await assert_fixed_scope(session, resources.store, manifest, config=config)
-    await preflight_resources(resources, client, manifest, config)
+    await preflight_resources(resources, manifest)
     # Validate every file and shared file alias before the first external delete.
     for entry in manifest["artifacts"]:
         path = artifact_path(entry["path"], config=config)
@@ -373,8 +364,6 @@ async def apply_manifest(session, resources, client, manifest, proof, *, config=
         + await clear_tool_journals(resources.store, manifest)
         + await clear_tool_journals(resources.store, manifest, sandbox=True)
         + await clear_compile_counters(resources.store, manifest))
-    record("redis_entries", await previous.clean_queue(client, stream=config.agent_run_stream,
-        group=config.agent_run_consumer_group, run_ids={r["id"] for r in manifest["runs"]}))
     files = 0
     for entry in manifest["artifacts"]:
         path = artifact_path(entry["path"], config=config)
@@ -405,10 +394,9 @@ async def apply_manifest(session, resources, client, manifest, proof, *, config=
 async def main_async(args):
     from app.agent.resources import AgentResources
     from app.db import session_scope
-    from app.services.redis_streams import redis_client
     proof = json.loads(Path(args.maintenance_proof).read_text(encoding="utf-8-sig"))
     assert_maintenance(proof)
-    resources, client = AgentResources(), None
+    resources = AgentResources()
     target = (validate_progress_path(args.progress, manifest_path=args.apply,
         proof_path=args.maintenance_proof) if args.apply else None)
     latest = None
@@ -435,8 +423,7 @@ async def main_async(args):
                     if prior.get("manifest_sha256") != manifest.get("sha256"):
                         raise UnsafeCutover("Progress output is bound to a different manifest")
                 progress({"manifest_sha256": manifest.get("sha256"), "stages": {}, "sql_committed": False})
-                client = redis_client()
-                report = await apply_manifest(session, resources, client, manifest, proof, progress=progress)
+                report = await apply_manifest(session, resources, manifest, proof, progress=progress)
         if args.apply:
             report["sql_committed"] = True
             progress(report)
@@ -446,8 +433,6 @@ async def main_async(args):
             progress({**latest, "sql_committed": False, "blocked": True, "failure_type": type(exc).__name__})
         raise
     finally:
-        if client:
-            await client.aclose()
         await resources.close()
 
 

@@ -1,0 +1,39 @@
+{
+  "postgres": "16.15",
+  "redis": "7.4.11",
+  "baseline_ref": "0bea7f2",
+  "results": [
+    {
+      "variant": "before",
+      "streams": 100,
+      "active_streams": 0,
+      "sse_200": 100,
+      "streams_alive": 100,
+      "ordinary_200": 280,
+      "ordinary_requests": 280,
+      "ordinary_p95_ms": 36.91,
+      "sse_selects": 1552,
+      "sse_selects_per_second": 55.55,
+      "window_seconds": 27.94,
+      "events_expected": 0,
+      "events_delivered": 0,
+      "commit_to_sse_frame_p95_ms": null
+    },
+    {
+      "variant": "after",
+      "streams": 100,
+      "active_streams": 0,
+      "sse_200": 100,
+      "streams_alive": 100,
+      "ordinary_200": 280,
+      "ordinary_requests": 280,
+      "ordinary_p95_ms": 37.26,
+      "sse_selects": 400,
+      "sse_selects_per_second": 14.32,
+      "window_seconds": 27.93,
+      "events_expected": 0,
+      "events_delivered": 0,
+      "commit_to_sse_frame_p95_ms": null
+    }
+  ]
+}

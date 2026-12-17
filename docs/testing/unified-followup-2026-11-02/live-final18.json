@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-11-03T13:19:32.419168+08:00",
+  "profile": "final18",
+  "scope": "New isolated follow-up Compose/database/users only",
+  "checks": [],
+  "runs": [],
+  "samples_are_small": true,
+  "money_cost": null,
+  "status": "not_passed",
+  "suite": "synthetic",
+  "planned_repetitions": 3,
+  "semantic_quality": "pending_independent_source_verification",
+  "fatal_error": "RemoteProtocolError: Server disconnected without sending a response.",
+  "finished_at": "2026-11-03T05:19:32.831626+00:00",
+  "observed_goal_completed": 0,
+  "planned_case_count": 18,
+  "delivery_gate": false
+}

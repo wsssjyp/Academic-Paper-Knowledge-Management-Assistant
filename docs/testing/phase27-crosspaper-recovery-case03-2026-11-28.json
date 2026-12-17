@@ -1,0 +1,1331 @@
+{
+  "case": "cross-paper-03",
+  "model": "deepseek-v4-flash",
+  "retrieval_mode": "sparse_only",
+  "rerank": {
+    "enabled": true,
+    "model": "qwen3.7-text-rerank",
+    "candidate_limit": 40
+  },
+  "dataset_sha256": "8dcd594361adf51f89a676f3b5258bb1aa75c03ff6f036b805858fc58723e27b",
+  "raw_isolated_report_sha256": "4ef324c74e9e366035c2208b8dc77360f2ed7b9ed0a15edf51c7b034fba8bb39",
+  "p95_basis": "per-arm wall time from first retrieval to final generated answer; excludes paired planning and grading",
+  "grading": "model_preliminary_pending_independent_review",
+  "strategies": {
+    "combined": [
+      "combined",
+      "legacy-v1"
+    ],
+    "parallel": [
+      "combined",
+      "parallel-v1"
+    ],
+    "excerpts": [
+      "combined",
+      "excerpts-v2"
+    ],
+    "incremental": [
+      "combined",
+      "incremental-v2"
+    ]
+  },
+  "frozen_replay": {
+    "mode": "frozen_candidates_exact_quote_oracle",
+    "historical_raw_assessments_available": false,
+    "strategies": {
+      "incremental-v1": {
+        "coverage": [
+          {
+            "need": 1,
+            "status": "supported",
+            "sources": [
+              "regional:p05"
+            ]
+          },
+          {
+            "need": 2,
+            "status": "missing",
+            "sources": []
+          },
+          {
+            "need": 3,
+            "status": "supported",
+            "sources": [
+              "regional:p05"
+            ]
+          }
+        ],
+        "rounds": [
+          {
+            "expanded_existing": false,
+            "visible_quotes": 20,
+            "facts": [
+              {
+                "need": 1,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": false,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 2,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "survey:p02",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 3,
+                "assessment_step": "verified",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              }
+            ]
+          },
+          {
+            "expanded_existing": false,
+            "visible_quotes": 20,
+            "facts": [
+              {
+                "need": 1,
+                "assessment_step": "verified",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              },
+              {
+                "need": 2,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "survey:p02",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 3,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              }
+            ]
+          },
+          {
+            "expanded_existing": false,
+            "visible_quotes": 20,
+            "facts": [
+              {
+                "need": 1,
+                "assessment_step": "source_not_displayed",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 2,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "survey:p02",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 3,
+                "assessment_step": "source_not_displayed",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              }
+            ]
+          }
+        ]
+      },
+      "excerpts-v2": {
+        "coverage": [
+          {
+            "need": 1,
+            "status": "supported",
+            "sources": [
+              "regional:p05"
+            ]
+          },
+          {
+            "need": 2,
+            "status": "supported",
+            "sources": [
+              "survey:p02"
+            ]
+          },
+          {
+            "need": 3,
+            "status": "supported",
+            "sources": [
+              "regional:p05"
+            ]
+          }
+        ],
+        "rounds": [
+          {
+            "expanded_existing": false,
+            "visible_quotes": 80,
+            "facts": [
+              {
+                "need": 1,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": false,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 2,
+                "assessment_step": "verified",
+                "chunk_id": "survey:p02",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              },
+              {
+                "need": 3,
+                "assessment_step": "verified",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              }
+            ]
+          },
+          {
+            "expanded_existing": false,
+            "visible_quotes": 80,
+            "facts": [
+              {
+                "need": 1,
+                "assessment_step": "verified",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              },
+              {
+                "need": 2,
+                "assessment_step": "verified",
+                "chunk_id": "survey:p02",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              },
+              {
+                "need": 3,
+                "assessment_step": "verified",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              }
+            ]
+          }
+        ]
+      },
+      "incremental-v2": {
+        "coverage": [
+          {
+            "need": 1,
+            "status": "supported",
+            "sources": [
+              "regional:p05"
+            ]
+          },
+          {
+            "need": 2,
+            "status": "supported",
+            "sources": [
+              "survey:p02"
+            ]
+          },
+          {
+            "need": 3,
+            "status": "supported",
+            "sources": [
+              "regional:p05"
+            ]
+          }
+        ],
+        "rounds": [
+          {
+            "expanded_existing": false,
+            "visible_quotes": 80,
+            "facts": [
+              {
+                "need": 1,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": false,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 2,
+                "assessment_step": "verified",
+                "chunk_id": "survey:p02",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              },
+              {
+                "need": 3,
+                "assessment_step": "verified",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              }
+            ]
+          },
+          {
+            "expanded_existing": true,
+            "visible_quotes": 28,
+            "facts": [
+              {
+                "need": 1,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": false,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 2,
+                "assessment_step": "source_not_displayed",
+                "chunk_id": "survey:p02",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 3,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              }
+            ]
+          },
+          {
+            "expanded_existing": false,
+            "visible_quotes": 80,
+            "facts": [
+              {
+                "need": 1,
+                "assessment_step": "verified",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": true,
+                "as_context": true
+              },
+              {
+                "need": 2,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "survey:p02",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              },
+              {
+                "need": 3,
+                "assessment_step": "model_not_supported",
+                "chunk_id": "regional:p05",
+                "recalled": true,
+                "in_recalled_window": true,
+                "selectable": false,
+                "as_context": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "combined": {
+      "cases": 3,
+      "errors": 0,
+      "all_required_papers": 3,
+      "complete_gold_evidence": 3,
+      "mean_gold_recall_at_4": 1.0,
+      "results": {
+        "pass": 3,
+        "partial": 0,
+        "fail": 0
+      },
+      "misattributions": 0,
+      "search_calls": 6,
+      "assessment_calls": 3,
+      "answer_calls": 3,
+      "format_repair_calls": 0,
+      "dense_query_attempts": 0,
+      "rerank_requests": 6,
+      "mean_ms": 20453.333333333332,
+      "p95_ms": 23657
+    },
+    "parallel": {
+      "cases": 3,
+      "errors": 0,
+      "all_required_papers": 3,
+      "complete_gold_evidence": 3,
+      "mean_gold_recall_at_4": 1.0,
+      "results": {
+        "pass": 3,
+        "partial": 0,
+        "fail": 0
+      },
+      "misattributions": 0,
+      "search_calls": 6,
+      "assessment_calls": 3,
+      "answer_calls": 3,
+      "format_repair_calls": 0,
+      "dense_query_attempts": 0,
+      "rerank_requests": 6,
+      "mean_ms": 24093.666666666668,
+      "p95_ms": 25516
+    },
+    "excerpts": {
+      "cases": 3,
+      "errors": 0,
+      "all_required_papers": 3,
+      "complete_gold_evidence": 3,
+      "mean_gold_recall_at_4": 1.0,
+      "results": {
+        "pass": 3,
+        "partial": 0,
+        "fail": 0
+      },
+      "misattributions": 0,
+      "search_calls": 7,
+      "assessment_calls": 4,
+      "answer_calls": 3,
+      "format_repair_calls": 0,
+      "dense_query_attempts": 0,
+      "rerank_requests": 7,
+      "mean_ms": 34213.333333333336,
+      "p95_ms": 40937
+    },
+    "incremental": {
+      "cases": 3,
+      "errors": 0,
+      "all_required_papers": 3,
+      "complete_gold_evidence": 3,
+      "mean_gold_recall_at_4": 1.0,
+      "results": {
+        "pass": 3,
+        "partial": 0,
+        "fail": 0
+      },
+      "misattributions": 0,
+      "search_calls": 6,
+      "assessment_calls": 4,
+      "answer_calls": 3,
+      "format_repair_calls": 0,
+      "dense_query_attempts": 0,
+      "rerank_requests": 6,
+      "mean_ms": 44995.0,
+      "p95_ms": 56063
+    }
+  },
+  "repeats": [
+    {
+      "repeat": 1,
+      "order": [
+        "combined",
+        "parallel",
+        "excerpts",
+        "incremental"
+      ],
+      "planning_ms": 6015,
+      "variants": {
+        "combined": {
+          "elapsed_ms": 23657,
+          "answer_ms": 5782,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p02",
+              "survey:p01",
+              "regional:p07"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "complete",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确区分了“依赖预训练 CLIP”与“适配阶段无需额外训练”。它引用了 regional:p05 给出 CLIP-RC 的归纳训练设置（VOC 2012/Context/COCO-Stuff 40K/40K/80K 迭代，ViT-B/16、8×RTX 3090、batch size 16、512×512，直推加载中期 checkpoint），并引用 survey:p02/p01 给出综述的 training-free 定义：最小改动推理管线、不增加训练成本、利用现有多模态分类模型适配密集预测。结论“依赖 CLIP 不等于 training-free，CLIP-RC 有明确训练迭代和 checkpoint 加载”与评分要点一致，且无归属错误。"
+          },
+          "retrieval_ms": 17875,
+          "citation_ids": [
+            "regional:p05",
+            "survey:p02",
+            "survey:p01"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "final_sources": [
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "verified",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p07",
+                "survey:p02",
+                "regional:p01",
+                "survey:p06",
+                "regional:p06",
+                "survey:p08"
+              ],
+              "visible_count": 8,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "parallel": {
+          "elapsed_ms": 25516,
+          "answer_ms": 6281,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p02",
+              "survey:p01",
+              "regional:p07"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "complete",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确指出 CLIP-RC 在原论文中进行了额外训练，并引用 regional:p05 支持 VOC/Context/COCO-Stuff 归纳设置分别训练 40K/40K/80K 迭代；同时引用 survey:p02 说明综述的 training-free 是仅最小改动推理流程、无额外训练成本，并用 survey:p01 佐证其面向 training-free open-vocabulary semantic segmentation。共同依赖预训练 CLIP 不等于适配阶段免训练，结论与评分要点一致，未发现归属错误。"
+          },
+          "retrieval_ms": 19235,
+          "citation_ids": [
+            "regional:p05",
+            "survey:p02",
+            "survey:p01"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "final_sources": [
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "verified",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p07",
+                "survey:p02",
+                "regional:p01",
+                "survey:p06",
+                "regional:p06",
+                "survey:p08"
+              ],
+              "visible_count": 8,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "excerpts": {
+          "elapsed_ms": 40937,
+          "answer_ms": 4703,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p02",
+              "survey:p01",
+              "regional:p07"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "complete",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确区分了共同依赖预训练 CLIP 与适配阶段是否需要额外训练：引用 regional:p05 支持 CLIP-RC 在归纳设置下于 VOC/Context/COCO-Stuff 分别训练 40K/40K/80K 迭代，并说明转导设置继续训练 20K/20K/40K 迭代；引用 survey:p01 和 survey:p02 支持综述对 training-free 的定义，即利用现有模型、仅最小修改推理管线且不产生额外训练成本。引用归属正确，未发现核心错误或事实归属错误。"
+          },
+          "retrieval_ms": 36234,
+          "citation_ids": [
+            "regional:p05",
+            "regional:p07",
+            "survey:p01",
+            "survey:p02"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "final_sources": [
+                "regional:p05",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "verified",
+                "model_not_supported"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p07",
+                "survey:p02",
+                "regional:p06",
+                "survey:p06",
+                "regional:p01",
+                "survey:p08"
+              ],
+              "visible_count": 80,
+              "expanded_existing": false
+            },
+            {
+              "step": [
+                "citation_validation_failed",
+                "verified"
+              ],
+              "sources": [
+                "survey:p01",
+                "regional:p05",
+                "survey:p02",
+                "regional:p07",
+                "survey:p06",
+                "regional:p06",
+                "survey:p07",
+                "regional:p01",
+                "survey:p08"
+              ],
+              "visible_count": 80,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "incremental": {
+          "elapsed_ms": 48500,
+          "answer_ms": 4984,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p02",
+              "survey:p01",
+              "regional:p07"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "complete",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确指出 CLIP-RC 原论文在归纳设置下于 Pascal VOC 2012、Pascal Context、COCO-Stuff 164K 分别训练 40K、40K、80K 次迭代，并引用 regional:p05 支持；同时引用 survey:p02 给出综述对 training-free 的定义：仅最小改动推理流程、不产生额外训练成本。回答还说明共同依赖预训练 CLIP 不等于适配阶段免训练，因为 CLIP-RC 有额外训练迭代，故不能归入综述的 training-free 定义。事实和归属均正确，引用覆盖评分要点。"
+          },
+          "retrieval_ms": 43516,
+          "citation_ids": [
+            "regional:p05",
+            "survey:p02",
+            "survey:p01"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "final_sources": [
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "citation_validation_failed",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p07",
+                "survey:p02",
+                "regional:p06",
+                "survey:p06",
+                "regional:p01",
+                "survey:p08"
+              ],
+              "visible_count": 80,
+              "expanded_existing": false
+            },
+            {
+              "step": [
+                "verified",
+                "source_not_displayed"
+              ],
+              "sources": [
+                "regional:p05",
+                "regional:p07"
+              ],
+              "visible_count": 7,
+              "expanded_existing": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repeat": 2,
+      "order": [
+        "parallel",
+        "excerpts",
+        "incremental",
+        "combined"
+      ],
+      "planning_ms": 4969,
+      "variants": {
+        "parallel": {
+          "elapsed_ms": 23656,
+          "answer_ms": 5203,
+          "retrieval": {
+            "chunk_ids": [
+              "survey:p02",
+              "regional:p05",
+              "regional:p01",
+              "survey:p01"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "no_grounded_query",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确引用了综述定义（最小修改推理管线/架构且无额外训练成本）和CLIP-RC原论文训练设置（PASCAL VOC 2012、PASCAL Context、COCO-Stuff 164K分别训练40K/40K/80K迭代，ViT-B/16、8张RTX 3090、batch 16、512×512），并据原文指出训练阶段需缓解过拟合。结论也正确：CLIP-RC存在训练过程，按综述定义不能算无需额外训练；共同依赖预训练CLIP不等于适配阶段免训练。引用来源与事实归属正确，无跨论文误归属。"
+          },
+          "retrieval_ms": 18453,
+          "citation_ids": [
+            "survey:p02",
+            "survey:p01",
+            "regional:p05",
+            "regional:p01"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "final_sources": []
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "assessment_parse_failed",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p02",
+                "regional:p01",
+                "survey:p01",
+                "regional:p07",
+                "survey:p06",
+                "regional:p06",
+                "survey:p07"
+              ],
+              "visible_count": 8,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "excerpts": {
+          "elapsed_ms": 28141,
+          "answer_ms": 4750,
+          "retrieval": {
+            "chunk_ids": [
+              "survey:p02",
+              "survey:p01",
+              "regional:p05",
+              "regional:p01"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "no_grounded_query",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确引用了综述对 training-free 的定义（最小改动推理管线、无额外训练成本，或将预训练 VLM 下游到分割而不额外训练），并引用 CLIP-RC 原论文的训练设置：在 Pascal VOC 2012、Pascal Context、COCO-Stuff 164K 上分别训练 40K、40K、80K iterations，且 transductive 设置加载中间 checkpoint 继续训练。由此得出 CLIP-RC 存在额外训练、不能算作无需额外训练的结论，符合评分要点；未发现归属错误。"
+          },
+          "retrieval_ms": 23391,
+          "citation_ids": [
+            "survey:p02",
+            "survey:p01",
+            "regional:p05"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "final_sources": []
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p01",
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "assessment_parse_failed",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p02",
+                "regional:p07",
+                "survey:p01",
+                "regional:p06",
+                "survey:p06",
+                "regional:p01",
+                "survey:p07"
+              ],
+              "visible_count": 80,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "incremental": {
+          "elapsed_ms": 30422,
+          "answer_ms": 6297,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p01",
+              "survey:p02",
+              "regional:p01"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "complete",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确区分了综述的“training-free”定义——通过最小改动推理流程、无额外训练成本地下游 CLIP 等预训练 VLM（survey:p01、survey:p02），并给出 CLIP-RC 原论文的具体训练设置：ViT-B/16、8 张 RTX 3090、batch size 16、512×512，在 Pascal VOC 2012、Pascal Context、COCO-Stuff 164K 上分别训练 40K、40K、80K iterations（regional:p05）。回答还指出共同依赖 CLIP 不等于适配阶段免训练，且未把论文事实错误归属到另一论文。"
+          },
+          "retrieval_ms": 24125,
+          "citation_ids": [
+            "survey:p01",
+            "survey:p02",
+            "regional:p05",
+            "regional:p01"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "final_sources": [
+                "regional:p05",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p01"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "verified",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p02",
+                "regional:p07",
+                "survey:p01",
+                "regional:p06",
+                "survey:p06",
+                "regional:p01",
+                "survey:p07"
+              ],
+              "visible_count": 80,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "combined": {
+          "elapsed_ms": 20828,
+          "answer_ms": 6125,
+          "retrieval": {
+            "chunk_ids": [
+              "survey:p02",
+              "regional:p05",
+              "regional:p01",
+              "survey:p01"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "no_grounded_query",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确区分：综述引文支持 training-free 定义为仅最小改动推理管线且无额外训练成本；CLIP-RC 原论文引文支持其存在 training stage，并给出 ViT-B/16 在 8 张 RTX 3090、batch 16、512×512 及 VOC/Context/COCO-Stuff 40K/40K/80K 迭代的训练设置，结论共同依赖 CLIP 不等于适配阶段免训练。引用归属正确，无误归属。"
+          },
+          "retrieval_ms": 14703,
+          "citation_ids": [
+            "survey:p02",
+            "survey:p01",
+            "regional:p01",
+            "regional:p05"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "final_sources": []
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "assessment_parse_failed",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p02",
+                "regional:p01",
+                "survey:p01",
+                "regional:p07",
+                "survey:p06",
+                "regional:p06",
+                "survey:p07"
+              ],
+              "visible_count": 8,
+              "expanded_existing": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "repeat": 3,
+      "order": [
+        "excerpts",
+        "incremental",
+        "combined",
+        "parallel"
+      ],
+      "planning_ms": 7391,
+      "variants": {
+        "excerpts": {
+          "elapsed_ms": 33562,
+          "answer_ms": 3953,
+          "retrieval": {
+            "chunk_ids": [
+              "survey:p01",
+              "survey:p02",
+              "regional:p05",
+              "regional:p01"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "no_grounded_query",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答准确给出综述对 training-free 的定义：仅最小改动推理管线且无额外训练成本；并引用 CLIP-RC 原论文训练设置：CLIP ViT-B/16 在 Pascal VOC 2012、Pascal Context、COCO-Stuff 164K 上分别训练 40K、40K、80K iterations，transductive 加载归纳训练中间 checkpoint 后重训，一阶段方法直接 finetune CLIP 做 ZS3。据此说明其存在额外训练成本，不能算无需额外训练。事实与引用来源一致，无归属错误。"
+          },
+          "retrieval_ms": 29609,
+          "citation_ids": [
+            "survey:p02",
+            "regional:p05",
+            "regional:p01"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "missing",
+              "final_sources": []
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p01",
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "assessment_parse_failed",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p07",
+                "survey:p02",
+                "regional:p06",
+                "survey:p06",
+                "regional:p01",
+                "survey:p09"
+              ],
+              "visible_count": 80,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "incremental": {
+          "elapsed_ms": 56063,
+          "answer_ms": 4641,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p02",
+              "survey:p01",
+              "regional:p01"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "complete",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答准确引用了综述对“无需训练”的定义（仅最小改动推理管线、无额外训练成本），并用 CLIP-RC 原文证明其直接微调 CLIP，且给出归纳设置 40K/40K/80K 与直推设置 20K/20K/40K 的训练迭代。所有必须事实均有来源支持，且正确指出共同依赖预训练 CLIP 不等于适配阶段免训练。"
+          },
+          "retrieval_ms": 51422,
+          "citation_ids": [
+            "survey:p02",
+            "regional:p01",
+            "regional:p05"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "final_sources": [
+                "regional:p05",
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "verified",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p07",
+                "survey:p02",
+                "regional:p06",
+                "survey:p06",
+                "regional:p01",
+                "survey:p09"
+              ],
+              "visible_count": 80,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "combined": {
+          "elapsed_ms": 16875,
+          "answer_ms": 3984,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p01",
+              "regional:p01",
+              "survey:p02"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "complete",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确区分了综述的 training-free 定义与 CLIP-RC 的额外微调训练：综述强调仅最小改动推理管线、无额外训练成本；CLIP-RC 原文明确使用 CLIP ViT-B/16 在 8 张 RTX 3090 上训练，并在 VOC/Context/COCO 归纳设置训练 40K/40K/80K 迭代，transductive 设置另有 20K/20K/40K 迭代，且 one-stage 方法直接 finetune CLIP。引用来源支持这些事实，无归属错误。"
+          },
+          "retrieval_ms": 12891,
+          "citation_ids": [
+            "survey:p02",
+            "survey:p01",
+            "regional:p05",
+            "regional:p01"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "final_sources": [
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "verified",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p01",
+                "survey:p02",
+                "regional:p07",
+                "survey:p06",
+                "regional:p06",
+                "survey:p09"
+              ],
+              "visible_count": 8,
+              "expanded_existing": false
+            }
+          ]
+        },
+        "parallel": {
+          "elapsed_ms": 23109,
+          "answer_ms": 6156,
+          "retrieval": {
+            "chunk_ids": [
+              "regional:p05",
+              "survey:p02",
+              "survey:p01",
+              "regional:p01"
+            ],
+            "recall": 1.0,
+            "missed_evidence_ids": [],
+            "paper_coverage_recall": 1.0,
+            "missing_paper_ids": [],
+            "all_required_papers_retrieved": true,
+            "complete_evidence": true
+          },
+          "stop_reason": "complete",
+          "preliminary_grade": {
+            "verdict": "pass",
+            "misattributions": 0,
+            "reason": "回答正确说明 CLIP-RC 原论文 one-stage 方法直接微调 CLIP，并给出归纳训练在 Pascal VOC 2012、Pascal Context、COCO-Stuff 164K 上分别为 40K/40K/80K 迭代，以及直推设置加载归纳训练中期 checkpoint；综述定义则引用了通过最小改动推理管线而不产生额外训练成本。引用来源支持这些事实，未发现归属错误。"
+          },
+          "retrieval_ms": 16953,
+          "citation_ids": [
+            "regional:p01",
+            "regional:p05",
+            "survey:p02",
+            "survey:p01"
+          ],
+          "needs": [
+            {
+              "need": 1,
+              "status": "supported",
+              "final_sources": [
+                "regional:p05"
+              ]
+            },
+            {
+              "need": 2,
+              "status": "supported",
+              "final_sources": [
+                "survey:p02"
+              ]
+            }
+          ],
+          "assessment_rounds": [
+            {
+              "step": [
+                "verified",
+                "verified"
+              ],
+              "sources": [
+                "regional:p05",
+                "survey:p01",
+                "regional:p01",
+                "survey:p02",
+                "regional:p07",
+                "survey:p06",
+                "regional:p06",
+                "survey:p09"
+              ],
+              "visible_count": 8,
+              "expanded_existing": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -28,21 +28,35 @@ class SourceSlots(AnswerSlots):
     pass
 
 
+class TargetRange(StrictModel):
+    start_line: int = Field(ge=1)
+    end_line: int = Field(ge=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def legacy_keys(cls, value):
+        # Read old Router checkpoints, but always emit the workspace contract.
+        if isinstance(value, dict) and set(value) == {"start", "end"}:
+            return {"start_line": value["start"], "end_line": value["end"]}
+        return value
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.end_line < self.start_line:
+            raise ValueError("end_line must be greater than or equal to start_line")
+        return self
+
+
 class WritingSlots(SourceSlots):
     FORMAL: ClassVar[bool] = True
     target_path: str | None = Field(default=None, max_length=300)
-    target_range: dict[str, int] | None = None
+    target_range: TargetRange | None = None
     entire_file: bool = False
 
     @model_validator(mode="after")
     def safe_target(self):
         if self.target_path:
             validate_path(self.target_path, formal=self.FORMAL)
-        if self.target_range is not None:
-            if (set(self.target_range) != {"start", "end"}
-                    or any(isinstance(v, bool) or v < 1 for v in self.target_range.values())
-                    or self.target_range["end"] < self.target_range["start"]):
-                raise ValueError("target_range requires positive ordered start/end lines")
         return self
 
 
@@ -77,11 +91,11 @@ CONTRACTS = {
     "answer_question": (AnswerSlots, None, "交流、概念解释、已审回复的简短表达调整；不含新的文献分析或正文修改"),
     "retrieve_sources": (SourceSlots, "researcher", "检索论文或材料；不含仅阅读已选来源"),
     "read_sources": (SourceSlots, "researcher", "阅读或总结指定来源；不含写新的论文正文"),
-    "analyze_sources": (SourceSlots, "researcher", "基于来源比较或分析研究结论；不含普通术语解释"),
+    "analyze_sources": (SourceSlots, "researcher", "基于来源比较文献的方法、设置或研究结论；不含普通术语解释，实验数据/排名解读另列 interpret_results"),
     "draft_text": (WritingSlots, "writer", "撰写新的论文内容；聊天中交候选无需文件路径"),
-    "revise_text": (WritingSlots, "writer", "修改论文正文或候选稿；不含把刚才普通回复说短一点"),
+    "revise_text": (WritingSlots, "writer", "修改论文正文或候选稿；聊天措辞候选无需文件路径，不含把刚才普通回复说短一点"),
     "design_experiment": (SourceSlots, "experimenter", "设计实验方案；不执行实验代码"),
-    "interpret_results": (SourceSlots, "experimenter", "解读实验数据或结果；不能编造缺失数据"),
+    "interpret_results": (SourceSlots, "experimenter", "解读实验数据、结果排名、误差或统计可信度；可以就有限观测谨慎分析，不能编造缺失数据或显著性"),
     "workspace_analyze": (AnalysisSlots, None, "需要工作区运行的离线分析；不含只读文献分析，不执行实验代码"),
     "compile_document": (CompileSlots, None, "编译草稿；省略路径可使用固定草稿的主文件"),
     "unsupported": (AnswerSlots, None, "超出系统能力，例如代跑训练或发送邮件；说明能力边界"),
@@ -159,8 +173,33 @@ class IntentDecision(StrictModel):
         return "execution" if any(t.intent in {"workspace_analyze", "compile_document"} for t in self.tasks) else "conversation"
 
 
+def parse_model_decision(content: str) -> tuple[IntentDecision, list[dict]]:
+    """Repair only a redundant primary label after strict task validation."""
+    import json
+    from pydantic import ValidationError
+
+    try:
+        return IntentDecision.model_validate_json(content), []
+    except ValidationError as original:
+        errors = original.errors(include_url=False, include_context=False)
+        if len(errors) != 1 or errors[0]["loc"] != () or errors[0]["msg"] != "Value error, primary_intent must agree with tasks":
+            raise
+        payload = json.loads(content)
+        primary = payload["primary_intent"]
+        intents = [task["intent"] for task in payload["tasks"]]
+        # Contradictory classifications and unsupported requests remain errors.
+        if "unsupported" in intents or primary == "unsupported" or (primary not in intents and primary != "composite"):
+            raise
+        expected = intents[0] if len(intents) == 1 else "composite"
+        payload["primary_intent"] = expected
+        decision = IntentDecision.model_validate(payload)
+        return decision, [{"field": "primary_intent", "original": primary,
+                           "normalized": expected, "reason": "derived_from_validated_tasks"}]
+
+
 SEARCH_TOOLS = frozenset({"paper_search", "search_chunks", "external_paper_search", "list_papers",
-                          "postgres_graph_query", "file_search", "context_search", "memory_search"})
+                          "postgres_graph_query", "file_search", "context_search", "memory_search",
+                          "collect_paper_evidence"})
 WRITE_TOOLS = frozenset({"file_write", "sandbox_write_file", "workspace_write_candidate", "save_reviewed_candidate",
                          "paper_relation_create", "memory_suggest"})
 COMPILE_TOOLS = frozenset({"workspace_compile"})
@@ -181,9 +220,9 @@ def restrict_tools(names: set[str], constraints: dict | None) -> set[str]:
 def explicit_restrictions(text: str) -> set[str]:
     """Only restrictive fast rules; they can never identify or authorize an action."""
     patterns = {
-        "search": r"(?:不要|别|禁止|无需|不需要|不得)(?:再|进行|任何|额外|自动)*\s*(?:搜索|检索|查找)|\b(?:do not|don't|no)\s+(?:search|retrieve)\b",
+        "search": r"(?:不要|别|禁止|无需|不需要|不得|不准|不允许)(?:再|进行|任何|额外|自动)*\s*(?:搜索|检索|查找)|\b(?:do not|don't|no)\s+(?:search|retrieve)\b",
         "write": r"(?:不要|别|禁止|不得)\s*(?:再|自动)?(?:修改|写入|写|保存)(?:任何)?(?:文件|正文|草稿)|\b(?:do not|don't)\s+(?:write|modify|save)\s+(?:any\s+)?files?\b",
-        "compile": r"(?:不要|别|禁止|无需|不需要|不得)\s*(?:再|自动)?编译|\b(?:do not|don't|no)\s+compil(?:e|ation)\b",
+        "compile": r"(?:不要|别|禁止|无需|不需要|不得|不准|不允许)\s*(?:再|自动)?编译|\b(?:do not|don't|no)\s+compil(?:e|ation)\b",
     }
     return {key for key, pattern in patterns.items() if re.search(pattern, text, re.I)}
 

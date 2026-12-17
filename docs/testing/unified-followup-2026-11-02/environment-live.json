@@ -1,0 +1,20 @@
+{
+  "observed_at": "2026-11-02T14:54:22.587028+00:00",
+  "database": "followup_acceptance",
+  "postgres_version": "PostgreSQL 16.15 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "alembic_revision": "0019_run_budget",
+  "health_http_status": 200,
+  "health": {
+    "status": "ok",
+    "service": "paper-assistant",
+    "dependencies": {
+      "postgres": "ok",
+      "redis": "ok",
+      "qdrant": "ok",
+      "models": "ok",
+      "mcp": "ok"
+    }
+  },
+  "ordinary_application_migration": false,
+  "formal_query_batch_started": false
+}

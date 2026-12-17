@@ -1,0 +1,1278 @@
+{
+  "owner": "c5bdab356a",
+  "started_at_utc": "2026-11-06T03:03:25.373337+00:00",
+  "workers_disabled_for_http_load": true,
+  "cases": {
+    "redis": {
+      "project": "paper-queue-api-c5bdab356a-redis",
+      "phases": {
+        "execution": {
+          "phase": "execution",
+          "result": {
+            "transport": "redis",
+            "runs": 128,
+            "completed": 128,
+            "consumed_dispatches": 144,
+            "persisted_checkpoints": 128,
+            "additional_retired_intents": 16,
+            "model_calls": 128,
+            "model_delay_ms": 20,
+            "normal_lane_concurrency": 6,
+            "admission_seconds": 2.36,
+            "elapsed_seconds": 51.974,
+            "completed_qps": 2.46,
+            "created_to_delivered_ms": {
+              "p50": 30021.84,
+              "p95": 48888.62,
+              "max": 49482.57
+            },
+            "created_to_claim_ms": {
+              "p50": 28879.21,
+              "p95": 47746.43,
+              "max": 49189.1
+            },
+            "errors": 0,
+            "checkpoint_backend": "postgres",
+            "redis_run_stream_type": "stream"
+          },
+          "host_elapsed_seconds": 61.611
+        },
+        "prepare": {
+          "phase": "prepare",
+          "result": {
+            "readiness": {
+              "status": "ok",
+              "service": "paper-assistant",
+              "dependencies": {
+                "postgres": "ok",
+                "redis": "ok",
+                "qdrant": "ok",
+                "models": "missing_credentials",
+                "mcp": "ok",
+                "rabbitmq": "not_required",
+                "task_queue": "ok"
+              },
+              "task_queue": {
+                "status": "ok",
+                "transports": {
+                  "paper": "redis",
+                  "paper_parse": "redis",
+                  "run": "redis"
+                },
+                "broker": {
+                  "status": "not_required",
+                  "queues": {},
+                  "issues": []
+                },
+                "outbox": {},
+                "issues": [],
+                "alerts": [],
+                "aged_pending_kinds": []
+              },
+              "http_status": 200,
+              "benchmark_workers_intentionally_disabled": true
+            },
+            "postgres": "16.15",
+            "redis": "7.4.11",
+            "corpus_papers": 12,
+            "corpus_chunks": 144,
+            "sse_fixture_events": 205,
+            "logical_cpus": 4
+          },
+          "host_elapsed_seconds": 14.691
+        },
+        "load": {
+          "phase": "load",
+          "result": {
+            "paper_list": [
+              {
+                "concurrency": 1,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.007,
+                "requests": 1392,
+                "outcomes": {
+                  "ok": 1392
+                },
+                "success_qps": 92.76,
+                "error_percent": 0.0,
+                "all_latency_ms": {
+                  "p50": 10.53,
+                  "p95": 12.27,
+                  "max": 230.17
+                },
+                "success_latency_ms": {
+                  "p50": 10.53,
+                  "p95": 12.27,
+                  "max": 230.17
+                }
+              },
+              {
+                "concurrency": 16,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.085,
+                "requests": 2116,
+                "outcomes": {
+                  "ok": 2116
+                },
+                "success_qps": 140.27,
+                "error_percent": 0.0,
+                "all_latency_ms": {
+                  "p50": 103.7,
+                  "p95": 123.84,
+                  "max": 2951.84
+                },
+                "success_latency_ms": {
+                  "p50": 103.7,
+                  "p95": 123.84,
+                  "max": 2951.84
+                }
+              },
+              {
+                "concurrency": 64,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.382,
+                "requests": 1691,
+                "outcomes": {
+                  "ok": 1690,
+                  "ReadError": 1
+                },
+                "success_qps": 109.87,
+                "error_percent": 0.06,
+                "all_latency_ms": {
+                  "p50": 120.32,
+                  "p95": 3879.52,
+                  "max": 7698.79
+                },
+                "success_latency_ms": {
+                  "p50": 120.3,
+                  "p95": 3879.91,
+                  "max": 7698.79
+                }
+              }
+            ],
+            "run_admission": [
+              {
+                "concurrency": 16,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.15,
+                "requests": 1004,
+                "outcomes": {
+                  "ok": 1004
+                },
+                "success_qps": 66.27,
+                "error_percent": 0.0,
+                "all_latency_ms": {
+                  "p50": 232.06,
+                  "p95": 304.14,
+                  "max": 625.52
+                },
+                "success_latency_ms": {
+                  "p50": 232.06,
+                  "p95": 304.14,
+                  "max": 625.52
+                },
+                "accepted_runs": 1004,
+                "persisted_runs": 1004,
+                "durable_dispatches": 1004,
+                "durability_check_passed": true
+              },
+              {
+                "concurrency": 64,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.79,
+                "requests": 1002,
+                "outcomes": {
+                  "ok": 1002
+                },
+                "success_qps": 63.46,
+                "error_percent": 0.0,
+                "all_latency_ms": {
+                  "p50": 955.72,
+                  "p95": 2604.91,
+                  "max": 5569.63
+                },
+                "success_latency_ms": {
+                  "p50": 955.72,
+                  "p95": 2604.91,
+                  "max": 5569.63
+                },
+                "accepted_runs": 1002,
+                "persisted_runs": 1002,
+                "durable_dispatches": 1002,
+                "durability_check_passed": true
+              }
+            ]
+          },
+          "host_elapsed_seconds": 84.058
+        },
+        "baseline": {
+          "phase": "baseline",
+          "result": [
+            {
+              "name": "http_permissions",
+              "passed": true,
+              "detail": {
+                "foreign_resource_attempts": 4,
+                "anonymous_or_invalid_attempts": 2,
+                "statuses": [
+                  404,
+                  404,
+                  404,
+                  404,
+                  401,
+                  401
+                ]
+              },
+              "elapsed_ms": 96.4
+            },
+            {
+              "name": "admission_idempotency_and_conflict",
+              "passed": true,
+              "detail": {
+                "requests": 64,
+                "distinct_runs": 1,
+                "durable_dispatches": 1,
+                "conflict_status": 409
+              },
+              "elapsed_ms": 721.52
+            },
+            {
+              "name": "sse_pagination_disconnect_resume",
+              "passed": true,
+              "detail": {
+                "events": 205,
+                "replayed_after_disconnect": 108,
+                "duplicates": 0,
+                "missing": 0,
+                "terminal_received": true,
+                "cursor_max_rule": true
+              },
+              "elapsed_ms": 172.95
+            },
+            {
+              "name": "rolled_back_event_invisibility",
+              "passed": true,
+              "detail": {
+                "uncommitted_events_visible": 0
+              },
+              "elapsed_ms": 70.66
+            },
+            {
+              "name": "mcp_user_scope",
+              "passed": true,
+              "detail": {
+                "unauthorized_calls": 1,
+                "rejected": 1,
+                "code": "forbidden"
+              },
+              "elapsed_ms": 137.14
+            }
+          ],
+          "host_elapsed_seconds": 8.668
+        },
+        "recovery": {
+          "phase": "recovery",
+          "result": {
+            "passed": true,
+            "api_and_mcp_ready": true,
+            "same_run_id": true,
+            "durable_dispatches": 1,
+            "replayed_events": 108,
+            "core_dependencies_ready": true,
+            "workers_intentionally_disabled": true
+          },
+          "host_elapsed_seconds": 12.614
+        },
+        "redis_down": {
+          "phase": "redis_down",
+          "result": {
+            "passed": true,
+            "read_status": 200,
+            "admission_status": 202,
+            "readiness_status": 503,
+            "durable_dispatches": 1,
+            "fallback_sse": {
+              "passed": true,
+              "events": 5,
+              "samples": [
+                {
+                  "commit_to_http_ms": 470.92,
+                  "write_and_delivery_ms": 479.58
+                },
+                {
+                  "commit_to_http_ms": 472.47,
+                  "write_and_delivery_ms": 481.93
+                },
+                {
+                  "commit_to_http_ms": 444.38,
+                  "write_and_delivery_ms": 451.83
+                },
+                {
+                  "commit_to_http_ms": 406.41,
+                  "write_and_delivery_ms": 412.39
+                },
+                {
+                  "commit_to_http_ms": 467.48,
+                  "write_and_delivery_ms": 473.74
+                }
+              ],
+              "commit_to_http_ms": {
+                "p50": 467.48,
+                "p95": 472.16,
+                "max": 472.47
+              }
+            }
+          },
+          "host_elapsed_seconds": 12.179
+        },
+        "redis_up": {
+          "phase": "redis_up",
+          "result": {
+            "passed": true,
+            "same_outage_run_id": true,
+            "sse_after_reconnect": {
+              "passed": true,
+              "events": 10,
+              "samples": [
+                {
+                  "commit_to_http_ms": 6.99,
+                  "write_and_delivery_ms": 15.02
+                },
+                {
+                  "commit_to_http_ms": 5.58,
+                  "write_and_delivery_ms": 13.81
+                },
+                {
+                  "commit_to_http_ms": 7.37,
+                  "write_and_delivery_ms": 14.94
+                },
+                {
+                  "commit_to_http_ms": 7.69,
+                  "write_and_delivery_ms": 15.29
+                },
+                {
+                  "commit_to_http_ms": 7.35,
+                  "write_and_delivery_ms": 14.88
+                },
+                {
+                  "commit_to_http_ms": 6.26,
+                  "write_and_delivery_ms": 13.6
+                },
+                {
+                  "commit_to_http_ms": 6.24,
+                  "write_and_delivery_ms": 12.99
+                },
+                {
+                  "commit_to_http_ms": 6.21,
+                  "write_and_delivery_ms": 12.36
+                },
+                {
+                  "commit_to_http_ms": 7.08,
+                  "write_and_delivery_ms": 14.91
+                },
+                {
+                  "commit_to_http_ms": 6.89,
+                  "write_and_delivery_ms": 14.36
+                }
+              ],
+              "commit_to_http_ms": {
+                "p50": 6.94,
+                "p95": 7.55,
+                "max": 7.69
+              }
+            }
+          },
+          "host_elapsed_seconds": 10.021
+        },
+        "rag": {
+          "phase": "rag",
+          "result": [
+            {
+              "concurrency": 1,
+              "issue_window_seconds": 15.0,
+              "elapsed_seconds": 15.208,
+              "requests": 67,
+              "outcomes": {
+                "ok": 67
+              },
+              "success_qps": 4.41,
+              "error_percent": 0.0,
+              "all_latency_ms": {
+                "p50": 224.64,
+                "p95": 239.71,
+                "max": 371.57
+              },
+              "success_latency_ms": {
+                "p50": 224.64,
+                "p95": 239.71,
+                "max": 371.57
+              },
+              "max_idle_tool_transactions": 1,
+              "database_observations": 30
+            },
+            {
+              "concurrency": 4,
+              "issue_window_seconds": 15.0,
+              "elapsed_seconds": 15.276,
+              "requests": 81,
+              "outcomes": {
+                "ok": 81
+              },
+              "success_qps": 5.3,
+              "error_percent": 0.0,
+              "all_latency_ms": {
+                "p50": 756.18,
+                "p95": 877.86,
+                "max": 979.75
+              },
+              "success_latency_ms": {
+                "p50": 756.18,
+                "p95": 877.86,
+                "max": 979.75
+              },
+              "max_idle_tool_transactions": 4,
+              "database_observations": 29
+            },
+            {
+              "concurrency": 8,
+              "issue_window_seconds": 15.0,
+              "elapsed_seconds": 15.811,
+              "requests": 94,
+              "outcomes": {
+                "ok": 94
+              },
+              "success_qps": 5.95,
+              "error_percent": 0.0,
+              "all_latency_ms": {
+                "p50": 1339.53,
+                "p95": 1692.3,
+                "max": 1796.01
+              },
+              "success_latency_ms": {
+                "p50": 1339.53,
+                "p95": 1692.3,
+                "max": 1796.01
+              },
+              "max_idle_tool_transactions": 8,
+              "database_observations": 29
+            },
+            {
+              "concurrency": 16,
+              "issue_window_seconds": null,
+              "elapsed_seconds": 16.677,
+              "requests": 32,
+              "outcomes": {
+                "ok": 1,
+                "TimeoutError": 31
+              },
+              "success_qps": 0.06,
+              "error_percent": 96.88,
+              "all_latency_ms": {
+                "p50": 8002.27,
+                "p95": 8064.86,
+                "max": 8073.29
+              },
+              "success_latency_ms": {
+                "p50": 1649.14,
+                "p95": 1649.1428090000682,
+                "max": 1649.14
+              },
+              "max_idle_tool_transactions": 15,
+              "database_observations": 32
+            }
+          ],
+          "host_elapsed_seconds": 70.726
+        }
+      },
+      "faults": [
+        {
+          "name": "api_mcp_hard_restart",
+          "checks_seconds": 13.668
+        }
+      ]
+    },
+    "rabbitmq": {
+      "project": "paper-queue-api-c5bdab356a-rabbitmq",
+      "phases": {
+        "execution": {
+          "phase": "execution",
+          "result": {
+            "transport": "rabbitmq",
+            "runs": 128,
+            "completed": 128,
+            "consumed_dispatches": 144,
+            "persisted_checkpoints": 128,
+            "additional_retired_intents": 16,
+            "model_calls": 128,
+            "model_delay_ms": 20,
+            "normal_lane_concurrency": 6,
+            "admission_seconds": 2.468,
+            "elapsed_seconds": 55.187,
+            "completed_qps": 2.32,
+            "created_to_delivered_ms": {
+              "p50": 32056.62,
+              "p95": 51944.45,
+              "max": 52626.91
+            },
+            "created_to_claim_ms": {
+              "p50": 30841.51,
+              "p95": 50236.31,
+              "max": 52233.54
+            },
+            "errors": 0,
+            "checkpoint_backend": "postgres",
+            "redis_run_stream_type": "none"
+          },
+          "host_elapsed_seconds": 65.321
+        },
+        "prepare": {
+          "phase": "prepare",
+          "result": {
+            "readiness": {
+              "status": "degraded",
+              "service": "paper-assistant",
+              "dependencies": {
+                "postgres": "ok",
+                "redis": "ok",
+                "qdrant": "ok",
+                "models": "missing_credentials",
+                "mcp": "ok",
+                "rabbitmq": "degraded",
+                "task_queue": "degraded"
+              },
+              "task_queue": {
+                "status": "degraded",
+                "transports": {
+                  "paper": "rabbitmq",
+                  "paper_parse": "rabbitmq",
+                  "run": "rabbitmq"
+                },
+                "broker": {
+                  "status": "degraded",
+                  "queues": {
+                    "paper.ingest.normal.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "paper.parse.normal.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.run.normal.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.compile.normal.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.context.low.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "paper.ingest.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "paper.parse.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.run.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.compile.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.shared.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.default.queue": {
+                      "role": "unrouted",
+                      "ready": 0,
+                      "consumers": 0
+                    }
+                  },
+                  "issues": [
+                    "no_consumers:paper.ingest.normal.queue",
+                    "no_consumers:paper.parse.normal.queue",
+                    "no_consumers:agent.run.normal.queue",
+                    "no_consumers:agent.compile.normal.queue",
+                    "no_consumers:agent.context.low.queue"
+                  ],
+                  "alerts": []
+                },
+                "outbox": {},
+                "issues": [
+                  "no_consumers:paper.ingest.normal.queue",
+                  "no_consumers:paper.parse.normal.queue",
+                  "no_consumers:agent.run.normal.queue",
+                  "no_consumers:agent.compile.normal.queue",
+                  "no_consumers:agent.context.low.queue"
+                ],
+                "alerts": [],
+                "aged_pending_kinds": []
+              },
+              "http_status": 503,
+              "benchmark_workers_intentionally_disabled": true
+            },
+            "postgres": "16.15",
+            "redis": "7.4.11",
+            "corpus_papers": 12,
+            "corpus_chunks": 144,
+            "sse_fixture_events": 205,
+            "logical_cpus": 4
+          },
+          "host_elapsed_seconds": 14.35
+        },
+        "load": {
+          "phase": "load",
+          "result": {
+            "paper_list": [
+              {
+                "concurrency": 1,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.011,
+                "requests": 1333,
+                "outcomes": {
+                  "ok": 1333
+                },
+                "success_qps": 88.8,
+                "error_percent": 0.0,
+                "all_latency_ms": {
+                  "p50": 10.88,
+                  "p95": 13.3,
+                  "max": 264.27
+                },
+                "success_latency_ms": {
+                  "p50": 10.88,
+                  "p95": 13.3,
+                  "max": 264.27
+                }
+              },
+              {
+                "concurrency": 16,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.089,
+                "requests": 1953,
+                "outcomes": {
+                  "ok": 1953
+                },
+                "success_qps": 129.43,
+                "error_percent": 0.0,
+                "all_latency_ms": {
+                  "p50": 110.46,
+                  "p95": 153.33,
+                  "max": 2482.9
+                },
+                "success_latency_ms": {
+                  "p50": 110.46,
+                  "p95": 153.33,
+                  "max": 2482.9
+                }
+              },
+              {
+                "concurrency": 64,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.535,
+                "requests": 1597,
+                "outcomes": {
+                  "ok": 1595,
+                  "RemoteProtocolError": 1,
+                  "TimeoutError": 1
+                },
+                "success_qps": 102.67,
+                "error_percent": 0.13,
+                "all_latency_ms": {
+                  "p50": 129.35,
+                  "p95": 2804.13,
+                  "max": 8001.96
+                },
+                "success_latency_ms": {
+                  "p50": 129.35,
+                  "p95": 2799.93,
+                  "max": 8000.15
+                }
+              }
+            ],
+            "run_admission": [
+              {
+                "concurrency": 16,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 15.195,
+                "requests": 889,
+                "outcomes": {
+                  "ok": 889
+                },
+                "success_qps": 58.5,
+                "error_percent": 0.0,
+                "all_latency_ms": {
+                  "p50": 261.5,
+                  "p95": 353.16,
+                  "max": 846.34
+                },
+                "success_latency_ms": {
+                  "p50": 261.5,
+                  "p95": 353.16,
+                  "max": 846.34
+                },
+                "accepted_runs": 889,
+                "persisted_runs": 889,
+                "durable_dispatches": 889,
+                "durability_check_passed": true
+              },
+              {
+                "concurrency": 64,
+                "issue_window_seconds": 15.0,
+                "elapsed_seconds": 16.038,
+                "requests": 933,
+                "outcomes": {
+                  "ok": 933
+                },
+                "success_qps": 58.17,
+                "error_percent": 0.0,
+                "all_latency_ms": {
+                  "p50": 1035.35,
+                  "p95": 2772.96,
+                  "max": 6136.46
+                },
+                "success_latency_ms": {
+                  "p50": 1035.35,
+                  "p95": 2772.96,
+                  "max": 6136.46
+                },
+                "accepted_runs": 933,
+                "persisted_runs": 933,
+                "durable_dispatches": 933,
+                "durability_check_passed": true
+              }
+            ]
+          },
+          "host_elapsed_seconds": 84.994
+        },
+        "baseline": {
+          "phase": "baseline",
+          "result": [
+            {
+              "name": "http_permissions",
+              "passed": true,
+              "detail": {
+                "foreign_resource_attempts": 4,
+                "anonymous_or_invalid_attempts": 2,
+                "statuses": [
+                  404,
+                  404,
+                  404,
+                  404,
+                  401,
+                  401
+                ]
+              },
+              "elapsed_ms": 110.95
+            },
+            {
+              "name": "admission_idempotency_and_conflict",
+              "passed": true,
+              "detail": {
+                "requests": 64,
+                "distinct_runs": 1,
+                "durable_dispatches": 1,
+                "conflict_status": 409
+              },
+              "elapsed_ms": 969.72
+            },
+            {
+              "name": "sse_pagination_disconnect_resume",
+              "passed": true,
+              "detail": {
+                "events": 205,
+                "replayed_after_disconnect": 108,
+                "duplicates": 0,
+                "missing": 0,
+                "terminal_received": true,
+                "cursor_max_rule": true
+              },
+              "elapsed_ms": 161.27
+            },
+            {
+              "name": "rolled_back_event_invisibility",
+              "passed": true,
+              "detail": {
+                "uncommitted_events_visible": 0
+              },
+              "elapsed_ms": 70.47
+            },
+            {
+              "name": "mcp_user_scope",
+              "passed": true,
+              "detail": {
+                "unauthorized_calls": 1,
+                "rejected": 1,
+                "code": "forbidden"
+              },
+              "elapsed_ms": 138.19
+            }
+          ],
+          "host_elapsed_seconds": 10.099
+        },
+        "recovery": {
+          "phase": "recovery",
+          "result": {
+            "passed": true,
+            "api_and_mcp_ready": false,
+            "same_run_id": true,
+            "durable_dispatches": 1,
+            "replayed_events": 108,
+            "core_dependencies_ready": true,
+            "workers_intentionally_disabled": true
+          },
+          "host_elapsed_seconds": 13.801
+        },
+        "redis_down": {
+          "phase": "redis_down",
+          "result": {
+            "passed": true,
+            "read_status": 200,
+            "admission_status": 202,
+            "readiness_status": 503,
+            "durable_dispatches": 1,
+            "fallback_sse": {
+              "passed": true,
+              "events": 5,
+              "samples": [
+                {
+                  "commit_to_http_ms": 432.32,
+                  "write_and_delivery_ms": 439.36
+                },
+                {
+                  "commit_to_http_ms": 469.95,
+                  "write_and_delivery_ms": 479.25
+                },
+                {
+                  "commit_to_http_ms": 488.66,
+                  "write_and_delivery_ms": 499.54
+                },
+                {
+                  "commit_to_http_ms": 502.47,
+                  "write_and_delivery_ms": 509.63
+                },
+                {
+                  "commit_to_http_ms": 430.44,
+                  "write_and_delivery_ms": 437.41
+                }
+              ],
+              "commit_to_http_ms": {
+                "p50": 469.95,
+                "p95": 499.71,
+                "max": 502.47
+              }
+            }
+          },
+          "host_elapsed_seconds": 14.213
+        },
+        "redis_up": {
+          "phase": "redis_up",
+          "result": {
+            "passed": true,
+            "same_outage_run_id": true,
+            "sse_after_reconnect": {
+              "passed": true,
+              "events": 10,
+              "samples": [
+                {
+                  "commit_to_http_ms": 8.21,
+                  "write_and_delivery_ms": 17.56
+                },
+                {
+                  "commit_to_http_ms": 7.63,
+                  "write_and_delivery_ms": 16.43
+                },
+                {
+                  "commit_to_http_ms": 6.9,
+                  "write_and_delivery_ms": 16.3
+                },
+                {
+                  "commit_to_http_ms": 6.61,
+                  "write_and_delivery_ms": 12.85
+                },
+                {
+                  "commit_to_http_ms": 5.79,
+                  "write_and_delivery_ms": 12.39
+                },
+                {
+                  "commit_to_http_ms": 6.12,
+                  "write_and_delivery_ms": 12.95
+                },
+                {
+                  "commit_to_http_ms": 5.93,
+                  "write_and_delivery_ms": 13.95
+                },
+                {
+                  "commit_to_http_ms": 5.63,
+                  "write_and_delivery_ms": 11.87
+                },
+                {
+                  "commit_to_http_ms": 6.92,
+                  "write_and_delivery_ms": 13.8
+                },
+                {
+                  "commit_to_http_ms": 7.72,
+                  "write_and_delivery_ms": 14.95
+                }
+              ],
+              "commit_to_http_ms": {
+                "p50": 6.76,
+                "p95": 7.99,
+                "max": 8.21
+              }
+            }
+          },
+          "host_elapsed_seconds": 10.559
+        },
+        "broker_down": {
+          "phase": "broker_down",
+          "result": {
+            "passed": true,
+            "read_status": 200,
+            "admission_status": 202,
+            "readiness": {
+              "status": "degraded",
+              "service": "paper-assistant",
+              "dependencies": {
+                "postgres": "ok",
+                "redis": "ok",
+                "qdrant": "ok",
+                "models": "missing_credentials",
+                "mcp": "ok",
+                "rabbitmq": "degraded",
+                "task_queue": "degraded"
+              },
+              "task_queue": {
+                "status": "degraded",
+                "transports": {
+                  "paper": "rabbitmq",
+                  "paper_parse": "rabbitmq",
+                  "run": "rabbitmq"
+                },
+                "broker": {
+                  "status": "degraded",
+                  "queues": {},
+                  "issues": [
+                    "broker_unavailable:AMQPConnectionError"
+                  ],
+                  "alerts": []
+                },
+                "outbox": {
+                  "run": {
+                    "pending": 1825,
+                    "oldest_pending_at": "2026-11-06T03:10:15.581714+00:00",
+                    "oldest_pending_seconds": 146,
+                    "publish_failures_pending": 0,
+                    "routing_blocked": 0
+                  }
+                },
+                "issues": [
+                  "broker_unavailable:AMQPConnectionError"
+                ],
+                "alerts": [],
+                "aged_pending_kinds": []
+              }
+            },
+            "durable_dispatches": 1,
+            "sse_with_redis": {
+              "passed": true,
+              "events": 5,
+              "samples": [
+                {
+                  "commit_to_http_ms": 7.39,
+                  "write_and_delivery_ms": 14.42
+                },
+                {
+                  "commit_to_http_ms": 6.78,
+                  "write_and_delivery_ms": 14.81
+                },
+                {
+                  "commit_to_http_ms": 7.33,
+                  "write_and_delivery_ms": 14.35
+                },
+                {
+                  "commit_to_http_ms": 7.21,
+                  "write_and_delivery_ms": 13.17
+                },
+                {
+                  "commit_to_http_ms": 5.82,
+                  "write_and_delivery_ms": 13.61
+                }
+              ],
+              "commit_to_http_ms": {
+                "p50": 7.21,
+                "p95": 7.38,
+                "max": 7.39
+              }
+            }
+          },
+          "host_elapsed_seconds": 8.251
+        },
+        "broker_up": {
+          "phase": "broker_up",
+          "result": {
+            "passed": true,
+            "same_run_id": true,
+            "durable_dispatches": 1,
+            "readiness": {
+              "status": "degraded",
+              "service": "paper-assistant",
+              "dependencies": {
+                "postgres": "ok",
+                "redis": "ok",
+                "qdrant": "ok",
+                "models": "missing_credentials",
+                "mcp": "ok",
+                "rabbitmq": "degraded",
+                "task_queue": "degraded"
+              },
+              "task_queue": {
+                "status": "degraded",
+                "transports": {
+                  "paper": "rabbitmq",
+                  "paper_parse": "rabbitmq",
+                  "run": "rabbitmq"
+                },
+                "broker": {
+                  "status": "degraded",
+                  "queues": {
+                    "paper.ingest.normal.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "paper.parse.normal.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.run.normal.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.compile.normal.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.context.low.queue": {
+                      "role": "work",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "paper.ingest.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "paper.parse.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.run.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.compile.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.shared.dead.queue": {
+                      "role": "dead",
+                      "ready": 0,
+                      "consumers": 0
+                    },
+                    "agent.default.queue": {
+                      "role": "unrouted",
+                      "ready": 0,
+                      "consumers": 0
+                    }
+                  },
+                  "issues": [
+                    "no_consumers:paper.ingest.normal.queue",
+                    "no_consumers:paper.parse.normal.queue",
+                    "no_consumers:agent.run.normal.queue",
+                    "no_consumers:agent.compile.normal.queue",
+                    "no_consumers:agent.context.low.queue"
+                  ],
+                  "alerts": []
+                },
+                "outbox": {
+                  "run": {
+                    "pending": 1825,
+                    "oldest_pending_at": "2026-11-06T03:10:15.581714+00:00",
+                    "oldest_pending_seconds": 158,
+                    "publish_failures_pending": 0,
+                    "routing_blocked": 0
+                  }
+                },
+                "issues": [
+                  "no_consumers:paper.ingest.normal.queue",
+                  "no_consumers:paper.parse.normal.queue",
+                  "no_consumers:agent.run.normal.queue",
+                  "no_consumers:agent.compile.normal.queue",
+                  "no_consumers:agent.context.low.queue"
+                ],
+                "alerts": [],
+                "aged_pending_kinds": []
+              },
+              "http_status": 503,
+              "benchmark_workers_intentionally_disabled": true
+            },
+            "workers_intentionally_disabled": true
+          },
+          "host_elapsed_seconds": 8.174
+        },
+        "rag": {
+          "phase": "rag",
+          "result": [
+            {
+              "concurrency": 1,
+              "issue_window_seconds": 15.0,
+              "elapsed_seconds": 15.127,
+              "requests": 65,
+              "outcomes": {
+                "ok": 65
+              },
+              "success_qps": 4.3,
+              "error_percent": 0.0,
+              "all_latency_ms": {
+                "p50": 227.49,
+                "p95": 255.82,
+                "max": 441.69
+              },
+              "success_latency_ms": {
+                "p50": 227.49,
+                "p95": 255.82,
+                "max": 441.69
+              },
+              "max_idle_tool_transactions": 1,
+              "database_observations": 30
+            },
+            {
+              "concurrency": 4,
+              "issue_window_seconds": 15.0,
+              "elapsed_seconds": 15.294,
+              "requests": 81,
+              "outcomes": {
+                "ok": 81
+              },
+              "success_qps": 5.3,
+              "error_percent": 0.0,
+              "all_latency_ms": {
+                "p50": 754.18,
+                "p95": 909.19,
+                "max": 1072.38
+              },
+              "success_latency_ms": {
+                "p50": 754.18,
+                "p95": 909.19,
+                "max": 1072.38
+              },
+              "max_idle_tool_transactions": 4,
+              "database_observations": 29
+            },
+            {
+              "concurrency": 8,
+              "issue_window_seconds": 15.0,
+              "elapsed_seconds": 15.678,
+              "requests": 85,
+              "outcomes": {
+                "ok": 85
+              },
+              "success_qps": 5.42,
+              "error_percent": 0.0,
+              "all_latency_ms": {
+                "p50": 1445.96,
+                "p95": 1684.37,
+                "max": 1827.83
+              },
+              "success_latency_ms": {
+                "p50": 1445.96,
+                "p95": 1684.37,
+                "max": 1827.83
+              },
+              "max_idle_tool_transactions": 8,
+              "database_observations": 28
+            },
+            {
+              "concurrency": 16,
+              "issue_window_seconds": null,
+              "elapsed_seconds": 5.239,
+              "requests": 32,
+              "outcomes": {
+                "ok": 32
+              },
+              "success_qps": 6.11,
+              "error_percent": 0.0,
+              "all_latency_ms": {
+                "p50": 2229.93,
+                "p95": 2951.34,
+                "max": 2977.73
+              },
+              "success_latency_ms": {
+                "p50": 2229.93,
+                "p95": 2951.34,
+                "max": 2977.73
+              },
+              "max_idle_tool_transactions": 13,
+              "database_observations": 9
+            }
+          ],
+          "host_elapsed_seconds": 59.623
+        }
+      },
+      "faults": [
+        {
+          "name": "api_mcp_hard_restart",
+          "checks_seconds": 14.915
+        }
+      ]
+    }
+  },
+  "cleanup": [
+    {
+      "project": "paper-queue-api-c5bdab356a-redis",
+      "remaining_containers": []
+    },
+    {
+      "project": "paper-queue-api-c5bdab356a-rabbitmq",
+      "remaining_containers": []
+    }
+  ],
+  "docker": {
+    "cpus": 4,
+    "memory_bytes": 8330498048
+  },
+  "source_sha256": {
+    "deploy/reliability/queue_application_probe.py": "f9c6d1f40f1aab6c2898e99e021fd4e5abb5038e82837fe0fb1747f771fb7214",
+    "deploy/reliability/performance_reliability.py": "ced9b9693df05a4b34020395dc87bd024514f6885edc46b0b93fa48e51849632",
+    "backend/app/agent/runtime/core.py": "edbee04fe5030e03850fa93029bbb3334085c0064841cda64d898bf2ca0f9dbb",
+    "backend/app/agent/runtime/run_manager.py": "ce1ba37e524389f94c664c9806de391c4734e2c2f12772eef466de4e02df6244",
+    "backend/app/services/task_dispatch.py": "ffe83f7f59e06b5ccec4058d0ff5cf2becefa3d6138d19acd8ca3bfe2831270c",
+    "backend/app/services/redis_streams.py": "7408021004a13f66fd4df72fd6759a0c82c6ebfe3c00aaae767a7e9a9d2163bc"
+  },
+  "finished_at_utc": "2026-11-06T03:13:58.604085+00:00"
+}

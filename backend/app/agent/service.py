@@ -37,6 +37,7 @@ class AgentService:
         self.resources = agent_resources
         self._lock = asyncio.Lock()
 
+    # 创建锁，确保在多线程环境下，初始化过程不会被多个线程同时执行，避免资源竞争和不一致的状态。
     async def initialize(self) -> None:
         async with self._lock:
             await self._initialize()
@@ -53,6 +54,8 @@ class AgentService:
             from app.agent.context.tools import register_context_tools
             register_context_tools(registry)
         await MCPClientManager().load(registry)
+        from app.agent.subagents.crosspaper import register_crosspaper_tool
+        register_crosspaper_tool(registry)
         workspace_service.bind_store(self.resources.store, backend=self.resources.backend)
         register_workspace_tools(registry)
         register_workspace_request_tool(registry)

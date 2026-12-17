@@ -1,0 +1,6 @@
+{
+  "checkpoint_sha256": "c19670f3f3ae1e2a2e51334f0226120276042e53fa90c4ff562b59b0f4b70036",
+  "memory_status": "forgotten",
+  "checkpoint_id": "1f1d7469-b5da-6946-8016-816c17f7df15",
+  "scope": "same persisted checkpoint and forgotten memory across dedicated API restart"
+}

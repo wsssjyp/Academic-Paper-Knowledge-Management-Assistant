@@ -204,37 +204,6 @@ async def assert_fixed_scope(session, manifest: dict) -> None:
             raise UnsafeCutover("New legacy memory jobs appeared after manifest generation")
 
 
-async def clean_queue(client, *, stream: str, group: str, run_ids: set[str]) -> int:
-    removed = 0
-    cursor = "-"
-    while True:
-        entries = await client.xrange(stream, min=cursor, max="+", count=200)
-        if not entries:
-            break
-        for message_id, fields in entries:
-            try:
-                payload = json.loads(fields.get("payload", "{}"))
-            except (TypeError, ValueError):
-                continue  # Unrelated/malformed entries are never deleted speculatively.
-            if isinstance(payload, dict) and payload.get("run_id") in run_ids:
-                # Verify stream ID still identifies the same run before deletion.
-                current = await client.xrange(stream, min=message_id, max=message_id, count=1)
-                if not current:
-                    continue
-                try:
-                    current_payload = json.loads(current[0][1].get("payload", "{}"))
-                except (TypeError, ValueError):
-                    continue
-                if current_payload != payload:
-                    raise UnsafeCutover("Redis entry changed during cleanup")
-                try:
-                    await client.xack(stream, group, message_id)
-                except Exception as exc:
-                    if "NOGROUP" not in str(exc):
-                        raise
-                removed += int(await client.xdel(stream, message_id))
-        cursor = "(" + str(entries[-1][0])
-    return removed
 
 
 async def clear_scoped_store(store, manifest: dict) -> int:
@@ -269,7 +238,7 @@ async def clear_scoped_store(store, manifest: dict) -> int:
     return removed
 
 
-async def apply_manifest(session, resources, client, manifest: dict, proof: dict, *, config=settings) -> dict:
+async def apply_manifest(session, resources, manifest: dict, proof: dict, *, config=settings) -> dict:
     assert_maintenance(proof, config=config)
     validate_manifest(manifest)
     if resources.backend != "postgres":
@@ -286,8 +255,6 @@ async def apply_manifest(session, resources, client, manifest: dict, proof: dict
     for thread_id in manifest["checkpoint_threads"]:
         await resources.checkpointer.adelete_thread(thread_id)
     store_keys = await clear_scoped_store(resources.store, manifest)
-    queue_entries = await clean_queue(client, stream=config.agent_run_stream,
-        group=config.agent_run_consumer_group, run_ids={run["id"] for run in manifest["runs"]})
     thread_ids = [item["id"] for item in manifest["threads"]]
     run_ids = [item["id"] for item in manifest["runs"]]
     operations = select(ToolOperation.id).where(ToolOperation.run_id.in_(run_ids))
@@ -304,17 +271,15 @@ async def apply_manifest(session, resources, client, manifest: dict, proof: dict
     await session.flush()
     return {"manifest_sha256": manifest["sha256"], "threads": len(thread_ids), "runs": len(run_ids),
         "checkpoint_threads": len(manifest["checkpoint_threads"]), "store_keys": store_keys,
-        "queue_entries": queue_entries, "counts_are_manifest_scope": True}
+        "counts_are_manifest_scope": True}
 
 
 async def main_async(args) -> None:
     from app.agent.resources import AgentResources
     from app.db import session_scope
-    from app.services.redis_streams import redis_client
     proof = json.loads(Path(args.maintenance_proof).read_text(encoding="utf-8-sig"))
     assert_maintenance(proof)
     resources = AgentResources()
-    client = None
     try:
         await resources.initialize()  # No MCP, model, main graph or sandbox initialization.
         if resources.backend != "postgres":
@@ -328,14 +293,11 @@ async def main_async(args) -> None:
                     "counts": manifest["counts"], "sha256": manifest["sha256"]}, ensure_ascii=False))
             else:
                 manifest = json.loads(Path(args.apply).read_text(encoding="utf-8-sig"))
-                client = redis_client()
-                report = await apply_manifest(session, resources, client, manifest, proof)
+                report = await apply_manifest(session, resources, manifest, proof)
         # Report only after session_scope successfully commits.
         if args.apply:
             print(json.dumps(report, ensure_ascii=False))
     finally:
-        if client is not None:
-            await client.aclose()
         await resources.close()
 
 

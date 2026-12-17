@@ -122,6 +122,23 @@ test("unknown write offers only a read-only status check and survives reload", a
   await expect(page.getByRole("button", { name: "重试", exact: true })).toHaveCount(0);
 });
 
+test("budget stop is explicit and survives reload without submitting another run", async ({ page }) => {
+  const message = "任务已达到Token预算上限（max_tokens），本次任务已停止。";
+  await setup(page, {}, { status: "failed", error: message, state: { error_detail: {
+    version: 1, code: "tokens_budget_exhausted", message, category: "business", next_action: "stop",
+    retryable: false, budget: { dimension: "tokens", limit: 20000, used: 20496 },
+  } } });
+  const writes: string[] = [];
+  page.on("request", request => { if (request.method() === "POST" && /\/runs(?:\/|$)/.test(new URL(request.url()).pathname)) writes.push(request.url()); });
+  await page.goto("/chat");
+  await expect(page.getByRole("status").filter({ hasText: "max_tokens" })).toContainText("本次任务已停止");
+  await expect(page.getByLabel("任务预算")).toContainText("继续前需明确提高上限");
+  await expect(page.getByRole("button", { name: "提高上限并继续" })).toBeDisabled();
+  await page.reload();
+  await expect(page.getByRole("status").filter({ hasText: "max_tokens" })).toBeVisible();
+  expect(writes).toHaveLength(0);
+});
+
 test("timeline restores structured argument correction and retry labels", async ({ page }) => {
   const fixture = await setup(page, {});
   fixture.events = [

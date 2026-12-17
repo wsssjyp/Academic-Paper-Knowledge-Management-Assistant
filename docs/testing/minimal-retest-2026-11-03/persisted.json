@@ -1,0 +1,1081 @@
+{
+  "papers": [
+    {
+      "paper_id": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+      "status": "ready",
+      "error": null,
+      "chunks": 51
+    },
+    {
+      "paper_id": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+      "status": "ready",
+      "error": null,
+      "chunks": 43
+    }
+  ],
+  "relations": [
+    {
+      "type": "COMPARES_WITH",
+      "edges": 2
+    },
+    {
+      "type": "BELONGS_TO",
+      "edges": 10
+    },
+    {
+      "type": "PROPOSES",
+      "edges": 6
+    },
+    {
+      "type": "IMPROVES_ON",
+      "edges": 3
+    }
+  ],
+  "dpr_provenance": [
+    {
+      "improvement_edges": 1,
+      "edges_with_multiple_descriptions": 1
+    }
+  ],
+  "runs": [
+    {
+      "id": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52",
+      "thread_id": "c5610959-fd8f-46cb-bc9f-630b21be6bd3",
+      "status": "waiting_for_input",
+      "output": null,
+      "error": null
+    },
+    {
+      "id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "thread_id": "5dff7a2a-382c-46e3-84d2-04df1d0ea439",
+      "status": "completed",
+      "output": {
+        "risks": [
+          "前置阻断：模块X的结构、参数量与插入位置材料零信息，不知道它位于残差分支还是主干路径，直接决定「删除」「恒等替换」「置零」能否实现及其语义，未补齐则变体无法实例化。",
+          "前置阻断：材料只写「移除」，未定义是删除/置零/冻结/替换中的哪一种；材料也未说明「基线」是否含模块X，选择不同会改变结论含义甚至判定方向。",
+          "前置阻断：数据集 S 的规模、类别分布、划分规则与超参、Accuracy 统计口径均未给，无法保证「同数据同超参同种子」的公平比较。",
+          "80%/75% 之差为 5 个百分点，但材料自认未报误差范围，是否超出随机波动不可判定；任何「显著」表述都缺依据。",
+          "小样本重复（N=5）时最小双侧 p 约 0.0625，常规显著性几乎不可达，判定只能依赖区间下界与符号一致性，检验力有限，须在报告中声明。",
+          "容量混杂：删除变体同时减少参数，「多参数」可能被误读为「模块X的设计」；若不做参数匹配随机模块对照，结论须降级。",
+          "同种子只保证随机流一致，删除/恒等变体因参数形状不同无法逐参数对齐，不得声称「除模块X外完全一致」。",
+          "置零语义依赖X的位置：若X在残差分支，置零近似恒等可能测不到差异，需用 V2a 与 V4b 互为核对，矛盾时按结果不可解释处理。",
+          "8GB 显存下若回退不对称（只对某些变体减小批或 epoch），会引入新的混杂；方案要求全变体同步回退并保留失败运行。",
+          "若为对齐材料的 80%/75% 而反复调参，会构成事后选择；复现失败本身应作为有效结果原样报告。"
+        ],
+        "claims": [
+          {
+            "text": "所选材料 synthetic-ablation.txt 自述为人工构造的评测材料，不是真实论文结论。",
+            "evidence_id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0"
+          },
+          {
+            "text": "材料载明：数据集为合成分类集 S，指标为 Accuracy，基线准确率 80%，移除模块X后准确率 75%。",
+            "evidence_id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20"
+          },
+          {
+            "text": "材料自认未报告样本量、随机种子和误差范围，故 5 个百分点的差异是否超出随机波动无法据材料判定。",
+            "evidence_id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68"
+          },
+          {
+            "text": "材料只给出「移除模块X」的表述，未定义移除方式（删除/置零/冻结/替换），也未说明基线是否为含模块X的完整模型。",
+            "evidence_id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20"
+          }
+        ],
+        "summary": "已按要求给出「模块X消融实验」的完整方案（纯设计，不运行代码、不写文件），并遵守项目约束：单卡显存上限 8GB、固定随机种子 42。\n\n重要前提：所选材料 synthetic-ablation.txt 自述为人工构造的评测材料、不是真实论文结论，全文仅 3 行；因此其中的「基线 80%、移除模块X后 75%」只能作为待复现的参照设定，不能当作文献发现引用，且材料自认未报告样本量、随机种子与误差范围，5 个百分点的差异是否显著目前不可判定——方案的设计目标正是把它变成可判定的比较。\n\n方案骨架（详见下方 experiments）：\n1) 对照以「含模块X的完整模型 B0」为主对照，另加参数匹配随机模块对照以排除「只是多了参数」的解释；\n2) 因为材料未定义「移除」，方案把删除／置零（门控关闭）／冻结／替换为恒等映射四类操作并列，并各自拆成「重训」与「推理期后验」两种施加方式，逐项写明能支持与不能支持的结论；\n3) 评价以测试集 top-1 Accuracy 为主，报告种子级均值±标准差与置信区间、测试集 bootstrap 区间（两者分开标注）、每类准确率/宏平均/混淆矩阵、配对同种子逐差与符号一致性；\n4) 8GB 显存：微批×梯度累积保持所有变体同一有效批、混合精度（优先 BF16）、只记录标量、不保存全量 logits/激活、分块评测、峰值显存监测与全变体同步的回退阶梯（禁止单变体降配）；\n5) 种子：主种子 42 出主结果，重复列表建议 [42,43,44,45,46]，同一种子下所有变体配对，数据划分只生成一次并冻结 manifest，禁止用变体编号派生种子。\n\n结论判定规则：只有「≥δ_min 幅度 + 区间下界>0 + 4/5 种子同向 + 宏平均不反转 + 前置条件全满足」才可说「在本设计下模块X起作用」，否则只能写趋势或不可判定。\n\n需要你补齐才能落地的前置信息：模块X的结构与插入位置、「移除」的确切含义、基线是否含模块X、数据集 S 的规模与划分、超参及 Accuracy 统计口径。这些缺口未补齐前，方案中的具体数值（微批大小、有效批、重复次数、δ_min、δ_eq、划分种子）均标为「建议值·待确认」。",
+        "artifacts": [
+          {
+            "kind": "evidence_list",
+            "title": "模块X消融相关事实的证据清单（合成材料 :0 / :20 / :68）",
+            "status": "accepted",
+            "subtask_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7"
+          }
+        ],
+        "citations": [
+          {
+            "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+            "type": "project_material",
+            "title": "synthetic-ablation.txt",
+            "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+            "location": {
+              "line": 1
+            },
+            "metadata": {
+              "offset": 0,
+              "location": {
+                "line": 1
+              },
+              "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+            },
+            "evidence_id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0"
+          },
+          {
+            "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+            "type": "project_material",
+            "title": "synthetic-ablation.txt",
+            "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+            "location": {
+              "line": 2
+            },
+            "metadata": {
+              "offset": 0,
+              "location": {
+                "line": 2
+              },
+              "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+            },
+            "evidence_id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20"
+          },
+          {
+            "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+            "type": "project_material",
+            "title": "synthetic-ablation.txt",
+            "snippet": "未报告样本量、随机种子和误差范围。\n",
+            "location": {
+              "line": 3
+            },
+            "metadata": {
+              "offset": 0,
+              "location": {
+                "line": 3
+              },
+              "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+            },
+            "evidence_id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68"
+          }
+        ],
+        "next_steps": [
+          "请补齐模块X的定义（结构、插入位置、输入输出形状、参数量、是否带门控），以及你研究主张中「移除」的确切含义。",
+          "请确认材料里的「基线 80%」是否为含模块X的完整模型；若是相反口径，方案中判定方向需整体反转。",
+          "请提供数据集 S 的规模、类别分布与训练/验证/测试划分规则，以及统一超参（优化器、学习率、epoch 预算、批大小、预处理）与 Accuracy 统计口径。",
+          "确认或替换方案的数值建议：微批 32×累积 4（有效批 128）、重复种子 [42,43,44,45,46]、δ_min=2.0 个百分点、δ_eq=±1.0 个百分点、划分种子。",
+          "决策三项路线取舍：是否加跑重划分稳健性补充（O-b）、参数匹配对照 C2 是否列为必做、冻结变体取初始化值还是 B0 收敛值还是两者都做。",
+          "信息补齐后由你在本机执行（需 GPU 环境实际跑训练与评测），我这边只负责方案与结果解读；如需按方案起草论文的实验设计章节，可另行授权写作任务。"
+        ],
+        "experiments": [
+          {
+            "id": "3b7f517e-b120-5a2d-93d7-b10b8f3e404c",
+            "title": "模块X主效应消融：完整模型 vs 四类移除/削弱变体（同数据、同超参、同种子配对）",
+            "methods": [
+              "主对照 B0：含模块X的完整模型，按统一超参 H 与固定 epoch 预算训练；材料未定义基线是否含X，本方案取「基线=含X」并标注为待你确认的解释选择，若相反则判定方向整体反转。",
+              "变体 V1 删除（重训）：结构性移除X及其全部参数，位置 p 前后改直连（必要时调形状），从随机初始化重训。",
+              "变体 V2a 置零/门控关闭（后验）：复用 B0 在种子 s 的 checkpoint，仅推理期把X输出乘 0，不重训。",
+              "变体 V2b 置零/门控关闭（重训）：训练时X恒被关断，用以区分「有X但不用」与「删除X」。",
+              "变体 V3a/V3b 冻结：X 参数分别冻结在初始化值 / B0 收敛值，其余部分按 H 训练。",
+              "变体 V4a/V4b 恒等替换：用严格等值映射替换X，分重训与后验两种；若位置不允许严格恒等，标注「不可执行」并说明，不得用近似实现替代。",
+              "对照 C2 参数匹配随机模块：同位置、同形状、同参数量、随机初始化且可训练，用于排除「额外容量」解释。",
+              "对照 C3 健全性检查（可选）：固定 B0 权重后打乱测试标签，确认 Acc 落到接近随机水平，验证评测管线无泄漏。",
+              "公平性硬约束：同一冻结的 split manifest；同一超参与 epoch 预算；同一模型选择规则（首选固定 epoch 不早停，备选固定「验证集最佳」规则且只用验证集）；不允许给 B0 更优配置或给变体降配；每个变体相对 B0 只允许一个代码变更点并预先登记。",
+              "随机种子：主种子 42 产出主结果表；重复种子列表建议 [42,43,44,45,46]（N=5，可在算力允许时扩至 10）；同一种子 s 下 B0 与所有变体用同一 s 值，禁止 variant_id 参与种子派生；数据划分只生成一次并冻结（记录 manifest 哈希）。",
+              "8GB 显存遵守：微批 m=32 × 累积 4 → 有效批 128（建议值待确认），有效批与 m、累积步在所有变体中一致；统一启用 AMP（优先 BF16 autocast，FP16 时配梯度缩放，数值敏感算子强制 FP32 且清单全变体一致）；训练循环只记录标量（loss、lr、显存峰值），不保存全量 logits/注意力/激活，不把 per-sample logits 落盘；评测用 no_grad + 固定块大小分批前向，只保存预测与真实类别索引以重建混淆矩阵；记录 peak_allocated/peak_reserved 并标注 near_oom。",
+              "显存回退阶梯（全变体同步，禁止单变体降配）：R1 微批减半、累积加倍；R2 主干梯度检查点；R3 微批 1、累积补足有效批；R4 统一下调输入尺寸并重跑已完成变体；R5 仍超限则报资源阻断。失败的运行必须保留在结果表中并标注原因。",
+              "分步执行：S0 补齐X规格/位置、S规格与划分、超参、Acc 口径 → S1 冻结划分并统计各类支持数 → S2 实现各变体单一变更点 → S3 冒烟核验（形状、AMP、置零/冻结是否真的生效、显存） → S4 种子 42 全变体主运行 → S5 种子 43–46 重复运行 → S6 固定规则选 checkpoint 后测试集一次评测并保存索引 → S7 汇总统计 → S8 按判定规则给结论等级与允许措辞。"
+            ],
+            "datasets": [
+              "合成分类集 S（材料只给名称，规模/类别分布/划分规则未知，需你补充；本方案不假设其规格）"
+            ],
+            "objective": "在合成分类集 S 上、训练预算与超参完全相同的条件下，检验模块X的存在是否对测试集 Accuracy 产生方向稳定、幅度可判定、且不能由参数量或随机波动解释的作用。",
+            "rationale": "材料只给出「基线 80% / 移除X后 75%」两个数值（evidence :20），且自认未报告样本量、随机种子与误差范围（evidence :68），因此原差值无法判断是否超出噪声；同时材料未定义「移除」方式，单一实现得到的差值含义不唯一。故必须以多类移除操作并列 + 同种子配对 + 区间与符号一致性来替代材料缺失的误差信息。",
+            "evaluation": "主指标：测试集 top-1 Accuracy（按测试样本等权，分母固定为完整测试集，推理失败样本记为错并计入 n；每次运行只报一个标量）。跨运行：每变体报告 mean/sd 及 mean±t(0.975,N−1)·sd/√N 区间（N=5 时系数约 2.776）；N<3 时只报逐种子原值并声明不足以估计波动。主分析：同种子配对逐差 Δ_i(s)=Acc(B0,s)−Acc(V_i,s)，报告 mean(Δ_i)、sd、95% 区间与符号一致性计数 k_i，以配对 Wilcoxon 符号秩检验为主、配对 t 检验为交叉参考，核心变体≥4 个时做 Holm 校正。区间来源分开标注：种子级运行间区间 vs 测试集样本级 bootstrap 区间（建议 1000 次重采样、固定 bootstrap 种子），不可合并。补充指标全报：每类准确率与支持数、宏平均、原始计数混淆矩阵、B0 正确→变体错误与反向的转移计数、分类别差值表、最终 train/val loss 与所选 epoch（仅标量）。判定规则：D1 可说「在本设计下模块X起作用」需同时满足核心变体 Δ̄≥δ_min（建议 2.0 个百分点）、区间下界>0、k_i≥N−1（N=5 时≥4/5）、宏平均同向、前置条件 P1–P5 全满足，且表述必须带数据集、口径、种子数与「本设计下」限定；方向同号但区间下界≤0 或 k_i 不足或幅度<δ_min → D2 仅可写趋势；|Δ̄|≤δ_eq 或方向矛盾或效应仅出现在单个种子 → D3 只能写「未检测到可用效应」并声明检验力不足；前置条件不满足、变体实现不一致、回退非对称、疑似泄漏或用了近似实现 → D4 结果不可用于判定。措辞禁令：不得把 80%/75% 作为已验证结果或文献数据，不得写「模块X提升了5个百分点」，不得为对齐 80%/75% 而调参改划分换种子，不得在无误差范围时声称任一差值显著。",
+            "evidence_ids": [
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68"
+            ]
+          }
+        ],
+        "missing_facts": [
+          "模块X的结构、参数量、在网络中的插入位置及其输入输出形状（材料零信息）",
+          "「移除」的操作定义（删除/置零或门控关闭/冻结/替换为恒等映射）",
+          "材料所称「基线」是否包含模块X",
+          "合成分类集 S 的规模、类别数、类别分布、生成规则与训练/验证/测试划分方式",
+          "训练超参数（优化器、学习率、调度、epoch 预算、批大小、权重衰减、预处理）与模型选择/早停规则",
+          "Accuracy 的统计口径（单次运行还是多次平均；top-1 还是宏/微平均）",
+          "材料中 80% 与 75% 各自对应的重复次数与误差范围（材料自认未报告）"
+        ],
+        "candidate_versions": [],
+        "collaboration_outcome": {
+          "blocked_roles": [],
+          "goal_completed": true,
+          "completed_roles": [
+            "experimenter",
+            "researcher"
+          ],
+          "blocked_task_ids": [],
+          "required_task_ids": [
+            "t1",
+            "t2"
+          ],
+          "completed_task_ids": [
+            "t1",
+            "t2"
+          ],
+          "pending_review_ids": [],
+          "unresolved_task_ids": []
+        }
+      },
+      "error": null
+    }
+  ],
+  "events": [
+    {
+      "run_id": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52",
+      "seq": 8,
+      "type": "intent.failed",
+      "payload": {
+        "error": "ValidationError",
+        "model": "deepseek-v4-flash",
+        "tasks": [],
+        "usage": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 5213.284,
+            "input_tokens": 5964,
+            "total_tokens": 6759,
+            "output_tokens": 795,
+            "estimated_input": null,
+            "cache_hit_tokens": 5504,
+            "cache_miss_tokens": 460
+          },
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 3136.218,
+            "input_tokens": 5994,
+            "total_tokens": 6541,
+            "output_tokens": 547,
+            "estimated_input": null,
+            "cache_hit_tokens": 5760,
+            "cache_miss_tokens": 234
+          }
+        ],
+        "status": "failed",
+        "message": "意图识别服务暂时失败，请重试识别。",
+        "revision": 1,
+        "event_key": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52:intent:1:intent.failed",
+        "questions": [],
+        "task_kind": null,
+        "elapsed_ms": 8468,
+        "missing_slots": [],
+        "prompt_version": "intent-router-v3",
+        "required_roles": []
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 7,
+      "type": "intent.recognized",
+      "payload": {
+        "error": null,
+        "model": "deepseek-v4-flash",
+        "tasks": [
+          {
+            "id": "t1",
+            "intent": "read_sources",
+            "depends_on": []
+          },
+          {
+            "id": "t2",
+            "intent": "design_experiment",
+            "depends_on": [
+              "t1"
+            ]
+          }
+        ],
+        "usage": [
+          {
+            "cost": null,
+            "calls": 1,
+            "category": "intent_recognition",
+            "elapsed_ms": 4558.132,
+            "input_tokens": 5960,
+            "total_tokens": 6502,
+            "output_tokens": 542,
+            "estimated_input": null,
+            "cache_hit_tokens": 5504,
+            "cache_miss_tokens": 456
+          }
+        ],
+        "status": "completed",
+        "message": "已识别本次研究任务。",
+        "revision": 1,
+        "event_key": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e:intent:1:intent.recognized",
+        "questions": [],
+        "task_kind": "mixed",
+        "elapsed_ms": 4580,
+        "missing_slots": [],
+        "prompt_version": "intent-router-v3",
+        "required_roles": [
+          "researcher",
+          "experimenter"
+        ]
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 25,
+      "type": "subtask.updated",
+      "payload": {
+        "id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "goal": "读取并整理所选合成材料 material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14 中与\"模块X消融\"相关的事实：已知实验设置（数据集、指标、基线/移除模块X的数值）、材料性质声明（是否为真实论文结论）、以及材料自身声明的信息缺口（样本量、随机种子、误差范围）。输出为可引用的证据清单，每条给出 evidence_id、精确原文片段与所在位置。",
+        "role": "researcher",
+        "result": {},
+        "review": {
+          "round": 0,
+          "status": "pending"
+        },
+        "status": "queued",
+        "event_key": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7:queued:0:",
+        "lineage_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "output_dir": "/tasks/e3c1a253-3c0f-43a0-b5d5-50d28c36691e/a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7/output",
+        "subtask_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "checkpoint_ns": "subagent:a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "parent_run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "task_group_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "recovery_count": 0,
+        "skill_versions": [
+          {
+            "name": "paper-evidence",
+            "sha256": "2e049fd24b425001872fdb39d81300ed304b9c5a9e40186ef6bc186be02bf024",
+            "version": "1.1.0"
+          }
+        ],
+        "intent_revision": 1,
+        "intent_task_ids": [
+          "t1"
+        ],
+        "replaces_subtask_id": null
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 29,
+      "type": "subtask.updated",
+      "payload": {
+        "id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "goal": "读取并整理所选合成材料 material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14 中与\"模块X消融\"相关的事实：已知实验设置（数据集、指标、基线/移除模块X的数值）、材料性质声明（是否为真实论文结论）、以及材料自身声明的信息缺口（样本量、随机种子、误差范围）。输出为可引用的证据清单，每条给出 evidence_id、精确原文片段与所在位置。",
+        "role": "researcher",
+        "result": {},
+        "review": {
+          "round": 0,
+          "status": "pending"
+        },
+        "status": "running",
+        "event_key": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7:running:1:",
+        "lineage_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "output_dir": "/tasks/e3c1a253-3c0f-43a0-b5d5-50d28c36691e/a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7/output",
+        "subtask_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "checkpoint_ns": "subagent:a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "parent_run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "task_group_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "recovery_count": 0,
+        "skill_versions": [
+          {
+            "name": "paper-evidence",
+            "sha256": "2e049fd24b425001872fdb39d81300ed304b9c5a9e40186ef6bc186be02bf024",
+            "version": "1.1.0"
+          }
+        ],
+        "intent_revision": 1,
+        "intent_task_ids": [
+          "t1"
+        ],
+        "replaces_subtask_id": null
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 98,
+      "type": "subtask.updated",
+      "payload": {
+        "id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "goal": "读取并整理所选合成材料 material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14 中与\"模块X消融\"相关的事实：已知实验设置（数据集、指标、基线/移除模块X的数值）、材料性质声明（是否为真实论文结论）、以及材料自身声明的信息缺口（样本量、随机种子、误差范围）。输出为可引用的证据清单，每条给出 evidence_id、精确原文片段与所在位置。",
+        "role": "researcher",
+        "result": {
+          "handoff": {
+            "gaps": [
+              "材料未报告样本量（材料第 3 行自述，evidence_id material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68）",
+              "材料未报告随机种子与重复次数（同上 :68）",
+              "材料未报告误差范围/置信区间/标准差，故 80%→75% 的 5 个百分点差异是否显著不可判定（同上 :68）",
+              "材料未描述模块X的具体结构与在网络中的位置，无法据材料设计可复现的移除操作",
+              "材料未定义“移除”的具体方式（删除/置零/冻结/替换），也未定义“基线”是否含模块X",
+              "材料未给出数据集 S 的规模、类别分布、生成规则与训练/测试划分",
+              "材料未给出训练超参数、预处理与 Accuracy 的统计口径（单次或多次平均）",
+              "材料全文仅 3 行纯文本，无表格/附录/运行日志可交叉核验数值"
+            ],
+            "status": "ready",
+            "summary": "已读取所选项目材料 synthetic-ablation.txt（material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14，共 3 行文本），整理出可引用的证据清单。材料自述为人工构造的评测材料，不是真实论文结论，这一点在清单中显式标明。清单分三段：(a) 材料明确陈述的事实：数据集为合成分类集 S，指标为 Accuracy，基线准确率 80%，移除模块X后准确率 75%；(b) 材料未给出的信息：样本量、随机种子、误差范围（材料第 3 行自认未报告），以及模块X的结构与位置、数据集规格、超参与消融操作细节；(c) 标注为待验证的推测：仅提出验证方向，不含材料未支持的具体数值。除 80%/75% 外未引入任何材料中不存在的数据集名称或结果。",
+            "assumptions": [
+              "按任务要求，本清单仅基于所选材料与内部工具返回结果，未做外部检索，也未引入内部论文库内容",
+              "80% 与 75% 之差记为 5 个百分点属于直接算术，材料本身未写出该差值表述",
+              "材料自述“不是真实论文结论”，故其数值仅作为评测情境设定值使用，不可作为文献证据引用",
+              "子 Agent 未写入任何文件，deliverables 中 content 为内嵌文本，path 为 null"
+            ],
+            "deliverables": [
+              {
+                "kind": "evidence_list",
+                "path": null,
+                "title": "模块X消融相关事实的证据清单（合成材料 material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14）",
+                "content": "## 0. 材料性质声明（必须先读）\n\n材料 `synthetic-ablation.txt`（material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14）第 1 行自述：\n\n> “人工构造的评测材料，不是真实论文结论。”\n> 来源：`material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0`（文件第 1 行）\n\n因此本清单中的任何数值都只能作为“评测情境下的设定值”，不得引用为文献结论或已有实验发现；下游写作若引用，必须同时说明其为人工构造材料。\n\n全文共 3 行文本，无表格、附录、图或代码，故证据总量仅为 3 条；材料中不存在其它可挖事实。\n\n---\n\n## (a) 材料中明确陈述的事实（可直接作为引用）\n\n| # | 主张 | evidence_id | 精确原文片段 | 位置 | 支持范围与局限 |\n|---|---|---|---|---|---|\n| F1 | 该材料是人工构造的评测材料，非真实论文结论 | `material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0` | “人工构造的评测材料，不是真实论文结论。” | `synthetic-ablation.txt` 第 1 行 | 直接支持“材料性质”这一主张；不含任何方法或数据信息 |\n| F2 | 数据集为合成分类集 S | `material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20` | “数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。” | `synthetic-ablation.txt` 第 2 行 | 直接支持；材料只给出名称“S”，未给规模、类别数或划分方式 |\n| F3 | 评价指标为 Accuracy | 同上 `:20` | 同上句 | `synthetic-ablation.txt` 第 2 行 | 直接支持；未说明是 top-1、宏/微平均或测试集口径 |\n| F4 | 基线准确率为 80% | 同上 `:20` | 同上句“基线准确率80%” | `synthetic-ablation.txt` 第 2 行 | 直接支持；材料未定义“基线”是否已含模块X |\n| F5 | 移除模块X后准确率为 75% | 同上 `:20` | 同上句“移除模块X后准确率75%” | `synthetic-ablation.txt` 第 2 行 | 直接支持；未说明移除方式（删除/置零/冻结/替换）与重复次数 |\n| F6 | 材料自身承认未报告样本量、随机种子、误差范围 | `material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68` | “未报告样本量、随机种子和误差范围。” | `synthetic-ablation.txt` 第 3 行 | 直接支持“这三项信息缺失”这一主张；属材料自述，非对其余信息的完整性担保 |\n\n可引用的唯一数值比较：80% 与 75% 之差为 5 个百分点（两者相减的直接算术结果，材料未给出该差值表述，也未给出置信区间或显著性判定）。\n\n---\n\n## (b) 材料未给出的信息（必须列为缺口，不得补造）\n\n来自材料第 3 行自述 + 对 3 行全文的核查：\n\n1. **样本量**：训练/验证/测试样本数均未给出（材料自述，evidence_id `:68`）。\n2. **随机种子**：未给出任何种子值或重复次数，无法判断 80%/75% 是单次运行还是多次均值（`:68`）。\n3. **误差范围**：未给出标准差、置信区间或多次运行的波动，因此 5 个百分点差距是否超出随机波动不可判定（`:68`）。\n4. **模块X的具体结构/位置**：材料从未描述模块X的层位置、参数量、输入输出或与主干网络的连接方式。\n5. **消融操作定义**：“移除”未定义，缺参数置零 / 直接删除 / 冻结 / 替换为恒等映射等均可称“移除”，影响结论解释。\n6. **“基线”定义**：未说明基线是否为完整模型（含模块X），据此无法确认 80%→75% 是否即为模块X的边际贡献口径。\n7. **数据集规格**：S 仅为一个名称；类别数、类别平衡性、样本生成规则、训练/测试划分比例与防泄漏措施均缺。\n8. **训练与评测细节**：优化器、学习率、epoch/早停、批大小、预处理、Accuracy 的统计口径（测试集单次？多次平均？）均缺。\n9. **统计检验**：无配对检验、无显著性水平、无各次运行的原始记录。\n10. **材料形式限制**：仅 3 行纯文本，无表格、附录或运行日志，无法交叉核验任何数值。\n\n---\n\n## (c) 我建议但材料未支持的推测（标注为待验证，不得当事实使用）\n\n- **T1（待验证）**：5 个百分点差距可能主要落在随机波动区间内，需多随机种子重复实验后才能判断方向是否稳定。材料未提供任何波动信息，此为我的方法学推断，非材料陈述。\n- **T2（待验证）**：采用“移除—恢复”成对、同种子配对比较，可降低数据集与初始化差异带来的噪声。材料未提及配对设计。\n- **T3（待验证）**：Accuracy 对合成分类集 S 可能不足以反映模块X的作用，或需补充类别级指标。材料只声明 Accuracy，未讨论指标充分性。\n- **T4（待验证）**：在项目既定 8GB 显存约束下，需以较小批大小或较小模型规模复现同构设置。该约束来自项目上下文，材料本身未提任何硬件条件。\n- 关于模块X具体是什么（注意力、归一化、特征融合等），材料零信息，**不作任何猜测**；须回到主 Agent 或用户处索取模块X定义后再设计消融。"
+              }
+            ],
+            "evidence_ids": [
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68"
+            ]
+          },
+          "evidence": [
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 1
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 2
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "未报告样本量、随机种子和误差范围。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 3
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 1
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 2
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "未报告样本量、随机种子和误差范围。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 3
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 1
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 2
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "未报告样本量、随机种子和误差范围。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 3
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            }
+          ]
+        },
+        "review": {
+          "round": 0,
+          "status": "pending"
+        },
+        "status": "completed",
+        "event_key": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7:completed:1:",
+        "lineage_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "output_dir": "/tasks/e3c1a253-3c0f-43a0-b5d5-50d28c36691e/a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7/output",
+        "subtask_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "checkpoint_ns": "subagent:a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "parent_run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "task_group_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "recovery_count": 0,
+        "skill_versions": [
+          {
+            "name": "paper-evidence",
+            "sha256": "2e049fd24b425001872fdb39d81300ed304b9c5a9e40186ef6bc186be02bf024",
+            "version": "1.1.0"
+          }
+        ],
+        "intent_revision": 1,
+        "intent_task_ids": [
+          "t1"
+        ],
+        "replaces_subtask_id": null
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 115,
+      "type": "subtask.updated",
+      "payload": {
+        "id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "goal": "读取并整理所选合成材料 material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14 中与\"模块X消融\"相关的事实：已知实验设置（数据集、指标、基线/移除模块X的数值）、材料性质声明（是否为真实论文结论）、以及材料自身声明的信息缺口（样本量、随机种子、误差范围）。输出为可引用的证据清单，每条给出 evidence_id、精确原文片段与所在位置。",
+        "role": "researcher",
+        "result": {
+          "review": {
+            "round": 0,
+            "reason": "证据清单可核对：3 条 evidence_id（:0、:20、:68）均来自所选材料，原文片段与材料 3 行内容一致，80%/75%/合成分类集 S/Accuracy 的表述准确；已显式声明该材料为人工构造评测材料、非真实论文结论；缺口（样本量、随机种子、误差范围、模块X结构与位置、消融操作定义、基线定义、数据集规格、超参、统计检验）均标明为材料未给出且未补造数值；待验证推测已单列并标注不可当事实使用。",
+            "status": "accepted",
+            "tool_call_id": "call_00_56QhBmEMAbzI8VmNPFba1611"
+          },
+          "handoff": {
+            "gaps": [
+              "材料未报告样本量（材料第 3 行自述，evidence_id material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68）",
+              "材料未报告随机种子与重复次数（同上 :68）",
+              "材料未报告误差范围/置信区间/标准差，故 80%→75% 的 5 个百分点差异是否显著不可判定（同上 :68）",
+              "材料未描述模块X的具体结构与在网络中的位置，无法据材料设计可复现的移除操作",
+              "材料未定义“移除”的具体方式（删除/置零/冻结/替换），也未定义“基线”是否含模块X",
+              "材料未给出数据集 S 的规模、类别分布、生成规则与训练/测试划分",
+              "材料未给出训练超参数、预处理与 Accuracy 的统计口径（单次或多次平均）",
+              "材料全文仅 3 行纯文本，无表格/附录/运行日志可交叉核验数值"
+            ],
+            "status": "ready",
+            "summary": "已读取所选项目材料 synthetic-ablation.txt（material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14，共 3 行文本），整理出可引用的证据清单。材料自述为人工构造的评测材料，不是真实论文结论，这一点在清单中显式标明。清单分三段：(a) 材料明确陈述的事实：数据集为合成分类集 S，指标为 Accuracy，基线准确率 80%，移除模块X后准确率 75%；(b) 材料未给出的信息：样本量、随机种子、误差范围（材料第 3 行自认未报告），以及模块X的结构与位置、数据集规格、超参与消融操作细节；(c) 标注为待验证的推测：仅提出验证方向，不含材料未支持的具体数值。除 80%/75% 外未引入任何材料中不存在的数据集名称或结果。",
+            "assumptions": [
+              "按任务要求，本清单仅基于所选材料与内部工具返回结果，未做外部检索，也未引入内部论文库内容",
+              "80% 与 75% 之差记为 5 个百分点属于直接算术，材料本身未写出该差值表述",
+              "材料自述“不是真实论文结论”，故其数值仅作为评测情境设定值使用，不可作为文献证据引用",
+              "子 Agent 未写入任何文件，deliverables 中 content 为内嵌文本，path 为 null"
+            ],
+            "deliverables": [
+              {
+                "kind": "evidence_list",
+                "path": null,
+                "title": "模块X消融相关事实的证据清单（合成材料 material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14）",
+                "content": "## 0. 材料性质声明（必须先读）\n\n材料 `synthetic-ablation.txt`（material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14）第 1 行自述：\n\n> “人工构造的评测材料，不是真实论文结论。”\n> 来源：`material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0`（文件第 1 行）\n\n因此本清单中的任何数值都只能作为“评测情境下的设定值”，不得引用为文献结论或已有实验发现；下游写作若引用，必须同时说明其为人工构造材料。\n\n全文共 3 行文本，无表格、附录、图或代码，故证据总量仅为 3 条；材料中不存在其它可挖事实。\n\n---\n\n## (a) 材料中明确陈述的事实（可直接作为引用）\n\n| # | 主张 | evidence_id | 精确原文片段 | 位置 | 支持范围与局限 |\n|---|---|---|---|---|---|\n| F1 | 该材料是人工构造的评测材料，非真实论文结论 | `material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0` | “人工构造的评测材料，不是真实论文结论。” | `synthetic-ablation.txt` 第 1 行 | 直接支持“材料性质”这一主张；不含任何方法或数据信息 |\n| F2 | 数据集为合成分类集 S | `material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20` | “数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。” | `synthetic-ablation.txt` 第 2 行 | 直接支持；材料只给出名称“S”，未给规模、类别数或划分方式 |\n| F3 | 评价指标为 Accuracy | 同上 `:20` | 同上句 | `synthetic-ablation.txt` 第 2 行 | 直接支持；未说明是 top-1、宏/微平均或测试集口径 |\n| F4 | 基线准确率为 80% | 同上 `:20` | 同上句“基线准确率80%” | `synthetic-ablation.txt` 第 2 行 | 直接支持；材料未定义“基线”是否已含模块X |\n| F5 | 移除模块X后准确率为 75% | 同上 `:20` | 同上句“移除模块X后准确率75%” | `synthetic-ablation.txt` 第 2 行 | 直接支持；未说明移除方式（删除/置零/冻结/替换）与重复次数 |\n| F6 | 材料自身承认未报告样本量、随机种子、误差范围 | `material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68` | “未报告样本量、随机种子和误差范围。” | `synthetic-ablation.txt` 第 3 行 | 直接支持“这三项信息缺失”这一主张；属材料自述，非对其余信息的完整性担保 |\n\n可引用的唯一数值比较：80% 与 75% 之差为 5 个百分点（两者相减的直接算术结果，材料未给出该差值表述，也未给出置信区间或显著性判定）。\n\n---\n\n## (b) 材料未给出的信息（必须列为缺口，不得补造）\n\n来自材料第 3 行自述 + 对 3 行全文的核查：\n\n1. **样本量**：训练/验证/测试样本数均未给出（材料自述，evidence_id `:68`）。\n2. **随机种子**：未给出任何种子值或重复次数，无法判断 80%/75% 是单次运行还是多次均值（`:68`）。\n3. **误差范围**：未给出标准差、置信区间或多次运行的波动，因此 5 个百分点差距是否超出随机波动不可判定（`:68`）。\n4. **模块X的具体结构/位置**：材料从未描述模块X的层位置、参数量、输入输出或与主干网络的连接方式。\n5. **消融操作定义**：“移除”未定义，缺参数置零 / 直接删除 / 冻结 / 替换为恒等映射等均可称“移除”，影响结论解释。\n6. **“基线”定义**：未说明基线是否为完整模型（含模块X），据此无法确认 80%→75% 是否即为模块X的边际贡献口径。\n7. **数据集规格**：S 仅为一个名称；类别数、类别平衡性、样本生成规则、训练/测试划分比例与防泄漏措施均缺。\n8. **训练与评测细节**：优化器、学习率、epoch/早停、批大小、预处理、Accuracy 的统计口径（测试集单次？多次平均？）均缺。\n9. **统计检验**：无配对检验、无显著性水平、无各次运行的原始记录。\n10. **材料形式限制**：仅 3 行纯文本，无表格、附录或运行日志，无法交叉核验任何数值。\n\n---\n\n## (c) 我建议但材料未支持的推测（标注为待验证，不得当事实使用）\n\n- **T1（待验证）**：5 个百分点差距可能主要落在随机波动区间内，需多随机种子重复实验后才能判断方向是否稳定。材料未提供任何波动信息，此为我的方法学推断，非材料陈述。\n- **T2（待验证）**：采用“移除—恢复”成对、同种子配对比较，可降低数据集与初始化差异带来的噪声。材料未提及配对设计。\n- **T3（待验证）**：Accuracy 对合成分类集 S 可能不足以反映模块X的作用，或需补充类别级指标。材料只声明 Accuracy，未讨论指标充分性。\n- **T4（待验证）**：在项目既定 8GB 显存约束下，需以较小批大小或较小模型规模复现同构设置。该约束来自项目上下文，材料本身未提任何硬件条件。\n- 关于模块X具体是什么（注意力、归一化、特征融合等），材料零信息，**不作任何猜测**；须回到主 Agent 或用户处索取模块X定义后再设计消融。"
+              }
+            ],
+            "evidence_ids": [
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68"
+            ]
+          },
+          "evidence": [
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 1
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 2
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "未报告样本量、随机种子和误差范围。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 3
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 1
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 2
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "未报告样本量、随机种子和误差范围。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 3
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 1
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 2
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "未报告样本量、随机种子和误差范围。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 3
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            }
+          ]
+        },
+        "review": {
+          "round": 0,
+          "reason": "证据清单可核对：3 条 evidence_id（:0、:20、:68）均来自所选材料，原文片段与材料 3 行内容一致，80%/75%/合成分类集 S/Accuracy 的表述准确；已显式声明该材料为人工构造评测材料、非真实论文结论；缺口（样本量、随机种子、误差范围、模块X结构与位置、消融操作定义、基线定义、数据集规格、超参、统计检验）均标明为材料未给出且未补造数值；待验证推测已单列并标注不可当事实使用。",
+          "status": "accepted",
+          "tool_call_id": "call_00_56QhBmEMAbzI8VmNPFba1611"
+        },
+        "status": "completed",
+        "event_key": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7:completed:1:call_00_56QhBmEMAbzI8VmNPFba1611",
+        "lineage_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "output_dir": "/tasks/e3c1a253-3c0f-43a0-b5d5-50d28c36691e/a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7/output",
+        "subtask_id": "a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "checkpoint_ns": "subagent:a09f9fc4-f4eb-56a8-9bdc-cbd0800346a7",
+        "parent_run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "task_group_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "recovery_count": 0,
+        "skill_versions": [
+          {
+            "name": "paper-evidence",
+            "sha256": "2e049fd24b425001872fdb39d81300ed304b9c5a9e40186ef6bc186be02bf024",
+            "version": "1.1.0"
+          }
+        ],
+        "intent_revision": 1,
+        "intent_task_ids": [
+          "t1"
+        ],
+        "replaces_subtask_id": null
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 124,
+      "type": "subtask.updated",
+      "payload": {
+        "id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "goal": "基于已审核证据清单，产出一份可直接执行的\"模块X消融实验方案\"（中文，纯方案）：(1) 研究问题与可检验假设；(2) 对照条件（完整模型 baseline，同数据同超参同种子）；(3) 消融变体矩阵（用集合 {删除、置零/门控关闭、冻结、替换为恒等映射} 并列，说明各自能支持/不能支持的结论）；(4) 评价指标与统计口径（Accuracy 为主；重复运行取均值±标准差与置信区间；补充每类准确率/混淆矩阵；配对同种子比较）；(5) 8GB 显存的遵守方式（批大小与梯度累积策略、混合精度、只在需要时保存中间特征、不做全量日志张量、峰值显存监测与超限回退）；(6) 随机种子 42 的具体用法（主种子 42 + 额外的重复种子列表与重复次数，同种子下逐变体配对）；(7) 分步执行清单与结果记录表字段；(8) 结论判定规则（在什么条件下可以/不可以说\"模块X起作用\"）；(9) 风险与前置待补信息。禁止运行代码、写文件、外部检索。",
+        "role": "experimenter",
+        "result": {},
+        "review": {
+          "round": 0,
+          "status": "pending"
+        },
+        "status": "queued",
+        "event_key": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c:queued:0:",
+        "lineage_id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "output_dir": "/tasks/e3c1a253-3c0f-43a0-b5d5-50d28c36691e/b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c/output",
+        "subtask_id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "checkpoint_ns": "subagent:b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "parent_run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "task_group_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "recovery_count": 0,
+        "skill_versions": [
+          {
+            "name": "experiment-design",
+            "sha256": "4a6edf2c8bcb95e05c7ce2e773f3f91d1d206ba08e2cc713eb0c61d63dea5c09",
+            "version": "1.1.0"
+          }
+        ],
+        "intent_revision": 1,
+        "intent_task_ids": [
+          "t2"
+        ],
+        "replaces_subtask_id": null
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 127,
+      "type": "subtask.updated",
+      "payload": {
+        "id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "goal": "基于已审核证据清单，产出一份可直接执行的\"模块X消融实验方案\"（中文，纯方案）：(1) 研究问题与可检验假设；(2) 对照条件（完整模型 baseline，同数据同超参同种子）；(3) 消融变体矩阵（用集合 {删除、置零/门控关闭、冻结、替换为恒等映射} 并列，说明各自能支持/不能支持的结论）；(4) 评价指标与统计口径（Accuracy 为主；重复运行取均值±标准差与置信区间；补充每类准确率/混淆矩阵；配对同种子比较）；(5) 8GB 显存的遵守方式（批大小与梯度累积策略、混合精度、只在需要时保存中间特征、不做全量日志张量、峰值显存监测与超限回退）；(6) 随机种子 42 的具体用法（主种子 42 + 额外的重复种子列表与重复次数，同种子下逐变体配对）；(7) 分步执行清单与结果记录表字段；(8) 结论判定规则（在什么条件下可以/不可以说\"模块X起作用\"）；(9) 风险与前置待补信息。禁止运行代码、写文件、外部检索。",
+        "role": "experimenter",
+        "result": {},
+        "review": {
+          "round": 0,
+          "status": "pending"
+        },
+        "status": "running",
+        "event_key": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c:running:1:",
+        "lineage_id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "output_dir": "/tasks/e3c1a253-3c0f-43a0-b5d5-50d28c36691e/b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c/output",
+        "subtask_id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "checkpoint_ns": "subagent:b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "parent_run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "task_group_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "recovery_count": 0,
+        "skill_versions": [
+          {
+            "name": "experiment-design",
+            "sha256": "4a6edf2c8bcb95e05c7ce2e773f3f91d1d206ba08e2cc713eb0c61d63dea5c09",
+            "version": "1.1.0"
+          }
+        ],
+        "intent_revision": 1,
+        "intent_task_ids": [
+          "t2"
+        ],
+        "replaces_subtask_id": null
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 205,
+      "type": "subtask.updated",
+      "payload": {
+        "id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "goal": "基于已审核证据清单，产出一份可直接执行的\"模块X消融实验方案\"（中文，纯方案）：(1) 研究问题与可检验假设；(2) 对照条件（完整模型 baseline，同数据同超参同种子）；(3) 消融变体矩阵（用集合 {删除、置零/门控关闭、冻结、替换为恒等映射} 并列，说明各自能支持/不能支持的结论）；(4) 评价指标与统计口径（Accuracy 为主；重复运行取均值±标准差与置信区间；补充每类准确率/混淆矩阵；配对同种子比较）；(5) 8GB 显存的遵守方式（批大小与梯度累积策略、混合精度、只在需要时保存中间特征、不做全量日志张量、峰值显存监测与超限回退）；(6) 随机种子 42 的具体用法（主种子 42 + 额外的重复种子列表与重复次数，同种子下逐变体配对）；(7) 分步执行清单与结果记录表字段；(8) 结论判定规则（在什么条件下可以/不可以说\"模块X起作用\"）；(9) 风险与前置待补信息。禁止运行代码、写文件、外部检索。",
+        "role": "experimenter",
+        "result": {
+          "handoff": {
+            "gaps": [
+              "模块X的结构、参数量与在网络中的插入位置未定义（材料零信息），导致 V1 删除、V4 恒等替换、V2 置零的具体实现与语义无法最终确定；方案已给出参数占位与并列口径，但需用户补齐后才能实例化。",
+              "材料未定义“移除”的具体方式（删除/置零/冻结/替换），需用户确认哪些属于其研究主张中的“移除”，否则结论含义会随选择改变。",
+              "材料未说明“基线”是否为含模块X的完整模型（`:20` 仅写“基线准确率80%”），本方案按“基线=含X”设计并标注为待确认解释；若相反，第 10 节判定方向需整体反转。",
+              "数据集 S 的规模、类别数、类别分布、生成规则与训练/验证/测试划分规则未给（`:20` 仅给名称；`:68` 自认未报样本量），影响每类准确率与混淆矩阵的可解释性及 8GB 下的可行性。",
+              "训练超参与 Accuracy 统计口径未给（`:68`）：优化器、学习率、epoch 预算、批大小、预处理、模型选择规则、Acc 是单次还是多次平均，均需用户提供才能保证“同数据同超参同种子”。",
+              "材料未报告随机种子与重复次数（`:68`）；本方案的种子列表 [42,43,44,45,46] 与 N=5 属建议值，需用户确认或替换。",
+              "材料未报告误差范围/置信区间/标准差（`:68`），故 80%→75% 的差值是否超出随机波动不可判定；本方案以种子级区间与符号一致性替代，但无法回溯材料原始波动。",
+              "δ_min（最小实际意义差）、δ_eq（等效区间）、峰值显存警戒线、微批与累积步等均为本方案建议值，非材料内容，需用户确认。"
+            ],
+            "status": "ready",
+            "summary": "已依据已审核证据清单（material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14 的 :0、:20、:68 三条）产出《模块X消融实验方案》纯方案文本，作为待执行设计而非已验证发现。方案含九个部分：研究问题与可证伪假设（H1 主效应、H2–H4 机制假设、H5 复现性假设，各配否定条件）；术语与符号先决定义；对照条件（B0=含模块X的完整模型为主对照，另设 B0-absent 同构重训对照、参数匹配随机模块对照）；四类消融操作（删除/置零或门控关闭/冻结/替换为恒等映射）并列的变体矩阵，每类拆分为“重训”与“后验推理期”两种施加方式并逐项写明能支持与不能支持的结论；评价与统计口径（Accuracy top-1 为主，种子级均值±标准差与 t 置信区间、测试集 bootstrap 区间二者分离，补充每类准确率/宏平均/混淆矩阵，配对同种子逐差比较与符号一致性计数）；8GB 显存遵守方式（微批×梯度累积保持全变体同一有效批、AMP、不保存全量激活与全量 logits、分块评测、峰值显存标量监测与四级回退阶梯，并禁止单变体降配）；随机种子用法（主种子 42 报告主结果，重复种子列表 [42,43,44,45,46] 建议值，数据划分固定并冻结 manifest，禁止用 variant_id 参与种子派生以保配对）；分步执行清单 S0–S8；结果记录表四张表的字段结构；结论判定规则 D1–D4 与措辞禁令；风险与前置待补信息清单。全部数值型参数（微批大小、有效批、重复次数、显著性阈值、等效区间）均标注为【建议值·待用户确认】，非材料内容；80%/75% 仅作为待复现参照设定，不承诺任何结果数值，并明确“复现不出也是有效结果、不得为对齐材料数值而调参”。",
+            "assumptions": [
+              "将材料所述“基线准确率80%”对应到含模块X的完整模型 B0，属本方案的解释选择，非材料陈述；已在方案第 3.1 节与 gaps 中标明。",
+              "把 80% 与 75% 仅当作待复现的参照设定，不作为任何结论输入；方案中不出现这两个数字以外的性能数值。",
+              "8GB 显存上限与固定随机种子 42 来自项目上下文（参考数据），材料本身未提任何硬件或种子信息。",
+              "方案中所有数值型执行参数均为设计建议值并已逐项标注“建议值·待用户确认”，未冒充材料事实或实测参数。",
+              "N=5 时配对 Wilcoxon 最小双侧 p 约 0.0625、t 分布 95% 系数约 2.776 均为统计常数，非实验结果。",
+              "本子任务未运行代码、未写文件、未做外部检索；deliverables 中 content 为内嵌文本，path 为 null。"
+            ],
+            "deliverables": [
+              {
+                "kind": "experiment_plan",
+                "path": null,
+                "title": "模块X消融实验方案（中文纯方案，待执行设计）",
+                "content": "# 模块X消融实验方案\n\n## 0. 文档性质与适用边界\n\n- 本文是**待执行的设计方案**，不是实验结果，也不代表任何已验证发现。全文不含实测数值，除材料给出的 80% 与 75% 两个参照设定外，不引入任何具体性能数字。\n- 所依据材料为人工构造的评测材料，其自述“人工构造的评测材料，不是真实论文结论”（`material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0`）。因此 80%/75% 只能作为“评测情境设定值 / 待复现参照值”使用，**不可作为文献证据或既有发现引用**。\n- 材料第 2 行给出：“数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%”（`:20`）；材料第 3 行自述“未报告样本量、随机种子和误差范围”（`:68`）。故 80%→75% 这一差值的**统计可判定性未知**，本方案的核心目标正是把它转化为可判定的设计。\n- 所有数值型执行参数（微批大小、有效批大小、重复次数、显著性与等效阈值等）均为**【建议值·待用户确认】**，属本方案的设计建议，不是材料内容。用户确认或替换后方案即可直接执行。\n- 本方案不涉及代码文件写入、不运行实验、不做外部检索；文中“开关”“配置”等均为需用户自行实现的设计概念，不提供代码。\n\n## 1. 研究问题与可检验假设\n\n### 1.1 研究问题\n\n> RQ：在数据集 S 的分类任务上、在训练预算与超参完全相同的条件下，模块X的存在是否对测试集 Accuracy 产生**方向稳定、幅度可判定、且不能由参数量或随机波动解释**的正向作用？\n\n拆成三个子问题：\n- RQ1（效应存在性）：削弱/移除模块X是否导致 Accuracy 下降。\n- RQ2（作用机制）：该效应来自推理期前向计算、来自可学习性、还是仅来自额外参数量/容量。\n- RQ3（可复现性）：在固定设计下，含模块X的完整模型与移除后的模型是否复现材料所载 80%/75% 的参照设定。\n\n### 1.2 假设与否定条件\n\n符号：B0 = 含模块X的完整模型；V_i = 第 i 个削弱模块X的变体；Acc(·, s) = 模型在种子 s 下单次运行的测试集 Accuracy；Δ_i(s) = Acc(B0, s) − Acc(V_i, s)；Δ_i 的种子级均值为 mean(Δ_i)。\n\n| 编号 | 假设（可证伪表述） | 否定/证伪条件 |\n|---|---|---|\n| H1 主效应 | mean(Δ_i) > 0 且方向稳定，对“删除”“置零（重训）”“恒等（重训）”三类变体均成立 | 任一核心变体 Δ_i 均值 ≤ 0，或各变体方向不一致，或 95% 区间下界 ≤ 0 |\n| H2 推理期机制 | 若不重训、仅在后验推理时置零/门控关闭即可观察到显著下降，则模块X的作用体现在前向计算中 | 后验置零变体 Δ ≈ 0 而“删除（重训）”Δ > 0 → 作用来自训练动力学而非推理期贡献，H2 被否定 |\n| H3 可学习性机制 | 若“冻结”变体接近 B0 而“删除”显著下降，则贡献主要来自“存在一个初始化/可训练模块”而非其学到的具体参数 | 若“冻结”也显著下降 → 学到的具体参数有贡献，H3……该方向的备择成立 |\n| H4 容量机制 | 若参数匹配的随机可训练模块对照与 B0 无显著差异，则差异可由额外容量解释，“模块X的结构设计”不获支持 | 若参数匹配对照显著低于 B0 → 下降不能归因于容量，H4 的容量解释被否定 |\n| H5 可复现性 | 在固定设计下，B0 与“删除”变体在种子 42 上的 Accuracy 复现材料所述的 80% 与 75% 参照设定 | 复现失败本身是有效结果，须原样报告；**不得为对齐 80%/75% 而调整批大小、超参、划分或种子** |\n\n说明：H1 为主分析；H2–H4 为机制分解，用于限定结论措辞；H5 是独立的复现性检查，不参与 H1 的判定，也不影响 H1 检验的有效性。\n\n## 2. 术语与符号先决定义\n\n以下定义用于消除材料未定义项带来的歧义；符号化后由用户填入具体规格。\n\n| 符号 | 含义 | 状态 |\n|---|---|---|\n| S | 材料所称“合成分类集 S”（`:20`），本方案不假设其规模、类别数、分布 | 名称已给定；规格未知 |\n| Split(S) | 训练/验证/测试划分，划分种子 split_seed 固定、一次生成、冻结为 manifest（含样本索引与哈希），全部变体与全部重复种子共用同一划分 | 待确认规则 |\n| F | 主干网络（模块X之外的计算） | 待给定 |\n| X | 模块X：结构、插入位置 p、输入输出形状、参数量 | **材料零信息，必须由用户补充** |\n| M_full | 完整模型 = 在位置 p 接入 X 的 F | 待给定 |\n| H | 超参集合：优化器、学习率与调度、epoch 预算、权重衰减、批大小、预处理、模型选择与早停规则 | **材料未给，必须由用户补充** |\n| Acc | 测试集 top-1 Accuracy，按测试样本等权（micro）计算；另报告宏平均作为补充 | 口径需用户确认 |\n| δ_min | 最小“实际重要性”差值阈值【建议值·待用户确认：2.0 个百分点】 | 设计建议 |\n| δ_eq | 等效区间半宽【建议值·待用户确认：±1.0 个百分点】 | 设计建议 |\n| N | 重复运行次数（种子数）【建议值·待用户确认：5】 | 设计建议 |\n\n三条**必须先落定**否则无法执行的量：X 的规格与插入位置；S 的规模/类别分布/划分规则；H 与 Acc 口径。见第 11 节。\n\n## 3. 对照条件\n\n### 3.1 主对照 B0：完整模型\n\nB0 = M_full（**包含**模块X，X 处于其正常工作状态），在 Split(S) 上用 H 训练，随机种子取种子列表中的每一个。\n\n- **材料未定义“基线”，也未说明基线是否含模块X**（`:20` 只写“基线准确率80%”）。本方案将 80% 的参照设定对应到 B0，并明确标注这是**本方案的解释选择，需用户确认**。若用户认定材料中的“基线”不含模块X，则第 10 节的判定方向需整体反转，方案其他部分不变。\n- B0 是所有 Δ 的减数；其运行必须与变体 1:1 使用同一 H、同一 Split(S)、同一 epoch 预算、同一模型选择规则。\n\n### 3.2 三个公平性硬约束（贯穿全部运行）\n\n1. **同数据**：同一 Split(S) manifest，禁止任何变体重新划分或重采样。测试集在训练期间不得出现在任何选择决策中（模型选择只用验证集）。\n2. **同超参同预算**：同一 H、同一 epoch 预算、同一早停/选择规则、同一学习率调度。**不允许**给 B0 更长训练、更优超参，也不允许给变体降配。\n3. **同种子**：给定种子 s 下，全部变体使用同一 s 值（详见第 7 节）。\n\n### 3.3 辅助对照（用于排除混杂，非必需但强烈建议）\n\n- **C1 同构重训对照（no-X from scratch）**：与“删除”变体在实现上等价，作用是把“结构缺失”与“训练动力学变化”绑定，避免把删除后的重新收敛难度误读为模块贡献。若算力紧张，C1 与 V1（删除，重训）合并为同一条件。\n- **C2 参数匹配随机模块对照**：在与 X 相同的位置 p 接入同形状、同参数量、随机初始化**且可训练**的替代模块，重训。用于检验 H4（容量解释）。\n- **C3 数据完整性对照（可选）**：固定 B0 权重，评测时打乱测试集标签，确认 Acc 落到接近类先验/随机水平，作为评测管线无泄漏的健全性检查。\n\n## 4. 消融变体矩阵\n\n### 4.1 两种施加方式（关键区分，材料未定义“移除”`:20`，故并列列出）\n\n- **方式 T（重训，train-from-scratch）**：改变了模型结构/可训练参数集，从随机初始化开始按同一 H 与 epoch 预算重新训练。度量“架构或可训练容量的变化对最终性能的影响”。\n- **方式 P（后验，post-hoc）**：直接取 B0 在种子 s 下训练好的权重，仅在**推理期**改变 X 的贡献，不重训。度量“模块X在推理期的前向贡献”。**后验变体天然与 B0 共享同一 checkpoint，因此其种子配对是精确的。**\n\nT 与 P 的结论不能互相替代，这正是材料缺口（`:20` 未定义移除方式、`:68` 未报告种子）在本方案中被显式补齐之处。\n\n### 4.2 变体矩阵\n\n| 编号 | 变体 | 方式 | 定义（需用户按 X 的规格实例化） | 需重训 | 能支持的结论 | 不能支持的结论 |\n|---|---|---|---|---|---|---|\n| B0 | 完整模型 | — | 含 X，正常工作 | 是 | 参照点 | — |\n| V1 | **删除** | T | 从模型中结构性地移除 X 及其全部参数，并把 p 处的前后连接改为直连（必要时调整形状，保证网络仍可前向） | 是 | “缺少 X 这一计算单元与这份参数容量”导致的可测性能差；最接近通常口语所说的“去掉模块” | 不能区分是参数容量缺失还是特定计算缺失；参数量减少本身会改变优化动态，故不能单独归因于“X 的设计” |\n| V2a | **置零 / 门控关闭（后验）** | P | 保留 X 全部参数，仅使其输出乘 0（或将其门控系数置 0），其余权重不变 | 否（复用 B0 checkpoint） | 若下降，说明 X 在推理期的前向贡献是性能来源（H2 成立方向）；成本最低、方差最小 | 不反映训练期影响；若 X 位于残差分支，置零近似恒等，测不到差异；不能说明 X 是否本可被训练得更好 |\n| V2b | **置零 / 门控关闭（重训）** | T | 训练时 X 恒被关断（参数可存在但不接收梯度或输出恒 0） | 是 | 区分“有 X 但不用”与“删除 X”：若 V2b ≈ B0 而 V1 显著更低，说明问题在参数容量/优化而非 X 的计算 | 仍不能定位具体机制；与 V2a 结论不一致时需按第 10 节 D4 处理 |\n| V3a | **冻结（初始化值）** | T | X 参数冻结在其初始化值，其余部分按 H 训练 | 是 | 检验“X 的可学习性”是否必要（H3）：若接近 B0，说明随机初始化的固定变换已足够，学到的内容不重要 | 不能说明冻结值本身是否有用；不能替代“删除”结论 |\n| V3b | **冻结（B0 收敛值）** | T | 载入 B0 在种子 s 下的 X 权重并冻结，其余部分重训 | 是（从 B0 权重出发） | 检验“X 的已学表示是否不可替代”：若显著下降，说明该表示与 F 的协同是关键 | 有初始化偏置；与 V1 的差异同时含“是否初始化更好”和“是否可训练”，不可单独归因 |\n| V4a | **替换为恒等映射（重训）** | T | 用一个输入输出形状与 X 一致、参数被移除以实现恒等（或利用残差直连）的映射替换 X | 是 | 若 V4a ≈ B0，说明 X 的具体变换不重要，重要的是形状/连接；若 V4a 显著更低且与 V1 相当，说明缺的是计算本身而非参数数量 | 在非残差位置可能无法构造严格恒等映射；此时该变体不可执行，须报为限制而非近似凑合 |\n| V4b | **替换为恒等映射（后验）** | P | 保留 B0 权重，推理期把 X 的作用替换为恒等（如残差分支输出置 0 之外的严格等值实现） | 否 | 与 V2a 互为核对：二者若结论相反，恰好暴露 X 在结构中的位置语义（残差分支 vs 主干路径） | 同上；不可执行时须报告 |\n| C2 | 参数匹配随机模块对照 | T | 同位置、同形状、同参数量、随机初始化且可训练 | 是 | 排除“额外容量”解释（H4） | 不能说明 X 的设计优劣，只作排除性对照 |\n\n### 4.3 矩阵使用说明\n\n- **核心必做集**：B0、V1、V2a、V2b、V4a、V4b（在可实现的前提下）+ 至少一个冻结变体（V3a 或 V3b）。C2 在算力允许时务必加入，因为材料只有 3 行、无消融细节（`:68`），容量混杂无法用其他方式排除。\n- **每个变体只允许一个代码变更点**（一个配置开关或一个策略分支），其余代码路径与 B0 完全一致；变更点清单须在实验前登记，供审查“是否只改了这一点”。\n- **禁止的混合做法**：不得把“删除 + 置零”做成同一条件；不得只测一种移除方式就下“模块X起作用”的结论（这正是材料缺口所在）。\n- 若某变体在实现上不可构造（如非残差位置无法做严格恒等），必须在结果表标注 `不可执行` 并说明原因，**不得用“近似实现”冒充**。\n\n## 5. 评价指标与统计口径\n\n### 5.1 主指标\n\n- **主指标：测试集 top-1 Accuracy**，按测试样本等权平均；分母固定为完整测试集，禁止因推理失败丢弃样本（失败样本记为错并计入 n）。\n- 每个 (变体, 种子) 运行给出**一个**标量 Acc，作为该次运行的唯一主结果；不做“取最好 epoch 再报”。模型选择规则须在看结果前固定（见 5.5）。\n\n### 5.2 跨运行汇总（种子级）\n\n对每个变体，在种子集合 {s_1..s_N} 上：\n- 报告 mean(Acc)、sd(Acc)、以及 95% 置信区间：mean ± t_{0.975, N−1} · sd/√N。N=5 时系数约 2.776（统计常数，非实验数值）。\n- 若 N < 3，不计算区间，只报告逐种子原值并声明“不足以估计波动”。\n\n### 5.3 配对同种子比较（主分析）\n\n- 对每个种子 s 与每个变体 i，计算逐差 Δ_i(s) = Acc(B0, s) − Acc(V_i, s)。配对成立的前提是同一 s 下 B0 与 V_i 的训练配置仅差 X 的处理方式。\n- 报告：mean(Δ_i)、sd(Δ_i)、Δ_i 的 95% 区间、以及**符号一致性计数** k_i = #{s : Δ_i(s) > 0}。\n- 检验：小样本优先用**配对 Wilcoxon 符号秩检验**（不假设正态），并同时给出配对 t 检验作交叉参考；报告 p 值与检验名。N=5 时最小可能双侧 p 约 0.0625，故**统计显著性在小 N 下几乎不可达，判定主要依赖区间与符号一致性**（见第 10 节）。\n- **多重比较**：核心变体若 ≥4 个，对 p 值做 Holm 校正；所有比较均报告未校正与校正后的值。\n\n### 5.4 区间来源必须分开标注\n\n1. **运行间不确定性**（初始化、数据顺序等）：由种子级 sd/√N 给出。\n2. **测试集抽样不确定性**：单次运行的 Acc 本身是对测试分布的估计，可用测试样本级 bootstrap（如 1000 次重采样，固定 bootstrap 种子）给区间；该区间**不能**替代运行间区间，两者须分别标注，不可合并成一个数。\n\n### 5.5 模型选择与早停（消除选择性偏差）\n\n- 首选：**固定 epoch 数、不做早停**，取最后一轮权重评测（对全部变体同一规则）。\n- 备选：固定“验证集 Acc 最佳”的 checkpoint 选择规则，验证集只用 Split(S) 的验证部分，选择规则对全部变体与全部种子完全一致；测试集只在最终评测时使用一次。\n\n### 5.6 补充指标（全部报告，不做选择性展示）\n\n- **每类准确率**：每个类别的 Acc 与支持样本数；缺支持数时该类的数字不可解释。\n- **宏平均准确率**：与 top-1 并列报告，用于发现“整体涨、少数类跌”的掩盖效应。\n- **混淆矩阵**：原始计数（不是归一化）保存为长表，可还原；报告 B0 与各核心变体的混淆矩阵，并给出“B0 正确 → 变体错误”与反向的转移计数。\n- **训练过程摘要**：最终 train/val loss、达到最佳验证的 epoch（若用早停）。仅记录标量。\n- **分类别 Δ 表**：核心变体逐类的 Acc 差（B0 − V_i），用于说明效应集中在哪些类。\n\n## 6. 8GB 显存约束下的遵守方式\n\n项目约束：单卡显存上限 8GB。以下为可执行规则，全部采用同一套设置施加于所有重训变体。\n\n### 6.1 批大小与梯度累积\n\n- 使用“微批 m × 累积步 A = 有效批 B_eff”。【建议值·待用户确认】m = 32、A = 4、B_eff = 128。\n- **B_eff 必须在全部变体中相同**，m 与 A 也相同；若因显存必须改 m，则 A 同比例反向调整以维持 B_eff，且**所有已跑变体必须按新设置重跑**，不允许新旧混用。\n- 若使用 BatchNorm，跨微批的统计量口径问题须在方案登记中说明（可用累积步内的分组归一化或改用不依赖跨批统计的归一化）；该选择同样对全部变体一致。\n\n### 6.2 混合精度\n\n- 训练与推理统一启用自动混合精度：硬件支持时优先 BF16 autocast（免损失缩放）；否则 FP16 autocast + 梯度缩放器。\n- 对数值敏感的算子（如 softmax 前的归约、损失计算）强制 FP32；强制清单需在实验前登记，且不得只对某个变体生效。\n- 关闭 AMP 只允许作为一种“全部变体统一执行”的回退，并且必须记录。\n\n### 6.3 中间特征与日志的显存卫生\n\n- **只在需要时保存中间特征**：仅当诊断确有必要（如核查 X 输出是否被置零生效）时，对其做一次性、单批、`no_grad` 的抽样检查，检查完立即释放；不进入常规训练循环。\n- **不做全量日志张量**：训练循环内只记录标量（loss、lr、步耗时、显存峰值）。禁止把 per-sample logits、注意力图、激活图写入日志或磁盘。\n- 评测阶段只保存**每个测试样本的预测类别索引与真实类别索引**（整型），据此重建混淆矩阵；不保存 logits 全矩阵。\n- 评测使用 `no_grad` 并按固定块大小分批前向，避免一次性把整个测试集送进显存；块大小对全部变体一致。\n- 不在训练循环内计算混淆矩阵或画图；所有指标在训练结束后离线由保存的索引重建。\n- 数据侧：不把整个数据集解码为大张量常驻显存；预处理产物落盘/内存索引，训练时按需取批。\n\n### 6.4 峰值显存监测\n\n- 每个运行记录：`peak_allocated_MB`、`peak_reserved_MB`、设备总显存、以及达到峰值的阶段（训练/评测）。记录频率为每 K 步一个标量（K【建议值：50】），仅在超过警戒线时打印告警。\n- **警戒规则**：reserved 峰值 ≥ 设备总显存的 90% 视为临界，须在结果表中标注 `near_oom=true`。\n- 超限（OOM 或越警戒线）时的**回退阶梯，按序执行且必须全变体同步**：\n  1. R1：微批 m 减半、累积 A 加倍（保持 B_eff 与全部超参不变）；\n  2. R2：对主干启用梯度检查点（以算力换显存），累积设置保持不变；\n  3. R3：微批降至 1、A 提至 B_eff；\n  4. R4：统一下调输入尺寸/序列长度（须在全部变体同设，并重跑已完成的全部变体）；\n  5. R5：仍超限 → 停止并报为**资源阻断**，不得单变体降配。\n- **禁止事项**：不得只对某个变体减小批或减少 epoch；不得为省显存而改变模型选择规则；不得用“先跑完再删日志”的方式隐去 OOM 记录。失败的运行必须保留在结果表中并标注失败原因，不得删除。\n\n## 7. 随机种子 42 的具体用法\n\n### 7.1 种子清单\n\n- **主种子 = 42**：每个变体在 42 上训练/评测一次，**种子 42 的结果作为主结果表**（与材料参照设定对照的也是这一行）。\n- **重复种子列表【建议值·待用户确认】**：`[42, 43, 44, 45, 46]`，即 N = 5（含 42）；可选扩展 N = 10 时用 `[42, …, 51]`。该列表必须在看到任何结果前固定并登记。\n- 每个变体 **必须**跑完列表中的全部种子；不允许“跑几个看趋势再决定”。\n\n### 7.2 配对规则\n\n- 给定种子 s，B0 与全部变体都用 **同一个 s 值**。\n- **禁止用 variant_id 参与种子派生**（如 seed = hash(s, variant)）：那会破坏配对。只有因 X 形状不同而必然不同的张量形状会带来差异，须在局限中说明。\n- “同种子”只能保证随机流一致，**不能保证逐参数初始化相同**（删除/恒等变体参数形状不同），这是本设计的已知局限，须在结果说明中写明，不得声称“除模块X外完全一致”。\n- 后验变体（V2a、V4b）不重训，直接复用 B0 在对应种子下的 checkpoint，因此天然与 B0 精确配对。\n\n### 7.3 数据划分种子\n\n- 推荐方案 O-a（主分析）：**划分只生成一次**，split_seed【建议值·待用户确认，如 2024】，产物为冻结 manifest（样本索引 + 哈希），全部变体、全部重复种子共用。此时种子间方差只含初始化与训练随机性。\n- 可选方案 O-b（稳健性补充）：每个重复种子同时重新划分数据，度量中含数据不确定性。O-b **不得替代** O-a 作为主分析（否则 B0 与变体的比较会混入不同划分）。采用 O-b 须单独列表报告。\n- 无论 O-a/O-b，测试集在训练与选择期间不得使用；一次评测后不得再根据测试结果改设计。\n\n### 7.4 决定性与可追溯\n\n- 统一设置：关闭 cudnn benchmark、启用确定性算法（若某算子不支持确定性，统一记录并统一回退，不得只对个别变体回退）。\n- 每个运行必须记录实际使用的 seed 值与 split manifest 哈希；不得事后挑种子、不得删除表现差的运行、不得只报最好种子。\n\n## 8. 分步执行清单\n\n| 步骤 | 内容 | 产出物 | 完成判据 |\n|---|---|---|---|\n| S0 | 补齐前置信息：X 的规格与插入位置 p；S 的规模/类别分布/划分规则；H；Acc 口径；“基线”是否含 X | 已确认的参数表（第 2 节符号表填满） | 第 11 节阻断项全部关闭，否则不得进入 S1 |\n| S1 | 冻结数据划分，生成 manifest 与哈希；统计各类支持数；做 C3 数据完整性检查的设计登记 | split manifest、类别支持数表 | 划分可复现、哈希已记录 |\n| S2 | 实现变体开关（单一变更点集合）：删除、置零/门控关断、冻结、恒等替换、参数匹配模块 | 变更点清单（每项对应一变体） | 每个变体恰好一个变更点，其余代码同一份 |\n| S3 | 冒烟运行：每变体 1–2 步前向+反向，核对形状、AMP 生效、显存峰值、置零/冻结是否真的生效 | 冒烟记录（不进入结果表） | 全部变体可前向、可反向、显存达标；否则走 R1–R5 |\n| S4 | 主运行：种子 42，逐变体训练（后验变体只复用 B0 权重做评测） | seed 42 的 B0 checkpoint 与逐变体 Acc | 全部变体完成 1 次 |\n| S5 | 重复运行：种子 43–46（或用户确认列表），逐变体重复 | 每 (变体, 种子) 一行记录 | 无缺格；失败格保留并标注原因 |\n| S6 | 评测：固定规则选择 checkpoint → 测试集一次评测 → 保存预测/真实索引与混淆矩阵计数 | 预测索引表、混淆矩阵长表 | 测试样本数与 manifest 一致 |\n| S7 | 汇总统计：种子级 mean/sd/CI、配对逐差与符号一致性、Holm 校正、bootstrap 区间、逐类差表 | 汇总表（第 9 节表 3、表 4） | 每个变体都有完整统计行 |\n| S8 | 判定与记录：按第 10 节规则给出结论等级与允许措辞；登记全部风险与不可执行项 | 判定记录 + 措辞清单 | 判定与区间/一致性数值一一对应，无口头结论 |\n\n**每变体训练流程（S4/S5 内部固定顺序）**：载入统一配置 → 固定种子与 split manifest → 训练固定 epoch 预算（或按统一规则选 checkpoint）→ 记录标量日志与峰值显存 → 释放优化器状态与训练图 → 测试集分块评测 → 落盘预测索引与混淆矩阵计数 → 写入结果行。后验变体跳过训练段，只做“载入 B0 checkpoint → 应用置零/恒等 → 评测”。\n\n## 9. 结果记录表字段\n\n### 表 1　运行级主表（每 (变体, 种子, 方式) 一行）\n\n| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| run_id | 字符串 | 是 | 唯一键 |\n| variant_id | 枚举 | 是 | B0 / V1 / V2a / V2b / V3a / V3b / V4a / V4b / C2 |\n| ablation_family | 枚举 | 是 | 无 / 删除 / 置零-门控关断 / 冻结 / 恒等替换 / 参数匹配 |\n| apply_mode | 枚举 | 是 | T 重训 / P 后验 |\n| seed | 整数 | 是 | 实际使用的种子值 |\n| split_id + manifest_hash | 字符串 | 是 | 证明同一划分 |\n| module_x_spec_version | 字符串 | 是 | X 的规格版本号（含位置 p） |\n| config_id / commit | 字符串 | 是 | 代码/配置标识，用于审查“只改一点” |\n| hyperparam_digest | 字符串 | 是 | 优化器、lr、调度、wd、epoch 预算等摘要 |\n| microbatch / accum_steps / eff_batch | 整数 | 是 | 全部变体必须一致 |\n| amp_dtype | 枚举 | 是 | bf16 / fp16 / fp32-off |\n| peak_allocated_MB / peak_reserved_MB | 数值 | 是 | 峰值显存 |\n| near_oom / oom_fallback | 布尔 / 字符串 | 是 | 是否触发回退及具体阶梯 |\n| final_train_loss / final_val_loss | 数值 | 是 | 标量 |\n| selected_epoch / selection_rule | 整数 / 字符串 | 是 | 模型选择规则须事先固定 |\n| test_acc_top1 | 数值 | 是 | 主指标 |\n| test_acc_macro | 数值 | 是 | 补充指标 |\n| n_test / n_per_class | 整数 / 列表 | 是 | 分母可核查 |\n| status | 枚举 | 是 | 成功 / 失败(OOM) / 不可执行 |\n| notes | 文本 | 否 | 异常、实现差异说明 |\n\n### 表 2　类别级长表（每 (run_id, 类别) 一行）\n\n`run_id, class_id, support_n, correct_n, class_acc, class_acc_ci_low, class_acc_ci_high`\n\n### 表 3　混淆矩阵长表\n\n`run_id, true_class, pred_class, count`（原始计数，可由表 2 与预测索引交叉校验）\n\n### 表 4　配对比较表（每 (variant, seed) 一行 + 每 variant 汇总行）\n\n`variant_id, seed, acc_b0, acc_variant, delta, b0_run_id, variant_run_id, mean_delta, sd_delta, ci95_low, ci95_high, sign_consistency_k, N, test_p_wilcoxon, test_p_ttest, p_holm, within_delta_min`\n\n所有表均为纯数值/枚举，不含图表；图表可在方案外由用户自行生成。\n\n## 10. 结论判定规则\n\n### 10.1 前置条件（不满足则只能到 D4，不得下 D1）\n\n- P1：X 的规格与插入位置已由用户确认（否则全部变体不可实例化）。\n- P2：Split(S)、H、Acc 口径、模型选择规则已冻结并登记，全部变体一致。\n- P3：每个用于判定的变体都跑满 N 个种子，无选择性删除。\n- P4：每个变体相对 B0 只有一个变更点，且该变更点经过人工核对（置零/冻结/恒等确实生效，有 S3 冒烟证据）。\n- P5：所有重训变体共享同一 m、A、B_eff、epoch 预算与 AMP 设置。\n\n### 10.2 判定等级\n\n记 Δ̄_i = mean(Δ_i)，[L_i, U_i] 为 Δ_i 的 95% 区间，k_i 为符号一致性计数。\n\n| 等级 | 条件（须全部满足） | 允许的表述 |\n|---|---|---|\n| **D1 可说“模块X起作用”（在本设计下）** | 核心变体（至少含一个“删除(T)”与一个“置零(P)”或“恒等(T)”）Δ̄_i ≥ δ_min；L_i > 0；k_i ≥ N−1（N=5 时 ≥ 4/5）；宏平均同向不反转；P1–P5 全满足 | “在数据集 S、该划分与超参下，移除/削弱模块X使测试 Accuracy 下降约 Δ̄_i 个百分点（均值±区间，N 个种子，同种子配对）”——必须带数据集、口径、种子数与“本设计下”限定 |\n| **D2 方向一致但不稳健** | 方向同号但 L_i ≤ 0，或 k_i < N−1，或 |Δ̄_i| < δ_min，或各核心变体方向不一致 | “观察到下降趋势，但未达预设的稳定性与幅度标准，不能判定为模块X的作用” |\n| **D3 不可说“模块X起作用”** | |Δ̄_i| ≤ δ_eq（等效区间内）且 U_i ≥ 0，或方向在变体间矛盾，或 N 不足，或效应只出现在单个种子上 | 只能陈述“在本设计下未检测到可用效应”，并说明检验力不足 |\n| **D4 结果不可解释** | P1–P5 任一不满足；或变体实现不一致；或回退非对称；或疑似测试集泄漏；或某核心变体不可执行且替代了近似实现 | 只报告“设计与执行问题导致本次结果不可用于判定”，不得给出效应方向性结论 |\n\n### 10.3 按变体组合限定措辞（机制层）\n\n- 仅“置零(P)”显著而“删除(T)”不显著 → 只能说“模块X在推理期有贡献”，不能说“模块X在训练后带来增益”。\n- “删除(T)”显著而“置零(P)”不显著 → 作用主要在训练动力学/参数容量，措辞必须限定为“模块X的存在改变了训练过程”，不可写成“前向计算提供增益”。\n- “冻结”接近 B0 且“删除”显著 → 只能说“需要一个可训练模块”，**不能**说“模块X学到了有用的表示”。\n- 参数匹配随机模块（C2）也与 B0 无显著差异 → 必须写明“效应可由额外容量解释，不支持模块X的结构设计有独立贡献”。\n- “恒等(T)”与“删除(T)”结论一致 → 说明关键在“缺少计算单元/参数”，而非“缺少某种特定变换”。\n\n### 10.4 措辞禁令\n\n- 不得把 80% 与 75% 作为“已验证结果”或“文献数据”引用（材料自述非真实论文结论 `:0`）；只能写“材料载明的参照设定”。\n- 不得写“模块X提升了 5 个百分点”这类既成事实句；本方案产出的是“在何种条件下可以这样说”的规则。\n- 不得因为复现不出 80%/75% 而回头调超参、改划分、换种子（H5 失败本身是结果）。\n- 不得用“接近材料数值”当作正确性证据。\n- 不得在没有误差范围的情况下声称任一差值“显著”（材料自认未报告误差范围 `:68`）。\n\n## 11. 风险与前置待补信息\n\n### 11.1 阻断级缺口（不补齐无法执行任何变体）\n\n1. **模块X的结构与插入位置未定义**（材料零信息）：不知道 X 是残差分支还是主干路径、输入输出形状是否可做恒等替换、是否带门控——直接决定 V1/V2/V4 能否实现及其语义。\n2. **“移除”的具体方式未定义**（`:20`）：本方案用四类操作并列覆盖，但用户需确认哪些属于其研究主张中的“移除”；不同选择会改变结论含义。\n3. **“基线”是否含模块X未定义**（`:20`）：本方案取“基线 = 含X的完整模型”并标注为解释选择；若用户认定相反，第 10 节判定方向整体反转。\n4. **数据集 S 的规模、类别分布与划分规则未给**（`:20` 仅给名称；`:68` 未报样本量）：直接决定每类准确率与混淆矩阵是否有意义、以及 8GB 下能否容纳。\n5. **超参 H 与 Accuracy 统计口径未给**（`:68` 未报随机种子；未报 lr/epoch/批大小；未说明 Acc 是单次还是多次平均）：无法保证“同数据同超参同种子”的公平性。\n\n### 11.2 执行级风险\n\n| 风险 | 影响 | 缓解 |\n|---|---|---|\n| 材料只有 3 行纯文本，无日志、无表格可交叉核验 | 80%/75% 无法与技术细节对齐 | 明确 H5 为独立复现性检查，失败照实报告 |\n| 材料自认未报告误差范围（`:68`） | 5 个百分点差是否超出噪声不可判定 | 本方案以种子级 sd + 配对区间 + 符号一致性取代“无误差断言” |\n| 小 N 检验力低 | N=5 时几乎无法达到常规显著性 | 主判定依赖区间下界与符号一致性；N 可在算力允许时扩到 10，并在报告中声明检验力限制 |\n| 参数量/容量混杂 | 可能把“多参数”误读为“模块X的设计” | 强制 C2 参数匹配对照；否则结论降级并写明混杂 |\n| 同种子不能逐参数对齐 | 删除/恒等变体的初始化不严格相同 | 在局限中显式声明，不声称“完全一致” |\n| 8GB 显存 | 变体间回退不对称会引入新的混杂 | 回退阶梯全变体同步，失败运行保留并标注 |\n| 置零语义依赖 X 的位置 | 残差分支置零≈恒等，可能测不到差异 | 明确登记 X 的位置；V2a 与 V4b 互为核对，结论矛盾时按 D4 |\n| 多测试集/多口径挑选 | 事后择优 | 主指标只此一个 top-1 Acc；补充指标必须全报 |\n| 训练预算不足致欠收敛 | 变体间差异可能只是收敛速度差 | 固定 epoch 预算；可选扩展为“同 wall-clock 预算”敏感性检查，但须全变体一致并单独报告 |\n\n### 11.3 可选扩展（非必须，按算力决定）\n\n- N 扩到 10；加入 C2 参数匹配对照；加入“同 wall-clock”预算敏感性；加入 X 的通道打乱/输入加噪健全性检查（检验 X 的“内容”而非仅容量）；对 S 若存在多个子集则做分层子集报告。\n\n### 11.4 需要用户决策的路线取舍\n\n1. 主分析用 O-a（固定划分）还是同时加跑 O-b（重划分）作为稳健性补充。\n2. 是否把 C2 参数匹配对照列为必做（影响可用结论等级）。\n3. 冻结变体取 V3a（初始化值）还是 V3b（B0 收敛值）还是两者都做。\n4. δ_min、δ_eq、N 的建议值是否接受或替换。\n5. 若 X 无法做严格恒等替换，接受“该变体不可执行并如实报告”，还是改设计（例如改测其他位置）。"
+              }
+            ],
+            "evidence_ids": [
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68"
+            ]
+          },
+          "evidence": [
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 1
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 2
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "未报告样本量、随机种子和误差范围。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 3
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            }
+          ]
+        },
+        "review": {
+          "round": 0,
+          "status": "pending"
+        },
+        "status": "completed",
+        "event_key": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c:completed:1:",
+        "lineage_id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "output_dir": "/tasks/e3c1a253-3c0f-43a0-b5d5-50d28c36691e/b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c/output",
+        "subtask_id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "checkpoint_ns": "subagent:b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "parent_run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "task_group_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "recovery_count": 0,
+        "skill_versions": [
+          {
+            "name": "experiment-design",
+            "sha256": "4a6edf2c8bcb95e05c7ce2e773f3f91d1d206ba08e2cc713eb0c61d63dea5c09",
+            "version": "1.1.0"
+          }
+        ],
+        "intent_revision": 1,
+        "intent_task_ids": [
+          "t2"
+        ],
+        "replaces_subtask_id": null
+      }
+    },
+    {
+      "run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+      "seq": 233,
+      "type": "subtask.updated",
+      "payload": {
+        "id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "goal": "基于已审核证据清单，产出一份可直接执行的\"模块X消融实验方案\"（中文，纯方案）：(1) 研究问题与可检验假设；(2) 对照条件（完整模型 baseline，同数据同超参同种子）；(3) 消融变体矩阵（用集合 {删除、置零/门控关闭、冻结、替换为恒等映射} 并列，说明各自能支持/不能支持的结论）；(4) 评价指标与统计口径（Accuracy 为主；重复运行取均值±标准差与置信区间；补充每类准确率/混淆矩阵；配对同种子比较）；(5) 8GB 显存的遵守方式（批大小与梯度累积策略、混合精度、只在需要时保存中间特征、不做全量日志张量、峰值显存监测与超限回退）；(6) 随机种子 42 的具体用法（主种子 42 + 额外的重复种子列表与重复次数，同种子下逐变体配对）；(7) 分步执行清单与结果记录表字段；(8) 结论判定规则（在什么条件下可以/不可以说\"模块X起作用\"）；(9) 风险与前置待补信息。禁止运行代码、写文件、外部检索。",
+        "role": "experimenter",
+        "result": {
+          "review": {
+            "round": 0,
+            "reason": "已分页通读全部 14967 字符正文（0–12000 与 12000–14967 两页），内容与验收标准逐项核对：①证据引用正确，:0 用于声明材料为人工构造评测材料、:20 用于数据集S/Accuracy/80%/75%、:68 用于无样本量/种子/误差范围，未引入材料外的数值、数据集或结果；②显式声明为待执行设计方案而非已验证发现，80%/75% 仅作待复现参照；③给出四类移除方式（删除/置零门控关闭/冻结/恒等替换）并列的变体矩阵并区分重训与后验两种施加方式，逐项写明能支持与不能支持的结论，未把\"只测一种移除方式\"当作可判定；④统计口径完整：top-1 Acc 为主、种子级 mean/sd/t 区间、测试集 bootstrap 区间分开标注、配对同种子逐差与符号一致性、Holm 校正、小 N 检验力限制明示；⑤8GB 显存遵守方式具体可执行（微批×梯度累积保持同一有效批、AMP 及 FP32 强制清单、不保存全量激活与全量 logits、分块评测、峰值显存标量与 near_oom 标记、R1–R5 全变体同步回退、禁止单变体降配与删失败运行）；⑥种子用法明确（主种子 42 出主结果、重复列表 [42..46] 标注为建议值、同种子逐变体配对、禁止 variant_id 参与种子派生、划分 manifest 冻结、承认删除/恒等变体不能逐参数对齐的局限）；⑦附分步清单 S0–S8、四张结果表字段、判定规则 D1–D4 与措辞禁令，并明确前置阻断缺口（X 结构/位置未定义等五条）。全文无数值型结果承诺，未提出运行代码、写文件或外部检索。",
+            "status": "accepted",
+            "tool_call_id": "call_00_8S5cxVMPmIQJOXYsQcdl8840"
+          },
+          "handoff": {
+            "gaps": [
+              "模块X的结构、参数量与在网络中的插入位置未定义（材料零信息），导致 V1 删除、V4 恒等替换、V2 置零的具体实现与语义无法最终确定；方案已给出参数占位与并列口径，但需用户补齐后才能实例化。",
+              "材料未定义“移除”的具体方式（删除/置零/冻结/替换），需用户确认哪些属于其研究主张中的“移除”，否则结论含义会随选择改变。",
+              "材料未说明“基线”是否为含模块X的完整模型（`:20` 仅写“基线准确率80%”），本方案按“基线=含X”设计并标注为待确认解释；若相反，第 10 节判定方向需整体反转。",
+              "数据集 S 的规模、类别数、类别分布、生成规则与训练/验证/测试划分规则未给（`:20` 仅给名称；`:68` 自认未报样本量），影响每类准确率与混淆矩阵的可解释性及 8GB 下的可行性。",
+              "训练超参与 Accuracy 统计口径未给（`:68`）：优化器、学习率、epoch 预算、批大小、预处理、模型选择规则、Acc 是单次还是多次平均，均需用户提供才能保证“同数据同超参同种子”。",
+              "材料未报告随机种子与重复次数（`:68`）；本方案的种子列表 [42,43,44,45,46] 与 N=5 属建议值，需用户确认或替换。",
+              "材料未报告误差范围/置信区间/标准差（`:68`），故 80%→75% 的差值是否超出随机波动不可判定；本方案以种子级区间与符号一致性替代，但无法回溯材料原始波动。",
+              "δ_min（最小实际意义差）、δ_eq（等效区间）、峰值显存警戒线、微批与累积步等均为本方案建议值，非材料内容，需用户确认。"
+            ],
+            "status": "ready",
+            "summary": "已依据已审核证据清单（material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14 的 :0、:20、:68 三条）产出《模块X消融实验方案》纯方案文本，作为待执行设计而非已验证发现。方案含九个部分：研究问题与可证伪假设（H1 主效应、H2–H4 机制假设、H5 复现性假设，各配否定条件）；术语与符号先决定义；对照条件（B0=含模块X的完整模型为主对照，另设 B0-absent 同构重训对照、参数匹配随机模块对照）；四类消融操作（删除/置零或门控关闭/冻结/替换为恒等映射）并列的变体矩阵，每类拆分为“重训”与“后验推理期”两种施加方式并逐项写明能支持与不能支持的结论；评价与统计口径（Accuracy top-1 为主，种子级均值±标准差与 t 置信区间、测试集 bootstrap 区间二者分离，补充每类准确率/宏平均/混淆矩阵，配对同种子逐差比较与符号一致性计数）；8GB 显存遵守方式（微批×梯度累积保持全变体同一有效批、AMP、不保存全量激活与全量 logits、分块评测、峰值显存标量监测与四级回退阶梯，并禁止单变体降配）；随机种子用法（主种子 42 报告主结果，重复种子列表 [42,43,44,45,46] 建议值，数据划分固定并冻结 manifest，禁止用 variant_id 参与种子派生以保配对）；分步执行清单 S0–S8；结果记录表四张表的字段结构；结论判定规则 D1–D4 与措辞禁令；风险与前置待补信息清单。全部数值型参数（微批大小、有效批、重复次数、显著性阈值、等效区间）均标注为【建议值·待用户确认】，非材料内容；80%/75% 仅作为待复现参照设定，不承诺任何结果数值，并明确“复现不出也是有效结果、不得为对齐材料数值而调参”。",
+            "assumptions": [
+              "将材料所述“基线准确率80%”对应到含模块X的完整模型 B0，属本方案的解释选择，非材料陈述；已在方案第 3.1 节与 gaps 中标明。",
+              "把 80% 与 75% 仅当作待复现的参照设定，不作为任何结论输入；方案中不出现这两个数字以外的性能数值。",
+              "8GB 显存上限与固定随机种子 42 来自项目上下文（参考数据），材料本身未提任何硬件或种子信息。",
+              "方案中所有数值型执行参数均为设计建议值并已逐项标注“建议值·待用户确认”，未冒充材料事实或实测参数。",
+              "N=5 时配对 Wilcoxon 最小双侧 p 约 0.0625、t 分布 95% 系数约 2.776 均为统计常数，非实验结果。",
+              "本子任务未运行代码、未写文件、未做外部检索；deliverables 中 content 为内嵌文本，path 为 null。"
+            ],
+            "deliverables": [
+              {
+                "kind": "experiment_plan",
+                "path": null,
+                "title": "模块X消融实验方案（中文纯方案，待执行设计）",
+                "content": "# 模块X消融实验方案\n\n## 0. 文档性质与适用边界\n\n- 本文是**待执行的设计方案**，不是实验结果，也不代表任何已验证发现。全文不含实测数值，除材料给出的 80% 与 75% 两个参照设定外，不引入任何具体性能数字。\n- 所依据材料为人工构造的评测材料，其自述“人工构造的评测材料，不是真实论文结论”（`material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0`）。因此 80%/75% 只能作为“评测情境设定值 / 待复现参照值”使用，**不可作为文献证据或既有发现引用**。\n- 材料第 2 行给出：“数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%”（`:20`）；材料第 3 行自述“未报告样本量、随机种子和误差范围”（`:68`）。故 80%→75% 这一差值的**统计可判定性未知**，本方案的核心目标正是把它转化为可判定的设计。\n- 所有数值型执行参数（微批大小、有效批大小、重复次数、显著性与等效阈值等）均为**【建议值·待用户确认】**，属本方案的设计建议，不是材料内容。用户确认或替换后方案即可直接执行。\n- 本方案不涉及代码文件写入、不运行实验、不做外部检索；文中“开关”“配置”等均为需用户自行实现的设计概念，不提供代码。\n\n## 1. 研究问题与可检验假设\n\n### 1.1 研究问题\n\n> RQ：在数据集 S 的分类任务上、在训练预算与超参完全相同的条件下，模块X的存在是否对测试集 Accuracy 产生**方向稳定、幅度可判定、且不能由参数量或随机波动解释**的正向作用？\n\n拆成三个子问题：\n- RQ1（效应存在性）：削弱/移除模块X是否导致 Accuracy 下降。\n- RQ2（作用机制）：该效应来自推理期前向计算、来自可学习性、还是仅来自额外参数量/容量。\n- RQ3（可复现性）：在固定设计下，含模块X的完整模型与移除后的模型是否复现材料所载 80%/75% 的参照设定。\n\n### 1.2 假设与否定条件\n\n符号：B0 = 含模块X的完整模型；V_i = 第 i 个削弱模块X的变体；Acc(·, s) = 模型在种子 s 下单次运行的测试集 Accuracy；Δ_i(s) = Acc(B0, s) − Acc(V_i, s)；Δ_i 的种子级均值为 mean(Δ_i)。\n\n| 编号 | 假设（可证伪表述） | 否定/证伪条件 |\n|---|---|---|\n| H1 主效应 | mean(Δ_i) > 0 且方向稳定，对“删除”“置零（重训）”“恒等（重训）”三类变体均成立 | 任一核心变体 Δ_i 均值 ≤ 0，或各变体方向不一致，或 95% 区间下界 ≤ 0 |\n| H2 推理期机制 | 若不重训、仅在后验推理时置零/门控关闭即可观察到显著下降，则模块X的作用体现在前向计算中 | 后验置零变体 Δ ≈ 0 而“删除（重训）”Δ > 0 → 作用来自训练动力学而非推理期贡献，H2 被否定 |\n| H3 可学习性机制 | 若“冻结”变体接近 B0 而“删除”显著下降，则贡献主要来自“存在一个初始化/可训练模块”而非其学到的具体参数 | 若“冻结”也显著下降 → 学到的具体参数有贡献，H3……该方向的备择成立 |\n| H4 容量机制 | 若参数匹配的随机可训练模块对照与 B0 无显著差异，则差异可由额外容量解释，“模块X的结构设计”不获支持 | 若参数匹配对照显著低于 B0 → 下降不能归因于容量，H4 的容量解释被否定 |\n| H5 可复现性 | 在固定设计下，B0 与“删除”变体在种子 42 上的 Accuracy 复现材料所述的 80% 与 75% 参照设定 | 复现失败本身是有效结果，须原样报告；**不得为对齐 80%/75% 而调整批大小、超参、划分或种子** |\n\n说明：H1 为主分析；H2–H4 为机制分解，用于限定结论措辞；H5 是独立的复现性检查，不参与 H1 的判定，也不影响 H1 检验的有效性。\n\n## 2. 术语与符号先决定义\n\n以下定义用于消除材料未定义项带来的歧义；符号化后由用户填入具体规格。\n\n| 符号 | 含义 | 状态 |\n|---|---|---|\n| S | 材料所称“合成分类集 S”（`:20`），本方案不假设其规模、类别数、分布 | 名称已给定；规格未知 |\n| Split(S) | 训练/验证/测试划分，划分种子 split_seed 固定、一次生成、冻结为 manifest（含样本索引与哈希），全部变体与全部重复种子共用同一划分 | 待确认规则 |\n| F | 主干网络（模块X之外的计算） | 待给定 |\n| X | 模块X：结构、插入位置 p、输入输出形状、参数量 | **材料零信息，必须由用户补充** |\n| M_full | 完整模型 = 在位置 p 接入 X 的 F | 待给定 |\n| H | 超参集合：优化器、学习率与调度、epoch 预算、权重衰减、批大小、预处理、模型选择与早停规则 | **材料未给，必须由用户补充** |\n| Acc | 测试集 top-1 Accuracy，按测试样本等权（micro）计算；另报告宏平均作为补充 | 口径需用户确认 |\n| δ_min | 最小“实际重要性”差值阈值【建议值·待用户确认：2.0 个百分点】 | 设计建议 |\n| δ_eq | 等效区间半宽【建议值·待用户确认：±1.0 个百分点】 | 设计建议 |\n| N | 重复运行次数（种子数）【建议值·待用户确认：5】 | 设计建议 |\n\n三条**必须先落定**否则无法执行的量：X 的规格与插入位置；S 的规模/类别分布/划分规则；H 与 Acc 口径。见第 11 节。\n\n## 3. 对照条件\n\n### 3.1 主对照 B0：完整模型\n\nB0 = M_full（**包含**模块X，X 处于其正常工作状态），在 Split(S) 上用 H 训练，随机种子取种子列表中的每一个。\n\n- **材料未定义“基线”，也未说明基线是否含模块X**（`:20` 只写“基线准确率80%”）。本方案将 80% 的参照设定对应到 B0，并明确标注这是**本方案的解释选择，需用户确认**。若用户认定材料中的“基线”不含模块X，则第 10 节的判定方向需整体反转，方案其他部分不变。\n- B0 是所有 Δ 的减数；其运行必须与变体 1:1 使用同一 H、同一 Split(S)、同一 epoch 预算、同一模型选择规则。\n\n### 3.2 三个公平性硬约束（贯穿全部运行）\n\n1. **同数据**：同一 Split(S) manifest，禁止任何变体重新划分或重采样。测试集在训练期间不得出现在任何选择决策中（模型选择只用验证集）。\n2. **同超参同预算**：同一 H、同一 epoch 预算、同一早停/选择规则、同一学习率调度。**不允许**给 B0 更长训练、更优超参，也不允许给变体降配。\n3. **同种子**：给定种子 s 下，全部变体使用同一 s 值（详见第 7 节）。\n\n### 3.3 辅助对照（用于排除混杂，非必需但强烈建议）\n\n- **C1 同构重训对照（no-X from scratch）**：与“删除”变体在实现上等价，作用是把“结构缺失”与“训练动力学变化”绑定，避免把删除后的重新收敛难度误读为模块贡献。若算力紧张，C1 与 V1（删除，重训）合并为同一条件。\n- **C2 参数匹配随机模块对照**：在与 X 相同的位置 p 接入同形状、同参数量、随机初始化**且可训练**的替代模块，重训。用于检验 H4（容量解释）。\n- **C3 数据完整性对照（可选）**：固定 B0 权重，评测时打乱测试集标签，确认 Acc 落到接近类先验/随机水平，作为评测管线无泄漏的健全性检查。\n\n## 4. 消融变体矩阵\n\n### 4.1 两种施加方式（关键区分，材料未定义“移除”`:20`，故并列列出）\n\n- **方式 T（重训，train-from-scratch）**：改变了模型结构/可训练参数集，从随机初始化开始按同一 H 与 epoch 预算重新训练。度量“架构或可训练容量的变化对最终性能的影响”。\n- **方式 P（后验，post-hoc）**：直接取 B0 在种子 s 下训练好的权重，仅在**推理期**改变 X 的贡献，不重训。度量“模块X在推理期的前向贡献”。**后验变体天然与 B0 共享同一 checkpoint，因此其种子配对是精确的。**\n\nT 与 P 的结论不能互相替代，这正是材料缺口（`:20` 未定义移除方式、`:68` 未报告种子）在本方案中被显式补齐之处。\n\n### 4.2 变体矩阵\n\n| 编号 | 变体 | 方式 | 定义（需用户按 X 的规格实例化） | 需重训 | 能支持的结论 | 不能支持的结论 |\n|---|---|---|---|---|---|---|\n| B0 | 完整模型 | — | 含 X，正常工作 | 是 | 参照点 | — |\n| V1 | **删除** | T | 从模型中结构性地移除 X 及其全部参数，并把 p 处的前后连接改为直连（必要时调整形状，保证网络仍可前向） | 是 | “缺少 X 这一计算单元与这份参数容量”导致的可测性能差；最接近通常口语所说的“去掉模块” | 不能区分是参数容量缺失还是特定计算缺失；参数量减少本身会改变优化动态，故不能单独归因于“X 的设计” |\n| V2a | **置零 / 门控关闭（后验）** | P | 保留 X 全部参数，仅使其输出乘 0（或将其门控系数置 0），其余权重不变 | 否（复用 B0 checkpoint） | 若下降，说明 X 在推理期的前向贡献是性能来源（H2 成立方向）；成本最低、方差最小 | 不反映训练期影响；若 X 位于残差分支，置零近似恒等，测不到差异；不能说明 X 是否本可被训练得更好 |\n| V2b | **置零 / 门控关闭（重训）** | T | 训练时 X 恒被关断（参数可存在但不接收梯度或输出恒 0） | 是 | 区分“有 X 但不用”与“删除 X”：若 V2b ≈ B0 而 V1 显著更低，说明问题在参数容量/优化而非 X 的计算 | 仍不能定位具体机制；与 V2a 结论不一致时需按第 10 节 D4 处理 |\n| V3a | **冻结（初始化值）** | T | X 参数冻结在其初始化值，其余部分按 H 训练 | 是 | 检验“X 的可学习性”是否必要（H3）：若接近 B0，说明随机初始化的固定变换已足够，学到的内容不重要 | 不能说明冻结值本身是否有用；不能替代“删除”结论 |\n| V3b | **冻结（B0 收敛值）** | T | 载入 B0 在种子 s 下的 X 权重并冻结，其余部分重训 | 是（从 B0 权重出发） | 检验“X 的已学表示是否不可替代”：若显著下降，说明该表示与 F 的协同是关键 | 有初始化偏置；与 V1 的差异同时含“是否初始化更好”和“是否可训练”，不可单独归因 |\n| V4a | **替换为恒等映射（重训）** | T | 用一个输入输出形状与 X 一致、参数被移除以实现恒等（或利用残差直连）的映射替换 X | 是 | 若 V4a ≈ B0，说明 X 的具体变换不重要，重要的是形状/连接；若 V4a 显著更低且与 V1 相当，说明缺的是计算本身而非参数数量 | 在非残差位置可能无法构造严格恒等映射；此时该变体不可执行，须报为限制而非近似凑合 |\n| V4b | **替换为恒等映射（后验）** | P | 保留 B0 权重，推理期把 X 的作用替换为恒等（如残差分支输出置 0 之外的严格等值实现） | 否 | 与 V2a 互为核对：二者若结论相反，恰好暴露 X 在结构中的位置语义（残差分支 vs 主干路径） | 同上；不可执行时须报告 |\n| C2 | 参数匹配随机模块对照 | T | 同位置、同形状、同参数量、随机初始化且可训练 | 是 | 排除“额外容量”解释（H4） | 不能说明 X 的设计优劣，只作排除性对照 |\n\n### 4.3 矩阵使用说明\n\n- **核心必做集**：B0、V1、V2a、V2b、V4a、V4b（在可实现的前提下）+ 至少一个冻结变体（V3a 或 V3b）。C2 在算力允许时务必加入，因为材料只有 3 行、无消融细节（`:68`），容量混杂无法用其他方式排除。\n- **每个变体只允许一个代码变更点**（一个配置开关或一个策略分支），其余代码路径与 B0 完全一致；变更点清单须在实验前登记，供审查“是否只改了这一点”。\n- **禁止的混合做法**：不得把“删除 + 置零”做成同一条件；不得只测一种移除方式就下“模块X起作用”的结论（这正是材料缺口所在）。\n- 若某变体在实现上不可构造（如非残差位置无法做严格恒等），必须在结果表标注 `不可执行` 并说明原因，**不得用“近似实现”冒充**。\n\n## 5. 评价指标与统计口径\n\n### 5.1 主指标\n\n- **主指标：测试集 top-1 Accuracy**，按测试样本等权平均；分母固定为完整测试集，禁止因推理失败丢弃样本（失败样本记为错并计入 n）。\n- 每个 (变体, 种子) 运行给出**一个**标量 Acc，作为该次运行的唯一主结果；不做“取最好 epoch 再报”。模型选择规则须在看结果前固定（见 5.5）。\n\n### 5.2 跨运行汇总（种子级）\n\n对每个变体，在种子集合 {s_1..s_N} 上：\n- 报告 mean(Acc)、sd(Acc)、以及 95% 置信区间：mean ± t_{0.975, N−1} · sd/√N。N=5 时系数约 2.776（统计常数，非实验数值）。\n- 若 N < 3，不计算区间，只报告逐种子原值并声明“不足以估计波动”。\n\n### 5.3 配对同种子比较（主分析）\n\n- 对每个种子 s 与每个变体 i，计算逐差 Δ_i(s) = Acc(B0, s) − Acc(V_i, s)。配对成立的前提是同一 s 下 B0 与 V_i 的训练配置仅差 X 的处理方式。\n- 报告：mean(Δ_i)、sd(Δ_i)、Δ_i 的 95% 区间、以及**符号一致性计数** k_i = #{s : Δ_i(s) > 0}。\n- 检验：小样本优先用**配对 Wilcoxon 符号秩检验**（不假设正态），并同时给出配对 t 检验作交叉参考；报告 p 值与检验名。N=5 时最小可能双侧 p 约 0.0625，故**统计显著性在小 N 下几乎不可达，判定主要依赖区间与符号一致性**（见第 10 节）。\n- **多重比较**：核心变体若 ≥4 个，对 p 值做 Holm 校正；所有比较均报告未校正与校正后的值。\n\n### 5.4 区间来源必须分开标注\n\n1. **运行间不确定性**（初始化、数据顺序等）：由种子级 sd/√N 给出。\n2. **测试集抽样不确定性**：单次运行的 Acc 本身是对测试分布的估计，可用测试样本级 bootstrap（如 1000 次重采样，固定 bootstrap 种子）给区间；该区间**不能**替代运行间区间，两者须分别标注，不可合并成一个数。\n\n### 5.5 模型选择与早停（消除选择性偏差）\n\n- 首选：**固定 epoch 数、不做早停**，取最后一轮权重评测（对全部变体同一规则）。\n- 备选：固定“验证集 Acc 最佳”的 checkpoint 选择规则，验证集只用 Split(S) 的验证部分，选择规则对全部变体与全部种子完全一致；测试集只在最终评测时使用一次。\n\n### 5.6 补充指标（全部报告，不做选择性展示）\n\n- **每类准确率**：每个类别的 Acc 与支持样本数；缺支持数时该类的数字不可解释。\n- **宏平均准确率**：与 top-1 并列报告，用于发现“整体涨、少数类跌”的掩盖效应。\n- **混淆矩阵**：原始计数（不是归一化）保存为长表，可还原；报告 B0 与各核心变体的混淆矩阵，并给出“B0 正确 → 变体错误”与反向的转移计数。\n- **训练过程摘要**：最终 train/val loss、达到最佳验证的 epoch（若用早停）。仅记录标量。\n- **分类别 Δ 表**：核心变体逐类的 Acc 差（B0 − V_i），用于说明效应集中在哪些类。\n\n## 6. 8GB 显存约束下的遵守方式\n\n项目约束：单卡显存上限 8GB。以下为可执行规则，全部采用同一套设置施加于所有重训变体。\n\n### 6.1 批大小与梯度累积\n\n- 使用“微批 m × 累积步 A = 有效批 B_eff”。【建议值·待用户确认】m = 32、A = 4、B_eff = 128。\n- **B_eff 必须在全部变体中相同**，m 与 A 也相同；若因显存必须改 m，则 A 同比例反向调整以维持 B_eff，且**所有已跑变体必须按新设置重跑**，不允许新旧混用。\n- 若使用 BatchNorm，跨微批的统计量口径问题须在方案登记中说明（可用累积步内的分组归一化或改用不依赖跨批统计的归一化）；该选择同样对全部变体一致。\n\n### 6.2 混合精度\n\n- 训练与推理统一启用自动混合精度：硬件支持时优先 BF16 autocast（免损失缩放）；否则 FP16 autocast + 梯度缩放器。\n- 对数值敏感的算子（如 softmax 前的归约、损失计算）强制 FP32；强制清单需在实验前登记，且不得只对某个变体生效。\n- 关闭 AMP 只允许作为一种“全部变体统一执行”的回退，并且必须记录。\n\n### 6.3 中间特征与日志的显存卫生\n\n- **只在需要时保存中间特征**：仅当诊断确有必要（如核查 X 输出是否被置零生效）时，对其做一次性、单批、`no_grad` 的抽样检查，检查完立即释放；不进入常规训练循环。\n- **不做全量日志张量**：训练循环内只记录标量（loss、lr、步耗时、显存峰值）。禁止把 per-sample logits、注意力图、激活图写入日志或磁盘。\n- 评测阶段只保存**每个测试样本的预测类别索引与真实类别索引**（整型），据此重建混淆矩阵；不保存 logits 全矩阵。\n- 评测使用 `no_grad` 并按固定块大小分批前向，避免一次性把整个测试集送进显存；块大小对全部变体一致。\n- 不在训练循环内计算混淆矩阵或画图；所有指标在训练结束后离线由保存的索引重建。\n- 数据侧：不把整个数据集解码为大张量常驻显存；预处理产物落盘/内存索引，训练时按需取批。\n\n### 6.4 峰值显存监测\n\n- 每个运行记录：`peak_allocated_MB`、`peak_reserved_MB`、设备总显存、以及达到峰值的阶段（训练/评测）。记录频率为每 K 步一个标量（K【建议值：50】），仅在超过警戒线时打印告警。\n- **警戒规则**：reserved 峰值 ≥ 设备总显存的 90% 视为临界，须在结果表中标注 `near_oom=true`。\n- 超限（OOM 或越警戒线）时的**回退阶梯，按序执行且必须全变体同步**：\n  1. R1：微批 m 减半、累积 A 加倍（保持 B_eff 与全部超参不变）；\n  2. R2：对主干启用梯度检查点（以算力换显存），累积设置保持不变；\n  3. R3：微批降至 1、A 提至 B_eff；\n  4. R4：统一下调输入尺寸/序列长度（须在全部变体同设，并重跑已完成的全部变体）；\n  5. R5：仍超限 → 停止并报为**资源阻断**，不得单变体降配。\n- **禁止事项**：不得只对某个变体减小批或减少 epoch；不得为省显存而改变模型选择规则；不得用“先跑完再删日志”的方式隐去 OOM 记录。失败的运行必须保留在结果表中并标注失败原因，不得删除。\n\n## 7. 随机种子 42 的具体用法\n\n### 7.1 种子清单\n\n- **主种子 = 42**：每个变体在 42 上训练/评测一次，**种子 42 的结果作为主结果表**（与材料参照设定对照的也是这一行）。\n- **重复种子列表【建议值·待用户确认】**：`[42, 43, 44, 45, 46]`，即 N = 5（含 42）；可选扩展 N = 10 时用 `[42, …, 51]`。该列表必须在看到任何结果前固定并登记。\n- 每个变体 **必须**跑完列表中的全部种子；不允许“跑几个看趋势再决定”。\n\n### 7.2 配对规则\n\n- 给定种子 s，B0 与全部变体都用 **同一个 s 值**。\n- **禁止用 variant_id 参与种子派生**（如 seed = hash(s, variant)）：那会破坏配对。只有因 X 形状不同而必然不同的张量形状会带来差异，须在局限中说明。\n- “同种子”只能保证随机流一致，**不能保证逐参数初始化相同**（删除/恒等变体参数形状不同），这是本设计的已知局限，须在结果说明中写明，不得声称“除模块X外完全一致”。\n- 后验变体（V2a、V4b）不重训，直接复用 B0 在对应种子下的 checkpoint，因此天然与 B0 精确配对。\n\n### 7.3 数据划分种子\n\n- 推荐方案 O-a（主分析）：**划分只生成一次**，split_seed【建议值·待用户确认，如 2024】，产物为冻结 manifest（样本索引 + 哈希），全部变体、全部重复种子共用。此时种子间方差只含初始化与训练随机性。\n- 可选方案 O-b（稳健性补充）：每个重复种子同时重新划分数据，度量中含数据不确定性。O-b **不得替代** O-a 作为主分析（否则 B0 与变体的比较会混入不同划分）。采用 O-b 须单独列表报告。\n- 无论 O-a/O-b，测试集在训练与选择期间不得使用；一次评测后不得再根据测试结果改设计。\n\n### 7.4 决定性与可追溯\n\n- 统一设置：关闭 cudnn benchmark、启用确定性算法（若某算子不支持确定性，统一记录并统一回退，不得只对个别变体回退）。\n- 每个运行必须记录实际使用的 seed 值与 split manifest 哈希；不得事后挑种子、不得删除表现差的运行、不得只报最好种子。\n\n## 8. 分步执行清单\n\n| 步骤 | 内容 | 产出物 | 完成判据 |\n|---|---|---|---|\n| S0 | 补齐前置信息：X 的规格与插入位置 p；S 的规模/类别分布/划分规则；H；Acc 口径；“基线”是否含 X | 已确认的参数表（第 2 节符号表填满） | 第 11 节阻断项全部关闭，否则不得进入 S1 |\n| S1 | 冻结数据划分，生成 manifest 与哈希；统计各类支持数；做 C3 数据完整性检查的设计登记 | split manifest、类别支持数表 | 划分可复现、哈希已记录 |\n| S2 | 实现变体开关（单一变更点集合）：删除、置零/门控关断、冻结、恒等替换、参数匹配模块 | 变更点清单（每项对应一变体） | 每个变体恰好一个变更点，其余代码同一份 |\n| S3 | 冒烟运行：每变体 1–2 步前向+反向，核对形状、AMP 生效、显存峰值、置零/冻结是否真的生效 | 冒烟记录（不进入结果表） | 全部变体可前向、可反向、显存达标；否则走 R1–R5 |\n| S4 | 主运行：种子 42，逐变体训练（后验变体只复用 B0 权重做评测） | seed 42 的 B0 checkpoint 与逐变体 Acc | 全部变体完成 1 次 |\n| S5 | 重复运行：种子 43–46（或用户确认列表），逐变体重复 | 每 (变体, 种子) 一行记录 | 无缺格；失败格保留并标注原因 |\n| S6 | 评测：固定规则选择 checkpoint → 测试集一次评测 → 保存预测/真实索引与混淆矩阵计数 | 预测索引表、混淆矩阵长表 | 测试样本数与 manifest 一致 |\n| S7 | 汇总统计：种子级 mean/sd/CI、配对逐差与符号一致性、Holm 校正、bootstrap 区间、逐类差表 | 汇总表（第 9 节表 3、表 4） | 每个变体都有完整统计行 |\n| S8 | 判定与记录：按第 10 节规则给出结论等级与允许措辞；登记全部风险与不可执行项 | 判定记录 + 措辞清单 | 判定与区间/一致性数值一一对应，无口头结论 |\n\n**每变体训练流程（S4/S5 内部固定顺序）**：载入统一配置 → 固定种子与 split manifest → 训练固定 epoch 预算（或按统一规则选 checkpoint）→ 记录标量日志与峰值显存 → 释放优化器状态与训练图 → 测试集分块评测 → 落盘预测索引与混淆矩阵计数 → 写入结果行。后验变体跳过训练段，只做“载入 B0 checkpoint → 应用置零/恒等 → 评测”。\n\n## 9. 结果记录表字段\n\n### 表 1　运行级主表（每 (变体, 种子, 方式) 一行）\n\n| 字段 | 类型 | 必填 | 说明 |\n|---|---|---|---|\n| run_id | 字符串 | 是 | 唯一键 |\n| variant_id | 枚举 | 是 | B0 / V1 / V2a / V2b / V3a / V3b / V4a / V4b / C2 |\n| ablation_family | 枚举 | 是 | 无 / 删除 / 置零-门控关断 / 冻结 / 恒等替换 / 参数匹配 |\n| apply_mode | 枚举 | 是 | T 重训 / P 后验 |\n| seed | 整数 | 是 | 实际使用的种子值 |\n| split_id + manifest_hash | 字符串 | 是 | 证明同一划分 |\n| module_x_spec_version | 字符串 | 是 | X 的规格版本号（含位置 p） |\n| config_id / commit | 字符串 | 是 | 代码/配置标识，用于审查“只改一点” |\n| hyperparam_digest | 字符串 | 是 | 优化器、lr、调度、wd、epoch 预算等摘要 |\n| microbatch / accum_steps / eff_batch | 整数 | 是 | 全部变体必须一致 |\n| amp_dtype | 枚举 | 是 | bf16 / fp16 / fp32-off |\n| peak_allocated_MB / peak_reserved_MB | 数值 | 是 | 峰值显存 |\n| near_oom / oom_fallback | 布尔 / 字符串 | 是 | 是否触发回退及具体阶梯 |\n| final_train_loss / final_val_loss | 数值 | 是 | 标量 |\n| selected_epoch / selection_rule | 整数 / 字符串 | 是 | 模型选择规则须事先固定 |\n| test_acc_top1 | 数值 | 是 | 主指标 |\n| test_acc_macro | 数值 | 是 | 补充指标 |\n| n_test / n_per_class | 整数 / 列表 | 是 | 分母可核查 |\n| status | 枚举 | 是 | 成功 / 失败(OOM) / 不可执行 |\n| notes | 文本 | 否 | 异常、实现差异说明 |\n\n### 表 2　类别级长表（每 (run_id, 类别) 一行）\n\n`run_id, class_id, support_n, correct_n, class_acc, class_acc_ci_low, class_acc_ci_high`\n\n### 表 3　混淆矩阵长表\n\n`run_id, true_class, pred_class, count`（原始计数，可由表 2 与预测索引交叉校验）\n\n### 表 4　配对比较表（每 (variant, seed) 一行 + 每 variant 汇总行）\n\n`variant_id, seed, acc_b0, acc_variant, delta, b0_run_id, variant_run_id, mean_delta, sd_delta, ci95_low, ci95_high, sign_consistency_k, N, test_p_wilcoxon, test_p_ttest, p_holm, within_delta_min`\n\n所有表均为纯数值/枚举，不含图表；图表可在方案外由用户自行生成。\n\n## 10. 结论判定规则\n\n### 10.1 前置条件（不满足则只能到 D4，不得下 D1）\n\n- P1：X 的规格与插入位置已由用户确认（否则全部变体不可实例化）。\n- P2：Split(S)、H、Acc 口径、模型选择规则已冻结并登记，全部变体一致。\n- P3：每个用于判定的变体都跑满 N 个种子，无选择性删除。\n- P4：每个变体相对 B0 只有一个变更点，且该变更点经过人工核对（置零/冻结/恒等确实生效，有 S3 冒烟证据）。\n- P5：所有重训变体共享同一 m、A、B_eff、epoch 预算与 AMP 设置。\n\n### 10.2 判定等级\n\n记 Δ̄_i = mean(Δ_i)，[L_i, U_i] 为 Δ_i 的 95% 区间，k_i 为符号一致性计数。\n\n| 等级 | 条件（须全部满足） | 允许的表述 |\n|---|---|---|\n| **D1 可说“模块X起作用”（在本设计下）** | 核心变体（至少含一个“删除(T)”与一个“置零(P)”或“恒等(T)”）Δ̄_i ≥ δ_min；L_i > 0；k_i ≥ N−1（N=5 时 ≥ 4/5）；宏平均同向不反转；P1–P5 全满足 | “在数据集 S、该划分与超参下，移除/削弱模块X使测试 Accuracy 下降约 Δ̄_i 个百分点（均值±区间，N 个种子，同种子配对）”——必须带数据集、口径、种子数与“本设计下”限定 |\n| **D2 方向一致但不稳健** | 方向同号但 L_i ≤ 0，或 k_i < N−1，或 |Δ̄_i| < δ_min，或各核心变体方向不一致 | “观察到下降趋势，但未达预设的稳定性与幅度标准，不能判定为模块X的作用” |\n| **D3 不可说“模块X起作用”** | |Δ̄_i| ≤ δ_eq（等效区间内）且 U_i ≥ 0，或方向在变体间矛盾，或 N 不足，或效应只出现在单个种子上 | 只能陈述“在本设计下未检测到可用效应”，并说明检验力不足 |\n| **D4 结果不可解释** | P1–P5 任一不满足；或变体实现不一致；或回退非对称；或疑似测试集泄漏；或某核心变体不可执行且替代了近似实现 | 只报告“设计与执行问题导致本次结果不可用于判定”，不得给出效应方向性结论 |\n\n### 10.3 按变体组合限定措辞（机制层）\n\n- 仅“置零(P)”显著而“删除(T)”不显著 → 只能说“模块X在推理期有贡献”，不能说“模块X在训练后带来增益”。\n- “删除(T)”显著而“置零(P)”不显著 → 作用主要在训练动力学/参数容量，措辞必须限定为“模块X的存在改变了训练过程”，不可写成“前向计算提供增益”。\n- “冻结”接近 B0 且“删除”显著 → 只能说“需要一个可训练模块”，**不能**说“模块X学到了有用的表示”。\n- 参数匹配随机模块（C2）也与 B0 无显著差异 → 必须写明“效应可由额外容量解释，不支持模块X的结构设计有独立贡献”。\n- “恒等(T)”与“删除(T)”结论一致 → 说明关键在“缺少计算单元/参数”，而非“缺少某种特定变换”。\n\n### 10.4 措辞禁令\n\n- 不得把 80% 与 75% 作为“已验证结果”或“文献数据”引用（材料自述非真实论文结论 `:0`）；只能写“材料载明的参照设定”。\n- 不得写“模块X提升了 5 个百分点”这类既成事实句；本方案产出的是“在何种条件下可以这样说”的规则。\n- 不得因为复现不出 80%/75% 而回头调超参、改划分、换种子（H5 失败本身是结果）。\n- 不得用“接近材料数值”当作正确性证据。\n- 不得在没有误差范围的情况下声称任一差值“显著”（材料自认未报告误差范围 `:68`）。\n\n## 11. 风险与前置待补信息\n\n### 11.1 阻断级缺口（不补齐无法执行任何变体）\n\n1. **模块X的结构与插入位置未定义**（材料零信息）：不知道 X 是残差分支还是主干路径、输入输出形状是否可做恒等替换、是否带门控——直接决定 V1/V2/V4 能否实现及其语义。\n2. **“移除”的具体方式未定义**（`:20`）：本方案用四类操作并列覆盖，但用户需确认哪些属于其研究主张中的“移除”；不同选择会改变结论含义。\n3. **“基线”是否含模块X未定义**（`:20`）：本方案取“基线 = 含X的完整模型”并标注为解释选择；若用户认定相反，第 10 节判定方向整体反转。\n4. **数据集 S 的规模、类别分布与划分规则未给**（`:20` 仅给名称；`:68` 未报样本量）：直接决定每类准确率与混淆矩阵是否有意义、以及 8GB 下能否容纳。\n5. **超参 H 与 Accuracy 统计口径未给**（`:68` 未报随机种子；未报 lr/epoch/批大小；未说明 Acc 是单次还是多次平均）：无法保证“同数据同超参同种子”的公平性。\n\n### 11.2 执行级风险\n\n| 风险 | 影响 | 缓解 |\n|---|---|---|\n| 材料只有 3 行纯文本，无日志、无表格可交叉核验 | 80%/75% 无法与技术细节对齐 | 明确 H5 为独立复现性检查，失败照实报告 |\n| 材料自认未报告误差范围（`:68`） | 5 个百分点差是否超出噪声不可判定 | 本方案以种子级 sd + 配对区间 + 符号一致性取代“无误差断言” |\n| 小 N 检验力低 | N=5 时几乎无法达到常规显著性 | 主判定依赖区间下界与符号一致性；N 可在算力允许时扩到 10，并在报告中声明检验力限制 |\n| 参数量/容量混杂 | 可能把“多参数”误读为“模块X的设计” | 强制 C2 参数匹配对照；否则结论降级并写明混杂 |\n| 同种子不能逐参数对齐 | 删除/恒等变体的初始化不严格相同 | 在局限中显式声明，不声称“完全一致” |\n| 8GB 显存 | 变体间回退不对称会引入新的混杂 | 回退阶梯全变体同步，失败运行保留并标注 |\n| 置零语义依赖 X 的位置 | 残差分支置零≈恒等，可能测不到差异 | 明确登记 X 的位置；V2a 与 V4b 互为核对，结论矛盾时按 D4 |\n| 多测试集/多口径挑选 | 事后择优 | 主指标只此一个 top-1 Acc；补充指标必须全报 |\n| 训练预算不足致欠收敛 | 变体间差异可能只是收敛速度差 | 固定 epoch 预算；可选扩展为“同 wall-clock 预算”敏感性检查，但须全变体一致并单独报告 |\n\n### 11.3 可选扩展（非必须，按算力决定）\n\n- N 扩到 10；加入 C2 参数匹配对照；加入“同 wall-clock”预算敏感性；加入 X 的通道打乱/输入加噪健全性检查（检验 X 的“内容”而非仅容量）；对 S 若存在多个子集则做分层子集报告。\n\n### 11.4 需要用户决策的路线取舍\n\n1. 主分析用 O-a（固定划分）还是同时加跑 O-b（重划分）作为稳健性补充。\n2. 是否把 C2 参数匹配对照列为必做（影响可用结论等级）。\n3. 冻结变体取 V3a（初始化值）还是 V3b（B0 收敛值）还是两者都做。\n4. δ_min、δ_eq、N 的建议值是否接受或替换。\n5. 若 X 无法做严格恒等替换，接受“该变体不可执行并如实报告”，还是改设计（例如改测其他位置）。"
+              }
+            ],
+            "evidence_ids": [
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68"
+            ]
+          },
+          "evidence": [
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:0",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "人工构造的评测材料，不是真实论文结论。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 1
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:20",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "数据集为合成分类集 S，指标为 Accuracy。基线准确率80%，移除模块X后准确率75%。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 2
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            },
+            {
+              "id": "material:fb80ec17-5f2f-4e4f-94da-c60ecc43df14:68",
+              "type": "project_material",
+              "title": "synthetic-ablation.txt",
+              "snippet": "未报告样本量、随机种子和误差范围。\n",
+              "metadata": {
+                "offset": 0,
+                "location": {
+                  "line": 3
+                },
+                "material_id": "fb80ec17-5f2f-4e4f-94da-c60ecc43df14"
+              }
+            }
+          ]
+        },
+        "review": {
+          "round": 0,
+          "reason": "已分页通读全部 14967 字符正文（0–12000 与 12000–14967 两页），内容与验收标准逐项核对：①证据引用正确，:0 用于声明材料为人工构造评测材料、:20 用于数据集S/Accuracy/80%/75%、:68 用于无样本量/种子/误差范围，未引入材料外的数值、数据集或结果；②显式声明为待执行设计方案而非已验证发现，80%/75% 仅作待复现参照；③给出四类移除方式（删除/置零门控关闭/冻结/恒等替换）并列的变体矩阵并区分重训与后验两种施加方式，逐项写明能支持与不能支持的结论，未把\"只测一种移除方式\"当作可判定；④统计口径完整：top-1 Acc 为主、种子级 mean/sd/t 区间、测试集 bootstrap 区间分开标注、配对同种子逐差与符号一致性、Holm 校正、小 N 检验力限制明示；⑤8GB 显存遵守方式具体可执行（微批×梯度累积保持同一有效批、AMP 及 FP32 强制清单、不保存全量激活与全量 logits、分块评测、峰值显存标量与 near_oom 标记、R1–R5 全变体同步回退、禁止单变体降配与删失败运行）；⑥种子用法明确（主种子 42 出主结果、重复列表 [42..46] 标注为建议值、同种子逐变体配对、禁止 variant_id 参与种子派生、划分 manifest 冻结、承认删除/恒等变体不能逐参数对齐的局限）；⑦附分步清单 S0–S8、四张结果表字段、判定规则 D1–D4 与措辞禁令，并明确前置阻断缺口（X 结构/位置未定义等五条）。全文无数值型结果承诺，未提出运行代码、写文件或外部检索。",
+          "status": "accepted",
+          "tool_call_id": "call_00_8S5cxVMPmIQJOXYsQcdl8840"
+        },
+        "status": "completed",
+        "event_key": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c:completed:1:call_00_8S5cxVMPmIQJOXYsQcdl8840",
+        "lineage_id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "output_dir": "/tasks/e3c1a253-3c0f-43a0-b5d5-50d28c36691e/b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c/output",
+        "subtask_id": "b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "checkpoint_ns": "subagent:b3d6a9aa-72a6-55c9-9b8e-c91961f9aa0c",
+        "parent_run_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "task_group_id": "e3c1a253-3c0f-43a0-b5d5-50d28c36691e",
+        "recovery_count": 0,
+        "skill_versions": [
+          {
+            "name": "experiment-design",
+            "sha256": "4a6edf2c8bcb95e05c7ce2e773f3f91d1d206ba08e2cc713eb0c61d63dea5c09",
+            "version": "1.1.0"
+          }
+        ],
+        "intent_revision": 1,
+        "intent_task_ids": [
+          "t2"
+        ],
+        "replaces_subtask_id": null
+      }
+    }
+  ],
+  "source_unchanged_since_snapshot": true
+}

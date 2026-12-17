@@ -29,8 +29,11 @@ import WorkNotesPanel from "@/components/WorkNotesPanel";
 import ThreadList from "@/components/ThreadList";
 import SandboxPanel from "@/components/SandboxPanel";
 import ContextPanel from "@/components/ContextPanel";
+import { BudgetFields, RunBudgetStatus } from "@/components/RunBudget";
 import type {
   ApprovalDecision,
+  BudgetRetry,
+  TaskBudget,
   InterruptToolCall,
   Message,
   Run,
@@ -185,9 +188,16 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   const [rightOpen, setRightOpen] = useState(false);
   const [rightTab, setRightTab] = useState("sources");
   const [papers, setPapers] = useState<Paper[]>([]);
+  const [taskBudget, setTaskBudget] = useState<TaskBudget>({});
   const [materials, setMaterials] = useState<WorkspaceMaterial[]>([]);
   const [researchOptions, setResearchOptions] = useState<ResearchOptions>({ allow_external_search: false, retrieval_top_k: 5, selected_paper_ids: [], selected_material_ids: [] });
   const lastEventSeq = useRef<Record<string, number>>({});
+  const resetEvents = useCallback(() => {
+    // A cursor is only valid while the events used to render that Run are retained.
+    lastEventSeq.current = {};
+    setEvents([]);
+  }, []);
+  const [liveStream, setLiveStream] = useState<{ runId: string; threadId: string } | null>(null);
   const [notesDirty, setNotesDirty] = useState(false);
   const currentThread = threads.find((item) => item.id === threadId);
   const readOnly = !!currentThread?.archived_at;
@@ -205,13 +215,13 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       setThreadId(null);
       setMessages([]);
       setRun(null);
-      setEvents([]);
+      resetEvents();
       setDecisions({});
       setError("请先登录后再继续。");
       return;
     }
     setError(loadError instanceof Error ? loadError.message : fallback);
-  }, []);
+  }, [resetEvents]);
 
   const loadThreads = useCallback(async () => {
     const requestId = ++listRequest.current;
@@ -318,21 +328,25 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
 
   useEffect(() => {
     if (!threadId) {
-      setRun(null); setEvents([]); setNotesDirty(false);
+      setRun(null); resetEvents(); setNotesDirty(false);
       setMessages([]);
       return;
     }
-    setMessages([]); setRun(null); setEvents([]); setHistoricalEvents({}); setNotesDirty(false);
+    setMessages([]); setRun(null); resetEvents(); setHistoricalEvents({}); setNotesDirty(false);
     followMessages.current = true; historyScrollAnchor.current = null;
     setThreadState(null); setNextCursor(null); setHistoryCheckpoint(null); historyPinned.current = false;
     void loadMessages(threadId, true);
     void loadState(threadId);
-    const timer = window.setInterval(() => void loadState(threadId), 3000);
-    return () => window.clearInterval(timer);
-  }, [threadId, loadMessages, loadState, onWorkspaceEvent]);
+  }, [threadId, loadMessages, loadState, onWorkspaceEvent, resetEvents]);
 
   useEffect(() => {
-    if (!run || isRunTerminal(run)) return;
+    if (!threadId || liveStream?.threadId === threadId) return;
+    const timer = window.setInterval(() => void loadState(threadId), 3000);
+    return () => window.clearInterval(timer);
+  }, [threadId, liveStream, loadState]);
+
+  useEffect(() => {
+    if (!run || isRunTerminal(run) || liveStream?.runId === run.id) return;
 
     const runId = run.id;
     const activeThreadId = run.thread_id;
@@ -384,6 +398,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     run?.status,
     run?.done,
     run?.delivered,
+    liveStream,
     loadMessages,
     loadState,
     handleError,
@@ -393,7 +408,9 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
   useEffect(() => {
     if (!run || isRunTerminal(run) || run.status === "queued") return;
     const id = run.thread_id;
-    const source = new EventSource(api.runStreamUrl(run.id, lastEventSeq.current[run.id] ?? 0), { withCredentials: true });
+    const runId = run.id;
+    const source = new EventSource(api.runStreamUrl(runId, lastEventSeq.current[runId] ?? 0), { withCredentials: true });
+    const markOffline = () => setLiveStream((current) => current?.runId === runId ? null : current);
     const reread = () => { if (threadIdRef.current === id) { void loadState(id); void loadMessages(id); } };
     const onEvent = (event: Event) => {
       try {
@@ -403,14 +420,30 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
         setEvents((current) => [...new Map([...current, item].map((entry) => [`${entry.run_id}:${entry.seq}`, entry])).values()].sort((a, b) => a.seq - b.seq));
         if (item.type.startsWith("workspace.") || (item.type === "tool.finished" && ["candidate", "compile"].includes(String(item.payload.action)))) onWorkspaceEvent?.();
         if (!item.type.startsWith("answer.")) reread();
-      } catch { /* Persistent state polling also handles malformed stream frames. */ }
+      } catch { markOffline(); }
     };
-    source.onopen = reread;
-    source.onerror = reread;
-    for (const type of ["run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "intent.recognized", "intent.clarification_required", "intent.failed", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.retry", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
-    source.addEventListener("run.terminal", () => { reread(); void loadThreads(); source.close(); });
-    return () => source.close();
-  }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState, onWorkspaceEvent]);
+    source.onopen = () => {
+      if (threadIdRef.current !== id) return;
+      setLiveStream({ runId, threadId: id });
+      reread();
+    };
+    source.onerror = markOffline;
+    for (const type of ["run.lifecycle", "run.started", "run.completed", "run.interrupted", "run.failed", "model.message", "intent.recognized", "intent.clarification_required", "intent.failed", "sandbox.preparing", "sandbox.queued", "sandbox.ready", "sandbox.command.finished", "subtask.updated", "tool.started", "tool.retry", "tool.finished", "tool.failed", "tool.cancelled", "tool.cache_hit", "workspace.candidate.created", "workspace.compile", "workspace.compile.finished", "workspace.compile.started", "workspace.compile.completed", "workspace.compile.failed", "workspace.compile.cancelled", "subagent.completed", "memory.updated", "memory.sync_failed", "answer.started", "answer.delta", "answer.aborted"]) source.addEventListener(type, onEvent);
+    source.addEventListener("run.terminal", (event) => {
+      if (threadIdRef.current !== id) return;
+      try {
+        const nextRun = JSON.parse((event as MessageEvent).data) as Run;
+        if (nextRun.id === runId && isRunTerminal(nextRun)) {
+          setRun((current) => current?.id === runId ? nextRun : current);
+        }
+      } catch { /* Fallback polling reconciles an invalid terminal frame. */ }
+      source.close();
+      markOffline();
+      reread();
+      void loadThreads();
+    });
+    return () => { source.close(); markOffline(); };
+  }, [run?.id, run?.status, run?.done, run?.delivered, loadMessages, loadState, loadThreads, onWorkspaceEvent]);
 
   const stateInterrupt = threadState?.active_run?.id === run?.id ? threadState?.interrupts?.[0] : undefined;
   const interrupt = stateInterrupt?.value ?? (["interrupted", "waiting_approval", "waiting_input"].includes(run?.status ?? "") ? run?.state.interrupt : undefined);
@@ -444,7 +477,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       setLeftOpen(false);
       setMessages([]);
       setRun(null);
-      setEvents([]);
+      resetEvents();
       setError(null);
     } catch (createError) {
       handleError(createError, "创建失败");
@@ -459,7 +492,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     setLeftOpen(false);
     setMessages([]);
     setRun(null);
-    setEvents([]);
+    resetEvents();
     setDecisions({});
     setError(null);
   }
@@ -480,19 +513,19 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     setBusy(true);
     try {
       const savedOptions = beforeSend ? await beforeSend() : {};
-      const fingerprint = JSON.stringify({ savedOptions, threadId, goal: goal.trim(), mode, runKind, workspaceOptions, researchOptions });
+      const fingerprint = JSON.stringify({ savedOptions, threadId, goal: goal.trim(), mode, runKind, workspaceOptions, researchOptions, taskBudget });
       if (pendingRequest.current?.fingerprint !== fingerprint) pendingRequest.current = { fingerprint, key: crypto.randomUUID() };
       const created = await api.createRun(
         threadId,
         goal.trim(),
         mode,
         runKind,
-        { ...workspaceOptions, ...savedOptions, ...(savedOptions.task_type === "writing" ? { attachment_ids: [...researchOptions.selected_material_ids] } : {}), research_options: { ...researchOptions, allow_external_search: false }, project_id: fixedProjectId, idempotency_key: pendingRequest.current.key },
+        { ...workspaceOptions, ...savedOptions, ...(Object.keys(taskBudget).length ? { budget: taskBudget } : {}), ...(savedOptions.task_type === "writing" ? { attachment_ids: [...researchOptions.selected_material_ids] } : {}), research_options: { ...researchOptions, allow_external_search: false }, project_id: fixedProjectId, idempotency_key: pendingRequest.current.key },
       );
       if (threadIdRef.current !== threadId) return;
       pendingRequest.current = null;
       setRun((current) => created.status === "queued" && current && !isRunTerminal(current) ? current : created);
-      if (created.status !== "queued") setEvents([]);
+      if (created.status !== "queued") resetEvents();
       setGoal((current) => current === goal ? "" : current);
       setDrafts((current) => ({ ...current, [threadId]: "" }));
       await loadMessages(threadId);
@@ -632,12 +665,12 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
     } finally { setStopping(false); }
   }
 
-  async function retry() {
+  async function retry(payload?: BudgetRetry) {
     if (!run) return;
     setBusy(true);
     try {
-      setRun(await api.retryRun(run.id));
-      setEvents([]);
+      setRun(await api.retryRun(run.id, payload));
+      resetEvents();
       setError(null);
     } catch (retryError) {
       handleError(retryError, "重试失败");
@@ -686,7 +719,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       await api.deleteThread(id);
       if (threadIdRef.current === id) {
         threadIdRef.current = null;
-        setThreadId(null); setMessages([]); setRun(null); setEvents([]);
+        setThreadId(null); setMessages([]); setRun(null); resetEvents();
         setHistoricalEvents({}); setThreadState(null); setNotesDirty(false);
         historyRequest.current++; stateRequest.current++;
       }
@@ -879,6 +912,7 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
       </div>
       {run?.error && <div className="mx-4 mb-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="status">
         <p>{run.state?.error_detail?.next_action === "reconcile" ? "执行结果待核对，请先确认操作状态。" : "研究任务未完成：" + run.error}</p>
+
         {run.state?.error_detail?.next_action === "reconcile" && <button type="button" className="mt-2 underline" disabled={operationCheck?.runId === run.id && operationCheck.loading} onClick={async () => {
           const id = run.id;
           setOperationCheck({ runId: id, loading: true, rows: [] });
@@ -894,14 +928,15 @@ export default function ResearchChat({ projectId: pinnedProjectId, embedded = fa
           {operationCheck.error ? <p>{operationCheck.error}</p> : operationCheck.rows.length ? <ul className="space-y-1">{operationCheck.rows.map((item) => <li className="break-all" key={item.id}>{({ paper_relation_create: "创建论文关系" } as Record<string, string>)[item.tool_name] || "研究操作"} · {({ pending: "等待执行确认", executing: "执行结果待核对", unknown: "执行结果待核对", succeeded: "已确认成功", failed: "失败", rejected: "已拒绝" } as Record<string, string>)[item.status] || item.status}<span className="block text-xs">操作编号：{item.id}</span></li>)}</ul> : <p>没有已确认的操作结果，仍需核对；此查询不会重新执行任务。</p>}
         </div>}
       </div>}
+      {run && <RunBudgetStatus key={run.id} run={run} busy={busy} checkpointId={threadState?.checkpoint_id} onRetry={retry} />}
       {notice && <div role="status" className="mx-4 mb-2 flex gap-3 rounded bg-slate-100 p-3 text-sm">{notice.text}{notice.undo && <button disabled={busy} type="button" className="underline" onClick={() => void updateThread({ archived: notice.undo!.archived }, notice.undo!.id)}>撤销</button>}<button type="button" aria-label="关闭操作反馈" onClick={() => setNotice(null)}>×</button></div>}
       {error && <div role="alert" className="mx-4 mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{error}</div>}
       <form onSubmit={submit} className="research-composer shrink-0 bg-white">
         {!!(researchOptions.selected_paper_ids.length + researchOptions.selected_material_ids.length) && <div aria-label="本次引用资料" className="mb-2 flex flex-wrap gap-2 text-xs">{researchOptions.selected_paper_ids.map((id) => <button type="button" key={id} className="rounded bg-slate-100 px-2 py-1" onClick={() => toggleSelection("selected_paper_ids", id)}>{papers.find((paper) => paper.paper_id === id)?.title ?? id} ×</button>)}{researchOptions.selected_material_ids.map((id) => <button type="button" key={id} className="rounded bg-slate-100 px-2 py-1" onClick={() => toggleSelection("selected_material_ids", id)}>{materials.find((item) => item.id === id)?.filename ?? id} ×</button>)}</div>}
         {readOnly ? <p className="py-4 text-center text-sm text-slate-500">该会话已归档，恢复后可继续发送。</p> : <>
           <textarea aria-label="研究消息" placeholder={threadId ? "描述研究问题，或引用材料继续讨论…" : "新建项目会话后，在这里描述研究问题…"} value={goal} onKeyDown={(event) => { if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} onChange={(event) => setGoal(event.target.value)} disabled={!threadId} className="min-h-24 max-h-48 w-full resize-y rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-teal-600 disabled:bg-slate-50" />
-          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600"><button type="button" onClick={() => { setRightTab("materials"); setRightOpen(true); setLeftOpen(false); }} className="rounded-lg border px-3 py-2">引用材料 {researchOptions.selected_paper_ids.length + researchOptions.selected_material_ids.length || ""}</button><span className="composer-scope">仅检索论文库与项目材料</span><details className="relative"><summary className="cursor-pointer">高级设置</summary><div className="absolute bottom-8 left-0 z-20 w-56 space-y-3 rounded-lg border bg-white p-4 shadow-lg"><label className="block">运行模式<select aria-label="运行模式" value={mode} onChange={(event) => setMode(event.target.value)} className="mt-1 w-full rounded border p-2"><option value="simple">简洁</option><option value="normal">标准</option><option value="complex">深入</option></select></label><label className="block">检索数量<input aria-label="检索数量" type="number" min={1} max={20} value={researchOptions.retrieval_top_k} onChange={(event) => setResearchOptions((current) => ({ ...current, retrieval_top_k: Math.max(1, Math.min(20, Number(event.target.value) || 5)) }))} className="mt-1 w-full rounded border p-2" /></label></div></details>
-            <div className="ml-auto flex gap-2">{run && !isRunTerminal(run) && <button type="button" disabled={stopping} onClick={() => void cancel()} className="rounded-lg border px-3 py-2">{stopping ? "正在停止…" : "停止"}</button>}{run && ["failed", "cancelled"].includes(run.status) && run.state?.error_detail?.next_action !== "reconcile" && <button type="button" disabled={busy} onClick={() => void retry()} className="rounded-lg border px-3 py-2"><RotateCcw size={13} className="mr-1 inline" />重试</button>}<button type="submit" disabled={busy || !threadId || !fixedProjectId || !goal.trim()} className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50"><Send size={14} />{threadState?.active_run ? "加入队列" : "发送"}</button></div>
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600"><button type="button" onClick={() => { setRightTab("materials"); setRightOpen(true); setLeftOpen(false); }} className="rounded-lg border px-3 py-2">引用材料 {researchOptions.selected_paper_ids.length + researchOptions.selected_material_ids.length || ""}</button><span className="composer-scope">仅检索论文库与项目材料</span><details className="relative"><summary className="cursor-pointer">高级设置</summary><div className="absolute bottom-8 left-0 z-20 max-h-[65vh] w-64 max-w-[80vw] space-y-3 overflow-y-auto rounded-lg border bg-white p-4 shadow-lg"><label className="block">运行模式<select aria-label="运行模式" value={mode} onChange={(event) => setMode(event.target.value)} className="mt-1 w-full rounded border p-2"><option value="simple">简洁</option><option value="normal">标准</option><option value="complex">深入</option></select></label><label className="block">检索数量<input aria-label="检索数量" type="number" min={1} max={20} value={researchOptions.retrieval_top_k} onChange={(event) => setResearchOptions((current) => ({ ...current, retrieval_top_k: Math.max(1, Math.min(20, Number(event.target.value) || 5)) }))} className="mt-1 w-full rounded border p-2" /></label><BudgetFields value={taskBudget} onChange={setTaskBudget} disabled={busy} /></div></details>
+            <div className="ml-auto flex gap-2">{run && !isRunTerminal(run) && <button type="button" disabled={stopping} onClick={() => void cancel()} className="rounded-lg border px-3 py-2">{stopping ? "正在停止…" : "停止"}</button>}{run && ["failed", "cancelled"].includes(run.status) && run.state?.error_detail?.next_action !== "reconcile" && !run.state?.error_detail?.budget && <button type="button" disabled={busy} onClick={() => void retry()} className="rounded-lg border px-3 py-2"><RotateCcw size={13} className="mr-1 inline" />重试</button>}<button type="submit" disabled={busy || !threadId || !fixedProjectId || !goal.trim()} className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 font-medium text-white disabled:opacity-50"><Send size={14} />{threadState?.active_run ? "加入队列" : "发送"}</button></div>
           </div><p className="composer-note mt-2">Ctrl+Enter 发送 · Shift+Enter 换行。所选资料优先参考，仍可补充检索论文库。实验方案需结合实际条件验证。</p>
         </>}
       </form>

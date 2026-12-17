@@ -1,0 +1,419 @@
+{
+  "status": "not_passed",
+  "checks": [],
+  "project_id": "e33f42cc-bc0b-4657-82a7-bee134e441a6",
+  "initial_draft_accepted": {
+    "version_id": "5b5b208c-3734-459c-8f59-568dc4b56824",
+    "draft": {
+      "id": "6867a72e-a24c-4ba8-90e5-f11b5a1dd821",
+      "project_id": "e33f42cc-bc0b-4657-82a7-bee134e441a6",
+      "revision": 2,
+      "base_version_id": "5b5b208c-3734-459c-8f59-568dc4b56824",
+      "files": {
+        "main.tex": "\\documentclass[UTF8,fontset=fandol]{ctexart}\n\\begin{document}\n隔离验收初稿。\n\\end{document}\n"
+      },
+      "assets": {},
+      "main_file": "main.tex",
+      "candidate_ids": [],
+      "conflicts": [],
+      "created_at": "2026-11-03T07:36:40.661164+00:00",
+      "revision_id": "6867a72e-a24c-4ba8-90e5-f11b5a1dd821"
+    }
+  },
+  "writing_run": {
+    "id": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52",
+    "thread_id": "c5610959-fd8f-46cb-bc9f-630b21be6bd3",
+    "user_id": "f097dd33-4027-4835-85a0-39985eae3310",
+    "status": "waiting_for_input",
+    "mode": "normal",
+    "kind": "async",
+    "delivery_status": "pending",
+    "queue_sequence": 1,
+    "user_message_id": "1a8a7cf8-8421-4286-99a9-68625cd7e71d",
+    "checkpoint_id": "1f1d7595-715c-6a84-800b-6beccbe49e49",
+    "artifact_id": null,
+    "parent_run_id": null,
+    "done": false,
+    "delivered": false,
+    "input": {
+      "goal": "请在main.tex中把文内初稿改写为一个简短中文段落，明确说明“这是隔离验收的合成段落，不含真实实验结论”。保留可编译的ctexart完整文档。请委派写作角色，审核后保存候选供审阅。不要检索，不要编译，不得直接接受正式正文。",
+      "task_type": "writing",
+      "project_id": "e33f42cc-bc0b-4657-82a7-bee134e441a6",
+      "target_path": "main.tex",
+      "target_range": {
+        "end_line": 4,
+        "start_line": 1
+      },
+      "intent_router": {
+        "mode": "on",
+        "model": "deepseek-v4-flash",
+        "timeout_seconds": 20.0,
+        "input_char_budget": 16000
+      },
+      "attachment_ids": [],
+      "draft_revision": 2,
+      "execution_policy": {
+        "limits": {
+          "max_cost": null,
+          "max_tokens": null,
+          "max_time_ms": 600000,
+          "max_iterations": 32,
+          "max_tool_calls": 64
+        },
+        "models": {
+          "answer": {
+            "model": "deepseek-v4-flash",
+            "source": "server_configuration",
+            "pricing": null,
+            "provider": "https://api.deepseek.com",
+            "estimated": true,
+            "tokenizer": null,
+            "input_budget": 987955,
+            "safety_margin": 52429,
+            "context_window": 1048576,
+            "output_reserve": 8192,
+            "max_output_tokens": 393216
+          },
+          "router": {
+            "model": "deepseek-v4-flash",
+            "source": "server_configuration",
+            "pricing": null,
+            "provider": "https://api.deepseek.com",
+            "estimated": true,
+            "tokenizer": null,
+            "input_budget": 987955,
+            "safety_margin": 52429,
+            "context_window": 1048576,
+            "output_reserve": 8192,
+            "max_output_tokens": 393216
+          },
+          "summary": {
+            "model": "deepseek-v4-flash",
+            "source": "server_configuration",
+            "pricing": null,
+            "provider": "https://api.deepseek.com",
+            "estimated": true,
+            "tokenizer": null,
+            "input_budget": 987955,
+            "safety_margin": 52429,
+            "context_window": 1048576,
+            "output_reserve": 8192,
+            "max_output_tokens": 393216
+          }
+        },
+        "version": "model-budget-v1",
+        "root_run_id": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52"
+      },
+      "research_options": {
+        "retrieval_top_k": 5,
+        "selected_paper_ids": [],
+        "allow_external_search": false,
+        "selected_material_ids": []
+      },
+      "draft_base_version_id": "5b5b208c-3734-459c-8f59-568dc4b56824",
+      "workspace_skill_versions": [
+        {
+          "name": "data-analysis",
+          "sha256": "cce0b3a4ecfacbf499f7fff201ec0454c851a04d4fae6b856664d0330a64ecb5",
+          "manifest": {
+            "entry": "SKILL.md",
+            "files": [
+              {
+                "path": "SKILL.md",
+                "sha256": "de2e46d100e053190c605ed29051eed579e4ef34263f180168b732eb2cee3e8d",
+                "size_bytes": 504
+              }
+            ],
+            "requires": []
+          },
+          "skill_id": "builtin:data-analysis:cce0b3a4ecfacbf499f7fff201ec0454c851a04d4fae6b856664d0330a64ecb5",
+          "namespace": "builtin"
+        },
+        {
+          "name": "latex-compile",
+          "sha256": "4876ebeb7a814e43e6f7044319dbb9b953772c32d225863034b62abe11b030d1",
+          "manifest": {
+            "entry": "SKILL.md",
+            "files": [
+              {
+                "path": "SKILL.md",
+                "sha256": "84d45f6c9b81fc3ea7df832f27eee63ff2f8262bef9c09fc296e5bf8cb31014c",
+                "size_bytes": 522
+              }
+            ],
+            "requires": []
+          },
+          "skill_id": "builtin:latex-compile:4876ebeb7a814e43e6f7044319dbb9b953772c32d225863034b62abe11b030d1",
+          "namespace": "builtin"
+        },
+        {
+          "name": "plotting",
+          "sha256": "b5771f9d9a823969cc51536d4da026ca427ca936e0d828dfccd6aadf681ac884",
+          "manifest": {
+            "entry": "SKILL.md",
+            "files": [
+              {
+                "path": "SKILL.md",
+                "sha256": "d64d911b19e206035815679d653b75d13f7aff00d4523ee2c8bdebeb4fde50b6",
+                "size_bytes": 433
+              }
+            ],
+            "requires": []
+          },
+          "skill_id": "builtin:plotting:b5771f9d9a823969cc51536d4da026ca427ca936e0d828dfccd6aadf681ac884",
+          "namespace": "builtin"
+        },
+        {
+          "name": "section-writing",
+          "sha256": "87831af68767490e329a64d0648de62670487752f9639525252badf41dba2fc0",
+          "manifest": {
+            "entry": "SKILL.md",
+            "files": [
+              {
+                "path": "SKILL.md",
+                "sha256": "c445a6f6977d57d2a67fe4ef33f2a1cca3b5f53e220c2fe715b89594bb6a8bc5",
+                "size_bytes": 670
+              }
+            ],
+            "requires": []
+          },
+          "skill_id": "builtin:section-writing:87831af68767490e329a64d0648de62670487752f9639525252badf41dba2fc0",
+          "namespace": "builtin"
+        }
+      ]
+    },
+    "output": null,
+    "state": {
+      "interrupt": {
+        "type": "intent_recovery",
+        "reason": "intent_recognition_failed",
+        "run_id": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52",
+        "message": "意图识别服务暂时失败，请重试识别。",
+        "interrupt_id": "8f7419d05036906d16866e2dd343e760"
+      },
+      "interrupt_type": "intent_recovery",
+      "checkpoint_thread_id": "c5610959-fd8f-46cb-bc9f-630b21be6bd3",
+      "budget_state": {
+        "cost": null,
+        "limits": {
+          "max_cost": null,
+          "max_tokens": null,
+          "max_time_ms": 600000,
+          "max_iterations": 32,
+          "max_tool_calls": 64
+        },
+        "tokens": 13300,
+        "iterations": 2,
+        "tool_calls": 0,
+        "unknown_usage_calls": 0
+      }
+    },
+    "error": null,
+    "created_at": "2026-11-03T07:36:41.183541Z",
+    "updated_at": "2026-11-03T07:36:54.035529Z",
+    "done_at": null,
+    "delivered_at": null
+  },
+  "authorization_resume": {
+    "id": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52",
+    "thread_id": "c5610959-fd8f-46cb-bc9f-630b21be6bd3",
+    "user_id": "f097dd33-4027-4835-85a0-39985eae3310",
+    "status": "waiting_for_input",
+    "mode": "normal",
+    "kind": "async",
+    "delivery_status": "pending",
+    "queue_sequence": 1,
+    "user_message_id": "1a8a7cf8-8421-4286-99a9-68625cd7e71d",
+    "checkpoint_id": "1f1d7595-715c-6a84-800b-6beccbe49e49",
+    "artifact_id": null,
+    "parent_run_id": null,
+    "done": false,
+    "delivered": false,
+    "input": {
+      "goal": "请在main.tex中把文内初稿改写为一个简短中文段落，明确说明“这是隔离验收的合成段落，不含真实实验结论”。保留可编译的ctexart完整文档。请委派写作角色，审核后保存候选供审阅。不要检索，不要编译，不得直接接受正式正文。",
+      "task_type": "writing",
+      "project_id": "e33f42cc-bc0b-4657-82a7-bee134e441a6",
+      "target_path": "main.tex",
+      "target_range": {
+        "end_line": 4,
+        "start_line": 1
+      },
+      "intent_router": {
+        "mode": "on",
+        "model": "deepseek-v4-flash",
+        "timeout_seconds": 20.0,
+        "input_char_budget": 16000
+      },
+      "attachment_ids": [],
+      "draft_revision": 2,
+      "execution_policy": {
+        "limits": {
+          "max_cost": null,
+          "max_tokens": null,
+          "max_time_ms": 600000,
+          "max_iterations": 32,
+          "max_tool_calls": 64
+        },
+        "models": {
+          "answer": {
+            "model": "deepseek-v4-flash",
+            "source": "server_configuration",
+            "pricing": null,
+            "provider": "https://api.deepseek.com",
+            "estimated": true,
+            "tokenizer": null,
+            "input_budget": 987955,
+            "safety_margin": 52429,
+            "context_window": 1048576,
+            "output_reserve": 8192,
+            "max_output_tokens": 393216
+          },
+          "router": {
+            "model": "deepseek-v4-flash",
+            "source": "server_configuration",
+            "pricing": null,
+            "provider": "https://api.deepseek.com",
+            "estimated": true,
+            "tokenizer": null,
+            "input_budget": 987955,
+            "safety_margin": 52429,
+            "context_window": 1048576,
+            "output_reserve": 8192,
+            "max_output_tokens": 393216
+          },
+          "summary": {
+            "model": "deepseek-v4-flash",
+            "source": "server_configuration",
+            "pricing": null,
+            "provider": "https://api.deepseek.com",
+            "estimated": true,
+            "tokenizer": null,
+            "input_budget": 987955,
+            "safety_margin": 52429,
+            "context_window": 1048576,
+            "output_reserve": 8192,
+            "max_output_tokens": 393216
+          }
+        },
+        "version": "model-budget-v1",
+        "root_run_id": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52"
+      },
+      "research_options": {
+        "retrieval_top_k": 5,
+        "selected_paper_ids": [],
+        "allow_external_search": false,
+        "selected_material_ids": []
+      },
+      "draft_base_version_id": "5b5b208c-3734-459c-8f59-568dc4b56824",
+      "workspace_skill_versions": [
+        {
+          "name": "data-analysis",
+          "sha256": "cce0b3a4ecfacbf499f7fff201ec0454c851a04d4fae6b856664d0330a64ecb5",
+          "manifest": {
+            "entry": "SKILL.md",
+            "files": [
+              {
+                "path": "SKILL.md",
+                "sha256": "de2e46d100e053190c605ed29051eed579e4ef34263f180168b732eb2cee3e8d",
+                "size_bytes": 504
+              }
+            ],
+            "requires": []
+          },
+          "skill_id": "builtin:data-analysis:cce0b3a4ecfacbf499f7fff201ec0454c851a04d4fae6b856664d0330a64ecb5",
+          "namespace": "builtin"
+        },
+        {
+          "name": "latex-compile",
+          "sha256": "4876ebeb7a814e43e6f7044319dbb9b953772c32d225863034b62abe11b030d1",
+          "manifest": {
+            "entry": "SKILL.md",
+            "files": [
+              {
+                "path": "SKILL.md",
+                "sha256": "84d45f6c9b81fc3ea7df832f27eee63ff2f8262bef9c09fc296e5bf8cb31014c",
+                "size_bytes": 522
+              }
+            ],
+            "requires": []
+          },
+          "skill_id": "builtin:latex-compile:4876ebeb7a814e43e6f7044319dbb9b953772c32d225863034b62abe11b030d1",
+          "namespace": "builtin"
+        },
+        {
+          "name": "plotting",
+          "sha256": "b5771f9d9a823969cc51536d4da026ca427ca936e0d828dfccd6aadf681ac884",
+          "manifest": {
+            "entry": "SKILL.md",
+            "files": [
+              {
+                "path": "SKILL.md",
+                "sha256": "d64d911b19e206035815679d653b75d13f7aff00d4523ee2c8bdebeb4fde50b6",
+                "size_bytes": 433
+              }
+            ],
+            "requires": []
+          },
+          "skill_id": "builtin:plotting:b5771f9d9a823969cc51536d4da026ca427ca936e0d828dfccd6aadf681ac884",
+          "namespace": "builtin"
+        },
+        {
+          "name": "section-writing",
+          "sha256": "87831af68767490e329a64d0648de62670487752f9639525252badf41dba2fc0",
+          "manifest": {
+            "entry": "SKILL.md",
+            "files": [
+              {
+                "path": "SKILL.md",
+                "sha256": "c445a6f6977d57d2a67fe4ef33f2a1cca3b5f53e220c2fe715b89594bb6a8bc5",
+                "size_bytes": 670
+              }
+            ],
+            "requires": []
+          },
+          "skill_id": "builtin:section-writing:87831af68767490e329a64d0648de62670487752f9639525252badf41dba2fc0",
+          "namespace": "builtin"
+        }
+      ]
+    },
+    "output": null,
+    "state": {
+      "interrupt": {
+        "type": "intent_recovery",
+        "reason": "intent_recognition_failed",
+        "run_id": "7d2bbda5-4b19-4baf-a559-1128c8a6bf52",
+        "message": "意图识别服务暂时失败，请重试识别。",
+        "interrupt_id": "8f7419d05036906d16866e2dd343e760"
+      },
+      "interrupt_type": "intent_recovery",
+      "checkpoint_thread_id": "c5610959-fd8f-46cb-bc9f-630b21be6bd3",
+      "budget_state": {
+        "cost": null,
+        "limits": {
+          "max_cost": null,
+          "max_tokens": null,
+          "max_time_ms": 600000,
+          "max_iterations": 32,
+          "max_tool_calls": 64
+        },
+        "tokens": 13300,
+        "iterations": 2,
+        "tool_calls": 0,
+        "unknown_usage_calls": 0
+      }
+    },
+    "error": null,
+    "created_at": "2026-11-03T07:36:41.183541Z",
+    "updated_at": "2026-11-03T07:36:54.035529Z",
+    "done_at": null,
+    "delivered_at": null
+  },
+  "candidates": [],
+  "error": "ValueError: Writing did not deliver a reviewable pending candidate",
+  "sandbox_cleanup": {
+    "enabled": true,
+    "state": "absent",
+    "generation": 0,
+    "status": "absent"
+  }
+}

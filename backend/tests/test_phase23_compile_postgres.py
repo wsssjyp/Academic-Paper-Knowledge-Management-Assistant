@@ -1,4 +1,4 @@
-"""Real PostgreSQL 16 compilation queue/transactions; sandbox/Redis are fakes.
+"""Real PostgreSQL 16 compilation queue/transactions; sandbox is a fake.
 
 UUID-owned migrated schemas are provided by the phase 21 guarded fixture.
 These tests do not claim real OpenSandbox, TeX, Redis, or model acceptance.
@@ -34,7 +34,6 @@ async def compilation_context(context, monkeypatch, tmp_path):
     from app.agent.runtime import run_manager
     from app.agent.sandbox import sandbox_manager
     from app.config import settings
-    from app.services import redis_streams
     from app.workspaces import compilation
     ctx = context
     monkeypatch.setattr(compilation, "session_scope", ctx.db.scope)
@@ -43,9 +42,6 @@ async def compilation_context(context, monkeypatch, tmp_path):
     monkeypatch.setattr(app.db, "session_scope", ctx.db.scope)
     monkeypatch.setattr(settings, "artifact_dir", str(tmp_path / "artifacts"))
     monkeypatch.setattr(settings, "sandbox_enabled", True)
-    publication = AsyncMock()
-    monkeypatch.setattr(redis_streams, "publish", publication)
-    monkeypatch.setattr(run_manager, "publish", publication)
     # Only snapshot mounting and sandbox transport are mocked. Revision reads,
     # artifact metadata, Runs, queue locks and lifecycle audits use PostgreSQL.
     monkeypatch.setattr(ctx.workspace, "snapshot", AsyncMock(return_value={"fake_manifest": True}))
@@ -67,7 +63,7 @@ async def compilation_context(context, monkeypatch, tmp_path):
     monkeypatch.setattr(sandbox_manager, "proxy", lambda supplied_context: proxy)
     ctx.manager = run_manager.RunManager(SimpleNamespace(store=InMemoryStore()))
     ctx.compiler = compilation.compilation_service
-    ctx.proxy, ctx.publication = proxy, publication
+    ctx.proxy = proxy
     return ctx
 
 
@@ -81,6 +77,29 @@ async def audit(ctx, run_id):
     async with ctx.db.scope() as session:
         return list(await session.scalars(select(Event.payload).where(Event.run_id == run_id,
             Event.type == "run.lifecycle").order_by(Event.seq)))
+
+
+@pytest.mark.asyncio
+async def test_repeated_dispatch_does_not_repeat_compilation(compilation_context):
+    from app.models.task_dispatch import TaskDispatch
+    from app.services.task_dispatch import COMPILE, RUN, InvalidRoute
+
+    ctx = compilation_context
+    run = await create(ctx, "amqp-redelivery")
+    async with ctx.db.scope() as session:
+        dispatch_id = await session.scalar(select(TaskDispatch.id).where(
+            TaskDispatch.kind == "run", TaskDispatch.target_id == run["id"]))
+    assert dispatch_id
+    ack = AsyncMock()
+    with pytest.raises(InvalidRoute):
+        await ctx.manager.execute_dispatch(dispatch_id, ack, expected_route=RUN.key)
+    ack.assert_not_awaited()
+    await ctx.manager.execute_dispatch(dispatch_id, ack, expected_route=COMPILE.key)
+    await ctx.manager.execute_dispatch(dispatch_id, ack, expected_route=COMPILE.key)
+    ack.assert_awaited_once()
+    ctx.proxy.aexecute.assert_awaited_once()
+    async with ctx.db.scope() as session:
+        assert (await session.get(Run, run["id"])).status == "completed"
 
 
 @pytest.mark.asyncio

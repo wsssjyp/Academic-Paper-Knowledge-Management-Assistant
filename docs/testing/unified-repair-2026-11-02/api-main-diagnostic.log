@@ -1,0 +1,1399 @@
+INFO:     127.0.0.1:46370 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "POST /api/v2/auth/register HTTP/1.1" 201 Created
+INFO:     172.19.0.1:51522 - "POST /api/v2/workspaces HTTP/1.1" 201 Created
+INFO:     172.19.0.1:51522 - "POST /api/v2/workspaces/831cef5f-1dd8-4a94-ba82-007ec9b73e62/materials HTTP/1.1" 201 Created
+INFO:     172.19.0.1:51522 - "GET /api/v2/memory/projects/831cef5f-1dd8-4a94-ba82-007ec9b73e62/mode HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "PUT /api/v2/memory/projects/831cef5f-1dd8-4a94-ba82-007ec9b73e62/mode HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "PUT /api/v2/memory/projects/831cef5f-1dd8-4a94-ba82-007ec9b73e62/mode HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46374 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "POST /api/v2/memory/entries HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/memory/projects/831cef5f-1dd8-4a94-ba82-007ec9b73e62/status HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/memory/projects/831cef5f-1dd8-4a94-ba82-007ec9b73e62/status HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/memory/projects/831cef5f-1dd8-4a94-ba82-007ec9b73e62/status HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "POST /api/v2/memory/search HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "POST /api/v2/memory/search HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "POST /api/v2/memory/search HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "POST /api/v2/threads HTTP/1.1" 201 Created
+INFO:     172.19.0.1:51522 - "POST /api/v2/threads/f7133a73-dfdd-4bf9-8e4c-6a7a95f1e5f0/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:51522 - "POST /api/v2/threads/f7133a73-dfdd-4bf9-8e4c-6a7a95f1e5f0/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:46516 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a/events/stream HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47782 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51720 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a HTTP/1.1" 200 OK
+INFO:     172.19.0.1:51522 - "GET /api/v2/runs/61d9ff49-3d7c-486f-8dba-4c396e980b4a/events?after_seq=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51732 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "POST /api/v2/threads HTTP/1.1" 201 Created
+INFO:     172.19.0.1:36664 - "POST /api/v2/threads/a1417944-7da4-47a1-9d5d-5d399d9927b0/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:36664 - "POST /api/v2/threads/a1417944-7da4-47a1-9d5d-5d399d9927b0/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36666 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c/events/stream HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44238 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c HTTP/1.1" 200 OK
+INFO:     172.19.0.1:36664 - "GET /api/v2/runs/9bde3c61-5616-4008-ba3a-21278e03ce2c/events?after_seq=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44246 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40908 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "POST /api/v2/threads HTTP/1.1" 201 Created
+INFO:     172.19.0.1:45644 - "POST /api/v2/threads/1b9784e0-c825-496a-977a-0c7f8cbc4e09/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:45644 - "POST /api/v2/threads/1b9784e0-c825-496a-977a-0c7f8cbc4e09/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45650 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5/events/stream HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37644 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37660 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57312 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36188 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36204 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50868 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5/events?after_seq=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39802 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "POST /api/v2/threads HTTP/1.1" 201 Created
+INFO:     172.19.0.1:45644 - "POST /api/v2/threads/511c273d-419a-4523-b592-7d0a886c4a8b/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:45644 - "POST /api/v2/threads/511c273d-419a-4523-b592-7d0a886c4a8b/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:53416 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0/events/stream HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39806 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37356 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37370 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58170 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58184 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33382 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50222 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50234 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54178 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54186 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48804 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53336 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53346 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40004 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40014 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39502 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0/events?after_seq=0 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "GET /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0/events?after_seq=144 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:45644 - "POST /api/v2/runs/8c04971c-9f6c-43f6-86e4-de7f28c651b0/cancel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39512 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "POST /api/v2/threads HTTP/1.1" 201 Created
+INFO:     172.19.0.1:37850 - "POST /api/v2/threads/262cf1a9-a91d-4aa0-8606-ce95e39f073d/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:37850 - "POST /api/v2/threads/262cf1a9-a91d-4aa0-8606-ce95e39f073d/runs HTTP/1.1" 202 Accepted
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37852 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3/events/stream HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54620 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34454 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34458 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44120 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44124 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36034 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37766 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37774 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58214 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58228 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56350 - "GET /api/v2/health HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     172.19.0.1:37850 - "GET /api/v2/runs/04204ade-8dab-4888-9f7f-28d730f6fee3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43756 - "GET /api/v2/health HTTP/1.1" 200 OK
+/usr/local/lib/python3.11/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+/app/app/services/vector_store.py:61: UserWarning: Api key is used with an insecure connection.
+  self._client = QdrantClient(
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+2026-11-02 08:36:09,754 [INFO] app.agent.resources: LangGraph Postgres checkpointer/store initialized
+2026-11-02 08:36:09,905 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:09,906 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:09,911 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:09,933 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:09,955 [INFO] langchain_openai.chat_models._client_utils: langchain-openai detected system proxy configuration and no explicit `http_socket_options` / `http_client` / `http_async_client` / `openai_proxy`; skipping the custom `httpx` transport so httpx's env-proxy auto-detection applies. Pass `http_socket_options=[...]` to opt back into kernel-level TCP keepalive tuning on top of the env proxy.
+2026-11-02 08:36:10,253 [INFO] app.services.workers: background workers started
+2026-11-02 08:36:10,253 [INFO] app.main: application initialized
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:36:14,498 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:36:14,548 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:14,549 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:14,555 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:14,576 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:36:20,516 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:36:20,575 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:20,576 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:20,594 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:20,636 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:20,713 [INFO] app.agent.memory.structured: memory.lifecycle user=cea98f07-c8ce-432b-af3b-6240c13c1947 entry=048e7d86-a19a-429a-9225-6806e4fb7712 action=submit revision=1
+2026-11-02 08:36:21,535 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+/app/app/agent/memory/index.py:84: UserWarning: Api key is used with an insecure connection.
+  self._client = AsyncQdrantClient(url=settings.qdrant_url,
+2026-11-02 08:36:21,754 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/exists "HTTP/1.1 200 OK"
+2026-11-02 08:36:21,768 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024 "HTTP/1.1 200 OK"
+2026-11-02 08:36:21,884 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points "HTTP/1.1 200 OK"
+2026-11-02 08:36:21,963 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:23,331 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:23,356 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points/query "HTTP/1.1 200 OK"
+2026-11-02 08:36:23,541 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:23,550 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points/query "HTTP/1.1 200 OK"
+2026-11-02 08:36:23,708 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:23,718 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points/query "HTTP/1.1 200 OK"
+2026-11-02 08:36:24,349 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:36:24,417 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:24,428 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points/query "HTTP/1.1 200 OK"
+2026-11-02 08:36:26,224 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:36:26,335 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:36:26,437 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:26,439 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:26,447 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:26,486 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:27,302 [INFO] app.agent.memory.structured: memory.lifecycle user=cea98f07-c8ce-432b-af3b-6240c13c1947 entry=77302c58-8a3f-4dbf-9f60-6ade66e70e48 action=submit revision=1
+2026-11-02 08:36:27,318 [INFO] app.agent.memory.pipeline: memory.source.applied source=da5943db-46a1-44d0-80eb-d0df99ada1c4 entries=1 suppressed=False extraction_ms=3360.161
+2026-11-02 08:36:27,753 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+/app/app/agent/memory/index.py:84: UserWarning: Api key is used with an insecure connection.
+  self._client = AsyncQdrantClient(url=settings.qdrant_url,
+2026-11-02 08:36:27,822 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/exists "HTTP/1.1 200 OK"
+2026-11-02 08:36:28,319 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:28,430 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:28,535 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc "HTTP/1.1 200 OK"
+2026-11-02 08:36:28,560 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:28,568 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc "HTTP/1.1 200 OK"
+2026-11-02 08:36:28,585 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points "HTTP/1.1 200 OK"
+2026-11-02 08:36:28,831 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/index?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:28,837 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:36:29,065 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/index?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:29,313 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/index?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:29,596 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/index?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:29,610 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:31,744 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:36:31,846 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:31,916 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:32,103 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:32,129 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:36:32,796 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:36:33,021 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:33,023 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:33,039 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:33,075 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:34,364 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:34,418 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:38,943 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:36:39,083 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:39,084 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:39,097 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:39,151 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:41,194 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:41,206 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points/query "HTTP/1.1 200 OK"
+2026-11-02 08:36:41,818 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:36:41,836 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:36:42,710 [INFO] app.agent.memory.pipeline: memory.source.applied source=411ef696-2d98-4b00-9515-0b18c4015bf8 entries=0 suppressed=False extraction_ms=1098.327
+2026-11-02 08:36:42,738 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:42,766 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:43,397 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:36:45,030 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:36:45,142 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:45,144 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:45,152 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:45,182 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:45,219 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:45,238 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:45,400 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:45,414 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:36:45,558 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:36:48,137 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:48,563 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:36:51,346 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:36:51,525 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:51,535 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:51,550 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:51,679 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:57,738 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:36:57,835 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:57,837 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:36:57,845 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:36:57,902 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:36:58,903 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:36:58,956 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points/query "HTTP/1.1 200 OK"
+2026-11-02 08:36:59,765 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:36:59,813 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:01,060 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:01,092 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:01,806 [INFO] app.agent.memory.structured: memory.lifecycle user=cea98f07-c8ce-432b-af3b-6240c13c1947 entry=157a6058-d3a8-425e-9a44-b3927a3be0f9 action=submit revision=1
+2026-11-02 08:37:01,854 [INFO] app.agent.memory.structured: memory.lifecycle user=cea98f07-c8ce-432b-af3b-6240c13c1947 entry=688c644c-c475-410e-b56e-fbec8aa189a8 action=submit revision=1
+2026-11-02 08:37:01,865 [INFO] app.agent.memory.pipeline: memory.source.applied source=e6897cf2-a589-4de3-b6a6-fca939761e44 entries=2 suppressed=False extraction_ms=2307.378
+2026-11-02 08:37:02,875 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:02,918 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:03,030 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:03,071 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:03,657 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:03,727 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:03,765 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:03,766 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:03,773 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:03,810 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:05,807 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:07,381 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:07,409 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:07,553 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:07,572 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:09,709 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:09,806 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:09,811 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:09,829 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:10,441 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:12,754 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:13,488 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:13,542 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:13,878 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:13,938 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:14,082 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:15,423 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:15,425 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:15,434 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:15,574 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:15,613 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:16,709 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:18,702 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:18,824 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:18,825 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:18,855 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:18,909 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:20,990 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:24,772 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:24,892 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:24,894 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:24,914 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:24,965 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:28,040 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:29,447 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:29,448 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:29,454 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:29,487 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:29,512 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,017 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,054 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,304 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,319 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,429 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,441 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,457 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:30,600 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,651 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,660 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,661 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:30,662 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:30,675 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:30,735 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,110 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,137 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,355 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,372 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,617 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,625 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,677 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,795 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,805 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,953 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:33,963 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:34,112 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:34,123 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:34,262 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:34,273 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:34,419 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:34,435 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:34,616 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:34,626 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:36,478 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:36,580 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:36,583 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:36,605 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:36,653 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:36,922 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:36,934 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:37,109 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:37,124 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:37,234 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:37,252 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:37,351 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:37,373 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:39,607 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:39,621 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:39,710 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:39,731 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:42,279 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:42,335 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:42,336 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:42,341 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:42,367 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:43,590 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:43,624 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points/query "HTTP/1.1 200 OK"
+2026-11-02 08:37:44,099 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:44,289 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:45,998 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:46,020 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:47,874 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:47,935 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:47,936 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:47,940 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:47,960 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:48,078 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:51,614 [INFO] app.agent.memory.structured: memory.lifecycle user=cea98f07-c8ce-432b-af3b-6240c13c1947 entry=94883dd3-fdde-4b0c-93a6-34240127641d action=submit revision=1
+2026-11-02 08:37:51,644 [INFO] app.agent.memory.structured: memory.lifecycle user=cea98f07-c8ce-432b-af3b-6240c13c1947 entry=68f87438-ceae-4d50-b669-b466bf916540 action=submit revision=1
+2026-11-02 08:37:51,670 [INFO] app.agent.memory.structured: memory.lifecycle user=cea98f07-c8ce-432b-af3b-6240c13c1947 entry=1fb1dda6-ccb0-4b2b-9639-8da34ccdf28b action=submit revision=1
+2026-11-02 08:37:51,678 [INFO] app.agent.memory.pipeline: memory.source.applied source=64fb12f6-c6ec-45c3-865f-6896753214fd entries=3 suppressed=False extraction_ms=7925.557
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:53,512 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:53,557 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:53,583 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:53,585 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:53,595 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:53,621 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:53,626 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:53,849 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:53,940 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:54,168 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:54,229 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:54,319 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:56,072 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:37:56,287 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:56,317 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:37:56,441 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:37:56,451 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:37:59,610 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:37:59,727 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:37:59,730 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:37:59,751 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:37:59,823 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:02,764 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:02,799 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:03,002 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:03,014 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:03,149 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:03,658 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:04,876 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:04,877 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:04,882 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:04,923 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:04,942 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:38:05,476 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:05,545 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:05,546 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:05,558 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:05,594 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:05,865 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:10,419 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:38:11,135 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:11,193 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:11,194 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:11,202 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:11,226 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:16,746 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:16,806 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:16,808 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:16,815 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:16,850 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:22,392 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:22,474 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:22,475 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:22,485 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:22,513 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,035 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,113 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,115 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:28,162 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:28,191 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,304 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,488 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,503 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,642 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,651 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,744 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,754 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,857 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,866 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,947 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:28,957 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:29,709 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:29,710 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:29,716 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:29,746 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:29,764 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:30,733 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:31,207 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:31,218 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:31,356 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:31,369 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:33,652 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:33,783 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:34,311 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:34,351 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:38:34,682 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:34,909 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:34,913 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:34,961 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:35,012 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,048 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,058 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,427 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,441 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,650 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,676 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,815 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,829 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:35,842 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:36,069 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:36,080 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:36,192 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:36,200 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:36,291 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:36,301 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,446 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,458 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,609 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,621 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,736 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,748 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,850 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,865 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,968 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:38,977 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:39,060 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:39,074 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:38:40,555 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:40,621 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:40,623 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:40,631 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:40,662 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:42,255 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:42,823 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:43,255 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:43,272 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:43,415 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:38:43,424 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:38:44,705 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:38:45,999 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:46,000 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:46,005 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:46,032 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:46,051 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:38:46,242 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:46,311 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:46,312 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:46,323 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:46,352 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:47,299 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:38:51,942 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:52,027 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:52,035 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:52,046 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:52,086 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:57,610 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:38:57,672 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:38:57,673 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:38:57,685 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:38:57,721 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:03,255 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:03,316 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:03,318 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:03,325 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:03,353 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:08,862 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:08,952 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:08,954 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:08,963 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:08,992 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:14,485 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:39:14,541 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:14,613 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:14,614 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:14,622 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:14,652 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:16,145 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:16,162 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:16,305 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:16,316 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,366 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/exists "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,375 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points/delete?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,412 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/exists "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,423 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points/delete?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,466 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/exists "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,475 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points/delete?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,505 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/exists "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,512 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points/delete?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,539 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/exists "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,545 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points/delete?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,568 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/exists "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,575 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points/delete?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,599 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/exists "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,609 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points/delete?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,732 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,743 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,913 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:18,925 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:20,416 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:20,483 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:20,484 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:20,494 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:20,525 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:22,332 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:22,364 [INFO] httpx: HTTP Request: POST http://qdrant:6333/collections/memory_v1_3fb261a2b113681d_1024/points/query "HTTP/1.1 200 OK"
+2026-11-02 08:39:23,518 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:39:23,667 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:39:25,257 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:25,291 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:39:26,158 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:26,235 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:26,236 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:26,242 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:26,270 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:28,030 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:39:31,073 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:31,077 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:31,096 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:31,168 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:31,228 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:32,507 [ERROR] app.agent.memory.pipeline: memory.source.failed source=cef1bd93-52b4-48d3-a815-7a234af140ec
+Traceback (most recent call last):
+  File "/app/app/agent/memory/pipeline.py", line 229, in process_source_jobs
+    await apply_source(job)
+  File "/app/app/agent/memory/pipeline.py", line 186, in apply_source
+    items = await (extractor or extract_source)(source, targets=target_view)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/agent/memory/pipeline.py", line 118, in extract_source
+    return validate_extraction(json.loads(raw.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()), source)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/app/agent/memory/pipeline.py", line 72, in validate_extraction
+    raise ValueError("Unsupported memory kind")
+ValueError: Unsupported memory kind
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:39:32,693 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:32,890 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:32,893 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:32,916 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:33,004 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:33,107 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:39:33,901 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:33,983 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:34,207 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:34,226 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:34,395 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:34,407 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:37,527 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:39:38,191 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:39:38,585 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:38,598 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:39:38,777 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:38,848 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:38,874 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:39:38,883 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:38,884 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:38,898 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:38,942 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:39,629 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:39,633 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:39,645 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:39,692 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:39,755 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:40,798 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:39:43,826 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:39:44,553 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:44,646 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:44,647 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:44,656 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:44,689 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:50,903 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:51,139 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:51,142 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:51,161 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:51,245 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:57,314 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:39:57,423 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:57,424 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:39:57,445 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:39:57,489 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:39:58,718 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:39:59,954 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:39:59,971 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:00,145 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:00,153 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:00,251 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:00,263 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:00,364 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:00,374 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:00,467 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:00,478 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:01,314 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:40:02,648 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:02,657 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:02,840 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:02,853 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:40:03,079 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,135 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,156 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,166 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,167 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:40:03,182 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:40:03,222 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,371 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,381 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,549 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,561 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,749 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,758 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,922 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:03,930 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,017 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,026 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,134 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,143 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,302 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,314 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,529 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,542 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,640 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,652 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,772 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,845 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,965 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:04,982 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:05,088 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:05,103 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:08,655 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:40:09,034 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:40:09,190 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:09,194 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:40:09,213 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:40:09,276 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:09,561 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:09,622 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:09,964 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:40:09,985 [INFO] httpx2: HTTP Request: POST https://ws-oof9lv1uicjjlo59.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/embeddings "HTTP/1.1 200 OK"
+2026-11-02 08:40:10,004 [INFO] httpx: HTTP Request: PUT http://qdrant:6333/collections/history_v1_aaca10faf709a3a91edc/points?wait=true "HTTP/1.1 200 OK"
+2026-11-02 08:40:11,238 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+2026-11-02 08:40:14,364 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:40:14,917 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:40:14,983 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:14,984 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:40:14,992 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:40:15,020 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:20,773 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:40:20,919 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:20,925 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:40:20,944 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:40:21,015 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:22,729 [INFO] httpx2: HTTP Request: POST https://api.deepseek.com/chat/completions "HTTP/1.1 200 OK"
+/app/app/api/health.py:43: UserWarning: Api key is used with an insecure connection.
+  qdrant_client = QdrantClient(
+2026-11-02 08:40:26,804 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:40:26,890 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:26,891 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:40:26,906 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:40:26,946 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:32,710 [INFO] httpx: HTTP Request: GET http://qdrant:6333/collections "HTTP/1.1 200 OK"
+2026-11-02 08:40:32,843 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"
+2026-11-02 08:40:32,844 [INFO] mcp.client.streamable_http: Negotiated protocol version: 2025-11-25
+2026-11-02 08:40:32,878 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 202 Accepted"
+2026-11-02 08:40:32,940 [INFO] httpx: HTTP Request: POST http://mcp-tools:8001/mcp/ "HTTP/1.1 200 OK"

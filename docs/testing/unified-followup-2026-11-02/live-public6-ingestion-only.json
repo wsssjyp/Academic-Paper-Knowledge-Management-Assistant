@@ -1,0 +1,316 @@
+{
+  "started_at": "2026-11-02T22:53:55.809276+08:00",
+  "profile": "public6-ingestion-only",
+  "scope": "New isolated follow-up Compose/database/users only",
+  "checks": [
+    {
+      "name": "ingestion:dpr",
+      "passed": false,
+      "paper_id": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+      "status": "failed"
+    },
+    {
+      "name": "ingestion:sparse_dense",
+      "passed": false,
+      "paper_id": "f40e82a15ea8db6b82506f5a4f977a1cc16c30c88421d47cc9353eb0bf79c47c",
+      "status": "failed"
+    },
+    {
+      "name": "ingestion:mpnn",
+      "passed": false,
+      "paper_id": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+      "status": "failed"
+    }
+  ],
+  "runs": [],
+  "samples_are_small": true,
+  "money_cost": null,
+  "status": "not_passed",
+  "suite": "papers",
+  "planned_repetitions": 3,
+  "semantic_quality": "pending_independent_source_verification",
+  "user_id": "77014f12-fea4-4306-a0c6-293708abf5a4",
+  "project_id": "42b6f41d-b878-4e6f-8586-b05532ab76c8",
+  "planned_case_count": 6,
+  "planned_tasks": [
+    {
+      "id": "research-retrieval",
+      "role": "researcher",
+      "papers": [
+        "dpr",
+        "sparse_dense"
+      ],
+      "query": "Compare the retrieval representations and their limitations, cite original evidence. Do not claim results across different benchmarks are directly comparable."
+    },
+    {
+      "id": "research-molecular",
+      "role": "researcher",
+      "papers": [
+        "mpnn",
+        "moleculenet"
+      ],
+      "query": "Summarize molecular representations and evaluation conditions with source evidence. Distinguish the method paper from the benchmark paper."
+    },
+    {
+      "id": "experiment-molecular",
+      "role": "experimenter",
+      "papers": [
+        "mpnn",
+        "moleculenet"
+      ],
+      "query": "Propose an ablation of molecular message passing with baseline, controlled variables, seeds, data split and metrics. Cite sources; label every proposed setting as a proposal, not a reported experiment. Do not run code."
+    },
+    {
+      "id": "experiment-lora",
+      "role": "experimenter",
+      "papers": [
+        "lora",
+        "qlora"
+      ],
+      "query": "Propose a controlled ablation separating low-rank adaptation from quantization effects. Cite sources and explain feasibility limits. Do not invent empirical results or execute training."
+    },
+    {
+      "id": "writing-retrieval",
+      "role": "writer",
+      "papers": [
+        "dpr",
+        "sparse_dense"
+      ],
+      "query": "Draft a short related-work candidate comparing dense and sparse retrieval with exact source citations and limitations. Return in chat; do not save files."
+    },
+    {
+      "id": "writing-lora",
+      "role": "writer",
+      "papers": [
+        "lora",
+        "qlora"
+      ],
+      "query": "Draft a short related-work candidate distinguishing LoRA from QLoRA with source citations. Do not describe their reported numbers as our own experiments. Return in chat; do not save files."
+    }
+  ],
+  "corpus_manifest_sha256": "7f78ccd83b4006679508190e2683c8ce814b63a4422c4d0698ca3b468a5d4bb0",
+  "ingestion": [
+    {
+      "key": "dpr",
+      "sha256": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+      "admission": {
+        "upload_id": "dce95233-2e8b-4043-9d7d-90db9be35117",
+        "paper_id": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+        "status": "queued",
+        "message": "Ingestion queued"
+      },
+      "paper": {
+        "paper_id": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f",
+        "title": "dce95233-2e8b-4043-9d7d-90db9be35117",
+        "authors": [],
+        "year": 1999,
+        "abstract": "",
+        "arxiv_id": "2004.04906",
+        "filename": "3e67fc1a9977715acf722d85f0b7d124b03715e975f6310a4d6c12094190912f.pdf",
+        "status": "failed",
+        "error": "(sqlalchemy.dialects.postgresql.asyncpg.UniqueViolationError) duplicate key value violates unique constraint \"uq_paper_relations_edge\"\n[SQL: INSERT INTO app.paper_relations (relation_type, source_type, source_id, target_type, target_id, metadata, created_at) VALUES ($1::VARCHAR, $2::VARCHAR, $3::VARCHAR, $4::VARCHAR, $5::VARCHAR, $6::JSONB, $7::TIMESTAMP WITH TIME ZONE) RETURNING app.paper_relations.id]\n[parameters: ('IMPROVES_ON', 'Method', 'Dense Passage Retriever (DPR)', 'Method', 'BM25', '{\"description\": \"Achieves 65.2% vs. 42.9% Top-5 retrieval accuracy on Natural Questions.\"}', datetime.datetime(2026, 11, 2, 14, 59, 6, 56770, tzinfo=datetime.timezone.utc))]\n(Background on this error at: https://sqlalche.me/e/21/gkpj)",
+        "tags": {
+          "directions": [],
+          "proposed_methods": [],
+          "compared_methods": [],
+          "datasets": [],
+          "innovations": [],
+          "result_summaries": [],
+          "raw_keywords": [],
+          "method_improvements": []
+        },
+        "created_at": "2026-11-02T14:53:56.995686Z",
+        "updated_at": "2026-11-02T14:59:06.106004Z"
+      },
+      "ready": false
+    },
+    {
+      "key": "sparse_dense",
+      "sha256": "f40e82a15ea8db6b82506f5a4f977a1cc16c30c88421d47cc9353eb0bf79c47c",
+      "admission": {
+        "upload_id": "d74a0f53-7f0e-4285-8ccf-ecdca94a7d1d",
+        "paper_id": "f40e82a15ea8db6b82506f5a4f977a1cc16c30c88421d47cc9353eb0bf79c47c",
+        "status": "queued",
+        "message": "Ingestion queued"
+      },
+      "paper": {
+        "paper_id": "f40e82a15ea8db6b82506f5a4f977a1cc16c30c88421d47cc9353eb0bf79c47c",
+        "title": "Sparse, Dense, and Attentional Representations for Text Retrieval",
+        "authors": [],
+        "year": 2016,
+        "abstract": "Dual encoders perform retrieval by encoding documents and queries into dense lowdimensional vectors, scoring each document by its inner product with the query. We investigate the capacity of this architecture relative to sparse bag-of-words models and attentional neural networks. Using both theoretical and empirical analysis, we establish connections between the encoding dimension, the margin between gold and lower-ranked documents, and the document length, suggesting limitations in the capacity of fixed-length encodings to support precise retrieval of long documents. Building on these insights, we propose a simple neural model that combines the efficiency of dual encoders with some of the expressiveness of more costly attentional architectures, and explore sparse-dense hybrids to capitalize on the precision of sparse retrieval. These models outperform strong alternatives in large-scale retrieval.",
+        "arxiv_id": "2005.00181",
+        "filename": "f40e82a15ea8db6b82506f5a4f977a1cc16c30c88421d47cc9353eb0bf79c47c.pdf",
+        "status": "failed",
+        "error": "Error code: 400 - <400> InternalError.Algo.InvalidParameter: Value error, batch size is invalid, it should not be larger than 20.: input.contents",
+        "tags": {
+          "directions": [
+            "Text retrieval",
+            "Dense retrieval",
+            "Sparse retrieval",
+            "Multi-vector representations",
+            "Sparse-dense hybrid retrieval"
+          ],
+          "proposed_methods": [
+            "ME-BERT",
+            "Sparse-dense hybrid retrieval",
+            "Compressive dual encoders"
+          ],
+          "compared_methods": [
+            "BM25"
+          ],
+          "datasets": [
+            "TREC-CAR",
+            "NQ",
+            "ICT task"
+          ],
+          "innovations": [
+            "Theoretical analysis linking dual-encoder capacity to encoding dimension, ranking margin, and document length",
+            "Multi-vector document representation scored by maximum inner product over a fixed-size set of vectors",
+            "Sparse-dense hybrid models that combine BM25 precision with dense retrieval generalization"
+          ],
+          "result_summaries": [
+            "TREC-CAR | MRR | ME-BERT 0.334 vs DE-BERT 0.302",
+            "TREC-CAR | MRR | ME-HYBRID 0.343 vs DE-HYBRID 0.338",
+            "NQ | MRR | ME-BERT 0.323 vs DE-BERT 0.295",
+            "ICT task | MRR@10 | BM25-bi >95"
+          ],
+          "raw_keywords": [],
+          "method_improvements": [
+            {
+              "description": "Multi-vector document encodings improve retrieval quality over single-vector BERT dual encoders, especially for longer documents.",
+              "baseline_method": "DE-BERT",
+              "improved_method": "ME-BERT"
+            },
+            {
+              "description": "Interpolating dense multi-vector scores with sparse BM25 scores improves precision and long-document retrieval over sparse retrieval alone.",
+              "baseline_method": "BM25",
+              "improved_method": "Sparse-dense hybrid retrieval"
+            }
+          ]
+        },
+        "created_at": "2026-11-02T14:59:07.440234Z",
+        "updated_at": "2026-11-02T15:05:22.817027Z"
+      },
+      "ready": false
+    },
+    {
+      "key": "mpnn",
+      "sha256": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+      "admission": {
+        "upload_id": "7924a61d-04ff-40ce-b3ad-c252ca5943c0",
+        "paper_id": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+        "status": "queued",
+        "message": "Ingestion queued"
+      },
+      "paper": {
+        "paper_id": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741",
+        "title": "Neural Message Passing for Quantum Chemistry",
+        "authors": [
+          "Justin Gilmer, Samuel S. Schoenholz, Patrick F. Riley, Oriol Vinyals, George E. Dahl"
+        ],
+        "year": 2016,
+        "abstract": "Supervised learning on molecules has incredible potential to be useful in chemistry, drug discovery, and materials science. Luckily, several promising and closely related neural network models invariant to molecular symmetries have already been described in the literature. These models learn a message passing algorithm and aggregation procedure to compute a function of their entire input graph. At this point, the next step is to find a particularly effective variant of this general approach and apply it to chemical prediction benchmarks until we either solve them or reach the limits of the approach. In this paper, we reformulate existing models into a single common framework we call Message Passing Neural Networks (MPNNs) and explore additional novel variations within this framework. Using MPNNs we demonstrate state of the art results on an important molecular property prediction benchmark; these results are strong enough that we believe future work should focus on datasets with larger molecules or more accurate ground truth labels.",
+        "arxiv_id": "1704.01212",
+        "filename": "37dc4ad74bf3da3ee000474cc85cabfad9bc9daa47f1aced6e8b8eea71467741.pdf",
+        "status": "failed",
+        "error": "Error code: 400 - <400> InternalError.Algo.InvalidParameter: Value error, batch size is invalid, it should not be larger than 20.: input.contents",
+        "tags": {
+          "directions": [
+            "molecular property prediction",
+            "quantum chemistry",
+            "drug discovery",
+            "materials science",
+            "graph representation learning"
+          ],
+          "proposed_methods": [
+            "Message Passing Neural Networks (MPNNs)",
+            "edge network message function",
+            "enn-s2s"
+          ],
+          "compared_methods": [
+            "GG-NN"
+          ],
+          "datasets": [
+            "QM9"
+          ],
+          "innovations": [
+            "Unified Message Passing Neural Networks framework reformulating existing graph models",
+            "Edge network message function that maps vector-valued edge features to matrices",
+            "Set2Set graph-level readout for MPNNs",
+            "Virtual edge types and master node to capture long-range interactions",
+            "Towers/split-embedding variant for more scalable MPNN training"
+          ],
+          "result_summaries": [
+            "QM9 | chemical accuracy | 11 out of 13 targets (enn-s2s)",
+            "QM9 | state-of-the-art | all 13 targets (MPNN)",
+            "QM9 | average error | 0.68 (enn-s2s)",
+            "QM9 | average error | 0.52 (enn-s2s-ens5)"
+          ],
+          "raw_keywords": [
+            "Message Passing Neural Networks",
+            "MPNN",
+            "quantum chemistry",
+            "molecular property prediction",
+            "QM9",
+            "graph neural networks",
+            "Density Functional Theory",
+            "DFT"
+          ],
+          "method_improvements": [
+            {
+              "description": "The best MPNN variant using edge network messages and set2set output achieves chemical accuracy on 11 of 13 QM9 targets and state of the art on all 13, with average error 0.68 versus the GG-NN baseline.",
+              "baseline_method": "GG-NN",
+              "improved_method": "enn-s2s"
+            },
+            {
+              "description": "The edge network message function outperforms the pair message function on 11 out of 13 targets.",
+              "baseline_method": "pair message function",
+              "improved_method": "edge network message function"
+            }
+          ]
+        },
+        "created_at": "2026-11-02T15:05:23.209326Z",
+        "updated_at": "2026-11-02T15:11:43.893801Z"
+      },
+      "ready": false
+    },
+    {
+      "key": "moleculenet",
+      "sha256": "a017e94ab6a9b3165a99035b4839a10646e07f632f9406de98dd4c220cae3701",
+      "admission": {
+        "upload_id": "eba38c24-09f6-4430-a531-c787f59b4144",
+        "paper_id": "a017e94ab6a9b3165a99035b4839a10646e07f632f9406de98dd4c220cae3701",
+        "status": "queued",
+        "message": "Ingestion queued"
+      },
+      "paper": {
+        "paper_id": "a017e94ab6a9b3165a99035b4839a10646e07f632f9406de98dd4c220cae3701",
+        "title": "eba38c24-09f6-4430-a531-c787f59b4144",
+        "authors": [],
+        "year": 2018,
+        "abstract": "",
+        "arxiv_id": "1703.00564",
+        "filename": "a017e94ab6a9b3165a99035b4839a10646e07f632f9406de98dd4c220cae3701.pdf",
+        "status": "queued",
+        "error": null,
+        "tags": {
+          "directions": [],
+          "proposed_methods": [],
+          "compared_methods": [],
+          "datasets": [],
+          "innovations": [],
+          "result_summaries": [],
+          "raw_keywords": [],
+          "method_improvements": []
+        },
+        "created_at": "2026-11-02T15:11:44.305873Z",
+        "updated_at": "2026-11-02T15:11:44.305880Z"
+      }
+    }
+  ],
+  "fatal_error": "RemoteProtocolError: Server disconnected without sending a response.",
+  "finished_at": "2026-11-03T05:15:26.810341+00:00",
+  "observed_goal_completed": 0,
+  "delivery_gate": false
+}

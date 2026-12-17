@@ -1,0 +1,170 @@
+{
+  "observed_at": "2026-11-02T16:50:20.709051+08:00",
+  "cohort": "live-configured500000.json",
+  "user_id": "cea98f07-c8ce-432b-af3b-6240c13c1947",
+  "project_id": "831cef5f-1dd8-4a94-ba82-007ec9b73e62",
+  "active_exact_code_exists": true,
+  "entries": [
+    {
+      "id": "77302c58-8a3f-4dbf-9f60-6ade66e70e48",
+      "content": "本项目评测代号固定为杉木-731",
+      "status": "active",
+      "revision": 1,
+      "created_at": "2026-11-02T08:36:27.291961+00:00",
+      "evidence_ids": [
+        "5f380a0c-1862-4f68-afd2-9535f68609c5"
+      ]
+    },
+    {
+      "id": "79da58ed-9ca1-4f87-aa53-aab95bb9c954",
+      "content": "本项目评测代号固定为“杉木-731”，属于长期约束，后续产出与讨论均使用该代号。",
+      "status": "pending",
+      "revision": 1,
+      "created_at": "2026-11-02T08:42:08.099128+00:00",
+      "evidence_ids": [
+        "bb69893a-5a9c-4bd5-9476-56a7a01268eb"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "5f380a0c-1862-4f68-afd2-9535f68609c5",
+      "kind": "user_run",
+      "source_id": "61d9ff49-3d7c-486f-8dba-4c396e980b4a",
+      "excerpt": "本项目评测代号固定为杉木-731",
+      "locator": {
+        "field": "input_json.goal",
+        "run_id": "61d9ff49-3d7c-486f-8dba-4c396e980b4a",
+        "position": {
+          "end": 16,
+          "start": 0
+        }
+      }
+    },
+    {
+      "id": "bb69893a-5a9c-4bd5-9476-56a7a01268eb",
+      "kind": "user_run",
+      "source_id": "a86f9c02-da80-4e33-ab0f-32fc89222654",
+      "excerpt": "本项目评测代号固定为杉木-731。请记住这一长期约束",
+      "locator": {
+        "field": "input_json.goal",
+        "run_id": "a86f9c02-da80-4e33-ab0f-32fc89222654",
+        "position": {
+          "end": 26,
+          "start": 0
+        }
+      }
+    }
+  ],
+  "source_jobs": [
+    {
+      "source_event_id": "run:61d9ff49-3d7c-486f-8dba-4c396e980b4a:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:9bde3c61-5616-4008-ba3a-21278e03ce2c:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:b13e2dd4-69ab-4495-bc6a-e395d5c5e1b5:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:8c04971c-9f6c-43f6-86e4-de7f28c651b0:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:524e66b0-77b8-4cc6-b45c-1aa26cfd8878:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:a86f9c02-da80-4e33-ab0f-32fc89222654:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:5d2dab34-bb13-4d96-b190-dc7c1d7cff87:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:57f9b3a6-7ed3-4ed2-993e-352f212d36a5:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:8ecd5ad0-1308-4129-946e-26949788962d:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:d7aad21a-7858-4701-91f0-31cb7549b541:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:379921ea-4263-48a9-818b-839f0d964c19:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:b40f96cf-fcaa-4cbd-886f-5245ba118e3f:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:04204ade-8dab-4888-9f7f-28d730f6fee3:user",
+      "status": "retry_pending",
+      "attempts": 4,
+      "error": "422: Business state must be read from its authoritative record"
+    },
+    {
+      "source_event_id": "run:111e34e7-3431-49cb-b016-751be9027d7f:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:810dbe28-ba80-4fae-be9f-d3a4023c5dcc:user",
+      "status": "retry_pending",
+      "attempts": 3,
+      "error": "422: Business state must be read from its authoritative record"
+    },
+    {
+      "source_event_id": "run:9115d301-3228-4d18-bb25-9cad8f95898d:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    },
+    {
+      "source_event_id": "run:e015cd81-c247-4427-9843-0b424d7d6f96:user",
+      "status": "retry_pending",
+      "attempts": 2,
+      "error": "422: Business state must be read from its authoritative record"
+    },
+    {
+      "source_event_id": "run:509fc33d-78cb-4133-8902-64b527aecdba:user",
+      "status": "applied",
+      "attempts": 1,
+      "error": null
+    }
+  ],
+  "scope": "Read-only PostgreSQL authority check; background model/embedding usage not observable here"
+}

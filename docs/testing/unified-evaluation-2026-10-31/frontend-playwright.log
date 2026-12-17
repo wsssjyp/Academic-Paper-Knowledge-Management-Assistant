@@ -1,0 +1,8 @@
+Error: ..\frontend-playwright.config.cjs: config.grepInvert must be a RegExp
+    at errorWithFile (D:\pycharm\projects\论文助手\web\node_modules\playwright\lib\common\index.js:368:10)
+    at validateConfig (D:\pycharm\projects\论文助手\web\node_modules\playwright\lib\common\index.js:1341:13)
+    at loadConfig (D:\pycharm\projects\论文助手\web\node_modules\playwright\lib\common\index.js:1276:3)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at Object.loadConfigFromFile (D:\pycharm\projects\论文助手\web\node_modules\playwright\lib\common\index.js:1490:10)
+    at runTests (D:\pycharm\projects\论文助手\web\node_modules\playwright\lib\cli\testActions.js:46:18)
+    at _Command.<anonymous> (D:\pycharm\projects\论文助手\web\node_modules\playwright\lib\program.js:55:7)

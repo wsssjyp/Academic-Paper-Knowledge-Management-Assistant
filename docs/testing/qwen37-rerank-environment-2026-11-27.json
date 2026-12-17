@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-27",
+  "label": "paper-assistant.acceptance=phase27-r2-393269de",
+  "database": "phase27_quality",
+  "generation": "quality",
+  "qdrant_collection": "phase27_quality",
+  "data_retained": true,
+  "original_application_deployed": false,
+  "services": {
+    "qdrant": {
+      "port_during_test": 51030,
+      "image": "qdrant/qdrant:v1.13.2",
+      "id": "6a0d64193b79e4fe8427cf73bcc696d52b61968d17d1c95ff03f43e18da1d32f",
+      "status": "exited",
+      "name": "phase27-r2-393269de-qdrant"
+    },
+    "postgres": {
+      "port_during_test": 51019,
+      "image": "postgres:16",
+      "id": "0e39f9016782b4b8370a75f9d1f9e268061aae87b4a15eb9dd646bccd2c51e9a",
+      "status": "exited",
+      "name": "phase27-r2-393269de-postgres"
+    },
+    "neo4j": {
+      "port_during_test": 51020,
+      "image": "neo4j:5.26.33-community",
+      "id": "ab6cabaee94a47564b4cbf4a607fc2f2f8e265734759a24499b5cb166b191995",
+      "status": "exited",
+      "name": "phase27-r2-393269de-neo4j"
+    }
+  }
+}
